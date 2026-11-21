@@ -1,8 +1,15 @@
 // Package plugin lets features built into the app at compile time run
 // beside the console: each plugin has a window of its own, drawn by the
-// same ui package in the same process, and may keep outbounds of the
-// servers' configurations, which the console then shows with what the
-// plugin says of them.
+// same ui package in the same process, and may keep outbounds, inbounds
+// and route rules of the servers' configurations, which the console then
+// shows with what the plugin says of them.
+//
+// An outbound or an inbound is kept by a plugin when its Fields hold
+// FieldPlugin (the plugin's ID) and FieldRef (the plugin's own reference
+// of it); a route rule when its Meta holds the same two keys. Neither
+// reaches the core's configuration. The user may still edit or delete
+// what a plugin keeps; the console marks it and offers to edit it in the
+// plugin's window, which opens with the reference (Plugin.Open).
 //
 // A plugin registers itself from an init function; the desktop shell
 // starts the plugins once the local server serves and stops them as the
@@ -20,7 +27,7 @@ import (
 
 // Plugin is a feature built into the app.
 type Plugin interface {
-	// ID names the plugin in outbounds it keeps (FieldPlugin) and in the
+	// ID names the plugin in what it keeps (FieldPlugin) and in the
 	// window's saved position: lower case, stable.
 	ID() string
 	// Name is the plugin's name, as the menu and the sidebar show it.
@@ -35,14 +42,33 @@ type Plugin interface {
 	// View draws the plugin's window. UI thread of that window.
 	View(c *ui.Context)
 	// Open shows arg in the window that just opened or came forward, as
-	// the outbound's reference (FieldRef) when the console's card of an
-	// outbound the plugin keeps is opened; nil shows the window as it is.
+	// the reference (FieldRef) of an outbound, inbound or route rule the
+	// plugin keeps when the console opens it in the plugin; nil shows the
+	// window as it is.
 	// UI thread of the plugin's window.
 	Open(arg any)
 	// Outbound says what the console shows of o, an outbound the plugin
 	// keeps (FieldPlugin is its ID); ok is false to show it as any other.
 	// It is called while drawing the console: keep it quick.
 	Outbound(o *model.Outbound) (info OutboundInfo, ok bool)
+}
+
+// InboundKeeper is a Plugin that keeps inbounds. Without it the console
+// shows an inbound marked as kept by the plugin with the plugin's name
+// and its own facts.
+type InboundKeeper interface {
+	// Inbound says what the console shows of in, an inbound the plugin
+	// keeps (FieldPlugin is its ID); ok is false to show it as any other.
+	// It is called while drawing the console: keep it quick.
+	Inbound(in *model.Inbound) (info InboundInfo, ok bool)
+}
+
+// InboundInfo is what the console's card of an inbound kept by a plugin
+// shows.
+type InboundInfo struct {
+	// Detail replaces the card's bottom line (the listen address), as
+	// "SOCKS5 for card #1".
+	Detail string
 }
 
 // OutboundInfo is what the console's card of an outbound kept by a plugin
@@ -54,32 +80,80 @@ type OutboundInfo struct {
 	Expired bool
 }
 
-// The fields an outbound kept by a plugin carries; like every field
-// whose name starts with "__", they stay out of the core's configuration.
+// The keys marking what a plugin keeps: fields of an outbound's or an
+// inbound's Fields (like every field whose name starts with "__", they
+// stay out of the core's configuration), and keys of a route rule's Meta
+// (never emitted). Their values are strings.
 const (
-	// FieldPlugin is the ID of the plugin keeping the outbound.
+	// FieldPlugin is the ID of the plugin keeping the outbound, inbound
+	// or route rule.
 	FieldPlugin = "__plugin"
-	// FieldRef is the plugin's own reference of the outbound, handed to
-	// Open.
+	// FieldRef is the plugin's own reference of it, handed to Open.
 	FieldRef = "__plugin_ref"
 )
 
 // Of reports the plugin keeping o and its reference, when that plugin is
 // built in.
 func Of(o *model.Outbound) (p Plugin, ref string, ok bool) {
-	if o == nil || o.Fields == nil {
+	if o == nil {
 		return nil, "", false
 	}
-	id, _ := o.Fields[FieldPlugin].(string)
+	return OfFields(o.Fields)
+}
+
+// OfInbound reports the plugin keeping in and its reference, when that
+// plugin is built in.
+func OfInbound(in *model.Inbound) (p Plugin, ref string, ok bool) {
+	if in == nil {
+		return nil, "", false
+	}
+	return OfFields(in.Fields)
+}
+
+// OfRule reports the plugin keeping r (its Meta) and its reference, when
+// that plugin is built in.
+func OfRule(r *model.RouteRule) (p Plugin, ref string, ok bool) {
+	if r == nil {
+		return nil, "", false
+	}
+	return of(r.Meta[FieldPlugin], r.Meta[FieldRef])
+}
+
+// OfFields reports the plugin keeping the entity of fields (FieldPlugin)
+// and its reference (FieldRef), when that plugin is built in.
+func OfFields(fields model.Fields) (p Plugin, ref string, ok bool) {
+	id, _ := fields[FieldPlugin].(string)
+	ref, _ = fields[FieldRef].(string)
+	return of(id, ref)
+}
+
+func of(id, ref string) (Plugin, string, bool) {
 	if id == "" {
 		return nil, "", false
 	}
-	p = Get(id)
+	p := Get(id)
 	if p == nil {
 		return nil, "", false
 	}
-	ref, _ = o.Fields[FieldRef].(string)
 	return p, ref, true
+}
+
+// MarkFields marks the fields of an outbound or an inbound as kept by the
+// plugin id under ref, creating them when nil, and returns them.
+func MarkFields(fields model.Fields, id, ref string) model.Fields {
+	if fields == nil {
+		fields = model.Fields{}
+	}
+	fields[FieldPlugin], fields[FieldRef] = id, ref
+	return fields
+}
+
+// MarkRule marks r as kept by the plugin id under ref.
+func MarkRule(r *model.RouteRule, id, ref string) {
+	if r.Meta == nil {
+		r.Meta = map[string]string{}
+	}
+	r.Meta[FieldPlugin], r.Meta[FieldRef] = id, ref
 }
 
 // Server is a server whose configuration a plugin may change.
@@ -88,6 +162,11 @@ type Server struct {
 	Name string
 	// Remote is a paired server, not this computer's.
 	Remote bool
+	// Host is the host name or address this computer reaches a remote
+	// server at, as "203.0.113.7" or "box.example" (no port; an IPv6
+	// address without brackets): the host of a listener the plugin adds
+	// there, as an inbound. Empty for this computer's server.
+	Host string
 }
 
 // Host is the app around the plugins.

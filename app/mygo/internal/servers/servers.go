@@ -78,6 +78,18 @@ func (s Server) Address() string {
 	return s.URL
 }
 
+// Host is a remote server's host name or address, without port or
+// brackets; "" for the app's own server.
+func (s Server) Host() string {
+	if !s.Remote() {
+		return ""
+	}
+	if host, _, err := net.SplitHostPort(s.Address()); err == nil {
+		return host
+	}
+	return strings.Trim(s.Address(), "[]")
+}
+
 // Colors are the accents given to remote servers in turn.
 var Colors = []string{"#5856D6", "#AF52DE", "#30B0C7", "#FF2D55", "#A2845E", "#00C7BE"}
 

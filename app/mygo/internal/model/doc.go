@@ -10,10 +10,28 @@ package model
 import (
 	"encoding/json"
 	"slices"
+	"strings"
 )
 
 // Fields holds an entity's protocol fields, shaped by its type's schema.
+// A field whose name starts with "__" is bookkeeping, as of the plugin
+// keeping the entity: the schema has no such field, so it is stored but
+// never emitted.
 type Fields = map[string]any
+
+// KeepPrivateFields copies the "__" fields of from into to, as when to
+// replaces from's fields, and returns to.
+func KeepPrivateFields(to, from Fields) Fields {
+	for k, v := range from {
+		if strings.HasPrefix(k, "__") {
+			if to == nil {
+				to = Fields{}
+			}
+			to[k] = v
+		}
+	}
+	return to
+}
 
 // NetworkConfigRefs maps a field group to the network config it uses.
 type NetworkConfigRefs = map[string]string
@@ -287,6 +305,10 @@ type RouteRule struct {
 	// OverrideDestination is for sniff: the sniffed domain replaces the
 	// connection's destination.
 	OverrideDestination bool `json:"overrideDestination,omitempty"`
+	// Meta is bookkeeping of whatever keeps the rule, as the plugin that
+	// added it (see package plugin): stored with the document, never
+	// emitted. A copy of the rule to another device leaves it out.
+	Meta map[string]string `json:"meta,omitempty"`
 }
 
 // RouteGroup is a named group of rules of a device.

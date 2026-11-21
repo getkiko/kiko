@@ -308,3 +308,19 @@ func TestMigratingSecretsUnsupported(t *testing.T) {
 		t.Fatalf("Set: %v", err)
 	}
 }
+
+func TestServerHost(t *testing.T) {
+	for _, c := range []struct {
+		s    Server
+		want string
+	}{
+		{Server{ID: LocalID, URL: "http://127.0.0.1:9099"}, ""},
+		{Server{ID: "a", URL: "https://box.example:9443"}, "box.example"},
+		{Server{ID: "b", URL: "https://[2001:db8::1]:9443"}, "2001:db8::1"},
+		{Server{ID: "c", URL: "https://203.0.113.7"}, "203.0.113.7"},
+	} {
+		if got := c.s.Host(); got != c.want {
+			t.Errorf("%s: Host = %q, want %q", c.s.URL, got, c.want)
+		}
+	}
+}

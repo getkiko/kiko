@@ -62,7 +62,7 @@ func (h *pluginHost) stop() {
 func (h *pluginHost) Servers() []plugin.Server {
 	var out []plugin.Server
 	for _, entry := range h.shell.servers.List() {
-		out = append(out, plugin.Server{ID: entry.ID, Name: entry.Name, Remote: entry.Remote()})
+		out = append(out, plugin.Server{ID: entry.ID, Name: entry.Name, Remote: entry.Remote(), Host: entry.Host()})
 	}
 	return out
 }

@@ -48,7 +48,7 @@ func SystemRouteRules() []map[string]any {
 // IsSystemRouteRule reports a stored copy of a built-in rule; only the
 // canonical forms are absorbed, custom sniff conditions stay.
 func IsSystemRouteRule(rule *RouteRule) bool {
-	if rule.DeviceID != "" || rule.ConditionTree != nil || rule.Logic == "or" || rule.OverrideDestination {
+	if rule.DeviceID != "" || rule.ConditionTree != nil || rule.Logic == "or" || rule.OverrideDestination || len(rule.Meta) > 0 {
 		return false
 	}
 	keys := len(rule.Match)

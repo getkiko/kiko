@@ -36,6 +36,23 @@ func TestRegistryAndOf(t *testing.T) {
 			t.Fatalf("Of(%v) found a plugin", o)
 		}
 	}
+	in := &model.Inbound{Fields: MarkFields(nil, "alpha", "socks1")}
+	if p, ref, ok := OfInbound(in); !ok || p.ID() != "alpha" || ref != "socks1" {
+		t.Fatalf("OfInbound = %v %q %v", p, ref, ok)
+	}
+	rule := &model.RouteRule{}
+	MarkRule(rule, "zeta", "r2")
+	if p, ref, ok := OfRule(rule); !ok || p.ID() != "zeta" || ref != "r2" {
+		t.Fatalf("OfRule = %v %q %v", p, ref, ok)
+	}
+	for _, r := range []*model.RouteRule{nil, {}, {Meta: map[string]string{FieldPlugin: "missing"}}} {
+		if _, _, ok := OfRule(r); ok {
+			t.Fatalf("OfRule(%v) found a plugin", r)
+		}
+	}
+	if _, _, ok := OfInbound(nil); ok {
+		t.Fatal("OfInbound(nil) found a plugin")
+	}
 	defer func() {
 		if recover() == nil {
 			t.Fatal("registering twice did not panic")

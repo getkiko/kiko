@@ -561,6 +561,7 @@ func CopyDevicePolicy(doc *Doc, options CopyPolicyOptions) (*Doc, error) {
 		for _, r := range selected {
 			c := Clone(r.route)
 			c.ID, c.DeviceID, c.GroupID = NewID(rulePrefix(section)), target, mapping[r.group()]
+			c.Meta = nil // the copy is the user's own
 			rules = append(rules, c)
 		}
 		next.Route.Groups, next.Route.Rules = groups, rules
