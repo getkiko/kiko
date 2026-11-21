@@ -13,6 +13,7 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
+	"github.com/getkiko/kiko/app/mygo/internal/plugin"
 	"github.com/getkiko/kiko/app/mygo/internal/procicon"
 	"github.com/getkiko/kiko/app/mygo/internal/servers"
 	"github.com/getkiko/kiko/app/mygo/internal/supervisor"
@@ -33,6 +34,8 @@ type shell struct {
 	// prefs are the app's preferences on this computer, shared by every
 	// window (Env.AppPrefs).
 	prefs *env.Prefs
+	// plugins are the plugins built in, nil without any.
+	plugins *pluginHost
 
 	mu       sync.Mutex
 	starting bool
@@ -71,6 +74,9 @@ func newShell() *shell {
 		local.env.Post(func() { local.env.Server.SetProcess(status) })
 	}
 	s.servers.OnChange(s.serversChanged)
+	if len(plugin.All()) > 0 {
+		s.plugins = newPluginHost(s)
+	}
 	s.menu = newMenuBuilder(s)
 	mygo.App.OnBeforeQuit(func(e *mygo.QuitEvent) {
 		s.mu.Lock()
@@ -182,6 +188,9 @@ func (s *shell) bootstrap() error {
 	mygo.App.OnLocaleChanged(func(string) {
 		s.serversChanged()
 		s.appPrefsChanged()
+		if s.plugins != nil {
+			s.plugins.retitle()
+		}
 	})
 	restore, open := s.servers.Restore()
 	s.openServer(servers.LocalID)
@@ -190,12 +199,18 @@ func (s *shell) bootstrap() error {
 			s.openServer(id)
 		}
 	}
+	if s.plugins != nil {
+		s.plugins.start()
+	}
 	startDebugProbe(s)
 	return nil
 }
 
 // shutdown stops the server for good before the app quits.
 func (s *shell) shutdown() {
+	if s.plugins != nil {
+		s.plugins.stop()
+	}
 	s.server.stop()
 }
 

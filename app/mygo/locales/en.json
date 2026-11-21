@@ -137,6 +137,10 @@
   "@appMenuHelp": {
     "description": "menu.go:66 *menuBuilder.install"
   },
+  "appMenuPlugins": "Plugins",
+  "@appMenuPlugins": {
+    "description": "plugins.go pluginsMenu"
+  },
   "appMenuView": "View",
   "@appMenuView": {
     "description": "menu.go:53 *menuBuilder.install"
@@ -3416,6 +3420,10 @@
   "consoleOverview": "Overview",
   "@consoleOverview": {
     "description": "internal/console/console.go:42 "
+  },
+  "consolePlugins": "Plugins",
+  "@consolePlugins": {
+    "description": "internal/console/console.go pluginNav"
   },
   "consoleRanFor": ", ran for {uptime}",
   "@consoleRanFor": {
@@ -19910,6 +19918,15 @@
   "@subEditGroupShort": {
     "description": "internal/workspaces/subscriptions/groupsheet.go:158 *groupSheet.view"
   },
+  "subEditInPlugin": "Edit in {plugin}",
+  "@subEditInPlugin": {
+    "description": "internal/workspaces/subscriptions/outbounds.go pluginCard",
+    "placeholders": {
+      "plugin": {
+        "type": "String"
+      }
+    }
+  },
   "subEditSubscription": "Edit subscription",
   "@subEditSubscription": {
     "description": "internal/workspaces/subscriptions/subcard.go:99 *subsSection.subCard"
@@ -20329,6 +20346,10 @@
   "subPhaseFetch": "Fetch",
   "@subPhaseFetch": {
     "description": "internal/workspaces/subscriptions/docops.go:277 fetchSubscription"
+  },
+  "subPluginExpired": "Expired",
+  "@subPluginExpired": {
+    "description": "internal/workspaces/subscriptions/outbounds.go pluginCard"
   },
   "subRegionGroupsMsg": "A URLTest group will be created for each of %d regions (%s), plus a Selector “Node selection” containing them.",
   "@subRegionGroupsMsg": {

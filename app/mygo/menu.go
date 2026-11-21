@@ -39,7 +39,7 @@ func (m *menuBuilder) install() {
 	}
 	appItems = append(appItems, mygo.Separator(), &mygo.MenuItem{Role: mygo.RoleQuit})
 
-	menu := mygo.NewMenu([]*mygo.MenuItem{
+	items := []*mygo.MenuItem{
 		{Label: appName, Submenu: appItems},
 		// Native edit roles keep the standard clipboard shortcuts working
 		// in every text input of the console.
@@ -65,12 +65,16 @@ func (m *menuBuilder) install() {
 			Accelerator: "CmdOrCtrl+Shift+K",
 			Click:       func(_ *mygo.MenuItem, w *mygo.Window) { m.shell.showAddServer(w) },
 		})},
-		{Label: locales.AppMenuHelp(), Submenu: []*mygo.MenuItem{
-			{Label: locales.AppOpenWebsite(), Click: func(_ *mygo.MenuItem, _ *mygo.Window) {
-				_ = mygo.Shell.OpenExternal("https://getkiko.github.io/kiko/")
-			}},
+	}
+	if plugins := m.pluginsMenu(); plugins != nil {
+		items = append(items, plugins)
+	}
+	items = append(items, &mygo.MenuItem{Label: locales.AppMenuHelp(), Submenu: []*mygo.MenuItem{
+		{Label: locales.AppOpenWebsite(), Click: func(_ *mygo.MenuItem, _ *mygo.Window) {
+			_ = mygo.Shell.OpenExternal("https://getkiko.github.io/kiko/")
 		}},
-	})
+	}})
+	menu := mygo.NewMenu(items)
 	mygo.App.SetMenu(menu)
 	if runtimeIsDarwin() {
 		mygo.App.Dock.SetMenu(mygo.NewMenu(m.serverItems(false)))

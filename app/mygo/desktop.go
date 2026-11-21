@@ -42,6 +42,7 @@ var (
 	_ env.Shell           = remoteServices{}
 	_ env.ServerDirectory = remoteServices{}
 	_ env.Languages       = baseServices{}
+	_ env.PluginOpener    = baseServices{}
 )
 
 // Languages are the languages the app is written in.

@@ -13,6 +13,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
+	"github.com/getkiko/kiko/app/mygo/internal/plugin"
 	"github.com/getkiko/kiko/app/mygo/internal/store"
 	"github.com/getkiko/kiko/app/mygo/internal/workspaces/connections"
 	"github.com/getkiko/kiko/app/mygo/internal/workspaces/logs"
@@ -339,6 +340,7 @@ func (c *Console) sidebar(ctx *ui.Context) {
 				})
 			}
 		})
+		c.pluginNav(ctx)
 		// Unapplied changes apply from any page, at the sidebar's foot.
 		if c.home != nil {
 			c.home.SidebarApply(ctx, c.collapsed)
@@ -433,5 +435,48 @@ func (c *Console) connectionNotice(ctx *ui.Context) {
 		kit.Notice(ctx, kit.WarningTone, "", message, func() {
 			kit.Button(ctx, locales.ConsoleRetryNow(), kit.ButtonOptions{Small: true}).OnClick(server.Retry)
 		})
+	})
+}
+
+// pluginNav lists the plugins built into the app, each opening its own
+// window; nothing without plugins or a shell to open them.
+func (c *Console) pluginNav(ctx *ui.Context) {
+	opener, ok := c.Env.Shell.(env.PluginOpener)
+	all := plugin.All()
+	if !ok || len(all) == 0 {
+		return
+	}
+	k := kit.T(ctx)
+	ui.Column(ctx).Gap(3).Label(locales.ConsolePlugins()).Children(func() {
+		title := ui.Text(ctx, locales.ConsolePlugins()).FontSize(kit.FontCaption).FontWeight(600).
+			TextColor(k.Label3).Padding(0, 12, 3).SingleLine()
+		if c.collapsed {
+			title.Invisible()
+		}
+		for _, p := range all {
+			id, name := p.ID(), p.Name()
+			b := ui.ButtonBase(ctx.Key("plugin:" + id)).Height(40).PaddingX(12).Gap(12).Justify(ui.Start).Radius(8).
+				Label(name).TextColor(k.Label2).Transition(kit.HoverMotion)
+			if c.collapsed {
+				b.Width(sidebarFolded - 16)
+				kit.Hint(ctx, b, name)
+			}
+			if b.Hovered() {
+				if ctx.Vibrancy() {
+					b.Background(k.Label.Alpha(0.06))
+				} else {
+					b.Background(k.SidebarHover)
+				}
+			}
+			b.Children(func() {
+				ui.Box(ctx).Size(19, 19).Shrink(0).Children(func() { kit.Icon(ctx, p.Icon(), 19) })
+				if !c.collapsed {
+					ui.Text(ctx, name).FontSize(14).SingleLine()
+				}
+			})
+			if b.Clicked() {
+				go opener.OpenPlugin(id, nil)
+			}
+		}
 	})
 }

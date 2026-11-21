@@ -147,6 +147,14 @@ type Languages interface {
 	SetLocale(tag string)
 }
 
+// PluginOpener is a Shell that opens the windows of the plugins built
+// into the app (package plugin), as the desktop shell does.
+type PluginOpener interface {
+	// OpenPlugin opens the plugin's window, or brings it forward, showing
+	// arg in it. It returns at once.
+	OpenPlugin(id string, arg any)
+}
+
 // ServerRestarter is a Shell that runs kiko-server itself and can
 // restart it, as the desktop shell does. Its process status reaches the
 // console through Server.SetProcess.

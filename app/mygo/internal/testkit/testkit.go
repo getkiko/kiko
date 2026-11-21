@@ -275,6 +275,22 @@ type Shell struct {
 	// OpenErr is the error OpenFile fails with.
 	OpenErr error
 	Opened  []string
+	// Plugins lists the OpenPlugin calls, as "<id> <arg>".
+	Plugins []string
+}
+
+// OpenPlugin records the plugin window asked for (env.PluginOpener).
+func (s *Shell) OpenPlugin(id string, arg any) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.Plugins = append(s.Plugins, fmt.Sprintf("%s %v", id, arg))
+}
+
+// PluginsOpened returns the OpenPlugin calls so far.
+func (s *Shell) PluginsOpened() []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]string(nil), s.Plugins...)
 }
 
 func (s *Shell) Platform() string { return "linux" }

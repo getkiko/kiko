@@ -9,9 +9,11 @@ import (
 	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/egoist/mygo/ui"
+	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/nodeview"
+	"github.com/getkiko/kiko/app/mygo/internal/plugin"
 	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
 	"github.com/getkiko/kiko/app/mygo/internal/subscription"
 )
@@ -299,8 +301,46 @@ func (s *outboundsSection) card(c *ui.Context, doc *model.Doc, regions *model.Re
 				s.latencyButton(c, id, title)
 			}
 		}
+		s.pluginCard(c, o, title, &opts, testable)
 	}
 	s.heroCard(c, o, title, opts)
+}
+
+// pluginCard makes opts the card of an outbound a plugin built into the
+// app keeps: it shows what the plugin says of it, grayed once expired,
+// and opens in the plugin's window rather than the editor.
+func (s *outboundsSection) pluginCard(c *ui.Context, o *model.Outbound, title string, opts *kit.HeroCardOptions, testable bool) {
+	p, ref, ok := plugin.Of(o)
+	if !ok {
+		return
+	}
+	opener, ok := s.w.env.Shell.(env.PluginOpener)
+	if !ok {
+		return
+	}
+	id, name := o.ID, p.Name()
+	info, _ := p.Outbound(o)
+	muted := !o.Enabled || info.Expired
+	opts.Muted = opts.Muted || info.Expired
+	opts.Label = locales.SubEditInPlugin(name)
+	opts.OnOpen = func() { go opener.OpenPlugin(p.ID(), ref) }
+	opts.Menu = append(opts.Menu, kit.EntityMenuItem{Label: locales.SubEditInPlugin(name), Icon: kit.SymExternalLink, Run: func(ui.Element) {
+		go opener.OpenPlugin(p.ID(), ref)
+	}})
+	if info.Detail == "" && !info.Expired {
+		return
+	}
+	opts.Main = func() {
+		detail := info.Detail
+		if info.Expired {
+			detail = strings.TrimSuffix(locales.SubPluginExpired()+" · "+detail, " · ")
+		}
+		cardDetail(c, muted, detail)
+		if testable && !info.Expired {
+			ui.Spacer(c)
+			s.latencyButton(c, id, title)
+		}
+	}
 }
 
 // cardOptions are what the cards of outbound o share: they open its

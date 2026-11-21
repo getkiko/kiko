@@ -444,6 +444,20 @@ func (msgs Messages) AppMenuHelp() string {
 	return Catalog.Format(msgs.locale, "appMenuHelp", nil)
 }
 
+// AppMenuPlugins says "Plugins"
+// in the language the app shows.
+//
+// plugins.go pluginsMenu
+func AppMenuPlugins() string { return In(i18n.Locale()).AppMenuPlugins() }
+
+// AppMenuPlugins says "Plugins"
+// in the language of msgs.
+//
+// plugins.go pluginsMenu
+func (msgs Messages) AppMenuPlugins() string {
+	return Catalog.Format(msgs.locale, "appMenuPlugins", nil)
+}
+
 // AppMenuView says "View"
 // in the language the app shows.
 //
@@ -11236,6 +11250,20 @@ func ConsoleOverview() string { return In(i18n.Locale()).ConsoleOverview() }
 // internal/console/console.go:42
 func (msgs Messages) ConsoleOverview() string {
 	return Catalog.Format(msgs.locale, "consoleOverview", nil)
+}
+
+// ConsolePlugins says "Plugins"
+// in the language the app shows.
+//
+// internal/console/console.go pluginNav
+func ConsolePlugins() string { return In(i18n.Locale()).ConsolePlugins() }
+
+// ConsolePlugins says "Plugins"
+// in the language of msgs.
+//
+// internal/console/console.go pluginNav
+func (msgs Messages) ConsolePlugins() string {
+	return Catalog.Format(msgs.locale, "consolePlugins", nil)
 }
 
 // ConsoleRanFor says ", ran for {uptime}"
@@ -60862,6 +60890,20 @@ func (msgs Messages) SubEditGroupShort() string {
 	return Catalog.Format(msgs.locale, "subEditGroupShort", nil)
 }
 
+// SubEditInPlugin says "Edit in {plugin}"
+// in the language the app shows.
+//
+// internal/workspaces/subscriptions/outbounds.go pluginCard
+func SubEditInPlugin(plugin string) string { return In(i18n.Locale()).SubEditInPlugin(plugin) }
+
+// SubEditInPlugin says "Edit in {plugin}"
+// in the language of msgs.
+//
+// internal/workspaces/subscriptions/outbounds.go pluginCard
+func (msgs Messages) SubEditInPlugin(plugin string) string {
+	return Catalog.Format(msgs.locale, "subEditInPlugin", map[string]any{"plugin": plugin})
+}
+
 // SubEditSubscription says "Edit subscription"
 // in the language the app shows.
 //
@@ -62130,6 +62172,20 @@ func SubPhaseFetch() string { return In(i18n.Locale()).SubPhaseFetch() }
 // internal/workspaces/subscriptions/docops.go:277 fetchSubscription
 func (msgs Messages) SubPhaseFetch() string {
 	return Catalog.Format(msgs.locale, "subPhaseFetch", nil)
+}
+
+// SubPluginExpired says "Expired"
+// in the language the app shows.
+//
+// internal/workspaces/subscriptions/outbounds.go pluginCard
+func SubPluginExpired() string { return In(i18n.Locale()).SubPluginExpired() }
+
+// SubPluginExpired says "Expired"
+// in the language of msgs.
+//
+// internal/workspaces/subscriptions/outbounds.go pluginCard
+func (msgs Messages) SubPluginExpired() string {
+	return Catalog.Format(msgs.locale, "subPluginExpired", nil)
 }
 
 // SubRegionGroupsMsg says "A URLTest group will be created for each of %d regions (%s), plus a Selector “Node selection” containing them."
