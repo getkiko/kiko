@@ -1,12 +1,15 @@
 // Command site writes the Kiko download and documentation page published
 // to the repository's GitHub Pages: one page with a platform picker
-// whose install, upgrade and uninstall commands copy with a click.
+// whose install, upgrade and uninstall commands copy with a click, in
+// English at the root and in Simplified and Traditional Chinese under
+// zh-Hans/ and zh-Hant/.
 //
 //	go run ./scripts/release/site -repo owner/kiko -version 0.3.0 -o build/site
 package main
 
 import (
 	"embed"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -16,10 +19,20 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 )
 
 //go:embed index.html.tmpl
 var indexTemplate string
+
+// locales are the page's texts, a JSON object per language.
+//
+//go:embed locales
+var locales embed.FS
+
+// languages are the page's languages: English at the root, the others in
+// a directory each.
+var languages = []string{"en", "zh-Hans", "zh-Hant"}
 
 // assets are the icons the page links to, written beside it.
 //
@@ -72,11 +85,86 @@ func (s Site) ServerArchive(arch string) string {
 	return s.Download("kiko-server-linux-" + arch + ".tar.gz")
 }
 
-func render(w io.Writer, s Site) error {
+// Page is the site's page in one language.
+type Page struct {
+	Site
+	Lang  string
+	texts map[string]string
+}
+
+// LangLink is the page in a language, for the language menu and the
+// alternate links.
+type LangLink struct {
+	Tag, Name, URL string
+	// Path is the page's address from this one, for the menu.
+	Path    string
+	Current bool
+}
+
+// T is the page's text of key, which may hold markup of our own.
+func (p Page) T(key string) (template.HTML, error) {
+	text, ok := p.texts[key]
+	if !ok {
+		return "", fmt.Errorf("%s: no text %q", p.Lang, key)
+	}
+	return template.HTML(text), nil
+}
+
+// Base leads the paths of the assets, which the root directory holds.
+func (p Page) Base() string {
+	if p.Lang == "en" {
+		return ""
+	}
+	return "../"
+}
+
+// Root is the address of the English page.
+func (p Page) Root() string { return "https://" + p.pagesHost() + "/" }
+
+func (p Page) pagesHost() string {
+	owner, name, _ := strings.Cut(p.Repo, "/")
+	return owner + ".github.io/" + name
+}
+
+// Langs links the page in each language.
+func (p Page) Langs() []LangLink {
+	var out []LangLink
+	for _, tag := range languages {
+		texts, _ := loadTexts(tag)
+		url := p.Root()
+		if tag != "en" {
+			url += tag + "/"
+		}
+		path := p.Base()
+		if tag != "en" {
+			path += tag + "/"
+		}
+		if path == "" {
+			path = "./"
+		}
+		out = append(out, LangLink{Tag: tag, Name: texts["langName"], URL: url, Path: path, Current: tag == p.Lang})
+	}
+	return out
+}
+
+func loadTexts(lang string) (map[string]string, error) {
+	data, err := locales.ReadFile("locales/" + lang + ".json")
+	if err != nil {
+		return nil, err
+	}
+	var texts map[string]string
+	return texts, json.Unmarshal(data, &texts)
+}
+
+func render(w io.Writer, s Site, lang string) error {
 	if err := s.validate(); err != nil {
 		return err
 	}
-	return page.Execute(w, s)
+	texts, err := loadTexts(lang)
+	if err != nil {
+		return err
+	}
+	return page.Execute(w, Page{Site: s, Lang: lang, texts: texts})
 }
 
 func main() {
@@ -98,16 +186,25 @@ func write(out string, s Site) error {
 	if err := os.MkdirAll(out, 0o755); err != nil {
 		return err
 	}
-	f, err := os.Create(filepath.Join(out, "index.html"))
-	if err != nil {
-		return err
-	}
-	if err := render(f, s); err != nil {
-		f.Close()
-		return err
-	}
-	if err := f.Close(); err != nil {
-		return err
+	for _, lang := range languages {
+		dir := out
+		if lang != "en" {
+			dir = filepath.Join(out, lang)
+			if err := os.MkdirAll(dir, 0o755); err != nil {
+				return err
+			}
+		}
+		f, err := os.Create(filepath.Join(dir, "index.html"))
+		if err != nil {
+			return err
+		}
+		if err := render(f, s, lang); err != nil {
+			f.Close()
+			return err
+		}
+		if err := f.Close(); err != nil {
+			return err
+		}
 	}
 	entries, err := assets.ReadDir("assets")
 	if err != nil {

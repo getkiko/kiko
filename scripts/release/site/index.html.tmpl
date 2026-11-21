@@ -1,12 +1,14 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="{{.Lang}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kiko · 看得清每一条连接的代理客户端</title>
-<meta name="description" content="Kiko：基于 sing-box 的 macOS、Windows 代理客户端与 Linux 服务器。分流规则、连接监控、策略组测速、HTTPS 解密与远程管理。">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>{{.T "title"}}</title>
+<meta name="description" content="{{.T "description"}}">
+{{range .Langs}}<link rel="alternate" hreflang="{{.Tag}}" href="{{.URL}}">
+{{end}}<link rel="alternate" hreflang="x-default" href="{{.Root}}">
+<link rel="icon" type="image/png" sizes="64x64" href="{{.Base}}favicon.png">
+<link rel="apple-touch-icon" href="{{.Base}}apple-touch-icon.png">
 <style>
 :root {
   --bg: #fbfbfd; --surface: #fff; --text: #1d1d1f; --muted: #6e6e73; --line: #e3e3e8;
@@ -40,6 +42,7 @@ nav .wrap { display: flex; align-items: center; gap: 28px; height: 56px; }
 nav .links { display: flex; gap: 24px; margin-left: auto; font-size: 14px; }
 nav .links a { color: var(--muted); }
 nav .links a:hover { color: var(--text); text-decoration: none; }
+nav .lang { font: inherit; font-size: 14px; color: var(--muted); background: transparent; border: 0; cursor: pointer; }
 
 /* Hero */
 .hero { position: relative; text-align: center; padding: 88px 0 40px; overflow: hidden; }
@@ -128,10 +131,13 @@ footer a { color: var(--muted); }
   <div class="wrap">
     <a class="brand" href="#">Kiko</a>
     <div class="links">
-      <a class="hide-s" href="#features">功能</a>
-      <a href="#download">下载</a>
-      <a class="hide-s" href="#faq">常见问题</a>
+      <a class="hide-s" href="#features">{{.T "navFeatures"}}</a>
+      <a href="#download">{{.T "navDownload"}}</a>
+      <a class="hide-s" href="#faq">{{.T "navFAQ"}}</a>
       <a href="https://github.com/{{.Repo}}">GitHub</a>
+      <select class="lang" aria-label="{{.T "navLanguage"}}" onchange="kikoLang(this.value)">{{range .Langs}}
+        <option value="{{.Tag}}" data-url="{{.Path}}"{{if .Current}} selected{{end}}>{{.Name}}</option>{{end}}
+      </select>
     </div>
   </div>
 </nav>
@@ -139,21 +145,21 @@ footer a { color: var(--muted); }
 <header class="hero">
   <div class="wrap">
     <p class="name">Kiko</p>
-    <h1>看清每一条连接</h1>
-    <p class="lead">Kiko 是基于 sing-box 的代理客户端。分流、测速、监控与远程管理，都在一个原生应用里。</p>
+    <h1>{{.T "heroTitle"}}</h1>
+    <p class="lead">{{.T "heroLead"}}</p>
     <div class="cta" id="cta">
-      <a class="btn" href="{{.DMG "arm64"}}" data-os="mac">{{template "apple"}}下载 macOS 版 <small>Apple 芯片</small></a>
-      <a class="btn alt" href="{{.DMG "amd64"}}" data-os="mac">Intel 芯片</a>
-      <a class="btn" href="{{.Installer "amd64"}}" data-os="win" hidden>{{template "windows"}}下载 Windows 版 <small>x64</small></a>
+      <a class="btn" href="{{.DMG "arm64"}}" data-os="mac">{{template "apple"}}{{.T "ctaMac"}} <small>{{.T "chipApple"}}</small></a>
+      <a class="btn alt" href="{{.DMG "amd64"}}" data-os="mac">{{.T "chipIntel"}}</a>
+      <a class="btn" href="{{.Installer "amd64"}}" data-os="win" hidden>{{template "windows"}}{{.T "ctaWin"}} <small>x64</small></a>
       <a class="btn alt" href="{{.Installer "arm64"}}" data-os="win" hidden>ARM64</a>
-      <a class="btn" href="#download" data-os="linux" hidden>{{template "server"}}安装到 Linux 服务器</a>
+      <a class="btn" href="#download" data-os="linux" hidden>{{template "server"}}{{.T "ctaLinux"}}</a>
     </div>
-    <p class="meta">v{{.Version}} · 免费开源 · macOS 12+ / Windows 10+ / Linux 服务器 · <a href="#download">全部平台</a></p>
+    <p class="meta">v{{.Version}} · {{.T "meta"}} · <a href="#download">{{.T "allPlatforms"}}</a></p>
     <div class="shot">
       <div class="bar"><i></i><i></i><i></i></div>
       <picture>
-        <source srcset="screenshot-dark.png" media="(prefers-color-scheme: dark)">
-        <img src="screenshot-light.png" width="2480" height="1280" alt="Kiko 概览：内核状态、出站模式、实时网速与策略组">
+        <source srcset="{{.Base}}screenshot-dark-{{.Lang}}.png" media="(prefers-color-scheme: dark)">
+        <img src="{{.Base}}screenshot-light-{{.Lang}}.png" width="2480" height="1280" alt="{{.T "shotAlt"}}">
       </picture>
     </div>
   </div>
@@ -162,88 +168,88 @@ footer a { color: var(--muted); }
 <main>
 <section class="block" id="features">
   <div class="wrap">
-    <p class="kicker">功能</p>
-    <h2>代理该有的，都做到位</h2>
-    <p class="sub">原生绘制的界面，不套网页；大多数改动无需重启内核即可生效。</p>
+    <p class="kicker">{{.T "navFeatures"}}</p>
+    <h2>{{.T "featuresTitle"}}</h2>
+    <p class="sub">{{.T "featuresSub"}}</p>
     <div class="features">
       <div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="19" r="2.5"/><path d="M6 8.5v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-2M12 13.5v3"/></svg></div>
-        <h3>分流规则</h3><p>按设备、域名和规则集分流，拓扑图实时显示哪条规则正在承载流量。</p></div>
+        <h3>{{.T "f1Title"}}</h3><p>{{.T "f1Text"}}</p></div>
       <div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
-        <h3>连接一目了然</h3><p>每条连接的进程、规则、出口与速率；DNS 查询和被拒绝的连接也都有记录。</p></div>
+        <h3>{{.T "f2Title"}}</h3><p>{{.T "f2Text"}}</p></div>
       <div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-3M12 2v3"/></svg></div>
-        <h3>策略组与测速</h3><p>手动、最快、故障转移、负载均衡；并行测速，在菜单栏就能切换节点。</p></div>
+        <h3>{{.T "f3Title"}}</h3><p>{{.T "f3Text"}}</p></div>
       <div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-        <h3>HTTPS 解密与改写</h3><p>按需解密指定域名，抓包、重放、导出 HAR；支持 URL、请求头与脚本改写。</p></div>
+        <h3>{{.T "f4Title"}}</h3><p>{{.T "f4Text"}}</p></div>
       <div class="feature"><div class="ic">{{template "server"}}</div>
-        <h3>远程管理服务器</h3><p>在家里的网关或 VPS 上运行 kiko-server，用同一个应用通过 TLS 配对管理。</p></div>
+        <h3>{{.T "f5Title"}}</h3><p>{{.T "f5Text"}}</p></div>
       <div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
-        <h3>用量与进程</h3><p>按分钟记录的流量历史，按应用统计流量、CPU 与内存，可导出 CSV。</p></div>
+        <h3>{{.T "f6Title"}}</h3><p>{{.T "f6Text"}}</p></div>
     </div>
   </div>
 </section>
 
 <section class="block" id="download">
   <div class="wrap">
-    <p class="kicker">下载</p>
-    <h2>选择你的平台</h2>
-    <p class="sub">桌面应用每天自动检查更新，只安装用发布密钥签名的版本。</p>
+    <p class="kicker">{{.T "navDownload"}}</p>
+    <h2>{{.T "dlTitle"}}</h2>
+    <p class="sub">{{.T "dlSub"}}</p>
     <div class="downloads">
       <div class="card" data-card="mac">
         <div class="os">{{template "apple"}}macOS</div>
-        <div class="req">macOS 12 或更新</div>
+        <div class="req">{{.T "macReq"}}</div>
         <div class="btns">
-          <a class="btn" href="{{.DMG "arm64"}}">Apple 芯片 <small>.dmg</small></a>
-          <a class="btn alt" href="{{.DMG "amd64"}}">Intel 芯片 <small>.dmg</small></a>
+          <a class="btn" href="{{.DMG "arm64"}}">{{.T "chipApple"}} <small>.dmg</small></a>
+          <a class="btn alt" href="{{.DMG "amd64"}}">{{.T "chipIntel"}} <small>.dmg</small></a>
         </div>
-        <p>打开 .dmg，把 Kiko 拖进「应用程序」。不确定芯片：苹果菜单 →「关于本机」。</p>
+        <p>{{.T "macHow"}}</p>
         <details>
-          <summary>首次打开与卸载</summary>
-          <h4>首次打开</h4>
-          <p>提示无法验证开发者时，到「系统设置 → 隐私与安全性」点「仍要打开」。如果提示“已损坏”，在“终端”中运行：</p>
-          <div class="cmd"><code>xattr -dr com.apple.quarantine /Applications/Kiko.app</code><button type="button">复制</button></div>
-          <p>首次开启 TUN 时会请求管理员密码，安装网络特权组件。</p>
-          <h4>卸载</h4>
-          <p>把 Kiko 拖到废纸篓。要一并移除特权组件和配置：</p>
-          <div class="cmd"><code>curl -fsSL {{.Latest}}/install.sh | sh -s -- --uninstall</code><button type="button">复制</button></div>
+          <summary>{{.T "macMore"}}</summary>
+          <h4>{{.T "firstOpen"}}</h4>
+          <p>{{.T "macFirstOpen"}}</p>
+          <div class="cmd"><code>xattr -dr com.apple.quarantine /Applications/Kiko.app</code><button type="button">{{.T "copy"}}</button></div>
+          <p>{{.T "macTun"}}</p>
+          <h4>{{.T "uninstall"}}</h4>
+          <p>{{.T "macUninstall"}}</p>
+          <div class="cmd"><code>curl -fsSL {{.Latest}}/install.sh | sh -s -- --uninstall</code><button type="button">{{.T "copy"}}</button></div>
         </details>
       </div>
 
       <div class="card" data-card="win">
         <div class="os">{{template "windows"}}Windows</div>
-        <div class="req">Windows 10 或更新</div>
+        <div class="req">{{.T "winReq"}}</div>
         <div class="btns">
-          <a class="btn" href="{{.Installer "amd64"}}">x64 安装程序 <small>.exe</small></a>
-          <a class="btn alt" href="{{.Installer "arm64"}}">ARM64 安装程序 <small>.exe</small></a>
+          <a class="btn" href="{{.Installer "amd64"}}">{{.T "winX64"}} <small>.exe</small></a>
+          <a class="btn alt" href="{{.Installer "arm64"}}">{{.T "winArm"}} <small>.exe</small></a>
         </div>
-        <p>首次运行时若提示“Windows 已保护你的电脑”，点「更多信息 → 仍要运行」。</p>
+        <p>{{.T "winSmartScreen"}}</p>
         <details>
-          <summary>用 PowerShell 安装与卸载</summary>
-          <h4>安装</h4>
-          <p>无需管理员权限，自动选择架构：</p>
-          <div class="cmd"><code>irm {{.Latest}}/install.ps1 | iex</code><button type="button">复制</button></div>
-          <h4>卸载</h4>
-          <p>在「设置 → 应用 → 已安装的应用」中卸载 Kiko。</p>
+          <summary>{{.T "winMore"}}</summary>
+          <h4>{{.T "install"}}</h4>
+          <p>{{.T "winNoAdmin"}}</p>
+          <div class="cmd"><code>irm {{.Latest}}/install.ps1 | iex</code><button type="button">{{.T "copy"}}</button></div>
+          <h4>{{.T "uninstall"}}</h4>
+          <p>{{.T "winUninstall"}}</p>
         </details>
       </div>
 
       <div class="card" data-card="linux">
-        <div class="os">{{template "server"}}Linux 服务器</div>
+        <div class="os">{{template "server"}}{{.T "linuxName"}}</div>
         <div class="req">x86_64 / ARM64 · systemd</div>
-        <p style="margin-top:0">在服务器上运行，安装为服务并开机自启：</p>
-        <div class="cmd"><code>curl -fsSL {{.Latest}}/install-server.sh | sudo sh</code><button type="button">复制</button></div>
-        <p>再运行下面的命令，在 Kiko 中选择「服务器 → 连接到服务器…」，粘贴输出的配对字符串：</p>
-        <div class="cmd"><code>sudo kiko pair</code><button type="button">复制</button></div>
+        <p style="margin-top:0">{{.T "linuxRun"}}</p>
+        <div class="cmd"><code>curl -fsSL {{.Latest}}/install-server.sh | sudo sh</code><button type="button">{{.T "copy"}}</button></div>
+        <p>{{.T "linuxPair"}}</p>
+        <div class="cmd"><code>sudo kiko pair</code><button type="button">{{.T "copy"}}</button></div>
         <details>
-          <summary>升级、卸载与更多</summary>
-          <h4>升级</h4>
-          <div class="cmd"><code>sudo kiko upgrade</code><button type="button">复制</button></div>
-          <p>配置与数据保留；新版本启动失败时自动换回旧版本。</p>
-          <h4>卸载</h4>
-          <div class="cmd"><code>sudo kiko uninstall</code><button type="button">复制</button></div>
-          <p>数据保留在 <code class="inline">/var/lib/kiko-server</code>；加 <code class="inline">--purge</code> 一并删除。</p>
-          <h4>安装指定版本</h4>
-          <div class="cmd"><code>curl -fsSL {{.Latest}}/install-server.sh | sudo sh -s -- --version {{.Version}}</code><button type="button">复制</button></div>
-          <h4>手动下载</h4>
+          <summary>{{.T "linuxMore"}}</summary>
+          <h4>{{.T "upgrade"}}</h4>
+          <div class="cmd"><code>sudo kiko upgrade</code><button type="button">{{.T "copy"}}</button></div>
+          <p>{{.T "linuxUpgrade"}}</p>
+          <h4>{{.T "uninstall"}}</h4>
+          <div class="cmd"><code>sudo kiko uninstall</code><button type="button">{{.T "copy"}}</button></div>
+          <p>{{.T "linuxUninstall"}}</p>
+          <h4>{{.T "installVersion"}}</h4>
+          <div class="cmd"><code>curl -fsSL {{.Latest}}/install-server.sh | sudo sh -s -- --version {{.Version}}</code><button type="button">{{.T "copy"}}</button></div>
+          <h4>{{.T "manualDownload"}}</h4>
           <p><a href="{{.ServerArchive "amd64"}}">x86_64 (.tar.gz)</a> · <a href="{{.ServerArchive "arm64"}}">ARM64 (.tar.gz)</a></p>
         </details>
       </div>
@@ -253,31 +259,31 @@ footer a { color: var(--muted); }
 
 <section class="block" id="faq">
   <div class="wrap">
-    <p class="kicker">常见问题</p>
-    <h2>还有疑问？</h2>
+    <p class="kicker">{{.T "navFAQ"}}</p>
+    <h2>{{.T "faqTitle"}}</h2>
     <div class="faq">
       <details>
-        <summary>怎么升级？</summary>
-        <p>桌面应用每天自动检查新版本，也可以从菜单「Kiko → 检查更新…」立即检查，确认后自动下载并重启。服务器运行 <code class="inline">sudo kiko upgrade</code>。</p>
+        <summary>{{.T "q1"}}</summary>
+        <p>{{.T "a1"}}</p>
       </details>
       <details>
-        <summary>更新安全吗？</summary>
-        <p>桌面应用只安装用发布密钥签名的更新；服务器安装包下载后会核对 SHA-256。</p>
+        <summary>{{.T "q2"}}</summary>
+        <p>{{.T "a2"}}</p>
       </details>
       <details>
-        <summary>服务器怎么配置？</summary>
+        <summary>{{.T "q3"}}</summary>
         <dl>
           <dt><code class="inline">kiko status</code> · <code class="inline">logs</code> · <code class="inline">version</code></dt>
-          <dd>服务状态、实时日志与当前版本。</dd>
+          <dd>{{.T "a3Status"}}</dd>
           <dt><code class="inline">/etc/default/kiko-server</code></dt>
-          <dd>监听地址、远程访问端口（默认 TLS 9443）与数据目录，修改后执行 <code class="inline">sudo kiko restart</code>。安装时自定义端口：在 <code class="inline">sudo</code> 后加 <code class="inline">REMOTE_LISTEN=:19443</code>。</dd>
-          <dt>防火墙</dt>
-          <dd>放行远程访问端口，例如 <code class="inline">sudo ufw allow 9443/tcp</code>。</dd>
+          <dd>{{.T "a3Config"}}</dd>
+          <dt>{{.T "firewall"}}</dt>
+          <dd>{{.T "a3Firewall"}}</dd>
         </dl>
       </details>
       <details>
-        <summary>为什么系统提示无法验证开发者？</summary>
-        <p>Kiko 暂未使用 Apple 开发者证书和 Windows 代码签名。macOS 在「系统设置 → 隐私与安全性」点「仍要打开」；Windows 点「更多信息 → 仍要运行」。</p>
+        <summary>{{.T "q4"}}</summary>
+        <p>{{.T "a4"}}</p>
       </details>
     </div>
   </div>
@@ -289,13 +295,41 @@ footer a { color: var(--muted); }
     <a class="brand" href="#">Kiko</a>
     <span>v{{.Version}}</span>
     <div class="links">
-      <a href="{{.Releases}}">版本与更新记录</a>
+      <a href="{{.Releases}}">{{.T "releases"}}</a>
       <a href="https://github.com/{{.Repo}}">GitHub</a>
     </div>
   </div>
 </footer>
 
 <script>
+// The language a visitor chose is kept; on a first visit the English page
+// sends a reader of Chinese to the Chinese page.
+function kikoLang(tag) {
+  try { localStorage.setItem("kiko-lang", tag); } catch (e) {}
+  var o = document.querySelector('select.lang option[value="' + tag + '"]');
+  if (o) location.href = o.dataset.url + location.hash;
+}
+(function () {
+  var chosen = null;
+  try { chosen = localStorage.getItem("kiko-lang"); } catch (e) {}
+  var here = "{{.Lang}}";
+  var want = chosen;
+  if (!want && here === "en") {
+    var langs = navigator.languages || [navigator.language || ""];
+    for (var i = 0; i < langs.length; i++) {
+      var l = (langs[i] || "").toLowerCase();
+      if (l.indexOf("zh") === 0) {
+        want = /hant|tw|hk|mo/.test(l) ? "zh-Hant" : "zh-Hans";
+        break;
+      }
+      if (l.indexOf("en") === 0) break;
+    }
+  }
+  if (want && want !== here) {
+    var o = document.querySelector('select.lang option[value="' + want + '"]');
+    if (o) { location.replace(o.dataset.url + location.hash); return; }
+  }
+})();
 (function () {
   var p = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "").toLowerCase();
   var os = p.indexOf("win") === 0 ? "win" : p.indexOf("linux") === 0 ? "linux" : "mac";
@@ -306,8 +340,8 @@ footer a { color: var(--muted); }
     button.addEventListener("click", function () {
       var text = button.previousElementSibling.textContent;
       navigator.clipboard.writeText(text).then(function () {
-        button.textContent = "已复制";
-        setTimeout(function () { button.textContent = "复制"; }, 1500);
+        button.textContent = {{.T "copied"}};
+        setTimeout(function () { button.textContent = {{.T "copy"}}; }, 1500);
       });
     });
   });

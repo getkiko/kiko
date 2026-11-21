@@ -45,7 +45,7 @@ func TestWrite(t *testing.T) {
 		t.Error(err)
 	}
 	// The icons the page links to are written beside it.
-	for _, name := range []string{"favicon.png", "apple-touch-icon.png", "screenshot-light.png", "screenshot-dark.png"} {
+	for _, name := range []string{"favicon.png", "apple-touch-icon.png", "screenshot-light-en.png", "screenshot-dark-en.png"} {
 		if !strings.Contains(page, `"`+name+`"`) {
 			t.Errorf("page does not link %s", name)
 		}
@@ -64,6 +64,42 @@ func TestWriteRejectsBadInput(t *testing.T) {
 	} {
 		if err := write(t.TempDir(), s); err == nil {
 			t.Errorf("%+v accepted", s)
+		}
+	}
+}
+
+// The page is written in each language: English at the root, Chinese
+// under its tags, each linking the others and its own screenshots.
+func TestWriteLanguages(t *testing.T) {
+	out := t.TempDir()
+	if err := write(out, Site{Repo: "getkiko/kiko", Version: "0.3.0"}); err != nil {
+		t.Fatal(err)
+	}
+	read := func(path string) string {
+		data, err := os.ReadFile(filepath.Join(out, path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(data)
+	}
+	en := read("index.html")
+	for _, want := range []string{`<html lang="en">`, "See every connection", `hreflang="zh-Hant" href="https://getkiko.github.io/kiko/zh-Hant/"`} {
+		if !strings.Contains(en, want) {
+			t.Errorf("English page lacks %q", want)
+		}
+	}
+	if strings.ContainsAny(en, "的连接下载") {
+		t.Error("English page holds Chinese text")
+	}
+	for lang, want := range map[string]string{"zh-Hans": "看清每一条连接", "zh-Hant": "看清每一條連線"} {
+		page := read(filepath.Join(lang, "index.html"))
+		for _, w := range []string{`<html lang="` + lang + `">`, want, `src="../screenshot-light-` + lang + `.png"`, `href="../favicon.png"`} {
+			if !strings.Contains(page, w) {
+				t.Errorf("%s page lacks %q", lang, w)
+			}
+		}
+		if _, err := os.Stat(filepath.Join(out, "screenshot-dark-"+lang+".png")); err != nil {
+			t.Error(err)
 		}
 	}
 }
