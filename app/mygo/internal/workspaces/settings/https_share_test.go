@@ -88,11 +88,11 @@ func TestExportFormats(t *testing.T) {
 		"pem": "Kiko-Root-CA-1a2b3c4d.pem", "cer": "Kiko-Root-CA-1a2b3c4d.cer", "crt": "Kiko-Root-CA-1a2b3c4d.crt",
 		"p12": "Kiko-Root-CA-1a2b3c4d.p12", "mobileconfig": "Kiko-Root-CA-1a2b3c4d.mobileconfig",
 	}
-	if len(exportFormats) != len(want) {
-		t.Fatalf("%d formats", len(exportFormats))
+	if len(exportFormats()) != len(want) {
+		t.Fatalf("%d formats", len(exportFormats()))
 	}
 	labels := map[string]bool{}
-	for _, e := range exportFormats {
+	for _, e := range exportFormats() {
 		if got := mitmExportName(ca, e.Format); got != want[e.Format] {
 			t.Errorf("%s: %q", e.Format, got)
 		}
@@ -335,7 +335,7 @@ func TestShareStaleReadDoesNotOverwrite(t *testing.T) {
 func TestShareExportFormatsMenu(t *testing.T) {
 	f, _ := newMITMFixture(t, api.MITMStatus{Supported: true, CA: readyCA(true)}, mixedDoc())
 	shell := f.env.Shell.(*testkit.Shell)
-	for i, e := range exportFormats {
+	for i, e := range exportFormats() {
 		f.click("导出根证书")
 		f.tt.Frame()
 		if err := f.tt.Click(e.Label); err != nil {

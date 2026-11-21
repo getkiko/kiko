@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"strconv"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/schema"
 )
@@ -76,7 +78,7 @@ func (e *emitter) chainDetour(owner string, chain []string) (string, bool) {
 			return "", false
 		}
 		tag := e.claimChainCopy(hopTag)
-		o := e.outboundObject(hop, tag, "出站「"+hopTag+"」")
+		o := e.outboundObject(hop, tag, locales.EmitChainHopOutbound(hopTag))
 		o.set("detour", prev)
 		e.chain.copies[key] = tag
 		e.chain.pending = append(e.chain.pending, prune(o))
@@ -107,18 +109,18 @@ func (e *emitter) flushChainCopies() {
 // resolve or cannot stand there: emitting without it would skip the hops
 // the user chose.
 func (e *emitter) chainHopError(owner string, index int, id string) string {
-	prefix := fmt.Sprintf("%s的代理链第 %d 跳", owner, index+1)
+	prefix := fmt.Sprintf(locales.EmitChainHopPrefix(), owner, index+1)
 	target := model.FindOutboundTarget(e.doc, id)
 	if tag, empty := e.emptyGroups[id]; empty {
-		return prefix + "「" + tag + "」是没有可用成员的分组，请添加成员或重新选择"
+		return locales.EmitChainHopEmptyGroup(prefix, tag)
 	}
 	if !target.Valid() {
-		return prefix + "已删除，请重新选择"
+		return locales.EmitChainHopDeleted(prefix)
 	}
 	if _, live := e.tagOf[id]; !live {
-		return prefix + "「" + orUnnamed(target.Tag()) + "」不可用，请启用它或重新选择"
+		return locales.EmitChainHopUnavailable(prefix, orUnnamed(target.Tag()))
 	}
-	return prefix + "「" + orUnnamed(target.Tag()) + "」不是可以转发连接的服务器，请重新选择"
+	return locales.EmitChainHopNotServer(prefix, orUnnamed(target.Tag()))
 }
 
 // outboundObject is a server outbound's configuration under tag, without

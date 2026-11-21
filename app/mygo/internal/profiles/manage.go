@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/emit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
@@ -14,11 +16,11 @@ import (
 // Summary describes a document in a line: "1 in · 2 out · 3 rules" (in Chinese), with
 // subscriptions when it has some.
 func Summary(doc *model.Doc) string {
-	parts := []string{fmt.Sprintf("%d 入", len(doc.Inbounds)), fmt.Sprintf("%d 出", len(doc.Outbounds))}
+	parts := []string{fmt.Sprintf(locales.ProfilesSummaryInbounds(), len(doc.Inbounds)), fmt.Sprintf(locales.ProfilesSummaryOutbounds(), len(doc.Outbounds))}
 	if len(doc.Subscriptions) > 0 {
-		parts = append(parts, fmt.Sprintf("%d 订", len(doc.Subscriptions)))
+		parts = append(parts, fmt.Sprintf(locales.ProfilesSummarySubs(), len(doc.Subscriptions)))
 	}
-	parts = append(parts, fmt.Sprintf("%d 规则", len(doc.Route.Rules)))
+	parts = append(parts, fmt.Sprintf(locales.ProfilesSummaryRules(), len(doc.Route.Rules)))
 	return strings.Join(parts, " · ")
 }
 
@@ -53,8 +55,8 @@ func nameTaken(profiles []*model.Profile, name, except string) bool {
 
 // Errors of naming a profile.
 var (
-	ErrNameRequired = errors.New("请填写配置名称")
-	ErrNameTaken    = errors.New("已存在同名配置")
+	ErrNameRequired = locales.Err("请填写配置名称")
+	ErrNameTaken    = locales.Err("已存在同名配置")
 )
 
 // CheckName validates a profile name, trimmed, for the profile except
@@ -81,9 +83,9 @@ func NewProfile(profiles []*model.Profile, name, platform string) (*model.Profil
 
 // Duplicate copies p under the first free name "<name> copy", "<name> copy 2"…, in Chinese.
 func Duplicate(profiles []*model.Profile, p *model.Profile) *model.Profile {
-	name := p.Name + " 副本"
+	name := locales.CommonNameCopy(p.Name)
 	for i := 2; nameTaken(profiles, name, ""); i++ {
-		name = fmt.Sprintf("%s 副本 %d", p.Name, i)
+		name = fmt.Sprintf(locales.ProfilesCopyN(), p.Name, i)
 	}
 	return &model.Profile{ID: model.NewID("prof"), Name: name, SavedAt: time.Now().UnixMilli(), Doc: model.Clone(p.Doc)}
 }
@@ -126,7 +128,7 @@ func Delete(profiles []*model.Profile, id, activeID, platform string, library []
 		}
 		return Deletion{Profiles: remaining, ActiveID: next.ID, Doc: model.FillDefaults(model.Clone(next.Doc))}, nil
 	}
-	fallback := &model.Profile{ID: model.NewID("prof"), Name: "未命名配置", SavedAt: time.Now().UnixMilli(), Doc: model.EmptyDoc(platform)}
+	fallback := &model.Profile{ID: model.NewID("prof"), Name: locales.CommonUntitledConfig(), SavedAt: time.Now().UnixMilli(), Doc: model.EmptyDoc(platform)}
 	return Deletion{Profiles: []*model.Profile{fallback}, ActiveID: fallback.ID, Doc: model.Clone(fallback.Doc)}, nil
 }
 
@@ -151,7 +153,7 @@ type Import struct {
 }
 
 // Message is the import's confirmation.
-func (i Import) Message() string { return fmt.Sprintf("已导入 %d 套配置", i.Count) }
+func (i Import) Message() string { return fmt.Sprintf(locales.ProfilesImported(), i.Count) }
 
 // ImportProfiles adds the profiles of an imported file (see ParseImport)
 // to profiles, under names of their own, merging their network configs
@@ -162,7 +164,7 @@ func ImportProfiles(content []byte, platform string, profiles []*model.Profile, 
 		return Import{}, err
 	}
 	if len(incoming) == 0 {
-		return Import{}, errors.New("没有找到有效配置")
+		return Import{}, errors.New(locales.ProfilesErrNoneValid())
 	}
 	imported, nextLibrary, err := model.ImportNetworkBundle(incoming, incomingLibrary, library)
 	if err != nil {
@@ -173,7 +175,7 @@ func ImportProfiles(content []byte, platform string, profiles []*model.Profile, 
 	for _, p := range imported {
 		base := p.Name
 		if base == "" {
-			base = "导入配置"
+			base = locales.CommonImportedConfig()
 		}
 		name := base
 		for i := 2; nameTaken(merged, name, ""); i++ {
@@ -188,10 +190,10 @@ func ImportProfiles(content []byte, platform string, profiles []*model.Profile, 
 	for _, addition := range additions {
 		profile := Find(migrated, addition.ID)
 		if profile == nil {
-			return Import{}, fmt.Errorf("配置「%s」导入后丢失", addition.Name)
+			return Import{}, fmt.Errorf(locales.ProfilesErrLostAfterImport(), addition.Name)
 		}
 		if result := emit.Emit(profile.Doc, emit.Options{NetworkConfigs: migratedLibrary, LocalAddresses: localAddresses}); len(result.Errors) > 0 {
-			return Import{}, fmt.Errorf("配置检查失败：%s", strings.Join(result.Errors, "；"))
+			return Import{}, fmt.Errorf(locales.ProfilesErrCheckFailed(), strings.Join(result.Errors, locales.CommonSemicolonSep()))
 		}
 	}
 	return Import{Profiles: migrated, Library: migratedLibrary, Doc: doc, ActiveID: active.ID, Count: len(additions)}, nil

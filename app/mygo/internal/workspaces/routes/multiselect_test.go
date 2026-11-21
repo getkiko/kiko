@@ -29,7 +29,7 @@ func TestRuleEditorRuleSetTokens(t *testing.T) {
 		t.Fatalf("no rule set field: %q", tt.Texts())
 		return ui.Rect{}
 	}
-	first, second := model.BuiltinRuleSets[0], model.BuiltinRuleSets[1]
+	first, second := model.BuiltinRuleSets()[0], model.BuiltinRuleSets()[1]
 	r := field()
 	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
 	testkit.UntilText(t, tt, first.Tag+" · "+first.Desc)

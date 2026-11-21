@@ -1,6 +1,7 @@
 package model
 
 import (
+	"github.com/getkiko/kiko/app/mygo/locales"
 	"strconv"
 	"strings"
 )
@@ -17,62 +18,66 @@ type DNSPreset struct {
 }
 
 // DNSPresets are the public resolvers every document lists.
-var DNSPresets = []DNSPreset{
-	// AliDNS officially supports DoT and DoH on IP addresses.
-	{"阿里 AliDNS", "dns-ali-tls", "tls", "223.5.5.5", ""},
-	{"阿里 AliDNS", "dns-ali-tls2", "tls", "223.6.6.6", ""},
-	{"阿里 AliDNS", "dns-ali-udp", "udp", "223.5.5.5", ""},
-	{"阿里 AliDNS", "dns-ali-udp2", "udp", "223.6.6.6", ""},
-	{"阿里 AliDNS", "dns-ali-https", "https", "223.5.5.5", "/dns-query"},
-	{"阿里 AliDNS", "dns-ali-https2", "https", "223.6.6.6", "/dns-query"},
-	{"阿里 AliDNS", "dns-ali-v6-tls", "tls", "2400:3200::1", ""},
-	{"阿里 AliDNS", "dns-ali-v6-tls2", "tls", "2400:3200:baba::1", ""},
-	{"阿里 AliDNS", "dns-ali-v6-udp", "udp", "2400:3200::1", ""},
-	{"阿里 AliDNS", "dns-ali-v6-udp2", "udp", "2400:3200:baba::1", ""},
-	// Cloudflare's certificate SAN covers the resolver IPs, so direct dialing needs no bootstrap.
-	{"Cloudflare", "dns-cf-tls", "tls", "1.1.1.1", ""},
-	{"Cloudflare", "dns-cf-tls2", "tls", "1.0.0.1", ""},
-	{"Cloudflare", "dns-cf-udp", "udp", "1.1.1.1", ""},
-	{"Cloudflare", "dns-cf-udp2", "udp", "1.0.0.1", ""},
-	{"Cloudflare", "dns-cf-https", "https", "1.1.1.1", "/dns-query"},
-	{"Cloudflare", "dns-cf-https2", "https", "1.0.0.1", "/dns-query"},
-	{"Cloudflare", "dns-cf-v6-tls", "tls", "2606:4700:4700::1111", ""},
-	{"Cloudflare", "dns-cf-v6-tls2", "tls", "2606:4700:4700::1001", ""},
-	{"Cloudflare", "dns-cf-v6-udp", "udp", "2606:4700:4700::1111", ""},
-	{"Cloudflare", "dns-cf-v6-udp2", "udp", "2606:4700:4700::1001", ""},
-	// Google
-	{"Google", "dns-google-tls", "tls", "8.8.8.8", ""},
-	{"Google", "dns-google-tls2", "tls", "8.8.4.4", ""},
-	{"Google", "dns-google-udp", "udp", "8.8.8.8", ""},
-	{"Google", "dns-google-udp2", "udp", "8.8.4.4", ""},
-	{"Google", "dns-google-https", "https", "8.8.8.8", "/dns-query"},
-	{"Google", "dns-google-https2", "https", "8.8.4.4", "/dns-query"},
-	{"Google", "dns-google-v6-tls", "tls", "2001:4860:4860::8888", ""},
-	{"Google", "dns-google-v6-tls2", "tls", "2001:4860:4860::8844", ""},
-	{"Google", "dns-google-v6-udp", "udp", "2001:4860:4860::8888", ""},
-	{"Google", "dns-google-v6-udp2", "udp", "2001:4860:4860::8844", ""},
-	// DNSPod serves DoT and DoH on 1.12.12.12 and 120.53.53.53, a different range from 119.29.29.29.
-	{"腾讯 DNSPod", "dns-pod-tls", "tls", "1.12.12.12", ""},
-	{"腾讯 DNSPod", "dns-pod-tls2", "tls", "120.53.53.53", ""},
-	{"腾讯 DNSPod", "dns-pod-udp", "udp", "119.29.29.29", ""},
-	{"腾讯 DNSPod", "dns-pod-udp2", "udp", "119.28.28.28", ""},
-	{"腾讯 DNSPod", "dns-pod-https", "https", "1.12.12.12", "/dns-query"},
-	{"腾讯 DNSPod", "dns-pod-https2", "https", "120.53.53.53", "/dns-query"},
-}
+var DNSPresets = locales.Lazy(func() []DNSPreset {
+	return []DNSPreset{
+		// AliDNS officially supports DoT and DoH on IP addresses.
+		{locales.ModelDnsPresetAli(), "dns-ali-tls", "tls", "223.5.5.5", ""},
+		{locales.ModelDnsPresetAli(), "dns-ali-tls2", "tls", "223.6.6.6", ""},
+		{locales.ModelDnsPresetAli(), "dns-ali-udp", "udp", "223.5.5.5", ""},
+		{locales.ModelDnsPresetAli(), "dns-ali-udp2", "udp", "223.6.6.6", ""},
+		{locales.ModelDnsPresetAli(), "dns-ali-https", "https", "223.5.5.5", "/dns-query"},
+		{locales.ModelDnsPresetAli(), "dns-ali-https2", "https", "223.6.6.6", "/dns-query"},
+		{locales.ModelDnsPresetAli(), "dns-ali-v6-tls", "tls", "2400:3200::1", ""},
+		{locales.ModelDnsPresetAli(), "dns-ali-v6-tls2", "tls", "2400:3200:baba::1", ""},
+		{locales.ModelDnsPresetAli(), "dns-ali-v6-udp", "udp", "2400:3200::1", ""},
+		{locales.ModelDnsPresetAli(), "dns-ali-v6-udp2", "udp", "2400:3200:baba::1", ""},
+		// Cloudflare's certificate SAN covers the resolver IPs, so direct dialing needs no bootstrap.
+		{"Cloudflare", "dns-cf-tls", "tls", "1.1.1.1", ""},
+		{"Cloudflare", "dns-cf-tls2", "tls", "1.0.0.1", ""},
+		{"Cloudflare", "dns-cf-udp", "udp", "1.1.1.1", ""},
+		{"Cloudflare", "dns-cf-udp2", "udp", "1.0.0.1", ""},
+		{"Cloudflare", "dns-cf-https", "https", "1.1.1.1", "/dns-query"},
+		{"Cloudflare", "dns-cf-https2", "https", "1.0.0.1", "/dns-query"},
+		{"Cloudflare", "dns-cf-v6-tls", "tls", "2606:4700:4700::1111", ""},
+		{"Cloudflare", "dns-cf-v6-tls2", "tls", "2606:4700:4700::1001", ""},
+		{"Cloudflare", "dns-cf-v6-udp", "udp", "2606:4700:4700::1111", ""},
+		{"Cloudflare", "dns-cf-v6-udp2", "udp", "2606:4700:4700::1001", ""},
+		// Google
+		{"Google", "dns-google-tls", "tls", "8.8.8.8", ""},
+		{"Google", "dns-google-tls2", "tls", "8.8.4.4", ""},
+		{"Google", "dns-google-udp", "udp", "8.8.8.8", ""},
+		{"Google", "dns-google-udp2", "udp", "8.8.4.4", ""},
+		{"Google", "dns-google-https", "https", "8.8.8.8", "/dns-query"},
+		{"Google", "dns-google-https2", "https", "8.8.4.4", "/dns-query"},
+		{"Google", "dns-google-v6-tls", "tls", "2001:4860:4860::8888", ""},
+		{"Google", "dns-google-v6-tls2", "tls", "2001:4860:4860::8844", ""},
+		{"Google", "dns-google-v6-udp", "udp", "2001:4860:4860::8888", ""},
+		{"Google", "dns-google-v6-udp2", "udp", "2001:4860:4860::8844", ""},
+		// DNSPod serves DoT and DoH on 1.12.12.12 and 120.53.53.53, a different range from 119.29.29.29.
+		{locales.ModelDnsPresetTencent(), "dns-pod-tls", "tls", "1.12.12.12", ""},
+		{locales.ModelDnsPresetTencent(), "dns-pod-tls2", "tls", "120.53.53.53", ""},
+		{locales.ModelDnsPresetTencent(), "dns-pod-udp", "udp", "119.29.29.29", ""},
+		{locales.ModelDnsPresetTencent(), "dns-pod-udp2", "udp", "119.28.28.28", ""},
+		{locales.ModelDnsPresetTencent(), "dns-pod-https", "https", "1.12.12.12", "/dns-query"},
+		{locales.ModelDnsPresetTencent(), "dns-pod-https2", "https", "120.53.53.53", "/dns-query"},
+	}
+})
 
-var dnsPresetServerNames = map[string]string{
-	"阿里 AliDNS":  "dns.alidns.com",
-	"Cloudflare": "cloudflare-dns.com",
-	"Google":     "dns.google",
-	"腾讯 DNSPod":  "dot.pub",
-}
+var dnsPresetServerNames = locales.Lazy(func() map[string]string {
+	return map[string]string{
+		"阿里 AliDNS":  "dns.alidns.com",
+		"Cloudflare": "cloudflare-dns.com",
+		"Google":     "dns.google",
+		"腾讯 DNSPod":  "dot.pub",
+	}
+})
 
 // ServerName is the certificate name of a TLS preset, empty otherwise.
 func (p DNSPreset) ServerName() string {
 	if !IsTLSDNS(p.Type) {
 		return ""
 	}
-	return dnsPresetServerNames[p.Vendor]
+	return dnsPresetServerNames()[p.Vendor]
 }
 
 // Address is the preset as an address: tls://dns.alidns.com.
@@ -142,7 +147,7 @@ func AddDNSPresets(doc *Doc) *Doc {
 		}
 		listed[dnsPresetKey(s.Type, s.Server, path)] = true
 	}
-	for _, p := range DNSPresets {
+	for _, p := range DNSPresets() {
 		key := dnsPresetKey(p.Type, p.Server, p.Path)
 		if listed[key] {
 			continue

@@ -7,6 +7,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -338,7 +340,7 @@ func (m *httpMonitor) derive() *httpDerived {
 				d.live++
 			}
 		}
-		for _, f := range httpFacets {
+		for _, f := range httpFacets() {
 			if !conds.Counts(miss, string(f.key)) {
 				continue
 			}
@@ -350,7 +352,7 @@ func (m *httpMonitor) derive() *httpDerived {
 			}
 		}
 	}
-	for _, f := range httpFacets {
+	for _, f := range httpFacets() {
 		if options := httpOptions(f.key, counts[f.key]); len(options) > 0 {
 			d.facets[f.key] = options
 			d.available = append(d.available, f.key)
@@ -611,7 +613,7 @@ func (m *httpMonitor) inspectedRow() *httpRow {
 				return
 			}
 			if err != nil {
-				m.err, m.selected = "读取记录失败："+err.Error(), ""
+				m.err, m.selected = locales.ConnHttpReadRecordFailed(err.Error()), ""
 				return
 			}
 			m.fetched = newHTTPRow(rec)

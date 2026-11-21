@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/forms"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -112,7 +114,7 @@ func (e *outEditor) modeControl(c *ui.Context, o *model.Outbound) {
 	for i, mode := range modes {
 		segments[i] = kit.Segment{Label: model.GroupModeLabel(mode)}
 	}
-	if kit.SegmentedFill(c, "group-mode", &selected, segments...).Label("选择方式").Changed() {
+	if kit.SegmentedFill(c, "group-mode", &selected, segments...).Label(locales.SubGroupSelectMode()).Changed() {
 		model.SwitchGroupMode(o, modes[selected])
 	}
 }
@@ -122,9 +124,9 @@ func (e *outEditor) modeControl(c *ui.Context, o *model.Outbound) {
 // its own, and the footer. A narrow window shows one column at a time.
 func (e *outEditor) groupView(c *ui.Context, doc *model.Doc, o *model.Outbound) {
 	k := kit.T(c)
-	title := "编辑策略组"
+	title := locales.SubEditGroup()
 	if e.isNew {
-		title = "添加策略组"
+		title = locales.SubAddGroup()
 	}
 	width, _ := c.Size()
 	narrow := width < groupNarrow
@@ -138,7 +140,7 @@ func (e *outEditor) groupView(c *ui.Context, doc *model.Doc, o *model.Outbound) 
 		if narrow {
 			ui.Row(c).Padding(10, 16).Shrink(0).BorderWidth(0, 0, 1, 0).BorderColor(k.HairlineSoft).Children(func() {
 				kit.SegmentedFill(c, "group-tab", &e.group.tab,
-					kit.Segment{Label: "来源"}, kit.Segment{Label: "最终成员", Count: fmt.Sprint(final.total)})
+					kit.Segment{Label: locales.SubSources()}, kit.Segment{Label: locales.SubFinalMembers(), Count: fmt.Sprint(final.total)})
 			})
 			ui.Column(c).Grow(1).MinHeight(0).Children(func() {
 				if e.group.tab == 0 {
@@ -177,11 +179,11 @@ func (e *outEditor) groupHeader(c *ui.Context, o *model.Outbound, title string, 
 		} else {
 			box.Grow(1).MinWidth(0)
 		}
-		box.Children(func() { kit.Input(c, "name", &o.Tag, "名称").Label("名称") })
+		box.Children(func() { kit.Input(c, "name", &o.Tag, locales.CommonName()).Label(locales.CommonName()) })
 	}
 	closeButton := func() {
 		// Closed while building, not by OnClick, which runs after it.
-		if kit.IconButton(c, kit.SymX, "关闭", kit.IconButtonOptions{Size: 26, IconSize: 14}).Clicked() {
+		if kit.IconButton(c, kit.SymX, locales.CommonClose(), kit.IconButtonOptions{Size: 26, IconSize: 14}).Clicked() {
 			*open = false
 		}
 	}
@@ -217,7 +219,7 @@ func (e *outEditor) groupFooter(c *ui.Context, o *model.Outbound) {
 	ui.Row(c.Key("group-footer")).Padding(14, 24).Gap(8).Shrink(0).BorderWidth(1, 0, 0, 0).BorderColor(k.HairlineSoft).
 		Children(func() {
 			if !e.isNew {
-				del := kit.Button(c, "删除", kit.ButtonOptions{Variant: kit.Danger})
+				del := kit.Button(c, locales.CommonDelete(), kit.ButtonOptions{Variant: kit.Danger})
 				if del.Clicked() {
 					e.remove.Open = true
 				}
@@ -226,12 +228,12 @@ func (e *outEditor) groupFooter(c *ui.Context, o *model.Outbound) {
 					name = typeLabel(o.Type)
 				}
 				kit.ConfirmPopover(c, del, &e.remove, kit.ConfirmOptions{
-					Title: "删除策略组？", Message: "「" + name + "」将从出站列表中删除。", Confirm: "删除", Danger: true, Run: e.delete,
+					Title: locales.SubDeleteGroupTitle(), Message: locales.SubRemoveFromOutbounds(name), Confirm: locales.CommonDelete(), Danger: true, Run: e.delete,
 				})
 			}
 			ui.Spacer(c)
-			kit.Button(c, "取消", kit.ButtonOptions{}).OnClick(e.close)
-			kit.Button(c, "保存", kit.ButtonOptions{Variant: kit.Primary}).OnClick(e.save)
+			kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).OnClick(e.close)
+			kit.Button(c, locales.CommonSave(), kit.ButtonOptions{Variant: kit.Primary}).OnClick(e.save)
 		})
 }
 
@@ -239,7 +241,7 @@ func (e *outEditor) groupFooter(c *ui.Context, o *model.Outbound) {
 // excludes", the custom pattern when one is left, "Added manually", and at
 // the bottom the mode's options ("Health check" or "Options"). It scrolls on its own.
 func (e *outEditor) sourcesColumn(c *ui.Context, doc *model.Doc, o *model.Outbound, narrow bool) {
-	scroll := ui.Scroll(c.Key("sources-scroll")).Grow(1).MinHeight(0).Padding(16, 20).Label("来源")
+	scroll := ui.Scroll(c.Key("sources-scroll")).Grow(1).MinHeight(0).Padding(16, 20).Label(locales.SubSources())
 	if narrow {
 		scroll.Background(kit.T(c).Surface2)
 	}
@@ -277,9 +279,9 @@ func (e *outEditor) optionsSection(c *ui.Context, doc *model.Doc, o *model.Outbo
 		return result
 	}
 	check := model.HasHealthCheck(o.Type)
-	title, summary := "选项", ""
+	title, summary := locales.CommonOptions(), ""
 	if check {
-		title = "健康检查"
+		title = locales.SubHealthCheck()
 		var parts []string
 		value := func(key string) (string, bool) {
 			i := slices.IndexFunc(fields, func(f schema.Field) bool { return f.Key == key })
@@ -308,9 +310,9 @@ func (e *outEditor) optionsSection(c *ui.Context, doc *model.Doc, o *model.Outbo
 		}
 	}
 	ui.Column(c.Key("options")).Gap(12).Shrink(0).Children(func() {
-		label := "展开" + title
+		label := locales.SubExpandTitle(title)
 		if e.advOpen {
-			label = "收起" + title
+			label = locales.SubCollapseTitle(title)
 		}
 		head := ui.ButtonBase(c).Padding(9, 12).Gap(8).Radius(12).FillWidth().Justify(ui.Start).Label(label).
 			Transition(kit.HoverMotion)
@@ -376,7 +378,7 @@ func urlHost(s string) string {
 // number of one unit: 3m is "3 minutes", 5s "5 seconds"; otherwise as
 // written.
 func durationText(s string) string {
-	units := []struct{ suffix, word string }{{"ms", " 毫秒"}, {"s", " 秒"}, {"m", " 分钟"}, {"h", " 小时"}}
+	units := []struct{ suffix, word string }{{"ms", locales.SubUnitMs()}, {"s", locales.SubUnitSec()}, {"m", locales.SubUnitMin()}, {"h", locales.SubUnitHour()}}
 	for _, u := range units {
 		n, ok := strings.CutSuffix(s, u.suffix)
 		if !ok || n == "" || strings.Trim(n, "0123456789") != "" {

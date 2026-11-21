@@ -16,6 +16,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -116,12 +118,12 @@ func (w *Workspace) View(c *ui.Context) {
 	kit.Workspace(c, func() {
 		w.toolbar(c, rows)
 		if len(rows.rows) == 0 {
-			kit.EmptyState(c, kit.SymSearch, "没有匹配的组件", "", nil)
+			kit.EmptyState(c, kit.SymSearch, locales.SubNoMatchingComponents(), "", nil)
 		} else {
 			w.list.Key = func(i int) any { return rows.rows[i].key }
 			w.list.Header = func(i int) bool { return rows.rows[i].kind == rowSectionHead }
 			ui.List(c.Key("subscriptions-content"), &w.list, len(rows.rows), func(i int) { w.row(c, doc, rows, i) }).
-				Grow(1).MinHeight(0).Label("组件")
+				Grow(1).MinHeight(0).Label(locales.ConsoleComponents())
 		}
 		w.subs.overlays(c, doc)
 		w.inbounds.overlays(c, doc)
@@ -135,9 +137,9 @@ func (w *Workspace) View(c *ui.Context) {
 func (w *Workspace) toolbar(c *ui.Context, rows *pageRows) {
 	k := kit.T(c)
 	progress := w.store.LatencyProgress
-	kit.Toolbar(c, "组件", rows.subtitle(), func() {
-		search := kit.Search(c, "components-search", &w.query, kit.SearchOptions{Placeholder: "搜索组件与节点", Toolbar: true, Width: 240}).
-			Label("搜索组件与节点")
+	kit.Toolbar(c, locales.ConsoleComponents(), rows.subtitle(), func() {
+		search := kit.Search(c, "components-search", &w.query, kit.SearchOptions{Placeholder: locales.SubSearchComponents(), Toolbar: true, Width: 240}).
+			Label(locales.SubSearchComponents())
 		if w.focusSearch {
 			w.focusSearch = false
 			search.Focus()
@@ -150,7 +152,7 @@ func (w *Workspace) toolbar(c *ui.Context, rows *pageRows) {
 				TextColor(k.Label3).FontFeatures("tnum").SingleLine()
 		}
 		kit.ToolbarGroup(c, func() {
-			kit.IconButton(c, kit.SymGauge, "全部测速", kit.IconButtonOptions{IconSize: 17, Busy: progress.Running, BusyHint: "测速中"}).
+			kit.IconButton(c, kit.SymGauge, locales.SubTestAll(), kit.IconButtonOptions{IconSize: 17, Busy: progress.Running, BusyHint: locales.CommonTesting()}).
 				OnClick(w.store.MeasureLatency)
 		})
 	})
@@ -188,9 +190,9 @@ func (w *Workspace) jumps(c *ui.Context, rows *pageRows) {
 		}
 		shown = append(shown, sec)
 		segments = append(segments, kit.Segment{Icon: sectionIcons[sec], Count: fmt.Sprint(rows.counts[sec]),
-			Name: "跳到 " + sectionNames[sec]})
+			Name: locales.SubJumpTo(sectionNames()[sec])})
 	}
-	if kit.Segmented(c, "section-jumps", &chosen, segments...).Label("跳到分区").Changed() {
+	if kit.Segmented(c, "section-jumps", &chosen, segments...).Label(locales.SubJumpToSection()).Changed() {
 		sec := shown[chosen]
 		w.jumped = int(sec)
 		w.list.ScrollTo(rows.heads[sec], ui.Start)
@@ -230,9 +232,9 @@ func (w *Workspace) row(c *ui.Context, doc *model.Doc, rows *pageRows, i int) {
 			}
 		case rowSubHeading:
 			if r.key == "sub:groups" {
-				subHeading(c, "策略组", fmt.Sprintf("%d 个", len(rows.groups)))
+				subHeading(c, locales.CommonGroups(), fmt.Sprintf(locales.CommonCountItems2(), len(rows.groups)))
 			} else {
-				subHeading(c, "手动出站", fmt.Sprintf("%d 个", len(rows.manual)))
+				subHeading(c, locales.SubManualOutbounds(), fmt.Sprintf(locales.CommonCountItems2(), len(rows.manual)))
 			}
 		case rowGroupGrid:
 			w.outbounds.groupGrid(c, rows.groups, rows.key.query != "")

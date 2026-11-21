@@ -8,6 +8,8 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -30,15 +32,15 @@ const (
 func storeValidate(namespace, key, value string) string {
 	switch {
 	case strings.TrimSpace(namespace) == "":
-		return "请填写命名空间"
+		return locales.ScriptsErrNeedNamespace()
 	case len(namespace) > storeMaxKey:
-		return "命名空间超过 256 字节"
+		return locales.ScriptsErrNamespaceTooLong()
 	case key == "":
-		return "请填写键"
+		return locales.ScriptsErrNeedKey()
 	case len(key) > storeMaxKey:
-		return "键超过 256 字节"
+		return locales.ScriptsErrKeyTooLong()
 	case len(value) > storeMaxValue:
-		return "值超过 1 MiB"
+		return locales.ScriptsErrValueTooLarge()
 	}
 	return ""
 }

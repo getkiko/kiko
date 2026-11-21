@@ -3,6 +3,8 @@ package settings
 import (
 	"context"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 )
 
@@ -24,7 +26,7 @@ func (w *Workspace) loadHelper() {
 		return w.env.Shell.HelperStatus()
 	}, func(status env.HelperStatus, err error) {
 		if err != nil {
-			w.helperErr = errorText(err, "状态读取失败")
+			w.helperErr = errorText(err, locales.SettingsHelperStatusFailed())
 			return
 		}
 		w.helper, w.helperErr = &status, ""
@@ -47,14 +49,14 @@ func (w *Workspace) installHelper() {
 	}, func(result helperResult, err error) {
 		w.helperBusy = false
 		if err != nil {
-			w.env.Toast(errorText(err, "特权助手安装失败"))
+			w.env.Toast(errorText(err, locales.SettingsHelperInstallFailed()))
 			return
 		}
 		if result.statusErr == nil {
 			w.helper, w.helperErr = &result.status, ""
 		}
 		if result.completed {
-			w.env.Toast("特权助手已安装，请重新应用配置")
+			w.env.Toast(locales.SettingsHelperInstalled())
 		}
 	})
 }
@@ -63,30 +65,30 @@ func (w *Workspace) installHelper() {
 func (w *Workspace) helperText() string {
 	switch {
 	case w.helperBusy:
-		return "正在安装…"
+		return locales.SettingsInstalling()
 	case w.helperErr != "":
 		return w.helperErr
 	case w.helper == nil:
-		return "正在检查…"
+		return locales.SettingsChecking()
 	case !w.helper.Installed:
-		return "未安装"
+		return locales.SettingsNotInstalled()
 	case w.helper.NeedsUpdate:
-		return "需要更新"
+		return locales.SettingsNeedsUpdate()
 	}
-	return "已安装"
+	return locales.SettingsInstalled()
 }
 
 // helperAction is the helper row's button.
 func (w *Workspace) helperAction() string {
 	switch {
 	case w.helperBusy:
-		return "安装中…"
+		return locales.SettingsInstallingShort()
 	case w.helper != nil && w.helper.Installed && w.helper.NeedsUpdate:
-		return "更新"
+		return locales.CommonUpdate()
 	case w.helper != nil && w.helper.Installed:
-		return "重新安装"
+		return locales.AppReinstall()
 	}
-	return "安装"
+	return locales.ModulesInstall()
 }
 
 // errorText is err's message, fallback when it has none.

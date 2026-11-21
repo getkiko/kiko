@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -43,7 +45,7 @@ func (p *regionsPage) save() {
 
 // regionsSummary describes the row opening the page.
 func regionsSummary(doc *model.Doc) string {
-	return fmt.Sprintf("按节点名称识别地区，用于分组筛选与策略组选择 · %d 个地区", len(model.Regions(doc).Regions))
+	return fmt.Sprintf(locales.SettingsRegionsSummary(), len(model.Regions(doc).Regions))
 }
 
 func (p *regionsPage) view(c *ui.Context) {
@@ -62,13 +64,13 @@ func (p *regionsPage) view(c *ui.Context) {
 	kit.Workspace(c, func() {
 		kit.PreferencesForm(c, func() {
 			backRow(c, p.w)
-			kit.PaneTitle(c, "地区识别", "按节点名称中的旗帜、地名或缩写识别地区。分组的按地区筛选、按地区自动创建和概览的策略组选择共用此表。名称含旗帜时按旗帜归入同旗帜的地区或旗帜所属国家，否则按顺序取第一个匹配的地区。", func() {
-				restore := kit.Button(c, "恢复默认", kit.ButtonOptions{Small: true, Icon: kit.SymRotateCcw})
+			kit.PaneTitle(c, locales.SettingsRegionDetection(), locales.SettingsRegionsIntro(), func() {
+				restore := kit.Button(c, locales.CommonRestoreDefaults(), kit.ButtonOptions{Small: true, Icon: kit.SymRotateCcw})
 				if restore.Clicked() {
 					p.restore.Open = true
 				}
 				kit.ConfirmPopover(c, restore, &p.restore, kit.ConfirmOptions{
-					Title: "恢复默认地区识别？", Message: "地区与信息节点规则将恢复为默认列表，自定义的修改会丢失。", Confirm: "恢复", Danger: true,
+					Title: locales.SettingsRestoreRegionsQ(), Message: locales.SettingsRestoreRegionsMsg(), Confirm: locales.CommonRestore(), Danger: true,
 					Run: func(done func(error)) {
 						err := p.w.store.Update(func(d *model.Doc) { d.NodeRegions = nil })
 						if err == nil {
@@ -78,21 +80,21 @@ func (p *regionsPage) view(c *ui.Context) {
 					},
 				})
 			})
-			footer := fmt.Sprintf("已识别 %d / %d 个节点；正则区分大小写，可用 (?i) 忽略大小写，(?<![a-z]) 等 FlClash 写法会自动转换。", recognized, len(nodes))
-			kit.SettingsGroup(c, "地区", footer, func() {
+			footer := fmt.Sprintf(locales.SettingsRegionsFooter(), recognized, len(nodes))
+			kit.SettingsGroup(c, locales.CommonRegion(), footer, func() {
 				for i := range p.draft.Regions {
 					p.row(c, nodes, &p.draft.Regions[i], true)
 				}
-				p.addRow(c, "添加地区", func() {
-					p.draft.Regions = append(p.draft.Regions, model.Region{ID: model.NewID("region"), Label: "新地区"})
+				p.addRow(c, locales.SettingsAddRegion(), func() {
+					p.draft.Regions = append(p.draft.Regions, model.Region{ID: model.NewID("region"), Label: locales.SettingsNewRegion()})
 				})
 			})
-			kit.SettingsGroup(c, "信息节点", "订阅中展示剩余流量、到期时间或公告的节点；分组筛选默认排除它们。", func() {
+			kit.SettingsGroup(c, locales.CommonInfoNodes(), locales.SettingsInfoNodesHint(), func() {
 				for i := range p.draft.Info {
 					p.row(c, nodes, &p.draft.Info[i], false)
 				}
-				p.addRow(c, "添加规则", func() {
-					p.draft.Info = append(p.draft.Info, model.Region{ID: model.NewID("info"), Label: "新规则"})
+				p.addRow(c, locales.CommonAddRule(), func() {
+					p.draft.Info = append(p.draft.Info, model.Region{ID: model.NewID("info"), Label: locales.SettingsNewRule()})
 				})
 			})
 		})
@@ -122,28 +124,28 @@ func (p *regionsPage) row(c *ui.Context, nodes []*model.Outbound, r *model.Regio
 		ui.Row(c).Gap(8).Children(func() {
 			if region {
 				ui.Column(c).Width(56).Shrink(0).Children(func() {
-					if kit.Input(c, "flag", &r.Flag, "旗帜").Label("旗帜").Changed() {
+					if kit.Input(c, "flag", &r.Flag, locales.SettingsFlag()).Label(locales.SettingsFlag()).Changed() {
 						p.save()
 					}
 				})
 			}
 			ui.Column(c).Width(140).Shrink(0).Children(func() {
-				if kit.Input(c, "label", &r.Label, "名称").Label("名称").Changed() {
+				if kit.Input(c, "label", &r.Label, locales.CommonName()).Label(locales.CommonName()).Changed() {
 					p.save()
 				}
 			})
-			text := fmt.Sprintf("匹配 %d 个", count)
+			text := fmt.Sprintf(locales.SettingsMatchCount(), count)
 			if err != nil {
-				text = "正则无效"
+				text = locales.SettingsInvalidRegex()
 			}
 			ui.Text(c, text).FontSize(kit.FontTable).TextColor(k.Label3).FontFeatures("tnum").Grow(1).TextAlign(ui.End)
-			del := kit.IconButton(c, kit.SymTrash2, "删除 "+r.Label, kit.IconButtonOptions{Size: kit.SmallControl, Danger: true})
+			del := kit.IconButton(c, kit.SymTrash2, locales.SettingsDeleteLabel(r.Label), kit.IconButtonOptions{Size: kit.SmallControl, Danger: true})
 			if del.Clicked() {
 				p.removeID, p.remove = id, kit.ConfirmState{Open: true}
 			}
 			if p.removeID == id {
 				kit.ConfirmPopover(c, del, &p.remove, kit.ConfirmOptions{
-					Title: "删除「" + r.Label + "」？", Message: "使用它的分组筛选将不再匹配这一项。", Confirm: "删除", Danger: true,
+					Title: locales.SettingsDeleteLabelQ(r.Label), Message: locales.SettingsDeleteRegionMsg(), Confirm: locales.CommonDelete(), Danger: true,
 					Run: func(done func(error)) {
 						drop := func(list []model.Region) []model.Region {
 							return slices.DeleteFunc(slices.Clone(list), func(x model.Region) bool { return x.ID == id })
@@ -155,7 +157,7 @@ func (p *regionsPage) row(c *ui.Context, nodes []*model.Outbound, r *model.Regio
 				})
 			}
 		})
-		if kit.Input(c, "pattern", &r.Pattern, "正则表达式").Label(r.Label + " 正则").Font(kit.MonoFont).Changed() {
+		if kit.Input(c, "pattern", &r.Pattern, locales.SettingsRegex()).Label(locales.SettingsLabelRegex(r.Label)).Font(kit.MonoFont).Changed() {
 			p.save()
 		}
 		if err != nil {

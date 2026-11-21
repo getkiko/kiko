@@ -3,6 +3,8 @@ package routes
 import (
 	"strconv"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
 
@@ -73,7 +75,7 @@ func moduleBands(doc *model.Doc, pre bool, ruleExit func(*model.RouteRule) strin
 			current = id
 			title := r.Name
 			if pre {
-				title = "前置规则 · " + title
+				title = locales.RoutesPreRulesTitle(title)
 			}
 			bands = append(bands, topoBand{title: title})
 		}

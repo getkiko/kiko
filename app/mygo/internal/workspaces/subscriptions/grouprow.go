@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -176,13 +178,13 @@ func filterSummary(f *model.GroupFilter, labels map[string]string) string {
 	}
 	keywords, exclude := trimmedKeywords(f.Keywords), trimmedKeywords(f.ExcludeKeywords)
 	if len(keywords) > 0 {
-		parts = append(parts, "含 "+summaryList(keywords))
+		parts = append(parts, locales.SubFilterIncludes(summaryList(keywords)))
 	}
 	if strings.TrimSpace(f.Pattern) != "" || strings.TrimSpace(f.Exclude) != "" {
-		parts = append(parts, "自定义匹配")
+		parts = append(parts, locales.SubCustomMatch())
 	}
 	if len(exclude) > 0 {
-		parts = append(parts, "不含 "+summaryList(exclude))
+		parts = append(parts, locales.SubFilterExcludes(summaryList(exclude)))
 	}
 	return strings.Join(parts, " · ")
 }
@@ -191,9 +193,9 @@ func filterSummary(f *model.GroupFilter, labels map[string]string) string {
 // two and the count past two.
 func summaryList(names []string) string {
 	if len(names) > 2 {
-		return fmt.Sprintf("%s 等 %d 个", strings.Join(names[:2], "、"), len(names))
+		return fmt.Sprintf(locales.SubSummaryListMore(), strings.Join(names[:2], locales.CommonListSep()), len(names))
 	}
-	return strings.Join(names, "、")
+	return strings.Join(names, locales.CommonListSep())
 }
 
 // trimmedKeywords are the non-empty keywords, trimmed.
@@ -420,7 +422,7 @@ func (s *outboundsSection) groupGrid(c *ui.Context, groups []groupView, searchin
 		keys[i] = groups[i].id
 	}
 	reorderGrid(c, "outbounds-groups", keys, s.w.reorderTopLevel, func(i int) { s.groupCard(c, &groups[i], searching) }, func() {
-		if kit.AddCardHeight(c.Key("add-group"), "添加策略组", cardHeight).Clicked() {
+		if kit.AddCardHeight(c.Key("add-group"), locales.SubAddGroup(), cardHeight).Clicked() {
 			s.editor.openAdd(model.ModeManual)
 		}
 	})
@@ -456,7 +458,7 @@ func (s *outboundsSection) groupCard(c *ui.Context, g *groupView, searching bool
 	opts.Focus = refocus
 	summary := fmt.Sprintf("%s · %d", g.kind, len(g.all))
 	if searching && g.hits > 0 {
-		summary = fmt.Sprintf("命中 %d", g.hits)
+		summary = fmt.Sprintf(locales.SubHitsCount(), g.hits)
 	}
 	muted := !g.o.Enabled
 	opts.Header = func() { cardTitle(c, func() { kit.HeroInitial(c, nodeview.GroupInitial(title)) }, title, g.invalid) }
@@ -470,9 +472,9 @@ func (s *outboundsSection) groupCard(c *ui.Context, g *groupView, searching bool
 	opts.Main = func() {
 		if g.o.Type == model.ModeLoadBalance && len(g.all) > 0 {
 			if n, total, ok := s.available(g); ok {
-				cardDetail(c, muted, fmt.Sprintf("可用 %d / %d", n, total))
+				cardDetail(c, muted, fmt.Sprintf(locales.SubAvailableOf(), n, total))
 			} else {
-				cardDetail(c, muted, fmt.Sprintf("%d 个成员", len(g.all)))
+				cardDetail(c, muted, fmt.Sprintf(locales.SubMemberCount(), len(g.all)))
 			}
 		} else {
 			s.groupCurrent(c, g, current, muted)
@@ -480,8 +482,8 @@ func (s *outboundsSection) groupCard(c *ui.Context, g *groupView, searching bool
 		ui.Spacer(c)
 		s.groupLatency(c, title, server, running, len(servers) > 0, measure)
 	}
-	opts.Menu = append(opts.Menu, kit.EntityMenuItem{Label: "成员", Icon: kit.SymList, Run: func(ui.Element) { s.sheet.show(id) }})
-	opts.Menu = append(opts.Menu, kit.EntityMenuItem{Label: "测速", Icon: kit.SymGauge, Disabled: running || len(servers) == 0,
+	opts.Menu = append(opts.Menu, kit.EntityMenuItem{Label: locales.SubMembers(), Icon: kit.SymList, Run: func(ui.Element) { s.sheet.show(id) }})
+	opts.Menu = append(opts.Menu, kit.EntityMenuItem{Label: locales.CommonTestLatency(), Icon: kit.SymGauge, Disabled: running || len(servers) == 0,
 		Run: func(ui.Element) { measure() }})
 	s.heroCard(c, g.o, title, opts)
 	if refocus {
@@ -524,7 +526,7 @@ func (s *outboundsSection) groupCurrent(c *ui.Context, g *groupView, current *gr
 	k := kit.T(c)
 	id := g.id
 	b := ui.ButtonBase(c).Height(22).PaddingX(4).MarginStart(-4).Gap(5).Radius(6).AlignItems(ui.Center).
-		Shrink(1).MinWidth(0).Label("切换 " + g.title).Transition(kit.HoverMotion)
+		Shrink(1).MinWidth(0).Label(locales.SubSwitchTitle(g.title)).Transition(kit.HoverMotion)
 	if b.Hovered() {
 		b.Background(k.Fill)
 	}
@@ -533,12 +535,12 @@ func (s *outboundsSection) groupCurrent(c *ui.Context, g *groupView, current *gr
 	}
 	b.Children(func() {
 		if current == nil {
-			text := "未测速"
+			text := locales.SubNotTested()
 			switch {
 			case len(g.all) == 0:
-				text = "没有成员"
+				text = locales.SubNoMembers()
 			case g.o.Type == model.ModeManual || g.o.Type == model.ModeFallback:
-				text = "未选择"
+				text = locales.CommonNotSelected()
 			}
 			cardDetail(c, true, text)
 			return
@@ -562,19 +564,19 @@ func (s *outboundsSection) groupLatency(c *ui.Context, title, server string, run
 	if running || s.w.store.Testing(server) {
 		ui.Row(c).Height(19).AlignItems(ui.Center).Shrink(0).Children(func() {
 			nodeview.TestingMark(c)
-			kit.BusyCover(c, "测速 "+title)
+			kit.BusyCover(c, locales.SubTestLatencyTitle(title))
 		})
 		return
 	}
 	result := s.w.store.Latency[server]
 	text, fg, bg, ok := nodeview.LatencyTag(k, result)
 	if !ok {
-		if testable && heroLink(c, "测速", "测速 "+title, false).Clicked() {
+		if testable && heroLink(c, locales.CommonTestLatency(), locales.SubTestLatencyTitle(title), false).Clicked() {
 			measure()
 		}
 		return
 	}
-	b := ui.ButtonBase(c).Height(19).Radius(6).AlignItems(ui.Center).Shrink(0).Label("测速 " + title).
+	b := ui.ButtonBase(c).Height(19).Radius(6).AlignItems(ui.Center).Shrink(0).Label(locales.SubTestLatencyTitle(title)).
 		Transition(kit.HoverMotion)
 	if b.Pressed() {
 		b.Opacity(0.6)

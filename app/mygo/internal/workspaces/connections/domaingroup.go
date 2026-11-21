@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/ruleactions"
@@ -23,10 +25,12 @@ const (
 
 var domainGroupings = []domainGrouping{domainFlat, domainRoot, domainHost}
 
-var domainGroupingTitles = map[domainGrouping]string{domainFlat: "平铺显示", domainRoot: "按主域名", domainHost: "按域名"}
+var domainGroupingTitles = locales.Lazy(func() map[domainGrouping]string {
+	return map[domainGrouping]string{domainFlat: locales.CommonFlatView(), domainRoot: locales.ConnGroupByRootDomain(), domainHost: locales.ConnGroupByDomain()}
+})
 
 // ipGroupLabel names the group of the rows without a domain.
-const ipGroupLabel = "IP 地址"
+func ipGroupLabel() string { return locales.ConnIpAddresses() }
 
 // domainGroupOf is the group of host under g: its key and label. Rows
 // without a domain, or with an IP address, share the IP group.
@@ -37,7 +41,7 @@ func domainGroupOf(g domainGrouping, host string) (key, label string) {
 	}
 	host = strings.TrimSuffix(strings.Trim(host, "[]"), ".")
 	if host == "" || net.ParseIP(host) != nil {
-		return ipGroupKey, ipGroupLabel
+		return ipGroupKey, ipGroupLabel()
 	}
 	// As the server and Usage name domains: in ASCII (punycode).
 	if ascii, err := idna.Lookup.ToASCII(host); err == nil {
@@ -231,16 +235,16 @@ func groupRows[T any](rows []T, mode domainGrouping, host func(T) string, weight
 func groupingMenu[T comparable](menu *ui.Menu, title string, g *domainGroups[T], choose func(domainGrouping)) {
 	menu.Item(title).Disabled(true)
 	for _, mode := range domainGroupings {
-		if menu.Item(domainGroupingTitles[mode]).Checked(g.Mode == mode).Chosen() {
+		if menu.Item(domainGroupingTitles()[mode]).Checked(g.Mode == mode).Chosen() {
 			choose(mode)
 		}
 	}
 	if g.grouped() {
 		menu.Separator()
-		if menu.Item("展开全部").Chosen() {
+		if menu.Item(locales.ConnExpandAll()).Chosen() {
 			g.setAll(true)
 		}
-		if menu.Item("折叠全部").Chosen() {
+		if menu.Item(locales.ConnCollapseAll()).Chosen() {
 			g.setAll(false)
 		}
 	}
@@ -252,9 +256,9 @@ func groupTitle[T comparable](c *ui.Context, g *domainGroups[T], group *rowGroup
 	k := kit.T(c)
 	open := g.expanded(group.Key)
 	ui.Row(c).Grow(1).MinWidth(0).Gap(6).Children(func() {
-		verb := "展开"
+		verb := locales.ConnExpand()
 		if open {
-			verb = "折叠"
+			verb = locales.ConnCollapse()
 		}
 		disclosure := ui.ButtonBase(c.Key("disclosure")).Size(20, 24).Radius(5).Center().TextColor(k.Label3).Label(verb + " " + group.Label)
 		disclosure.Children(func() {
@@ -286,7 +290,7 @@ func groupChild(c *ui.Context, grouped bool, fn func()) {
 // groupFold is the menu item opening or closing a group.
 func groupFold[T comparable](menu *ui.Menu, g *domainGroups[T], key string) {
 	open := g.expanded(key)
-	if menu.Item(map[bool]string{true: "折叠分组", false: "展开分组"}[open]).Chosen() {
+	if menu.Item(map[bool]string{true: locales.ConnCollapseGroup(), false: locales.ConnExpandGroup()}[open]).Chosen() {
 		g.setOpen(key, !open)
 	}
 }

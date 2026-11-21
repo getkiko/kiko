@@ -497,7 +497,7 @@ func TestFilterPaneResize(t *testing.T) {
 	tt := h.tt
 	h.w.conn.setMode(groupNone)
 	testkit.UntilText(t, tt, "mtalk.google.com")
-	handle, ok := tt.Find(kit.FilterResizeLabel)
+	handle, ok := tt.Find(kit.FilterResizeLabel())
 	if !ok {
 		t.Fatalf("no handle: %q", tt.Texts())
 	}
@@ -527,13 +527,13 @@ func TestFilterPaneResize(t *testing.T) {
 	savePreview(t, tt, "connections-filter-resized.png")
 
 	// The bounds hold, and a double click returns to the default.
-	handle, _ = tt.Find(kit.FilterResizeLabel)
+	handle, _ = tt.Find(kit.FilterResizeLabel())
 	x = handle.X + handle.W/2
 	drag(600)
 	if w := h.w.conn.filterWidth.Width; w != kit.FilterPaneMaxW {
 		t.Fatalf("max width %v", w)
 	}
-	handle, _ = tt.Find(kit.FilterResizeLabel)
+	handle, _ = tt.Find(kit.FilterResizeLabel())
 	x = handle.X + handle.W/2
 	tt.ClickAt(x, y)
 	tt.ClickAt(x, y)
@@ -541,7 +541,7 @@ func TestFilterPaneResize(t *testing.T) {
 	if h.w.conn.filterWidth.Width != 0 || !h.env.Prefs.Load(prefConnFilterWidth, &saved) || saved != 0 {
 		t.Fatalf("reset %v %v", h.w.conn.filterWidth.Width, saved)
 	}
-	if handle, _ = tt.Find(kit.FilterResizeLabel); handle.X+handle.W/2 != kit.MonitorFilterW {
+	if handle, _ = tt.Find(kit.FilterResizeLabel()); handle.X+handle.W/2 != kit.MonitorFilterW {
 		t.Fatalf("default handle at %v", handle)
 	}
 }
@@ -651,7 +651,7 @@ func TestConnectionColumnResize(t *testing.T) {
 	h := newHarness(t, func(*testkit.Server) {})
 	tt := h.tt
 	testkit.UntilText(t, tt, "Google Chrome Helper")
-	label := "调整" + columnLabels[colSource] + "列宽"
+	label := "调整" + columnLabels()[colSource] + "列宽"
 	r, ok := tt.Find(label)
 	if !ok {
 		t.Fatalf("no %s: %q", label, tt.Texts())
@@ -677,7 +677,7 @@ func TestConnectionColumnResize(t *testing.T) {
 	tt.Frame()
 	width := h.w.conn.table.Widths[string(colSource)]
 	if width < columnWidths[colSource]+50 {
-		t.Fatalf("dragged %s to %v, want about %v", columnLabels[colSource], width, columnWidths[colSource]+60)
+		t.Fatalf("dragged %s to %v, want about %v", columnLabels()[colSource], width, columnWidths[colSource]+60)
 	}
 	var saved map[string]float32
 	if !h.env.Prefs.Load(prefConnColumnWidths, &saved) || saved[string(colSource)] != width {

@@ -6,6 +6,8 @@ import (
 	"errors"
 	"strconv"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
 
@@ -41,25 +43,25 @@ type kikoUnsupp = model.UnsupportedItem
 // fail with an error.
 func ParseKiko(data []byte) (*Result, error) {
 	if len(data) > MaxKikoSize {
-		return nil, errors.New("模块文件过大")
+		return nil, errors.New(locales.ModulesFileTooLarge())
 	}
 	var f kikoFile
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&f); err != nil {
-		return nil, errors.New("模块文件无法解析")
+		return nil, errors.New(locales.ModulesFileUnparsable())
 	}
 	if dec.More() {
-		return nil, errors.New("模块文件含有多余内容")
+		return nil, errors.New(locales.ModulesFileTrailing())
 	}
 	if f.Format != KikoFormat && f.Format != legacyFormat {
 		return nil, ErrNotModule
 	}
 	if f.FormatVersion != KikoFormatVersion {
-		return nil, errors.New("不支持的模块文件版本 " + strconv.Itoa(f.FormatVersion))
+		return nil, errors.New(locales.ModulesFileVersion(strconv.Itoa(f.FormatVersion)))
 	}
 	if len(f.Unsupported) > model.MaxModuleUnsupported {
-		return nil, errors.New("模块文件的未支持项过多")
+		return nil, errors.New(locales.ModulesFileTooManyUnsupported())
 	}
 	m := &model.HTTPModule{ID: model.NewID("mod"), Name: f.Name, Description: f.Description, Version: f.Version,
 		Source: model.ModuleSource{Kind: model.ModuleSourceFile}, Contents: f.Contents}

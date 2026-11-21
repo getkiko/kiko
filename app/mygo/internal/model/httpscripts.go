@@ -4,6 +4,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // Script types. rule scripts are the `script` condition of route and DNS
@@ -103,17 +105,17 @@ func (s *HTTPScript) EffectiveTag() string {
 // ScriptTagIssue explains why tag is not a usable script tag.
 func ScriptTagIssue(tag string) string {
 	if tag == "" {
-		return "请填写标识"
+		return locales.ModelTagRequired()
 	}
 	if len(tag) > MaxScriptTag {
-		return "标识过长"
+		return locales.ModelTagTooLong()
 	}
 	for i := 0; i < len(tag); i++ {
 		c := tag[i]
 		switch {
 		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9', c == '.', c == '_', c == '-':
 		default:
-			return "标识只能含字母、数字、点、下划线和连字符"
+			return locales.ModelTagChars()
 		}
 	}
 	return ""
@@ -126,7 +128,7 @@ func ScriptMaxSizeIssue(n int) string {
 		return ""
 	}
 	if n < MinBodySize || n > MaxBodySizeLimit || n%1024 != 0 {
-		return "正文上限须在 1 KiB 到 32 MiB 之间"
+		return locales.ModelScriptBodyLimitRange()
 	}
 	return ""
 }
@@ -140,7 +142,7 @@ func ScriptTimeoutIssue(typ string, seconds int) string {
 	}
 	if typ == ScriptRule || typ == ScriptDNS {
 		if seconds < 0 || seconds > MaxScriptTimeoutDecision {
-			return "超时须在 1 到 " + strconv.Itoa(MaxScriptTimeoutDecision) + " 毫秒之间"
+			return locales.ModelScriptTimeoutMs(strconv.Itoa(MaxScriptTimeoutDecision))
 		}
 		return ""
 	}
@@ -149,7 +151,7 @@ func ScriptTimeoutIssue(typ string, seconds int) string {
 		limit = MaxScriptTimeoutRun
 	}
 	if seconds < 0 || seconds > limit {
-		return "超时须在 1 到 " + strconv.Itoa(limit) + " 秒之间"
+		return locales.ModelScriptTimeoutSec(strconv.Itoa(limit))
 	}
 	return ""
 }
@@ -157,10 +159,10 @@ func ScriptTimeoutIssue(typ string, seconds int) string {
 // ScriptArgumentIssue explains why arg cannot be a script argument.
 func ScriptArgumentIssue(arg string) string {
 	if len(arg) > MaxScriptArgument {
-		return "参数过长"
+		return locales.ModelScriptArgTooLong()
 	}
 	if !utf8.ValidString(arg) || strings.ContainsRune(arg, 0) {
-		return "参数含有无效字符"
+		return locales.ModelScriptArgChars()
 	}
 	return ""
 }
@@ -171,21 +173,21 @@ func (s *HTTPScript) Issue() string {
 		return issue
 	}
 	if !ValidScriptType(s.Type) {
-		return "未知的脚本类型"
+		return locales.ModelScriptUnknownType()
 	}
 	if s.IsHTTP() {
 		if issue := PatternIssue(s.Pattern); issue != "" {
 			return issue
 		}
 		if len(s.Pattern) > MaxScriptPattern {
-			return "匹配模式过长"
+			return locales.CommonPatternTooLong()
 		}
 		if s.BinaryBody && !s.RequiresBody {
-			return "二进制正文需要同时开启读取正文"
+			return locales.ModelScriptBinaryNeedsBody()
 		}
 	}
 	if s.IsDecision() && (s.Pattern != "" || s.RequiresBody || s.BinaryBody || s.MaxSize != 0 || s.Cron != "") {
-		return "规则脚本与 DNS 脚本不带匹配模式、正文或计划"
+		return locales.ModelScriptRuleDNSNoPattern()
 	}
 	if s.Type == ScriptCron {
 		if issue := CronIssue(s.Cron); issue != "" {
@@ -193,16 +195,16 @@ func (s *HTTPScript) Issue() string {
 		}
 	}
 	if strings.TrimSpace(s.Source) == "" {
-		return "请填写脚本内容"
+		return locales.ModelScriptContentRequired()
 	}
 	if len(s.Source) > MaxScriptSource {
-		return "脚本超过 1 MiB"
+		return locales.ModelScriptTooLarge()
 	}
 	if err := checkScriptSource(s.Source, scriptSourceLimits); err != nil {
 		return err.Error()
 	}
 	if !utf8.ValidString(s.Source) || strings.ContainsRune(s.Source, 0) {
-		return "脚本含有无效字符"
+		return locales.CommonScriptInvalidChars()
 	}
 	if s.IsHTTP() {
 		if issue := ScriptMaxSizeIssue(s.MaxSize); issue != "" {

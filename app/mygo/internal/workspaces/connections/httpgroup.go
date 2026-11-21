@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -24,8 +26,8 @@ func (m *httpMonitor) loadGrouping() {
 
 // groupingButton is the toolbar's grouping menu.
 func (m *httpMonitor) groupingButton(c *ui.Context) {
-	kit.IconButton(c, kit.SymLayers, domainGroupingTitles[m.groups.Mode], kit.IconButtonOptions{Active: m.groups.grouped()}).PopoverMenuButton(func(menu *ui.Menu) {
-		groupingMenu(menu, "请求分组", &m.groups, m.setGrouping)
+	kit.IconButton(c, kit.SymLayers, domainGroupingTitles()[m.groups.Mode], kit.IconButtonOptions{Active: m.groups.grouped()}).PopoverMenuButton(func(menu *ui.Menu) {
+		groupingMenu(menu, locales.ConnHttpGroupRequests(), &m.groups, m.setGrouping)
 	})
 }
 
@@ -70,7 +72,7 @@ func groupedColumns(columns []kit.Column, first string) []kit.Column {
 // groupedList is the list grouped by domain.
 func (m *httpMonitor) groupedList(c *ui.Context, d *httpDerived) {
 	lines := m.groupLines(d)
-	columns := groupedColumns(httpColumns, "host")
+	columns := groupedColumns(httpColumns(), "host")
 	density := kit.Compact
 	if m.detailed {
 		density = kit.TwoLine
@@ -86,7 +88,7 @@ func (m *httpMonitor) groupedList(c *ui.Context, d *httpDerived) {
 	}
 	list := kit.Table(c, &m.table, columns, len(lines), kit.TableOptions{
 		Resizable: true, OnResize: func() { m.env.Prefs.Save(prefHTTPColumnWidths, m.table.Widths) },
-		Label: "HTTP 请求记录", Density: density, Striped: true, KeepOffset: true,
+		Label: locales.ConnHttpRequestRecords(), Density: density, Striped: true, KeepOffset: true,
 		Key: func(row int) any {
 			if g := lines[row].Group; g != nil {
 				return "group:" + g.Key
@@ -159,10 +161,10 @@ func (m *httpMonitor) groupMenu(c *ui.Context, menu *ui.Menu, g *rowGroup[*httpR
 		return
 	}
 	menu.Separator()
-	if menu.Item("查看此域名的用量").Chosen() {
+	if menu.Item(locales.CommonShowDomainUsage()).Chosen() {
 		m.env.Navigate(env.PageUsage, domainUsageView(m.groups.Mode, g.Label))
 	}
-	copyItem(c, menu, "复制域名", g.Label)
+	copyItem(c, menu, locales.ConnDnsCopyDomain(), g.Label)
 }
 
 // domainUsageView is the Usage view of a domain group: its hosts.
@@ -203,17 +205,17 @@ func httpSummary(g *rowGroup[*httpRow]) httpGroupSummary {
 // groupInspector shows a domain group's summary.
 func (m *httpMonitor) groupInspector(c *ui.Context, g *rowGroup[*httpRow]) {
 	s := httpSummary(g)
-	subtitle := fmt.Sprintf("%s 条请求", kit.Count(len(g.Rows)))
+	subtitle := fmt.Sprintf(locales.ConnHttpRequestCount(), kit.Count(len(g.Rows)))
 	icon := func() { domainGroupIcon(c, g.ip(), 40) }
 	kit.ScrollingInspector(c.Key("group:"+g.Key), g.Label, subtitle, icon, nil, m.closeInspector, func() {
-		kit.Section(c, "汇总", nil, func() {
+		kit.Section(c, locales.ConnDnsSummary(), nil, func() {
 			if m.groups.Mode == domainRoot || g.ip() {
-				property(c, "主机", kit.Count(s.hosts))
+				property(c, locales.CommonHosts(), kit.Count(s.hosts))
 			}
-			property(c, "异常", kit.Count(s.problems))
-			property(c, "响应大小", kit.Bytes(float64(g.Sum)))
-			property(c, "最早请求", httpTime(s.first))
-			property(c, "最近请求", httpTime(s.last))
+			property(c, locales.CommonIssues(), kit.Count(s.problems))
+			property(c, locales.ConnHttpResponseSize(), kit.Bytes(float64(g.Sum)))
+			property(c, locales.ConnHttpFirstRequest(), httpTime(s.first))
+			property(c, locales.ConnHttpLatestRequest(), httpTime(s.last))
 		})
 	})
 }

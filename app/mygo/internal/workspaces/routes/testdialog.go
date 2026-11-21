@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -144,29 +146,29 @@ func (t *testDialog) request() (api.PolicyTestRequest, error) {
 	if strings.TrimSpace(t.domain) != "" {
 		normalized = model.NormalizeDomainName(t.domain)
 		if normalized == "" {
-			return api.PolicyTestRequest{}, errors.New("请输入有效域名")
+			return api.PolicyTestRequest{}, errors.New(locales.RoutesErrInvalidDomain())
 		}
 	}
 	dest := strings.TrimSpace(t.destIP)
 	if dest != "" {
 		if _, ok := model.ParseNetwork(dest); !ok || strings.Contains(t.destIP, "/") {
-			return api.PolicyTestRequest{}, errors.New("请输入单个有效目标 IP 地址")
+			return api.PolicyTestRequest{}, errors.New(locales.RoutesErrInvalidDestIp())
 		}
 	}
 	if t.dns && normalized == "" {
-		return api.PolicyTestRequest{}, errors.New("请输入查询域名")
+		return api.PolicyTestRequest{}, errors.New(locales.RoutesErrNeedQueryDomain())
 	}
 	if !t.dns && normalized == "" && dest == "" {
-		return api.PolicyTestRequest{}, errors.New("请输入域名或目标 IP")
+		return api.PolicyTestRequest{}, errors.New(locales.RoutesErrNeedDomainOrIp())
 	}
 	source := strings.TrimSpace(t.sourceIP)
 	if _, ok := model.ParseNetwork(source); t.inbound == "" || !ok || strings.Contains(t.sourceIP, "/") {
-		return api.PolicyTestRequest{}, errors.New("请选择进站并填写单个有效来源 IP")
+		return api.PolicyTestRequest{}, errors.New(locales.RoutesErrNeedInboundSourceIp())
 	}
 	port, err1 := strconv.Atoi(strings.TrimSpace(t.destPort))
 	sport, err2 := strconv.Atoi(strings.TrimSpace(t.sourcePort))
 	if err1 != nil || err2 != nil || port < 1 || port > 65535 || sport < 1 || sport > 65535 {
-		return api.PolicyTestRequest{}, errors.New("端口范围为 1–65535")
+		return api.PolicyTestRequest{}, errors.New(locales.CommonPortRange())
 	}
 	req := api.PolicyTestRequest{Section: "route", Inbound: t.inbound, SourceIP: source, Domain: normalized, DestinationIP: dest,
 		Network: t.network, Protocol: t.protocol, SourcePort: sport, DestinationPort: port}
@@ -222,7 +224,7 @@ func testError(err error) string {
 		}
 	}
 	if err.Error() == "" {
-		return "测试失败"
+		return locales.RoutesTestFailed()
 	}
 	return err.Error()
 }
@@ -230,9 +232,9 @@ func testError(err error) string {
 // testDialogView is the "Test routing rules" / "Test DNS routing" dialog.
 func (w *Workspace) testDialogView(c *ui.Context, doc *model.Doc) {
 	t := w.test
-	title := "测试路由规则"
+	title := locales.RoutesTestRouteRules()
 	if t.dns {
-		title = "测试 DNS 分流"
+		title = locales.RoutesTestDnsRouting()
 	}
 	input := func(key, label, placeholder string, value *string) {
 		dialogRow(c, label, func() {
@@ -242,36 +244,36 @@ func (w *Workspace) testDialogView(c *ui.Context, doc *model.Doc) {
 		})
 	}
 	kit.Dialog(c, &t.open, title, 0, func() {
-		dialogRow(c, "测试设备", func() {
+		dialogRow(c, locales.TestkitTestDevice(), func() {
 			var options []kit.Option
 			for _, id := range testDevices(doc) {
 				options = append(options, kit.Option{Value: id, Label: model.PolicyOwnerName(doc, id)})
 			}
-			if kit.Select(c, "device", &t.device, options, kit.SelectOptions{Label: "测试设备"}).Changed() {
+			if kit.Select(c, "device", &t.device, options, kit.SelectOptions{Label: locales.TestkitTestDevice()}).Changed() {
 				t.sourceIP = w.sourceFor(doc, t.device)
 				t.clear()
 			}
 		})
-		dialogRow(c, "进站", func() {
+		dialogRow(c, locales.RoutesInbound(), func() {
 			var options []kit.Option
 			for _, tag := range testInbounds(doc) {
 				options = append(options, kit.Option{Value: tag, Label: tag})
 			}
-			if kit.Select(c, "inbound", &t.inbound, withUnknown(options, t.inbound), kit.SelectOptions{Label: "进站"}).Changed() {
+			if kit.Select(c, "inbound", &t.inbound, withUnknown(options, t.inbound), kit.SelectOptions{Label: locales.RoutesInbound()}).Changed() {
 				t.clear()
 			}
 		})
-		input("source", "来源 IP", "192.168.1.10", &t.sourceIP)
-		dialogRow(c, "域名", func() {
-			if kit.Input(c, "domain", &t.domain, "www.example.com").Label("测试域名").Changed() {
+		input("source", locales.CommonSourceIp(), "192.168.1.10", &t.sourceIP)
+		dialogRow(c, locales.CommonDomain(), func() {
+			if kit.Input(c, "domain", &t.domain, "www.example.com").Label(locales.RoutesTestDomain()).Changed() {
 				t.clear()
 			}
 		})
 		if !t.dns {
-			input("dest", "目标 IP", "自动解析域名", &t.destIP)
+			input("dest", locales.CommonDestinationIP(), locales.RoutesAutoResolveDomain(), &t.destIP)
 		}
-		dialogRow(c, "传输协议", func() {
-			if kit.Select(c, "network", &t.network, []kit.Option{{Value: "tcp", Label: "TCP"}, {Value: "udp", Label: "UDP"}}, kit.SelectOptions{Label: "传输协议"}).Changed() {
+		dialogRow(c, locales.CommonNetworkProtocol(), func() {
+			if kit.Select(c, "network", &t.network, []kit.Option{{Value: "tcp", Label: "TCP"}, {Value: "udp", Label: "UDP"}}, kit.SelectOptions{Label: locales.CommonNetworkProtocol()}).Changed() {
 				switch {
 				case t.dns:
 					t.protocol = "dns"
@@ -284,15 +286,15 @@ func (w *Workspace) testDialogView(c *ui.Context, doc *model.Doc) {
 			}
 		})
 		if !t.dns {
-			dialogRow(c, "应用协议", func() {
-				options := []kit.Option{{Value: "tls", Label: "TLS / HTTPS"}, {Value: "http", Label: "HTTP"}, {Value: "ssh", Label: "SSH"}, {Value: "quic", Label: "QUIC"}, {Value: "", Label: "其他"}}
-				if kit.Select(c, "protocol", &t.protocol, options, kit.SelectOptions{Label: "应用协议"}).Changed() {
+			dialogRow(c, locales.CommonAppProtocol(), func() {
+				options := []kit.Option{{Value: "tls", Label: "TLS / HTTPS"}, {Value: "http", Label: "HTTP"}, {Value: "ssh", Label: "SSH"}, {Value: "quic", Label: "QUIC"}, {Value: "", Label: locales.CommonOther()}}
+				if kit.Select(c, "protocol", &t.protocol, options, kit.SelectOptions{Label: locales.CommonAppProtocol()}).Changed() {
 					t.clear()
 				}
 			})
 		}
-		input("sport", "来源端口", "", &t.sourcePort)
-		input("dport", "目标端口", "", &t.destPort)
+		input("sport", locales.CommonSourcePort(), "", &t.sourcePort)
+		input("dport", locales.CommonDestinationPort(), "", &t.destPort)
 		if t.err != "" {
 			kit.Notice(c, kit.DangerTone, "", t.err, nil)
 		}
@@ -305,10 +307,10 @@ func (w *Workspace) testDialogView(c *ui.Context, doc *model.Doc) {
 			})
 		}
 	}, func() {
-		kit.Button(c, "关闭", kit.ButtonOptions{}).OnClick(func() { t.open = false })
-		label := "运行测试"
+		kit.Button(c, locales.CommonClose(), kit.ButtonOptions{}).OnClick(func() { t.open = false })
+		label := locales.RoutesRunTest()
 		if t.loading {
-			label = "测试中…"
+			label = locales.RoutesTesting()
 		}
 		kit.Button(c, label, kit.ButtonOptions{Variant: kit.Primary, Icon: kit.SymPlay, Disabled: t.loading}).OnClick(func() {
 			if !t.loading {
@@ -332,72 +334,72 @@ func testResultView(c *ui.Context, r api.PolicyTestResult, dns bool, extra func(
 	action := final
 	switch {
 	case r.Action == "reject":
-		action = "拒绝连接"
+		action = locales.CommonRejectConnection()
 	case r.Action == "hijack-dns":
-		action = "DNS 接管"
+		action = locales.CommonDnsHijack()
 	case action == "":
-		action = "默认出口"
+		action = locales.CommonDefaultOutbound()
 	}
 	heading := action
 	if dns {
 		heading = r.DNSServer
 		if heading == "" {
-			heading = "DNS 查询结果"
+			heading = locales.RoutesDnsQueryResult()
 		}
 	}
-	ui.Column(c).Gap(5).Padding(12, 0, 0).BorderWidth(1, 0, 0, 0).BorderColor(k.HairlineSoft).Label("测试结果").Children(func() {
+	ui.Column(c).Gap(5).Padding(12, 0, 0).BorderWidth(1, 0, 0, 0).BorderColor(k.HairlineSoft).Label(locales.RoutesTestResult()).Children(func() {
 		ui.Text(c, heading).FontSize(kit.FontBody).FontWeight(600).TextColor(k.Label2).Margin(0, 0, 4)
-		matched := "默认策略"
+		matched := locales.RoutesDefaultPolicy()
 		if r.RuleIndex >= 0 {
-			matched = fmt.Sprintf("第 %d 条", r.RuleIndex+1)
+			matched = fmt.Sprintf(locales.RoutesRuleNumber(), r.RuleIndex+1)
 		}
 		if r.Rule != "" {
 			matched += " · " + r.Rule
 		}
-		kit.Property(c, "匹配规则", matched)
+		kit.Property(c, locales.RoutesMatchedRule(), matched)
 		if dns {
 			server := r.DNSServer
 			if server == "" {
-				server = "核心默认"
+				server = locales.CommonCoreDefault()
 			}
-			kit.Property(c, "DNS 服务器", server)
+			kit.Property(c, locales.CommonDnsServers(), server)
 			out := final
 			if out == "" {
 				out = r.DNSDetour
 			}
 			if out == "" {
-				out = "协议默认"
+				out = locales.CommonProtocolDefault()
 			}
-			kit.Property(c, "查询出口", out)
+			kit.Property(c, locales.CommonQueryOutbound(), out)
 			if len(r.OutboundPath) > 1 {
-				kit.Property(c, "出口路径", strings.Join(r.OutboundPath, " → "))
+				kit.Property(c, locales.RoutesOutboundPath(), strings.Join(r.OutboundPath, " → "))
 			}
-			kit.Property(c, "响应状态", r.DNSRcode)
-			addresses := strings.Join(r.ResolvedAddresses, "、")
+			kit.Property(c, locales.RoutesResponseStatus(), r.DNSRcode)
+			addresses := strings.Join(r.ResolvedAddresses, locales.CommonListSep())
 			if addresses == "" {
-				addresses = "无地址记录"
+				addresses = locales.RoutesNoAddressRecords()
 			}
-			kit.Property(c, "解析地址", addresses)
+			kit.Property(c, locales.CommonResolvedAddresses(), addresses)
 		} else {
 			if r.SelectedIP != "" {
-				kit.Property(c, "使用目标 IP", r.SelectedIP)
+				kit.Property(c, locales.RoutesUsedDestIp(), r.SelectedIP)
 			}
-			kit.Property(c, "最终出口", action)
+			kit.Property(c, locales.RoutesFinalOutbound(), action)
 			if len(r.OutboundPath) > 1 {
-				kit.Property(c, "出口路径", strings.Join(r.OutboundPath, " → "))
+				kit.Property(c, locales.RoutesOutboundPath(), strings.Join(r.OutboundPath, " → "))
 			}
 			if extra != nil {
 				extra()
 			}
 		}
 		if len(r.ScriptMaybe) > 0 {
-			kit.Property(c, "可能", strings.Join(r.ScriptMaybe, "、"))
+			kit.Property(c, locales.ConnDnsActionMaybe(), strings.Join(r.ScriptMaybe, locales.CommonListSep()))
 		}
 		if r.ConfigRevision != "" {
-			kit.Property(c, "运行配置", r.ConfigRevision)
+			kit.Property(c, locales.RoutesRunningConfig(), r.ConfigRevision)
 		}
 		if ms, err := strconv.ParseFloat(r.TestedAt, 64); err == nil && ms > 0 {
-			kit.Property(c, "测试时间", timefmt.FormatMilli(int64(ms), "2006/1/2 15:04:05"))
+			kit.Property(c, locales.RoutesTestTime(), timefmt.FormatMilli(int64(ms), "2006/1/2 15:04:05"))
 		}
 	})
 }

@@ -8,6 +8,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
@@ -30,13 +32,13 @@ var Kinds = []Kind{KindURL, KindHeader, KindMapLocal, KindBody}
 func (k Kind) Label() string {
 	switch k {
 	case KindHeader:
-		return "请求头"
+		return locales.CommonRequestHeaders()
 	case KindMapLocal:
-		return "本地映射"
+		return locales.CommonLocalMapping()
 	case KindBody:
-		return "正文"
+		return locales.CommonBody()
 	}
-	return "URL 重写"
+	return locales.CommonUrlRewrite()
 }
 
 // idPrefix starts the ids of new rules of the kind.
@@ -123,23 +125,23 @@ func firstText(texts ...string) string {
 func URLActionLabel(action string) string {
 	switch action {
 	case model.URLActionReject:
-		return "拒绝"
+		return locales.CommonReject()
 	case model.URLActionReject200:
-		return "返回 200 空内容"
+		return locales.RewritesReturn200Empty()
 	case model.URLActionRejectImg:
-		return "返回透明图片"
+		return locales.RewritesReturnTransparent()
 	case model.URLActionTinyGIF:
-		return "返回 1×1 GIF"
+		return locales.RewritesReturnGif()
 	case model.URLActionRejectDict:
-		return "返回 {}"
+		return locales.RewritesReturnEmptyObject()
 	case model.URLActionRejectArray:
-		return "返回 []"
+		return locales.RewritesReturnEmptyArray()
 	case model.URLActionFound:
-		return "302 跳转"
+		return locales.RewritesRedirect302()
 	case model.URLActionTemporary:
-		return "307 跳转"
+		return locales.RewritesRedirect307()
 	case model.URLActionHeader:
-		return "改写主机（内部）"
+		return locales.RewritesRewriteHost()
 	}
 	return action
 }
@@ -155,13 +157,13 @@ var urlActions = []string{
 func HeaderActionLabel(action string) string {
 	switch action {
 	case model.HeaderActionAdd:
-		return "添加"
+		return locales.CommonAdd()
 	case model.HeaderActionDelete:
-		return "删除"
+		return locales.CommonDelete()
 	case model.HeaderActionReplace:
-		return "替换"
+		return locales.RewritesReplace()
 	case model.HeaderActionReplaceRegex:
-		return "正则替换"
+		return locales.RewritesRegexReplace()
 	}
 	return action
 }
@@ -174,9 +176,9 @@ var headerActions = []string{
 // ScopeLabel is the side a header rule applies to.
 func ScopeLabel(scope string) string {
 	if scope == model.HeaderScopeResponse {
-		return "响应"
+		return locales.CommonResponse()
 	}
-	return "请求"
+	return locales.CommonRequest()
 }
 
 func urlSummary(r *model.URLRewrite) string {
@@ -195,20 +197,20 @@ func headerSummary(r *model.HeaderRewrite) string {
 		}
 		parts = append(parts, HeaderActionLabel(op.Action)+" "+op.Name)
 	}
-	return ScopeLabel(r.Scope) + " · " + strings.Join(parts, "、")
+	return ScopeLabel(r.Scope) + " · " + strings.Join(parts, locales.CommonListSep())
 }
 
 // BodyActionLabel is the body edit's name.
 func BodyActionLabel(action string) string {
 	switch action {
 	case model.BodyActionReplaceRegex:
-		return "正则替换"
+		return locales.RewritesRegexReplace()
 	case model.BodyActionJSONSet:
-		return "JSON 设置"
+		return locales.RewritesJsonSet()
 	case model.BodyActionJSONDelete:
-		return "JSON 删除"
+		return locales.RewritesJsonDelete()
 	case model.BodyActionJSONAppend:
-		return "JSON 追加"
+		return locales.RewritesJsonAppend()
 	}
 	return action
 }
@@ -229,7 +231,7 @@ func bodySummary(r *model.BodyRewrite) string {
 			parts = append(parts, label)
 		}
 	}
-	return strings.Join(parts, "、")
+	return strings.Join(parts, locales.CommonListSep())
 }
 
 func mapSummary(r *model.MapLocal) string {
@@ -243,7 +245,7 @@ func mapSummary(r *model.MapLocal) string {
 	if n := r.BodyBytes(); n > 0 {
 		parts = append(parts, kit.Bytes(float64(n)))
 	} else {
-		parts = append(parts, "空")
+		parts = append(parts, locales.ConnDnsEmpty())
 	}
 	return strings.Join(parts, " · ")
 }
@@ -403,7 +405,7 @@ func copyName(name string) string {
 	if name == "" {
 		return ""
 	}
-	return name + " 副本"
+	return locales.CommonNameCopy(name)
 }
 
 // index finds the rule with id in the list, -1 when absent.
@@ -482,7 +484,7 @@ func TestPattern(pattern, url string) PatternTest {
 	}
 	re, err := regexp.Compile(pattern)
 	if err != nil {
-		return PatternTest{Err: "匹配模式无效"}
+		return PatternTest{Err: locales.CommonPatternInvalid()}
 	}
 	t := PatternTest{re: re, url: url}
 	m := re.FindStringSubmatchIndex(url)
@@ -553,7 +555,7 @@ func MapLocalFromResponse(url string, status int, headers []model.HeaderField, b
 		rule.Headers = append(rule.Headers, model.HeaderField{Name: h.Name, Value: h.Value})
 	}
 	if len(body) > model.MaxMapLocalBody {
-		return rule, fmt.Errorf("正文超过 %s", kit.Bytes(model.MaxMapLocalBody))
+		return rule, fmt.Errorf(locales.RewritesErrBodyTooLarge(), kit.Bytes(model.MaxMapLocalBody))
 	}
 	if IsText(body) {
 		rule.Body = string(body)

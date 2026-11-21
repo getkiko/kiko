@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -20,34 +22,38 @@ import (
 )
 
 // columns are the table's columns.
-var columns = []kit.Column{
-	{ID: "index", Title: "序号", Width: 52, Align: ui.End},
-	{ID: "enabled", Title: "启用", Width: 60},
-	{ID: "name", Title: "名称", Width: 150},
-	{ID: "pattern", Title: "匹配模式", MinWidth: 200, Grow: 3},
-	{ID: "action", Title: "动作", MinWidth: 180, Grow: 2},
-	{ID: "status", Title: "状态", Width: 150},
-	{ID: "ops", Title: "操作", Width: 124},
-}
+var columns = locales.Lazy(func() []kit.Column {
+	return []kit.Column{
+		{ID: "index", Title: locales.CommonIndex(), Width: 52, Align: ui.End},
+		{ID: "enabled", Title: locales.CommonEnabledState(), Width: 60},
+		{ID: "name", Title: locales.CommonName(), Width: 150},
+		{ID: "pattern", Title: locales.CommonPattern(), MinWidth: 200, Grow: 3},
+		{ID: "action", Title: locales.CommonAction(), MinWidth: 180, Grow: 2},
+		{ID: "status", Title: locales.CommonStatus(), Width: 150},
+		{ID: "ops", Title: locales.CommonActions(), Width: 124},
+	}
+})
 
 // bodyColumns are the columns of the Body table.
-var bodyColumns = []kit.Column{
-	{ID: "index", Title: "序号", Width: 52, Align: ui.End},
-	{ID: "enabled", Title: "启用", Width: 60},
-	{ID: "name", Title: "规则", Width: 170},
-	{ID: "scope", Title: "范围", Width: 64},
-	{ID: "pattern", Title: "匹配模式", MinWidth: 200, Grow: 3},
-	{ID: "edits", Title: "编辑", Width: 64, Align: ui.End},
-	{ID: "status", Title: "状态", Width: 150},
-	{ID: "ops", Title: "操作", Width: 124},
-}
+var bodyColumns = locales.Lazy(func() []kit.Column {
+	return []kit.Column{
+		{ID: "index", Title: locales.CommonIndex(), Width: 52, Align: ui.End},
+		{ID: "enabled", Title: locales.CommonEnabledState(), Width: 60},
+		{ID: "name", Title: locales.CommonRule(), Width: 170},
+		{ID: "scope", Title: locales.RewritesScope(), Width: 64},
+		{ID: "pattern", Title: locales.CommonPattern(), MinWidth: 200, Grow: 3},
+		{ID: "edits", Title: locales.CommonEdit(), Width: 64, Align: ui.End},
+		{ID: "status", Title: locales.CommonStatus(), Width: 150},
+		{ID: "ops", Title: locales.CommonActions(), Width: 124},
+	}
+})
 
 // columnsOf are the columns of a kind's table.
 func columnsOf(kind Kind) []kit.Column {
 	if kind == KindBody {
-		return bodyColumns
+		return bodyColumns()
 	}
-	return columns
+	return columns()
 }
 
 // bodySizes are the buffer limits the toolbar offers, in KiB.
@@ -182,7 +188,7 @@ func (w *Workspace) View(c *ui.Context) {
 	w.modules.SetHidden(!w.moduleTab())
 	if w.store == nil || !w.store.Loaded {
 		kit.Workspace(c, func() {
-			text := "正在载入配置…"
+			text := locales.CommonLoadingConfig()
 			if w.store != nil && w.store.LoadError != "" {
 				text = w.store.LoadError
 			}
@@ -214,7 +220,7 @@ func (w *Workspace) View(c *ui.Context) {
 		}
 		if !MITMEnabled(doc) && w.total(doc) > 0 {
 			ui.Row(c).PaddingX(16).PaddingY(6).Shrink(0).Children(func() {
-				kit.Notice(c, kit.WarningTone, "未开启 HTTPS 解密", "", func() { w.openSettings(c) }).Grow(1)
+				kit.Notice(c, kit.WarningTone, locales.CommonHttpsDecryptOff(), "", func() { w.openSettings(c) }).Grow(1)
 			})
 		}
 		w.content(c, doc, kind)
@@ -230,7 +236,7 @@ func (w *Workspace) total(doc *model.Doc) int {
 }
 
 func (w *Workspace) openSettings(c *ui.Context) {
-	kit.Button(c, "前往 HTTPS 解密设置", kit.ButtonOptions{Small: true}).OnClick(func() { w.env.Navigate(env.PageSettings, "https") })
+	kit.Button(c, locales.ConnHttpOpenDecryptSettings(), kit.ButtonOptions{Small: true}).OnClick(func() { w.env.Navigate(env.PageSettings, "https") })
 }
 
 // header is the toolbar row: the kind tabs, search and the add button. On
@@ -244,10 +250,10 @@ func (w *Workspace) header(c *ui.Context, doc *model.Doc, kind Kind) {
 		for i, k := range Kinds {
 			segments[i] = kit.Segment{Label: k.Label(), Count: kit.Count(count(doc, k))}
 		}
-		segments[len(Kinds)] = kit.Segment{Label: "脚本", Count: kit.Count(scripts.Count(doc))}
-		segments[len(Kinds)+1] = kit.Segment{Label: "模块", Count: kit.Count(modules.Count(doc))}
+		segments[len(Kinds)] = kit.Segment{Label: locales.CommonScripts(), Count: kit.Count(scripts.Count(doc))}
+		segments[len(Kinds)+1] = kit.Segment{Label: locales.CommonModule(), Count: kit.Count(modules.Count(doc))}
 		tabs := kit.Segmented(c, "rewrites-tab", &w.tab, segments...)
-		tabs.Label("改写类型")
+		tabs.Label(locales.RewritesKind())
 		if tabs.Changed() {
 			w.confirm.Open = false
 			w.scripts.CloseConfirm()
@@ -255,12 +261,12 @@ func (w *Workspace) header(c *ui.Context, doc *model.Doc, kind Kind) {
 		}
 	}
 	tools := func() {
-		placeholder := "搜索名称、模式、动作"
+		placeholder := locales.RewritesSearchNamePatternAction()
 		if w.scriptTab() {
-			placeholder = "搜索名称、标识、模式"
+			placeholder = locales.RewritesSearchNameIdPattern()
 		}
 		if w.moduleTab() {
-			placeholder = "搜索名称、来源"
+			placeholder = locales.RewritesSearchNameSource()
 		}
 		searchWidth := float32(260)
 		if stacked {
@@ -276,7 +282,7 @@ func (w *Workspace) header(c *ui.Context, doc *model.Doc, kind Kind) {
 			return
 		}
 		kit.ToolbarGroup(c, func() {
-			add := kit.IconButton(c, kit.SymPlus, "添加规则", kit.IconButtonOptions{})
+			add := kit.IconButton(c, kit.SymPlus, locales.CommonAddRule(), kit.IconButtonOptions{})
 			if add.Clicked() {
 				w.editors.New(kind, Seed{})
 			}
@@ -307,13 +313,13 @@ func (w *Workspace) bufferSelect(c *ui.Context, doc *model.Doc) {
 	known := false
 	for _, kib := range bodySizes {
 		known = known || kib*1024 == size
-		options = append(options, kit.Option{Value: strconv.Itoa(kib * 1024), Label: "缓冲 " + kit.Bytes(float64(kib*1024))})
+		options = append(options, kit.Option{Value: strconv.Itoa(kib * 1024), Label: locales.RewritesBufferSize(kit.Bytes(float64(kib * 1024)))})
 	}
 	if !known {
-		options = append(options, kit.Option{Value: strconv.Itoa(size), Label: "缓冲 " + kit.Bytes(float64(size))})
+		options = append(options, kit.Option{Value: strconv.Itoa(size), Label: locales.RewritesBufferSize(kit.Bytes(float64(size)))})
 	}
 	value := strconv.Itoa(size)
-	if kit.Select(c, "rewrites-buffer", &value, options, kit.SelectOptions{Width: 128, Label: "最大缓冲"}).Changed() {
+	if kit.Select(c, "rewrites-buffer", &value, options, kit.SelectOptions{Width: 128, Label: locales.RewritesMaxBuffer()}).Changed() {
 		n, _ := strconv.Atoi(value)
 		if n == model.DefaultBodySize {
 			n = 0
@@ -342,8 +348,8 @@ func (w *Workspace) content(c *ui.Context, doc *model.Doc, kind Kind) {
 		w.empty(c, doc, kind)
 	case len(rows) == 0:
 		ui.Column(c).Grow(1).MinHeight(0).Children(func() {
-			kit.EmptyState(c, kit.SymFileSearch, "没有符合条件的规则", "", func() {
-				kit.Button(c, "清除搜索", kit.ButtonOptions{Small: true}).OnClick(func() { w.search = "" })
+			kit.EmptyState(c, kit.SymFileSearch, locales.RewritesNoMatches(), "", func() {
+				kit.Button(c, locales.CommonClearSearch(), kit.ButtonOptions{Small: true}).OnClick(func() { w.search = "" })
 			})
 		})
 		w.statusBar(c, len(rows), len(all))
@@ -354,9 +360,9 @@ func (w *Workspace) content(c *ui.Context, doc *model.Doc, kind Kind) {
 }
 
 func (w *Workspace) statusBar(c *ui.Context, shown, all int) {
-	text := fmt.Sprintf("%s 条规则", kit.Count(all))
+	text := fmt.Sprintf(locales.RewritesRuleCount(), kit.Count(all))
 	if shown != all {
-		text = fmt.Sprintf("%s / %s 条规则", kit.Count(shown), kit.Count(all))
+		text = fmt.Sprintf(locales.RewritesShownCount(), kit.Count(shown), kit.Count(all))
 	}
 	kit.StatusBar(c, text, "", nil)
 }
@@ -365,11 +371,11 @@ func (w *Workspace) statusBar(c *ui.Context, shown, all int) {
 func (w *Workspace) empty(c *ui.Context, doc *model.Doc, kind Kind) {
 	ui.Column(c).Grow(1).MinHeight(0).Children(func() {
 		add := func() {
-			kit.Button(c, "添加 "+kind.Label(), kit.ButtonOptions{Small: true, Variant: kit.Primary, Icon: kit.SymPlus}).
+			kit.Button(c, locales.RewritesAddKind(kind.Label()), kit.ButtonOptions{Small: true, Variant: kit.Primary, Icon: kit.SymPlus}).
 				OnClick(func() { w.editors.New(kind, Seed{}) })
 		}
 		if !MITMEnabled(doc) && w.total(doc) == 0 {
-			kit.EmptyState(c, kit.SymLock, "未开启 HTTPS 解密", "", func() {
+			kit.EmptyState(c, kit.SymLock, locales.CommonHttpsDecryptOff(), "", func() {
 				ui.Row(c).Gap(8).Children(func() {
 					w.openSettings(c)
 					add()
@@ -377,7 +383,7 @@ func (w *Workspace) empty(c *ui.Context, doc *model.Doc, kind Kind) {
 			})
 			return
 		}
-		kit.EmptyState(c, kit.SymWandSparkles, "暂无改写", "", add)
+		kit.EmptyState(c, kit.SymWandSparkles, locales.RewritesEmpty(), "", add)
 	})
 }
 
@@ -396,7 +402,7 @@ func (w *Workspace) table(c *ui.Context, doc *model.Doc, kind Kind, rows []shown
 	filtered := strings.TrimSpace(w.search) != ""
 	cols := columnsOf(kind)
 	list := kit.Table(c, state, cols, len(rows), kit.TableOptions{
-		Label: kind.Label() + "规则", Density: kit.Compact, Striped: true,
+		Label: locales.RewritesKindRules(kind.Label()), Density: kit.Compact, Striped: true,
 		Key:    func(row int) any { return rows[row].ID },
 		Dimmed: func(row int) bool { return rows[row].Disabled },
 		Menu: func(menu *ui.Menu, row int) {
@@ -418,34 +424,34 @@ func (w *Workspace) table(c *ui.Context, doc *model.Doc, kind Kind, rows []shown
 // menu.
 func (w *Workspace) menuItems(menu *ui.Menu, kind Kind, r shownRow, n int, filtered, context bool) {
 	id := r.ID
-	if menu.Item("编辑").Chosen() {
+	if menu.Item(locales.CommonEdit()).Chosen() {
 		w.editors.Edit(kind, id)
 	}
-	if menu.Item("复制").Chosen() {
+	if menu.Item(locales.CommonCopy()).Chosen() {
 		w.update(func(d *model.Doc) {
 			if copied := duplicateRule(d, kind, id); copied != "" {
 				w.reveal = copied
 			}
 		})
 	}
-	toggle := "停用"
+	toggle := locales.CommonDisable()
 	if r.Disabled {
-		toggle = "启用"
+		toggle = locales.CommonEnable()
 	}
 	if menu.Item(toggle).Chosen() {
 		disabled := !r.Disabled
 		w.update(func(d *model.Doc) { disableRule(d, kind, id, disabled) })
 	}
 	if context {
-		if menu.Item("上移").Disabled(filtered || r.pos == 0).Chosen() {
+		if menu.Item(locales.RewritesMoveUp()).Disabled(filtered || r.pos == 0).Chosen() {
 			w.move(kind, id, -1)
 		}
-		if menu.Item("下移").Disabled(filtered || r.pos >= totalOf(w, kind)-1).Chosen() {
+		if menu.Item(locales.RewritesMoveDown()).Disabled(filtered || r.pos >= totalOf(w, kind)-1).Chosen() {
 			w.move(kind, id, 1)
 		}
 	}
 	menu.Separator()
-	if menu.Item("删除").Chosen() {
+	if menu.Item(locales.CommonDelete()).Chosen() {
 		w.target.kind, w.target.id, w.confirm.Open = kind, id, true
 	}
 }
@@ -467,7 +473,7 @@ func (w *Workspace) cell(c *ui.Context, kind Kind, r shownRow, n int, filtered b
 		kit.NumberCell(c, fmt.Sprint(r.pos+1)).TextColor(kit.Muted(c))
 	case "enabled":
 		on := !r.Disabled
-		sw := kit.Switch(c, &on, "启用 "+r.title())
+		sw := kit.Switch(c, &on, locales.CommonEnableTitle(r.title()))
 		if sw.Changed() {
 			id := r.ID
 			w.update(func(d *model.Doc) { disableRule(d, kind, id, !on) })
@@ -494,7 +500,7 @@ func (w *Workspace) cell(c *ui.Context, kind Kind, r shownRow, n int, filtered b
 				kit.Clipped(c, r.Issue, kit.FontTable, 400).TextColor(k.Danger)
 			})
 		case r.Disabled:
-			ui.Text(c, "已停用").SingleLine().TextColor(kit.Muted(c))
+			ui.Text(c, locales.CommonDisabled()).SingleLine().TextColor(kit.Muted(c))
 		}
 	case "ops":
 		w.rowActions(c, kind, r, n, filtered)
@@ -506,24 +512,24 @@ func (w *Workspace) rowActions(c *ui.Context, kind Kind, r shownRow, n int, filt
 	title := r.title()
 	small := kit.IconButtonOptions{Size: 24, IconSize: 14}
 	ui.Row(c).Gap(2).Shrink(0).Children(func() {
-		if kit.IconButton(c, kit.SymPencil, "编辑 "+title, small).Clicked() {
+		if kit.IconButton(c, kit.SymPencil, locales.CommonEditTitle(title), small).Clicked() {
 			w.editors.Edit(kind, r.ID)
 		}
 		up := small
 		up.Disabled = filtered || r.pos == 0
-		if kit.IconButton(c, kit.SymArrowUp, "上移 "+title, up).Clicked() {
+		if kit.IconButton(c, kit.SymArrowUp, locales.RewritesMoveUpTitle(title), up).Clicked() {
 			w.move(kind, r.ID, -1)
 		}
 		down := small
 		down.Disabled = filtered || r.pos >= totalOf(w, kind)-1
-		if kit.IconButton(c, kit.SymArrowDown, "下移 "+title, down).Clicked() {
+		if kit.IconButton(c, kit.SymArrowDown, locales.RewritesMoveDownTitle(title), down).Clicked() {
 			w.move(kind, r.ID, 1)
 		}
-		more := kit.IconButton(c, kit.SymEllipsis, "更多 "+title, small)
+		more := kit.IconButton(c, kit.SymEllipsis, locales.RewritesMoreTitle(title), small)
 		more.PopoverMenuButton(func(menu *ui.Menu) { w.menuItems(menu, kind, r, n, filtered, false) })
 		if w.confirm.Open && w.target.kind == kind && w.target.id == r.ID {
 			kit.ConfirmPopover(c, more, &w.confirm, kit.ConfirmOptions{
-				Title: "删除「" + title + "」？", Confirm: "删除", Danger: true,
+				Title: locales.CommonDeleteTitleConfirm(title), Confirm: locales.CommonDelete(), Danger: true,
 				Run: func(done func(error)) {
 					id := r.ID
 					done(w.store.Update(func(d *model.Doc) { removeRule(d, kind, id) }))

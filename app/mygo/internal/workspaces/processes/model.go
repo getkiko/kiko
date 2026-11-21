@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/timefmt"
 )
@@ -49,20 +51,20 @@ type FilterChoice struct{ Key, Label string }
 // Filters lists the filters the host's OS supports: App on macOS and
 // Windows, whose servers name Apps.
 func Filters(os string) []FilterChoice {
-	out := []FilterChoice{{FilterAll, "全部"}}
+	out := []FilterChoice{{FilterAll, locales.CommonAll()}}
 	if os == "darwin" || os == "windows" {
 		out = append(out, FilterChoice{FilterApps, "App"})
 	}
-	return append(out, FilterChoice{FilterMine, "我的进程"}, FilterChoice{FilterSystem, "系统"})
+	return append(out, FilterChoice{FilterMine, locales.ProcsFilterMine()}, FilterChoice{FilterSystem, locales.ProcsFilterSystem()})
 }
 
 // FormatThreads is the toolbar's thread count.
 func FormatThreads(threads int64, unavailable int) string {
 	count := groupDigits(strconv.FormatInt(threads, 10))
 	if unavailable > 0 {
-		return fmt.Sprintf("%s 个可读线程（%d 个进程受限）", count, unavailable)
+		return fmt.Sprintf(locales.ProcsReadableThreads(), count, unavailable)
 	}
-	return count + " 个线程"
+	return locales.ProcsThreadCount(count)
 }
 
 // Row is a row of the table: a process, or a group of processes shown
@@ -584,13 +586,13 @@ func FormatUptime(seconds *float64) string {
 		return timefmt.Seconds(*seconds)
 	}
 	if minutes < 60 {
-		return fmt.Sprintf("%d分钟", minutes)
+		return fmt.Sprintf(locales.CommonDurMinutes(), minutes)
 	}
 	hours := minutes / 60
 	if hours >= 24 {
-		return fmt.Sprintf("%d天%d小时%d分钟", hours/24, hours%24, minutes%60)
+		return fmt.Sprintf(locales.ProcsDuration(), hours/24, hours%24, minutes%60)
 	}
-	return fmt.Sprintf("%d小时%d分钟", hours, minutes%60)
+	return fmt.Sprintf(locales.CommonDurHoursMinutes(), hours, minutes%60)
 }
 
 // FormatPercent formats a CPU share with digits decimals.

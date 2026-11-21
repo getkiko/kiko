@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/ruleactions"
@@ -59,11 +61,11 @@ func (w *Workspace) rowMenu(c *ui.Context, menu *ui.Menu, row Row, v *view) {
 	p := row.Process
 	group := row.Group && row.Count > 1
 	if !group {
-		if menu.Item(fmt.Sprintf("查看连接（PID %d）", p.PID)).Disabled(p.PID <= 0).Chosen() {
+		if menu.Item(fmt.Sprintf(locales.ProcsViewConnsPid(), p.PID)).Disabled(p.PID <= 0).Chosen() {
 			w.showConnections(p, true)
 		}
 	}
-	if menu.Item("查看连接（同名全部）").Disabled(connectionName(p) == "").Chosen() {
+	if menu.Item(locales.ProcsViewConnsSameName()).Disabled(connectionName(p) == "").Chosen() {
 		w.showConnections(p, false)
 	}
 	if p.AppPath != "" {
@@ -72,23 +74,23 @@ func (w *Workspace) rowMenu(c *ui.Context, menu *ui.Menu, row Row, v *view) {
 		if app == "" {
 			app = strings.TrimSuffix(path.Base(p.AppPath), ".app")
 		}
-		if menu.Item(fmt.Sprintf("查看连接（%s 的全部进程）", app)).Chosen() {
+		if menu.Item(fmt.Sprintf(locales.ProcsViewConnsApp(), app)).Chosen() {
 			w.env.Navigate(env.PageConnections, env.ConnectionsView{Filter: map[string][]string{"app": {app}}})
 		}
 	}
-	if menu.Item("查看用量").Disabled(p.Path == "").Chosen() {
+	if menu.Item(locales.ProcsViewUsage()).Disabled(p.Path == "").Chosen() {
 		w.showUsage(p)
 	}
 	menu.Separator()
 	ruleactions.Menu(menu, w.env, w.store, ruleTarget(p))
-	if menu.Item("显示文件位置").Disabled(p.Path == "").Chosen() {
+	if menu.Item(locales.ProcsShowFileLocation()).Disabled(p.Path == "").Chosen() {
 		w.reveal(p)
 	}
-	menu.Submenu("复制", func(sub *ui.Menu) {
+	menu.Submenu(locales.CommonCopy(), func(sub *ui.Menu) {
 		if sub.Item("PID").Disabled(p.PID <= 0).Chosen() {
 			c.WriteClipboard(strconv.Itoa(p.PID))
 		}
-		if sub.Item("路径").Disabled(p.Path == "").Chosen() {
+		if sub.Item(locales.CommonPath()).Disabled(p.Path == "").Chosen() {
 			c.WriteClipboard(p.Path)
 		}
 	})
@@ -101,10 +103,10 @@ func (w *Workspace) rowMenu(c *ui.Context, menu *ui.Menu, row Row, v *view) {
 		w.details = true
 		w.askQuit(p, force, anchor)
 	}
-	if menu.Item("退出…").Disabled(disabled).Chosen() {
+	if menu.Item(locales.ProcsQuitEllipsis()).Disabled(disabled).Chosen() {
 		quit(false, "quit")
 	}
-	if menu.Item("强制退出…").Disabled(disabled).Chosen() {
+	if menu.Item(locales.ProcsForceQuitEllipsis()).Disabled(disabled).Chosen() {
 		quit(true, "force")
 	}
 }

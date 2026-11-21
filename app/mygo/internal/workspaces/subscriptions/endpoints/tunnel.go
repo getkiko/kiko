@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -35,7 +37,7 @@ func (t *tunnelSheet) run(action func(ctx context.Context) error) {
 		if err != nil {
 			message := err.Error()
 			if message == "" {
-				message = "操作失败"
+				message = locales.CommonActionFailed()
 			}
 			t.s.env.Toast(message)
 		}
@@ -72,13 +74,13 @@ func (t *tunnelSheet) view(c *ui.Context, tag, kind string) {
 	}
 	kit.Dialog(c, &open, tag, 0, func() {
 		if !known {
-			note(c, kit.Neutral, "暂无运行状态：需要核心正在运行且已应用包含该端点的配置。")
+			note(c, kit.Neutral, locales.EndpointNoRuntimeStatus())
 			return
 		}
 		tone := toneOf(state, errText)
 		ui.Row(c).Gap(8).Children(func() {
 			statusDot(c, tone)
-			ui.Text(c, firstOf(stateText, state, "未知")).FontSize(15).FontWeight(500)
+			ui.Text(c, firstOf(stateText, state, locales.CommonUnknown())).FontSize(15).FontWeight(500)
 		})
 		if errText != "" {
 			note(c, kit.DangerTone, errText)
@@ -111,14 +113,14 @@ func tunnelInfoRows(c *ui.Context, info *api.TunnelInfo) {
 		if len(values) == 0 {
 			return "—"
 		}
-		return strings.Join(values, "，")
+		return strings.Join(values, locales.EndpointListSeparator())
 	}
 	card(c, func() {
 		if info.Server != "" {
-			infoText(c, "服务器", info.Server)
+			infoText(c, locales.CommonServer(), info.Server)
 		}
 		if transport := firstOf(info.Transport, info.Network); transport != "" {
-			infoText(c, "传输", transport)
+			infoText(c, locales.ConnDnsTransport(), transport)
 		}
 		infoText(c, "IPv4", list(info.IPv4))
 		if len(info.IPv6) > 0 {
@@ -129,7 +131,7 @@ func tunnelInfoRows(c *ui.Context, info *api.TunnelInfo) {
 			infoText(c, "MTU", strconv.Itoa(info.MTU))
 		}
 		if info.Cipher != "" {
-			infoText(c, "加密", info.Cipher)
+			infoText(c, locales.ConnDnsEncryption(), info.Cipher)
 		}
 	})
 }
@@ -138,9 +140,9 @@ func (t *tunnelSheet) openConnectForm(c *ui.Context, tag string, ch *api.OpenCon
 	k := kit.T(c)
 	client := t.s.env.API
 	if ch.Browser != nil {
-		note(c, kit.WarningTone, "该认证需要在浏览器中完成（SSO），Kiko 暂不支持，请使用 kiko-core 命令行完成登录。")
+		note(c, kit.WarningTone, locales.EndpointSsoUnsupported())
 		ui.Row(c).Children(func() {
-			kit.Button(c, "取消认证", kit.ButtonOptions{Disabled: t.busy}).OnClick(func() {
+			kit.Button(c, locales.EndpointCancelAuth(), kit.ButtonOptions{Disabled: t.busy}).OnClick(func() {
 				t.run(func(ctx context.Context) error { return client.OpenConnectCancel(ctx, tag, ch.ID) })
 			})
 		})
@@ -204,10 +206,10 @@ func (t *tunnelSheet) openConnectForm(c *ui.Context, tag string, ch *api.OpenCon
 			})
 		}
 		ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-			kit.Button(c, "取消", kit.ButtonOptions{Disabled: t.busy}).OnClick(func() {
+			kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{Disabled: t.busy}).OnClick(func() {
 				t.run(func(ctx context.Context) error { return client.OpenConnectCancel(ctx, tag, ch.ID) })
 			})
-			kit.Button(c, "提交", kit.ButtonOptions{Variant: kit.Primary, Disabled: t.busy}).OnClick(submit)
+			kit.Button(c, locales.EndpointSubmit(), kit.ButtonOptions{Variant: kit.Primary, Disabled: t.busy}).OnClick(submit)
 		})
 	})
 }
@@ -238,16 +240,16 @@ func (t *tunnelSheet) openVPNForm(c *ui.Context, tag string, ch *api.OpenVPNChal
 		if ch.PreviousError != "" {
 			note(c, kit.DangerTone, ch.PreviousError)
 		}
-		field("用户名", &t.username, false)
-		field("密码", &t.password, true)
+		field(locales.CommonUsername(), &t.username, false)
+		field(locales.CommonPassword(), &t.password, true)
 		if ch.SecretMessage != "" {
 			field(ch.SecretMessage, &t.secret, !ch.Echo)
 		}
 		ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-			kit.Button(c, "取消", kit.ButtonOptions{Disabled: t.busy}).OnClick(func() {
+			kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{Disabled: t.busy}).OnClick(func() {
 				t.run(func(ctx context.Context) error { return client.OpenVPNCancel(ctx, tag, ch.ID) })
 			})
-			kit.Button(c, "提交", kit.ButtonOptions{Variant: kit.Primary, Disabled: t.busy}).OnClick(submit)
+			kit.Button(c, locales.EndpointSubmit(), kit.ButtonOptions{Variant: kit.Primary, Disabled: t.busy}).OnClick(submit)
 		})
 	})
 }

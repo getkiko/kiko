@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -83,23 +85,23 @@ func processEntry(value, kind string) (model.ProcessSelection, string) {
 		}
 	}
 	if value == "" {
-		return model.ProcessSelection{}, "请填写进程名称、路径或正则"
+		return model.ProcessSelection{}, locales.RoutesErrNeedProcessValue()
 	}
 	switch kind {
 	case "application":
 		value = strings.TrimRight(value, "/")
 		if !reAbsolutePath.MatchString(value) {
-			return model.ProcessSelection{}, "请填写应用的完整路径"
+			return model.ProcessSelection{}, locales.RoutesErrNeedAppFullPath()
 		}
 		name := strings.TrimSuffix(filepath.Base(strings.ReplaceAll(value, `\`, "/")), ".app")
 		return model.AppSelection(value, name), ""
 	case model.ProcessTypePath:
 		if !reAbsolutePath.MatchString(value) {
-			return model.ProcessSelection{}, "请填写完整的可执行文件路径"
+			return model.ProcessSelection{}, locales.RoutesErrNeedFullExePath()
 		}
 	case model.ProcessTypeRegex:
 		if _, err := regexp.Compile(value); err != nil {
-			return model.ProcessSelection{}, "正则表达式无效"
+			return model.ProcessSelection{}, locales.CommonRegexInvalid()
 		}
 	}
 	return model.ProcessSelection{Source: model.ProcessSourceCustom, Type: kind, Value: value}, ""
@@ -122,14 +124,14 @@ func processSuggestions(draft string) []kit.TokenSuggestion {
 	}
 	abs := reAbsolutePath.MatchString(draft)
 	if abs && strings.HasSuffix(strings.TrimRight(draft, "/"), ".app") {
-		out = append(out, kit.TokenSuggestion{ID: "application", Label: model.AppSelection(draft, "").Value, Detail: "应用目录内的进程 · 正则"})
+		out = append(out, kit.TokenSuggestion{ID: "application", Label: model.AppSelection(draft, "").Value, Detail: locales.RoutesProcessesInAppFolder()})
 	}
 	if abs {
-		out = append(out, kit.TokenSuggestion{ID: model.ProcessTypePath, Label: draft, Detail: "路径"})
+		out = append(out, kit.TokenSuggestion{ID: model.ProcessTypePath, Label: draft, Detail: locales.CommonPath()})
 	} else {
-		out = append(out, kit.TokenSuggestion{ID: model.ProcessTypeName, Label: draft, Detail: "名称"})
+		out = append(out, kit.TokenSuggestion{ID: model.ProcessTypeName, Label: draft, Detail: locales.CommonName()})
 	}
-	regex := kit.TokenSuggestion{ID: model.ProcessTypeRegex, Label: draft, Detail: "正则"}
+	regex := kit.TokenSuggestion{ID: model.ProcessTypeRegex, Label: draft, Detail: locales.CommonRegex()}
 	if looksLikeRegex(draft) {
 		return append([]kit.TokenSuggestion{regex}, out...)
 	}
@@ -155,7 +157,7 @@ func (w *Workspace) processTokens(c *ui.Context, e *ruleEditor, value *model.Con
 		byID[id] = tag
 		detail := ""
 		if tag.Excluded {
-			detail = "排除"
+			detail = locales.CommonExclude()
 		}
 		plain := model.PlainProcessSelection(tag.ProcessSelection)
 		tokens = append(tokens, kit.Token{ID: id, Label: model.ProcessSelectionLabel(plain), Badge: model.ProcessSelectionType(plain), Detail: detail,
@@ -181,7 +183,7 @@ func (w *Workspace) processTokens(c *ui.Context, e *ruleEditor, value *model.Con
 		commit(next)
 	}
 	input := kit.TokenInput(c, "process-tokens", &query, kit.TokenInputOptions{
-		Label: "进程", Placeholder: "进程名、可执行文件路径或正则，回车添加", Error: s.errors[key], Tokens: tokens,
+		Label: locales.CommonProcess(), Placeholder: locales.RoutesProcessTokenPlaceholder(), Error: s.errors[key], Tokens: tokens,
 		Suggestions: processSuggestions(draft),
 		Commit: func(suggestion string) bool {
 			if draft == "" {

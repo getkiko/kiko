@@ -3,6 +3,7 @@ package timefmt
 import (
 	_ "embed"
 	"fmt"
+	"github.com/getkiko/kiko/app/mygo/locales"
 	"slices"
 	"strings"
 	"sync"
@@ -137,8 +138,8 @@ func buildZones() {
 		if a.seconds != b.seconds {
 			return a.seconds - b.seconds
 		}
-		_, ca := cityNames[a.Name]
-		_, cb := cityNames[b.Name]
+		_, ca := cityNames()[a.Name]
+		_, cb := cityNames()[b.Name]
 		if ca != cb {
 			if ca {
 				return -1
@@ -170,7 +171,7 @@ func Offset(seconds int) string {
 // City is a zone's readable name: the Chinese name of a common city, or
 // the IANA name's city, as "New York" or "Center (North Dakota)".
 func City(name string) string {
-	if city, ok := cityNames[name]; ok {
+	if city, ok := cityNames()[name]; ok {
 		return city
 	}
 	parts := strings.Split(strings.ReplaceAll(name, "_", " "), "/")
@@ -182,58 +183,60 @@ func City(name string) string {
 }
 
 // cityNames are the Chinese names of common cities.
-var cityNames = map[string]string{
-	"Asia/Shanghai":                  "上海",
-	"Asia/Hong_Kong":                 "香港",
-	"Asia/Macau":                     "澳门",
-	"Asia/Taipei":                    "台北",
-	"Asia/Urumqi":                    "乌鲁木齐",
-	"Asia/Tokyo":                     "东京",
-	"Asia/Seoul":                     "首尔",
-	"Asia/Pyongyang":                 "平壤",
-	"Asia/Singapore":                 "新加坡",
-	"Asia/Kuala_Lumpur":              "吉隆坡",
-	"Asia/Bangkok":                   "曼谷",
-	"Asia/Ho_Chi_Minh":               "胡志明市",
-	"Asia/Jakarta":                   "雅加达",
-	"Asia/Manila":                    "马尼拉",
-	"Asia/Kolkata":                   "加尔各答",
-	"Asia/Dubai":                     "迪拜",
-	"Asia/Tehran":                    "德黑兰",
-	"Asia/Jerusalem":                 "耶路撒冷",
-	"Asia/Riyadh":                    "利雅得",
-	"Asia/Karachi":                   "卡拉奇",
-	"Asia/Dhaka":                     "达卡",
-	"Asia/Ulaanbaatar":               "乌兰巴托",
-	"Asia/Vladivostok":               "符拉迪沃斯托克",
-	"Europe/London":                  "伦敦",
-	"Europe/Paris":                   "巴黎",
-	"Europe/Berlin":                  "柏林",
-	"Europe/Madrid":                  "马德里",
-	"Europe/Rome":                    "罗马",
-	"Europe/Amsterdam":               "阿姆斯特丹",
-	"Europe/Zurich":                  "苏黎世",
-	"Europe/Stockholm":               "斯德哥尔摩",
-	"Europe/Moscow":                  "莫斯科",
-	"Europe/Istanbul":                "伊斯坦布尔",
-	"Europe/Kyiv":                    "基辅",
-	"Africa/Cairo":                   "开罗",
-	"Africa/Johannesburg":            "约翰内斯堡",
-	"Africa/Lagos":                   "拉各斯",
-	"America/New_York":               "纽约",
-	"America/Chicago":                "芝加哥",
-	"America/Denver":                 "丹佛",
-	"America/Los_Angeles":            "洛杉矶",
-	"America/Phoenix":                "菲尼克斯",
-	"America/Anchorage":              "安克雷奇",
-	"America/Toronto":                "多伦多",
-	"America/Vancouver":              "温哥华",
-	"America/Mexico_City":            "墨西哥城",
-	"America/Sao_Paulo":              "圣保罗",
-	"America/Argentina/Buenos_Aires": "布宜诺斯艾利斯",
-	"Pacific/Honolulu":               "檀香山",
-	"Pacific/Auckland":               "奥克兰",
-	"Australia/Sydney":               "悉尼",
-	"Australia/Melbourne":            "墨尔本",
-	"Australia/Perth":                "珀斯",
-}
+var cityNames = locales.Lazy(func() map[string]string {
+	return map[string]string{
+		"Asia/Shanghai":                  locales.ZoneShanghai(),
+		"Asia/Hong_Kong":                 locales.CountryHongKong(),
+		"Asia/Macau":                     locales.CountryMacao(),
+		"Asia/Taipei":                    locales.ZoneTaipei(),
+		"Asia/Urumqi":                    locales.ZoneUrumqi(),
+		"Asia/Tokyo":                     locales.ZoneTokyo(),
+		"Asia/Seoul":                     locales.ZoneSeoul(),
+		"Asia/Pyongyang":                 locales.ZonePyongyang(),
+		"Asia/Singapore":                 locales.CountrySingapore(),
+		"Asia/Kuala_Lumpur":              locales.ZoneKualaLumpur(),
+		"Asia/Bangkok":                   locales.ZoneBangkok(),
+		"Asia/Ho_Chi_Minh":               locales.ZoneHoChiMinh(),
+		"Asia/Jakarta":                   locales.ZoneJakarta(),
+		"Asia/Manila":                    locales.ZoneManila(),
+		"Asia/Kolkata":                   locales.ZoneKolkata(),
+		"Asia/Dubai":                     locales.ZoneDubai(),
+		"Asia/Tehran":                    locales.ZoneTehran(),
+		"Asia/Jerusalem":                 locales.ZoneJerusalem(),
+		"Asia/Riyadh":                    locales.ZoneRiyadh(),
+		"Asia/Karachi":                   locales.ZoneKarachi(),
+		"Asia/Dhaka":                     locales.ZoneDhaka(),
+		"Asia/Ulaanbaatar":               locales.ZoneUlaanbaatar(),
+		"Asia/Vladivostok":               locales.ZoneVladivostok(),
+		"Europe/London":                  locales.ZoneLondon(),
+		"Europe/Paris":                   locales.ZoneParis(),
+		"Europe/Berlin":                  locales.ZoneBerlin(),
+		"Europe/Madrid":                  locales.ZoneMadrid(),
+		"Europe/Rome":                    locales.ZoneRome(),
+		"Europe/Amsterdam":               locales.ZoneAmsterdam(),
+		"Europe/Zurich":                  locales.ZoneZurich(),
+		"Europe/Stockholm":               locales.ZoneStockholm(),
+		"Europe/Moscow":                  locales.ZoneMoscow(),
+		"Europe/Istanbul":                locales.ZoneIstanbul(),
+		"Europe/Kyiv":                    locales.ZoneKyiv(),
+		"Africa/Cairo":                   locales.ZoneCairo(),
+		"Africa/Johannesburg":            locales.ZoneJohannesburg(),
+		"Africa/Lagos":                   locales.ZoneLagos(),
+		"America/New_York":               locales.ZoneNewYork(),
+		"America/Chicago":                locales.ZoneChicago(),
+		"America/Denver":                 locales.ZoneDenver(),
+		"America/Los_Angeles":            locales.ZoneLosAngeles(),
+		"America/Phoenix":                locales.ZonePhoenix(),
+		"America/Anchorage":              locales.ZoneAnchorage(),
+		"America/Toronto":                locales.ZoneToronto(),
+		"America/Vancouver":              locales.ZoneVancouver(),
+		"America/Mexico_City":            locales.ZoneMexicoCity(),
+		"America/Sao_Paulo":              locales.ZoneSaoPaulo(),
+		"America/Argentina/Buenos_Aires": locales.ZoneBuenosAires(),
+		"Pacific/Honolulu":               locales.ZoneHonolulu(),
+		"Pacific/Auckland":               locales.ZoneAuckland(),
+		"Australia/Sydney":               locales.ZoneSydney(),
+		"Australia/Melbourne":            locales.ZoneMelbourne(),
+		"Australia/Perth":                locales.ZonePerth(),
+	}
+})

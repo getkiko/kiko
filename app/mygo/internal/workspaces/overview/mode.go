@@ -5,6 +5,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -12,17 +14,23 @@ import (
 
 // clashModes are the core's outbound modes (the Clash API mode), in the
 // order the Outbound Mode card shows them.
-var clashModes = []struct {
-	value, label string
-	icon         kit.Symbol
-}{
-	{"Rule", "规则", kit.SymList},
-	{"Global", "全局", kit.SymGlobe},
-	{"Direct", "直连", kit.SymCircleDot},
-}
+var clashModes = locales.Lazy(func() []struct {
+	value string
+	label string
+	icon  kit.Symbol
+} {
+	return []struct {
+		value, label string
+		icon         kit.Symbol
+	}{
+		{"Rule", locales.CommonRule(), kit.SymList},
+		{"Global", locales.OverviewModeGlobal(), kit.SymGlobe},
+		{"Direct", locales.CommonDirect(), kit.SymCircleDot},
+	}
+})
 
 // modeDeadline bounds switching the mode.
-var modeDeadline = deadline{8 * time.Second, "切换出站模式超时（8 秒）"}
+var modeDeadline = locales.Lazy(func() deadline { return deadline{8 * time.Second, locales.OverviewModeTimeout()} })
 
 // modeState is the Outbound Mode card's state. kiko-server sets the running
 // core's mode but does not report it, so the card remembers the mode it
@@ -38,7 +46,7 @@ type modeState struct {
 // default_mode, Rule unless set).
 func configuredMode(doc *model.Doc) string {
 	if doc != nil && doc.Experimental.ClashAPI {
-		for _, m := range clashModes {
+		for _, m := range clashModes() {
 			if strings.EqualFold(m.value, doc.Experimental.DefaultMode) {
 				return m.value
 			}
@@ -68,13 +76,13 @@ func (w *Workspace) setMode(mode string) {
 	s.switching = mode
 	startedAt := w.env.Server.Runtime.StartedAt
 	w.env.Run(func(ctx context.Context) error {
-		ctx, cancel := context.WithTimeout(ctx, modeDeadline.timeout)
+		ctx, cancel := context.WithTimeout(ctx, modeDeadline().timeout)
 		defer cancel()
 		return w.env.API.SetMode(ctx, mode)
 	}, func(err error) {
 		s.switching = ""
 		if err != nil {
-			w.env.Toast("切换出站模式失败：" + messageFor(err, modeDeadline))
+			w.env.Toast(locales.OverviewModeFailed(messageFor(err, modeDeadline())))
 			return
 		}
 		s.live, s.startedAt = mode, startedAt
@@ -92,19 +100,19 @@ func (w *Workspace) modeCard(c *ui.Context, span int) {
 	s := &w.mode
 	// One row: the title on the left, centered on the segments filling
 	// the rest.
-	dashboardCard(c, "出站模式", span).Children(func() {
+	dashboardCard(c, locales.OverviewOutboundMode(), span).Children(func() {
 		ui.Row(c).Gap(16).AlignItems(ui.Center).Children(func() {
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Shrink(0).Children(func() {
 				kit.Icon(c, kit.SymRoute, 16).TextColor(k.Label2)
-				ui.Text(c, "出站模式").FontSize(kit.FontBody).FontWeight(600).TextColor(k.Label).SingleLine()
+				ui.Text(c, locales.OverviewOutboundMode()).FontSize(kit.FontBody).FontWeight(600).TextColor(k.Label).SingleLine()
 			})
 			// While the core is stopped the segments show the configured mode
 			// without inviting a press: the others outlined, their words in
 			// the secondary label color, the configured one on a neutral fill
 			// in the label color with a blue symbol, never faded. Running, the current one is
 			// filled blue and the others take hover and press fills.
-			ui.Row(c).Gap(8).Grow(1).MinWidth(0).Label("出站模式选项").Children(func() {
-				for _, m := range clashModes {
+			ui.Row(c).Gap(8).Grow(1).MinWidth(0).Label(locales.OverviewOutboundModeOptions()).Children(func() {
+				for _, m := range clashModes() {
 					selected := m.value == current
 					b := ui.ButtonBase(c.Key("mode-" + m.value)).Height(40).Grow(1).Basis(0).MinWidth(0).
 						Radius(14).Gap(6).Center().Label(m.label).Role(ui.RoleRadio).Disabled(!running || s.switching != "")

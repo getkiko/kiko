@@ -5,6 +5,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
 
@@ -95,7 +97,7 @@ func buildTopology(doc *model.Doc, owner string, chain func(id string) string) *
 	outboundExit := func(id string) string {
 		tag := refTag(doc, id)
 		if id == "" || tag == "" {
-			return addExit(topoExit{key: "unset", label: "请选择出口", kind: exitUnset})
+			return addExit(topoExit{key: "unset", label: locales.RoutesErrSelectOutbound(), kind: exitUnset})
 		}
 		detail := ""
 		if parts := strings.Split(chain(id), " → "); len(parts) > 1 {
@@ -108,9 +110,9 @@ func buildTopology(doc *model.Doc, owner string, chain func(id string) string) *
 		case model.ActionRoute:
 			return outboundExit(r.Outbound.ID())
 		case model.ActionReject:
-			return addExit(topoExit{key: "reject", label: "拒绝连接", kind: exitReject})
+			return addExit(topoExit{key: "reject", label: locales.CommonRejectConnection(), kind: exitReject})
 		case model.ActionHijackDNS:
-			return addExit(topoExit{key: "hijack-dns", label: "DNS 接管", kind: exitHijackDNS})
+			return addExit(topoExit{key: "hijack-dns", label: locales.CommonDnsHijack(), kind: exitHijackDNS})
 		}
 		return ""
 	}
@@ -125,7 +127,7 @@ func buildTopology(doc *model.Doc, owner string, chain func(id string) string) *
 		for i, group := range groups {
 			band := topoBand{title: group.Name}
 			if pre {
-				band.title = "前置规则 · " + group.Name
+				band.title = locales.RoutesPreRulesName(group.Name)
 			}
 			for _, r := range doc.Route.Rules {
 				if r.PolicyOwner() != o || !(r.GroupID == group.ID || r.GroupID == "" && i == 0) {
@@ -151,25 +153,25 @@ func buildTopology(doc *model.Doc, owner string, chain func(id string) string) *
 	}
 	g.final = topoRule{id: "final", final: true, enabled: true, action: model.ActionRoute}
 	if owner == model.PreDeviceID {
-		g.final.name, g.final.summary = "其余连接", "继续匹配设备规则"
-		g.final.exit = addExit(topoExit{key: "next", label: "设备规则", kind: exitNext})
+		g.final.name, g.final.summary = locales.RoutesRemainingConnections(), locales.RoutesContinueDeviceRules()
+		g.final.exit = addExit(topoExit{key: "next", label: locales.RoutesDeviceRules(), kind: exitNext})
 		return g
 	}
-	g.final.name, g.final.summary, g.final.hitKey = "默认出口", "此设备的其余连接", finalHitKey(doc, owner)
+	g.final.name, g.final.summary, g.final.hitKey = locales.CommonDefaultOutbound(), locales.RoutesRestOfThisDevice(), finalHitKey(doc, owner)
 	if owner == model.OtherDeviceID {
-		g.final.summary = "其他设备的其余连接"
+		g.final.summary = locales.RoutesRestOfOtherDevices()
 	}
 	g.final.number = strconv.Itoa(len(model.RouteRuleOrdinals(doc, owner)) + 1)
 	switch id, core := defaultRouteOutbound(doc, owner); {
 	case id == "" && owner != model.LocalDeviceID && owner != model.OtherDeviceID:
 		// A device's default is its own to choose; the core has none for it.
-		g.final.exit = addExit(topoExit{key: "unset", label: "请选择出口", kind: exitUnset})
+		g.final.exit = addExit(topoExit{key: "unset", label: locales.RoutesErrSelectOutbound(), kind: exitUnset})
 	case id == "":
-		g.final.exit = addExit(topoExit{key: "core", label: "核心默认", kind: exitCoreDefault})
+		g.final.exit = addExit(topoExit{key: "core", label: locales.CommonCoreDefault(), kind: exitCoreDefault})
 	case core:
 		g.final.exit = outboundExit(id)
 		if e := g.exit(g.final.exit); e != nil && e.kind == exitOutbound && e.detail == "" {
-			e.detail = "核心默认"
+			e.detail = locales.CommonCoreDefault()
 		}
 	default:
 		g.final.exit = outboundExit(id)

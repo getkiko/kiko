@@ -6,6 +6,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -158,10 +160,10 @@ func matches(m *model.HTTPModule, query string) bool {
 // Toolbar is the tab's action group: add and update all.
 func (w *Workspace) Toolbar(c *ui.Context) {
 	kit.ToolbarGroup(c, func() {
-		if kit.IconButton(c, kit.SymPlus, "添加模块", kit.IconButtonOptions{}).Clicked() {
+		if kit.IconButton(c, kit.SymPlus, locales.ModulesAdd(), kit.IconButtonOptions{}).Clicked() {
 			w.openAdd()
 		}
-		all := kit.IconButton(c, kit.SymRefreshCw, "更新全部", kit.IconButtonOptions{Disabled: !w.canUpdateAny()})
+		all := kit.IconButton(c, kit.SymRefreshCw, locales.ModulesUpdateAll(), kit.IconButtonOptions{Disabled: !w.canUpdateAny()})
 		if all.Clicked() {
 			w.UpdateAll()
 		}
@@ -193,7 +195,7 @@ func (w *Workspace) Body(c *ui.Context, search string, openSettings func(c *ui.C
 	}
 	if !MITMEnabled(doc) && len(all) > 0 {
 		ui.Row(c).PaddingX(16).PaddingY(6).Shrink(0).Children(func() {
-			kit.Notice(c, kit.WarningTone, "未开启 HTTPS 解密", "", func() { openSettings(c) }).Grow(1)
+			kit.Notice(c, kit.WarningTone, locales.CommonHttpsDecryptOff(), "", func() { openSettings(c) }).Grow(1)
 		})
 	}
 	switch {
@@ -202,14 +204,14 @@ func (w *Workspace) Body(c *ui.Context, search string, openSettings func(c *ui.C
 		return
 	case len(shown) == 0:
 		ui.Column(c).Grow(1).MinHeight(0).Children(func() {
-			kit.EmptyState(c, kit.SymFileSearch, "没有符合条件的模块", "", nil)
+			kit.EmptyState(c, kit.SymFileSearch, locales.ModulesNoMatches(), "", nil)
 		})
 	default:
 		w.grid(c, shown, query == "")
 	}
-	text := fmt.Sprintf("%s 个模块", kit.Count(len(all)))
+	text := fmt.Sprintf(locales.ModulesCount(), kit.Count(len(all)))
 	if len(shown) != len(all) {
-		text = fmt.Sprintf("%s / %s 个模块", kit.Count(len(shown)), kit.Count(len(all)))
+		text = fmt.Sprintf(locales.ModulesShownCount(), kit.Count(len(shown)), kit.Count(len(all)))
 	}
 	kit.StatusBar(c, text, "", nil)
 }
@@ -218,7 +220,7 @@ func (w *Workspace) Body(c *ui.Context, search string, openSettings func(c *ui.C
 func (w *Workspace) empty(c *ui.Context, doc *model.Doc, openSettings func(c *ui.Context)) {
 	ui.Column(c).Grow(1).MinHeight(0).Children(func() {
 		add := func() {
-			b := kit.Button(c, "添加模块", kit.ButtonOptions{Small: true, Variant: kit.Primary, Icon: kit.SymPlus})
+			b := kit.Button(c, locales.ModulesAdd(), kit.ButtonOptions{Small: true, Variant: kit.Primary, Icon: kit.SymPlus})
 			if w.focusAdd {
 				w.focusAdd = false
 				b.Focus()
@@ -226,7 +228,7 @@ func (w *Workspace) empty(c *ui.Context, doc *model.Doc, openSettings func(c *ui
 			b.OnClick(w.openAdd)
 		}
 		if !MITMEnabled(doc) {
-			kit.EmptyState(c, kit.SymLock, "未开启 HTTPS 解密", "", func() {
+			kit.EmptyState(c, kit.SymLock, locales.CommonHttpsDecryptOff(), "", func() {
 				ui.Row(c).Gap(8).Children(func() {
 					openSettings(c)
 					add()
@@ -234,7 +236,7 @@ func (w *Workspace) empty(c *ui.Context, doc *model.Doc, openSettings func(c *ui
 			})
 			return
 		}
-		kit.EmptyState(c, kit.SymLayers, "暂无模块", "", add)
+		kit.EmptyState(c, kit.SymLayers, locales.ModulesEmpty(), "", add)
 	})
 }
 
@@ -255,7 +257,7 @@ func (w *Workspace) grid(c *ui.Context, mods []*model.HTTPModule, withAdd bool) 
 				ui.Grid(c.Key(m.ID)).Columns(1).MinWidth(0).Radius(kit.HeroRadius + 2).Children(func() { w.card(c, m) })
 			}
 			if withAdd {
-				add := kit.AddCard(c.Key("add-module"), "添加模块")
+				add := kit.AddCard(c.Key("add-module"), locales.ModulesAdd())
 				if w.focusAdd {
 					w.focusAdd = false
 					add.Focus()
@@ -292,13 +294,13 @@ func (p *cardConfirm) track(id, title string, more ui.Element) {
 func (w *Workspace) statusBadge(c *ui.Context, m *model.HTTPModule) {
 	switch {
 	case w.updates.busy(m.ID):
-		kit.Badge(c, "更新中", kit.Neutral)
+		kit.Badge(c, locales.ModulesBadgeUpdating(), kit.Neutral)
 	case m.Pending != nil:
-		kit.Badge(c, "待确认", kit.WarningTone)
+		kit.Badge(c, locales.CommonPending(), kit.WarningTone)
 	case m.LastError != "":
-		kit.Hint(c, kit.Badge(c, "更新失败", kit.DangerTone), m.LastError)
+		kit.Hint(c, kit.Badge(c, locales.ModulesBadgeUpdateFailed(), kit.DangerTone), m.LastError)
 	case m.Updated:
-		kit.Badge(c, "已更新", kit.SuccessTone)
+		kit.Badge(c, locales.ModulesUpdated(), kit.SuccessTone)
 	}
 }
 
@@ -313,15 +315,15 @@ func (w *Workspace) card(c *ui.Context, m *model.HTTPModule) {
 	_, glow := kit.TypeLook(c, "module", "")
 	var menu []kit.EntityMenuItem
 	if m.Source.Kind == model.ModuleSourceURL {
-		menu = append(menu, kit.EntityMenuItem{Label: "更新", Icon: kit.SymRefreshCw, Run: func(ui.Element) { w.Update(id) }})
+		menu = append(menu, kit.EntityMenuItem{Label: locales.CommonUpdate(), Icon: kit.SymRefreshCw, Run: func(ui.Element) { w.Update(id) }})
 	}
 	if len(m.Arguments) > 0 || m.Source.Kind == model.ModuleSourceURL {
-		menu = append(menu, kit.EntityMenuItem{Label: "参数", Icon: kit.SymSlidersHorizontal, Run: func(ui.Element) { w.openParams(id) }})
+		menu = append(menu, kit.EntityMenuItem{Label: locales.ModulesParams(), Icon: kit.SymSlidersHorizontal, Run: func(ui.Element) { w.openParams(id) }})
 	}
 	menu = append(menu,
-		kit.EntityMenuItem{Label: "查看内容", Icon: kit.SymEye, Run: func(ui.Element) { w.openContent(id) }},
-		kit.EntityMenuItem{Label: "导出", Icon: kit.SymDownload, Run: func(ui.Element) { w.export(id) }},
-		kit.EntityMenuItem{Label: "删除", Icon: kit.SymTrash2, Danger: true, Run: func(ui.Element) { w.remove.start(id) }})
+		kit.EntityMenuItem{Label: locales.ModulesViewContent(), Icon: kit.SymEye, Run: func(ui.Element) { w.openContent(id) }},
+		kit.EntityMenuItem{Label: locales.CommonExport(), Icon: kit.SymDownload, Run: func(ui.Element) { w.export(id) }},
+		kit.EntityMenuItem{Label: locales.CommonDelete(), Icon: kit.SymTrash2, Danger: true, Run: func(ui.Element) { w.remove.start(id) }})
 	focus := w.focusID == id
 	if focus {
 		w.focusID = ""
@@ -336,7 +338,7 @@ func (w *Workspace) card(c *ui.Context, m *model.HTTPModule) {
 		})
 	}
 	more := kit.HeroCard(c, id, kit.HeroCardOptions{
-		Label: "查看 " + title,
+		Label: locales.ModulesViewTitle(title),
 		Glow:  glow,
 		Muted: !m.Enabled,
 		Header: func() {
@@ -346,10 +348,10 @@ func (w *Workspace) card(c *ui.Context, m *model.HTTPModule) {
 		HeaderEnd: func() { w.statusBadge(c, m) },
 		Main: func() {
 			ui.Row(c).Gap(12).MinWidth(0).AlignItems(ui.Baseline).Children(func() {
-				stat(counts.Hostnames, "主机名")
-				stat(counts.Rewrites, "改写")
-				stat(counts.Scripts, "脚本")
-				stat(counts.Rules, "规则")
+				stat(counts.Hostnames, locales.CommonHostnames())
+				stat(counts.Rewrites, locales.CommonRewrites())
+				stat(counts.Scripts, locales.CommonScripts())
+				stat(counts.Rules, locales.CommonRules())
 				if counts == (model.ModuleCounts{}) {
 					ui.Text(c, "—").FontSize(20).FontWeight(600)
 				}
@@ -362,11 +364,11 @@ func (w *Workspace) card(c *ui.Context, m *model.HTTPModule) {
 			}
 			text := ui.Text(c, strings.Join(parts, " · ")).FontFeatures("tnum").SingleLine().Ellipsis("…").Shrink(1).MinWidth(0)
 			if m.UpdatedAt > 0 {
-				kit.Hint(c, text, "更新于 "+kit.Ago(time.UnixMilli(m.UpdatedAt), now))
+				kit.Hint(c, text, locales.ModulesUpdatedAgo(kit.Ago(time.UnixMilli(m.UpdatedAt), now)))
 			}
 			ui.Spacer(c)
 			on := m.Enabled
-			sw := kit.Switch(c, &on, "启用 "+title)
+			sw := kit.Switch(c, &on, locales.CommonEnableTitle(title))
 			if sw.Changed() {
 				w.setEnabled(id, on)
 			}
@@ -409,7 +411,7 @@ func (w *Workspace) Overlays(c *ui.Context) {
 	if m := find(doc, w.remove.id); m != nil && w.remove.at.Valid() {
 		id := m.ID
 		kit.ConfirmPopover(c, w.remove.at, &w.remove.state, kit.ConfirmOptions{
-			Title: "删除「" + m.Name + "」？", Confirm: "删除", Danger: true,
+			Title: locales.ModulesDeleteConfirm(m.Name), Confirm: locales.CommonDelete(), Danger: true,
 			Run: func(done func(error)) {
 				done(w.doc.Update(func(d *model.Doc) {
 					t := ensure(d)

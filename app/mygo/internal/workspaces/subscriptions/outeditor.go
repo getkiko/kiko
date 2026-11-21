@@ -8,6 +8,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/nodeview"
 	"github.com/getkiko/kiko/app/mygo/internal/schema"
 	"github.com/getkiko/kiko/app/mygo/internal/subscription"
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // outEditor is the dialog adding or editing an outbound: the name, the member picker of groups, and the protocol form.
@@ -81,7 +82,7 @@ func (e *outEditor) onChange(key string, value any) {
 	}
 	if key == "tls.utls.enabled" && value != true && f["tls.reality.enabled"] == true {
 		f["tls.utls.enabled"] = true
-		e.w.env.Toast("REALITY 客户端必须启用 uTLS")
+		e.w.env.Toast(locales.SchemaErrRealityNeedsUtls())
 	}
 }
 
@@ -104,7 +105,7 @@ func (e *outEditor) save() {
 	doc := e.w.store.Doc()
 	e.tried = true
 	if !e.form.Valid {
-		e.w.env.Toast("请修正 JSON 格式")
+		e.w.env.Toast(locales.CommonFixJSON())
 		return
 	}
 	if msg := model.TagValidationError(doc, o.Tag, o.ID); msg != "" {
@@ -126,13 +127,13 @@ func (e *outEditor) save() {
 			return
 		}
 		if len(o.Members) == 0 && !filter.Active() {
-			e.w.env.Toast("请至少选择地区、关键词或手动添加节点")
+			e.w.env.Toast(locales.SubGroupNeedsSource())
 			return
 		}
 	}
 	if model.OutboundTakesChain(o.Type) {
 		if issue, ok := model.ChainError(doc, []string{o.ID}, o.Chain); !ok {
-			e.w.env.Toast("代理链：" + issue.Message)
+			e.w.env.Toast(locales.CommonProxyChainIssue(issue.Message))
 			return
 		}
 	}
@@ -146,7 +147,7 @@ func (e *outEditor) save() {
 		if model.IsGroup(o.Type) && isGroupField(o.Type, errs[0].Field.Key) {
 			e.advOpen = true
 		}
-		e.w.env.Toast(errs[0].Field.Label + "：" + errs[0].Message)
+		e.w.env.Toast(locales.CommonFieldIssue(errs[0].Field.Label, errs[0].Message))
 		return
 	}
 	saved := model.Clone(o)
@@ -183,9 +184,9 @@ func (e *outEditor) view(c *ui.Context) {
 	k := kit.T(c)
 	o := e.draft
 	doc := e.w.store.Doc()
-	verb := "编辑"
+	verb := locales.CommonEdit()
 	if e.isNew {
-		verb = "添加"
+		verb = locales.CommonAdd()
 	}
 	name := o.Tag
 	if name == "" {
@@ -197,7 +198,7 @@ func (e *outEditor) view(c *ui.Context) {
 	}
 	link, hasLink := subscription.FormatOutboundLink(o)
 	open := true
-	kit.Dialog(c, &open, verb+"出站 · "+name, 600, func() {
+	kit.Dialog(c, &open, locales.SubOutboundDialogTitle(verb, name), 600, func() {
 		fc := forms.Context{
 			Doc: doc, NetworkConfigs: e.w.store.NetworkConfigs(), NetworkRefs: o.NetworkConfigRefs,
 			OnNetworkRefs: func(r model.NetworkConfigRefs) { o.NetworkConfigRefs = r },
@@ -205,40 +206,40 @@ func (e *outEditor) view(c *ui.Context) {
 		}
 		if r, ok := e.w.store.Latency[o.ID]; ok {
 			ui.Row(c).Padding(8, 12).Radius(12).Background(k.Fill).Shrink(0).Children(func() {
-				ui.Text(c, "连接延迟").FontSize(kit.FontBody).Grow(1)
+				ui.Text(c, locales.SubConnLatency()).FontSize(kit.FontBody).Grow(1)
 				nodeview.LatencyLabel(c, r)
 			})
 		}
 		fc.Leading = func() {
 			ui.Column(c).Gap(5).Shrink(0).Children(func() {
-				ui.Text(c, "名称").FontSize(kit.FontBody).TextColor(k.Label2)
-				kit.Input(c, "name", &o.Tag, "").Label("名称")
+				ui.Text(c, locales.CommonName()).FontSize(kit.FontBody).TextColor(k.Label2)
+				kit.Input(c, "name", &o.Tag, "").Label(locales.CommonName())
 			})
 		}
 		if model.OutboundTakesChain(o.Type) {
-			fc.Trailing = func() { forms.ChainEditor(c, "chain", doc, &o.Chain, []string{o.ID}, "本出站") }
+			fc.Trailing = func() { forms.ChainEditor(c, "chain", doc, &o.Chain, []string{o.ID}, locales.SubThisOutbound()) }
 		}
 		fc.OnTextImport = e.importAddress
 		e.form = forms.Form(c, []any{"outbound-form", o.Type, o.ID, e.generation}, forms.WithoutDetour(schema.Fields(schema.KindOutbound, o.Type)), o.Fields, fc)
 	}, func() {
 		if hasLink {
-			kit.IconButton(c, kit.SymCopy, "复制分享链接", kit.IconButtonOptions{}).OnClick(func() {
+			kit.IconButton(c, kit.SymCopy, locales.CommonCopyShareLink(), kit.IconButtonOptions{}).OnClick(func() {
 				c.WriteClipboard(link)
-				e.w.env.Toast("分享链接已复制")
+				e.w.env.Toast(locales.CommonShareLinkCopied())
 			})
 		}
 		if !e.isNew {
-			del := kit.Button(c, "删除", kit.ButtonOptions{Variant: kit.Danger, Small: true})
+			del := kit.Button(c, locales.CommonDelete(), kit.ButtonOptions{Variant: kit.Danger, Small: true})
 			if del.Clicked() {
 				e.remove.Open = true
 			}
 			kit.ConfirmPopover(c, del, &e.remove, kit.ConfirmOptions{
-				Title: "删除出站？", Message: "「" + name + "」将从出站列表中删除。", Confirm: "删除", Danger: true, Run: e.delete,
+				Title: locales.SubDeleteOutboundTitle(), Message: locales.SubRemoveFromOutbounds(name), Confirm: locales.CommonDelete(), Danger: true, Run: e.delete,
 			})
 		}
 		ui.Spacer(c)
-		kit.Button(c, "取消", kit.ButtonOptions{}).OnClick(e.close)
-		kit.Button(c, "保存", kit.ButtonOptions{Variant: kit.Primary}).OnClick(e.save)
+		kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).OnClick(e.close)
+		kit.Button(c, locales.CommonSave(), kit.ButtonOptions{Variant: kit.Primary}).OnClick(e.save)
 	})
 	if !open {
 		e.close()

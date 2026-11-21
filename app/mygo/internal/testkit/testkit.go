@@ -4,6 +4,7 @@ package testkit
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -13,6 +14,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
@@ -161,7 +164,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		s.mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
-		_, _ = io.WriteString(w, `{"error":"未授权：请重新配对此设备"}`)
+		_, _ = io.WriteString(w, locales.TestkitUnauthorizedJson())
 		return
 	}
 	key := r.Method + " " + r.URL.Path
@@ -185,9 +188,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	switch key {
 	case "GET /api/v1/info":
-		client := &api.InfoClient{ID: "local", Name: "本机", Local: true}
+		client := &api.InfoClient{ID: "local", Name: locales.CommonThisDevice(), Local: true}
 		if s.token != "" {
-			client = &api.InfoClient{ID: "dev-self", Name: "测试设备"}
+			client = &api.InfoClient{ID: "dev-self", Name: locales.TestkitTestDevice()}
 		}
 		JSON(api.ServerInfo{Version: "test", OS: "linux", Arch: "amd64", PID: 1, SingBox: api.SingBoxInfo{Version: "1.14.0"},
 			ServerName: "test-host", Client: client,
@@ -291,10 +294,10 @@ func (s *Shell) RestartCount() int {
 }
 func (s *Shell) OpenLogsDirectory() error { return nil }
 func (s *Shell) HelperStatus() (env.HelperStatus, error) {
-	return env.HelperStatus{}, fmt.Errorf("仅 macOS 提供特权助手")
+	return env.HelperStatus{}, errors.New(locales.TestkitHelperMacOnly())
 }
 func (s *Shell) InstallHelper() (bool, error) {
-	return false, fmt.Errorf("仅 macOS 提供特权助手")
+	return false, errors.New(locales.TestkitHelperMacOnly())
 }
 func (s *Shell) AppIcon(string) []byte { return nil }
 func (s *Shell) SaveFile(name string, data []byte, _ ...env.FileFilter) (bool, error) {

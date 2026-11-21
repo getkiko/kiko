@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -81,9 +83,9 @@ func abs(n int) int {
 // persistSummary is the data line of the stored copy.
 func persistSummary(st *api.HTTPStatus) string {
 	if st == nil || st.PersistRecords == 0 {
-		return "0 条"
+		return locales.SettingsZeroRecords()
 	}
-	return fmt.Sprintf("%s 条 · %s", kit.Count(st.PersistRecords), kit.Bytes(float64(st.PersistBytes)))
+	return fmt.Sprintf(locales.SettingsRecordsSize(), kit.Count(st.PersistRecords), kit.Bytes(float64(st.PersistBytes)))
 }
 
 // persistGroup is Capture Storage: whether finished exchanges are written to disk,
@@ -97,10 +99,10 @@ func (p *httpsPage) persistGroup(c *ui.Context) {
 		status = st.Status
 	}
 	unsupported := st != nil && !st.Persist
-	kit.SettingsGroup(c, "抓取存储", "", func() {
-		kit.SettingsRow(c, "保存到磁盘", "", func() {
+	kit.SettingsGroup(c, locales.SettingsCaptureStorage(), "", func() {
+		kit.SettingsRow(c, locales.SettingsSaveToDisk(), "", func() {
 			on := persist.Enabled
-			sw := kit.Switch(c, &on, "保存到磁盘")
+			sw := kit.Switch(c, &on, locales.SettingsSaveToDisk())
 			if unsupported && !on {
 				sw.Disabled(true)
 			}
@@ -115,21 +117,21 @@ func (p *httpsPage) persistGroup(c *ui.Context) {
 				}
 			}
 			kit.ConfirmPopover(c, sw, &p.persist.offConfirm, kit.ConfirmOptions{
-				Title: "关闭磁盘保存？",
+				Title: locales.SettingsTurnOffDiskSaveQ(),
 				Body: func() {
-					kit.Segmented(c, "persist-off", &p.persist.offDelete, kit.Segment{Label: "保留数据"}, kit.Segment{Label: "删除数据"}).Label("已保存的数据")
+					kit.Segmented(c, "persist-off", &p.persist.offDelete, kit.Segment{Label: locales.SettingsKeepData()}, kit.Segment{Label: locales.SettingsDeleteData()}).Label(locales.SettingsSavedData())
 				},
-				Confirm: "关闭", Danger: p.persist.offDelete == 1,
+				Confirm: locales.CommonTurnOff(), Danger: p.persist.offDelete == 1,
 				Run: p.switchOff,
 			})
 		})
 		if unsupported {
-			ui.Text(c, "当前核心不支持").FontSize(kit.FontCaption).TextColor(kit.T(c).Label3).PaddingY(6)
+			ui.Text(c, locales.SettingsCurrentCoreUnsupported()).FontSize(kit.FontCaption).TextColor(kit.T(c).Label3).PaddingY(6)
 		}
 		if persist.Enabled {
-			kit.SettingsRow(c, "正文", "", func() {
+			kit.SettingsRow(c, locales.CommonBody(), "", func() {
 				on := persist.Body
-				sw := kit.Switch(c, &on, "保存正文到磁盘")
+				sw := kit.Switch(c, &on, locales.SettingsSaveBodiesToDisk())
 				if !m.SaveBody && !on {
 					sw.Disabled(true)
 				}
@@ -140,20 +142,20 @@ func (p *httpsPage) persistGroup(c *ui.Context) {
 				}
 			})
 			limits := persist.Limits()
-			p.choiceRow(c, "容量", "persist-mb", persistMBChoices, limits.MaxMB, []string{"64 MB", "256 MB", "1 GB"},
+			p.choiceRow(c, locales.SettingsCapacity(), "persist-mb", persistMBChoices, limits.MaxMB, []string{"64 MB", "256 MB", "1 GB"},
 				func(p *model.MITMPersist, v int) { p.MaxMB = v })
-			p.choiceRow(c, "条数", "persist-records", persistRecordsChoices, limits.MaxRecords, []string{"5 千", "2 万", "10 万"},
+			p.choiceRow(c, locales.SettingsRecordCount(), "persist-records", persistRecordsChoices, limits.MaxRecords, []string{locales.Settings5k(), locales.Settings20k(), locales.Settings100k()},
 				func(p *model.MITMPersist, v int) { p.MaxRecords = v })
-			p.choiceRow(c, "保留", "persist-days", persistDaysChoices, limits.RetentionDays, []string{"1 天", "7 天", "30 天"},
+			p.choiceRow(c, locales.SettingsRetention(), "persist-days", persistDaysChoices, limits.RetentionDays, []string{locales.Settings1Day(), locales.Settings7Days(), locales.Settings30Days()},
 				func(p *model.MITMPersist, v int) { p.RetentionDays = v })
 			p.redactRows(c, persist)
 		}
 		if persist.Enabled || (status != nil && status.PersistRecords > 0) {
-			kit.SettingsRow(c, "已保存", persistSummary(status), func() {
-				purge := kit.Button(c, "全部删除", kit.ButtonOptions{Small: true, Icon: kit.SymTrash2, Disabled: status != nil && status.PersistRecords == 0 && !persist.Enabled})
+			kit.SettingsRow(c, locales.SettingsSaved(), persistSummary(status), func() {
+				purge := kit.Button(c, locales.SettingsDeleteAll(), kit.ButtonOptions{Small: true, Icon: kit.SymTrash2, Disabled: status != nil && status.PersistRecords == 0 && !persist.Enabled})
 				purge.OnClick(func() { p.persist.purgeAll.Open = true })
 				kit.ConfirmPopover(c, purge, &p.persist.purgeAll, kit.ConfirmOptions{
-					Title: "删除全部已保存的请求？", Confirm: "全部删除", Danger: true, Run: p.purge,
+					Title: locales.SettingsDeleteAllSavedQ(), Confirm: locales.SettingsDeleteAll(), Danger: true, Run: p.purge,
 				})
 			})
 		}
@@ -161,11 +163,11 @@ func (p *httpsPage) persistGroup(c *ui.Context) {
 			text := ""
 			switch {
 			case status.PersistFailed:
-				text = "存储目录无法打开"
+				text = locales.SettingsStorageDirFailed()
 			case status.PersistErrors > 0:
-				text = fmt.Sprintf("%d 条写入失败", status.PersistErrors)
+				text = fmt.Sprintf(locales.SettingsWriteFailures(), status.PersistErrors)
 			default:
-				text = fmt.Sprintf("%d 条因写入过慢被跳过", status.PersistDropped)
+				text = fmt.Sprintf(locales.SettingsWriteDropped(), status.PersistDropped)
 			}
 			ui.Box(c).PaddingY(8).Children(func() { kit.FormError(c, text) })
 		}
@@ -197,7 +199,7 @@ func (p *httpsPage) redactRows(c *ui.Context, persist model.MITMPersist) {
 	for _, name := range limits.RedactHeaders {
 		ui.Column(c.Key("redact:" + name)).Children(func() {
 			kit.SettingsRow(c, name, "", func() {
-				if kit.IconButton(c, kit.SymX, "移除 "+name, kit.IconButtonOptions{Size: kit.SmallControl, IconSize: 14}).Clicked() {
+				if kit.IconButton(c, kit.SymX, locales.CommonRemoveName(name), kit.IconButtonOptions{Size: kit.SmallControl, IconSize: 14}).Clicked() {
 					remove = name
 				}
 			})
@@ -209,11 +211,11 @@ func (p *httpsPage) redactRows(c *ui.Context, persist model.MITMPersist) {
 		case name == "":
 			return
 		case !model.ValidMITMHeaderName(name):
-			field.err, field.errAt = "请求头名称无效", time.Now()
+			field.err, field.errAt = locales.SettingsInvalidHeaderName(), time.Now()
 		case slices.ContainsFunc(limits.RedactHeaders, func(h string) bool { return strings.EqualFold(h, name) }):
-			field.err, field.errAt = "已在列表中", time.Now()
+			field.err, field.errAt = locales.MitmErrAlreadyInList(), time.Now()
 		case len(limits.RedactHeaders) >= model.MITMPersistMaxRedactHeaders:
-			field.err, field.errAt = "已达上限", time.Now()
+			field.err, field.errAt = locales.SettingsLimitReached(), time.Now()
 		default:
 			field.text, field.err = "", ""
 			next := append(slices.Clone(persist.RedactHeaders), name)
@@ -222,13 +224,13 @@ func (p *httpsPage) redactRows(c *ui.Context, persist model.MITMPersist) {
 			})
 		}
 	}
-	kit.SettingsRow(c, "脱敏请求头", "", func() {
+	kit.SettingsRow(c, locales.SettingsRedactHeaders(), "", func() {
 		ui.Column(c).Width(200).Children(func() {
-			if kit.Input(c, "persist-redact", &field.text, "X-Token").Label("额外脱敏的请求头").Submitted() {
+			if kit.Input(c, "persist-redact", &field.text, "X-Token").Label(locales.SettingsExtraRedactHeaders()).Submitted() {
 				add()
 			}
 		})
-		kit.Button(c, "添加", kit.ButtonOptions{Small: true, Disabled: field.text == ""}).Label("添加脱敏请求头").OnClick(add)
+		kit.Button(c, locales.CommonAdd(), kit.ButtonOptions{Small: true, Disabled: field.text == ""}).Label(locales.SettingsAddRedactHeader()).OnClick(add)
 	})
 	if field.err != "" {
 		if left := httpsErrorShown - time.Since(field.errAt); left > 0 {
@@ -265,7 +267,7 @@ func (p *httpsPage) switchOff(done func(error)) {
 		return p.w.env.API.PurgeHTTPPersisted(ctx)
 	}, func(_ api.HTTPStatus, err error) {
 		if err != nil {
-			done(errors.New(errorText(err, "删除失败")))
+			done(errors.New(errorText(err, locales.SettingsDeleteFailed())))
 			return
 		}
 		finish()
@@ -278,7 +280,7 @@ func (p *httpsPage) purge(done func(error)) {
 		return p.w.env.API.PurgeHTTPPersisted(ctx)
 	}, func(_ api.HTTPStatus, err error) {
 		if err != nil {
-			done(errors.New(errorText(err, "删除失败")))
+			done(errors.New(errorText(err, locales.SettingsDeleteFailed())))
 			return
 		}
 		p.loadPersist()

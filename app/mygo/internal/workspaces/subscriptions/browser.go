@@ -4,6 +4,8 @@ import (
 	"context"
 	"runtime"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/emit"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -32,9 +34,9 @@ func (w *Workspace) browserItems(o *model.Outbound) []kit.EntityMenuItem {
 	}
 	var items []kit.EntityMenuItem
 	if runtime.GOOS == "darwin" {
-		items = append(items, kit.EntityMenuItem{Label: "用此出站打开浏览器", Icon: kit.SymGlobe, Disabled: off, Run: open("webview")})
+		items = append(items, kit.EntityMenuItem{Label: locales.SubOpenBrowserWithOutbound(), Icon: kit.SymGlobe, Disabled: off, Run: open("webview")})
 	}
-	return append(items, kit.EntityMenuItem{Label: "用 Chrome 打开", Icon: kit.SymExternalLink, Disabled: off, Run: open("chrome")})
+	return append(items, kit.EntityMenuItem{Label: locales.SubOpenInChrome(), Icon: kit.SymExternalLink, Disabled: off, Run: open("chrome")})
 }
 
 // browserMenu adds o's browserItems to menu m, after a separator.
@@ -59,7 +61,7 @@ func (w *Workspace) openBrowser(id, engine string) {
 	doc := w.store.Doc()
 	tag := emit.EmittedTags(doc).Outbounds[id]
 	if tag == "" {
-		e.Toast("该出站未启用，无法打开浏览器")
+		e.Toast(locales.SubOutboundDisabledBrowser())
 		return
 	}
 	// Settings › Browser home page; empty, the server's default. The
@@ -68,7 +70,7 @@ func (w *Workspace) openBrowser(id, engine string) {
 	webRTC := doc.BrowserWebRTC
 	e.Run(func(ctx context.Context) error { return e.API.BrowserOpen(ctx, tag, engine, home, webRTC) }, func(err error) {
 		if err != nil {
-			e.Toast("打开浏览器失败：" + err.Error())
+			e.Toast(locales.SubOpenBrowserFailed(err.Error()))
 		}
 	})
 }

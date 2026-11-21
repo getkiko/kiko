@@ -3,6 +3,8 @@ package subscriptions
 import (
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 )
@@ -55,7 +57,7 @@ func typePicker(c *ui.Context, anchor ui.Element, menu *kit.MenuAnchor, placehol
 				}
 			}
 			if !any {
-				ui.Text(c, "没有匹配项目").FontSize(kit.FontBody).TextColor(k.Label3).Padding(18, 12).TextAlign(ui.Center).FillWidth()
+				ui.Text(c, locales.CommonNoMatches()).FontSize(kit.FontBody).TextColor(k.Label3).Padding(18, 12).TextAlign(ui.Center).FillWidth()
 			}
 		})
 	})

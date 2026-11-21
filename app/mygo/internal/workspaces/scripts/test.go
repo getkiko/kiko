@@ -4,11 +4,14 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
@@ -133,7 +136,7 @@ func (r ruleInput) apiInput(typ string) (*api.ScriptRuleInput, error) {
 	if p := strings.TrimSpace(r.port); p != "" {
 		n, err := strconv.Atoi(p)
 		if err != nil || n < 0 || n > 65535 {
-			return nil, fmt.Errorf("端口须在 0–65535 之间")
+			return nil, errors.New(locales.ScriptsErrPortRange())
 		}
 		in.Port = uint32(n)
 	}
@@ -141,7 +144,7 @@ func (r ruleInput) apiInput(typ string) (*api.ScriptRuleInput, error) {
 		in.QueryType = strings.TrimSpace(r.queryType)
 	}
 	if in.Domain == "" && in.IP == "" {
-		return nil, fmt.Errorf("请填写域名或 IP")
+		return nil, errors.New(locales.ScriptsErrNeedHost())
 	}
 	return in, nil
 }
@@ -180,7 +183,7 @@ func (t *tester) seed(s *TestSeed, max int) {
 
 func unavailableText(err error) string {
 	if api.IsScriptUnavailable(err) {
-		return "核心未运行"
+		return locales.CommonCoreNotRunning()
 	}
 	return err.Error()
 }
@@ -202,7 +205,7 @@ func (t *tester) loadRecords(query string) {
 		}
 		t.loading, t.listed = false, true
 		if err != nil {
-			t.recsErr = "无法读取请求记录：" + err.Error()
+			t.recsErr = locales.ScriptsErrReadRequests(err.Error())
 		} else {
 			t.records = list.Records
 		}
@@ -244,24 +247,24 @@ func (t *tester) fetch(id string, max int) {
 				return nil
 			}
 			if !saved {
-				m.notes = append(m.notes, label+"正文未保存")
+				m.notes = append(m.notes, locales.ScriptsBodyNotSaved(label))
 				return nil
 			}
 			b, err := t.env.API.HTTPBody(ctx, id, side, 0, limit, true)
 			if err != nil {
-				m.notes = append(m.notes, label+"正文读取失败："+err.Error())
+				m.notes = append(m.notes, locales.ScriptsBodyReadFailed(label, err.Error()))
 				return nil
 			}
 			if b.DecodeError != "" {
-				m.notes = append(m.notes, label+"正文解码失败："+b.DecodeError)
+				m.notes = append(m.notes, locales.ScriptsBodyDecodeFailed(label, b.DecodeError))
 			}
 			if b.Truncated || b.Total > int64(len(b.Data)) {
-				m.notes = append(m.notes, label+"正文不完整："+kit.Bytes(float64(len(b.Data)))+" / "+kit.Bytes(float64(b.Total)))
+				m.notes = append(m.notes, locales.ScriptsBodyIncomplete(label, kit.Bytes(float64(len(b.Data))), kit.Bytes(float64(b.Total))))
 			}
 			return b.Data
 		}
-		m.reqBody = body(api.HTTPSideRequest, rec.RequestBytes, rec.RequestBodySaved, "请求")
-		m.respBody = body(api.HTTPSideResponse, rec.ResponseBytes, rec.ResponseBodySaved, "响应")
+		m.reqBody = body(api.HTTPSideRequest, rec.RequestBytes, rec.RequestBodySaved, locales.CommonRequest())
+		m.respBody = body(api.HTTPSideResponse, rec.ResponseBytes, rec.ResponseBodySaved, locales.CommonResponse())
 		return m, nil
 	}, func(m *message, err error) {
 		if gen != t.fetchGen {
@@ -269,7 +272,7 @@ func (t *tester) fetch(id string, max int) {
 		}
 		t.fetching = false
 		if err != nil {
-			t.fetchErr = "无法读取记录：" + err.Error()
+			t.fetchErr = locales.ScriptsErrReadRecord(err.Error())
 			return
 		}
 		t.msg = m
@@ -286,7 +289,7 @@ func parseHeaders(text string) ([]api.ScriptHeader, error) {
 		name, value, ok := strings.Cut(line, ":")
 		name = strings.TrimSpace(name)
 		if !ok || name == "" {
-			return nil, fmt.Errorf("第 %d 行应为「名称: 值」", i+1)
+			return nil, fmt.Errorf(locales.ScriptsErrHeaderLine(), i+1)
 		}
 		out = append(out, api.ScriptHeader{Name: name, Value: strings.TrimSpace(value)})
 	}
@@ -309,21 +312,21 @@ func headersText(h []api.ScriptHeader) string {
 func (t *tester) manualMessage(typ string) (*message, error) {
 	m := &message{url: strings.TrimSpace(t.url), method: t.method}
 	if m.url == "" {
-		return nil, fmt.Errorf("请填写 URL")
+		return nil, errors.New(locales.ScriptsErrNeedUrl())
 	}
 	var err error
 	if m.reqHeaders, err = parseHeaders(t.reqHeaders); err != nil {
-		return nil, fmt.Errorf("请求头：%w", err)
+		return nil, fmt.Errorf(locales.ScriptsErrRequestHeaders(), err)
 	}
 	m.reqBody = []byte(t.reqBody.Text())
 	if typ == model.ScriptHTTPResponse {
 		status, err := strconv.Atoi(strings.TrimSpace(t.status))
 		if err != nil || status < 100 || status > 599 {
-			return nil, fmt.Errorf("状态码须在 100–599 之间")
+			return nil, errors.New(locales.ScriptsErrStatusRange())
 		}
 		m.status, m.hasResponse = int32(status), true
 		if m.respHeaders, err = parseHeaders(t.respHeaders); err != nil {
-			return nil, fmt.Errorf("响应头：%w", err)
+			return nil, fmt.Errorf(locales.ScriptsErrResponseHeaders(), err)
 		}
 		m.respBody = []byte(t.respBody.Text())
 	}
@@ -361,7 +364,7 @@ func (t *tester) run(e *editor) {
 		var m *message
 		if t.source == sourceCaptured {
 			if t.msg == nil {
-				t.err = "请选择一条请求"
+				t.err = locales.ScriptsErrSelectRequest()
 				return
 			}
 			m = t.msg
@@ -428,7 +431,7 @@ func isText(b []byte) bool { return utf8.Valid(b) && bytes.IndexByte(b, 0) < 0 }
 
 func bodyText(b []byte, pretty bool) string {
 	if !utf8.Valid(b) || bytes.IndexByte(b, 0) >= 0 {
-		return "二进制 " + strconv.Itoa(len(b)) + " 字节"
+		return locales.ScriptsBinaryBytes(strconv.Itoa(len(b)))
 	}
 	if pretty && json.Valid(b) {
 		var out bytes.Buffer
@@ -521,7 +524,7 @@ func diffOf(o *outcome) diffs {
 				d.body = [2]string{bodyText(body, false), bodyText(res.Body, false)}
 			} else {
 				// Binary bodies of one size read the same: say they differ.
-				d.body[1] = "二进制内容已变化"
+				d.body[1] = locales.ScriptsBinaryChanged()
 			}
 		}
 	}
@@ -547,21 +550,21 @@ func actionTone(action string) kit.Tone {
 func SkipLabel(reason string) string {
 	switch reason {
 	case "stream":
-		return "流式传输"
+		return locales.ScriptsStreaming()
 	case "size":
-		return "超出缓冲上限"
+		return locales.ScriptsBufferExceeded()
 	case "timeout":
-		return "缓冲超时"
+		return locales.ScriptsBufferTimeout()
 	case "encoding":
-		return "不支持的编码"
+		return locales.ScriptsUnsupportedEncoding()
 	case "decode":
-		return "解码失败"
+		return locales.ScriptsDecodeFailed()
 	case "decoded-size":
-		return "解码后过大"
+		return locales.ScriptsTooLargeDecoded()
 	case "busy":
-		return "缓冲繁忙"
+		return locales.ScriptsBufferBusy()
 	case "":
-		return "已跳过"
+		return locales.CommonSkipped()
 	}
 	return reason
 }
@@ -573,12 +576,12 @@ func (t *tester) view(c *ui.Context, e *editor, narrow bool) {
 	generic := isRunType(typ) || decision
 	ui.Row(c).Gap(10).Shrink(0).Children(func() {
 		if !generic {
-			kit.Segmented(c, "sc-test-source", &t.source, kit.Segment{Label: "已抓取"}, kit.Segment{Label: "手填"}).Label("测试来源")
+			kit.Segmented(c, "sc-test-source", &t.source, kit.Segment{Label: locales.ScriptsSourceCaptured()}, kit.Segment{Label: locales.ScriptsSourceManual()}).Label(locales.ScriptsTestSource())
 		}
 		ui.Spacer(c)
-		label := "运行测试"
+		label := locales.RoutesRunTest()
 		if t.running {
-			label = "运行中…"
+			label = locales.ScriptsRunning()
 		}
 		run := kit.Button(c, label, kit.ButtonOptions{Variant: kit.Primary, Icon: kit.SymPlay, Disabled: t.running})
 		if run.Clicked() {
@@ -618,9 +621,9 @@ func (t *tester) captured(c *ui.Context, e *editor) {
 	if t.recID != "" && !has && t.msg != nil {
 		options = append([]kit.Option{{Value: t.recID, Label: t.msg.method + " " + hostPath(t.msg.url)}}, options...)
 	}
-	kit.FormRow(c, "请求", "", func() {
+	kit.FormRow(c, locales.CommonRequest(), "", func() {
 		sel := kit.SearchSelect(c, "sc-test-record", &t.recID, options, kit.SearchSelectOptions{
-			Label: "已抓取的请求", Placeholder: "搜索 URL、主机", PopoverWidth: 520, Empty: "选择一条请求",
+			Label: locales.ScriptsCapturedRequests(), Placeholder: locales.ScriptsSearchUrlHost(), PopoverWidth: 520, Empty: locales.ScriptsChooseRequest(),
 			OnOpen: func() { t.reopen = true },
 			OnQuery: func(q string) {
 				t.query = q
@@ -641,7 +644,7 @@ func (t *tester) captured(c *ui.Context, e *editor) {
 		kit.FormError(c, t.fetchErr)
 	})
 	if t.fetching {
-		ui.Text(c, "读取中…").FontSize(kit.FontTable).TextColor(k.Label3)
+		ui.Text(c, locales.CommonReading()).FontSize(kit.FontTable).TextColor(k.Label3)
 		return
 	}
 	m := t.msg
@@ -650,9 +653,9 @@ func (t *tester) captured(c *ui.Context, e *editor) {
 	}
 	ui.Column(c).Gap(2).Shrink(0).Children(func() {
 		ui.Text(c, m.method+" "+m.url).FontSize(kit.FontTable).Font(kit.MonoFont).Selectable().Wrap()
-		line := fmt.Sprintf("请求头 %d · 请求正文 %s", len(m.reqHeaders), bodySummary(m.reqBody))
+		line := fmt.Sprintf(locales.ScriptsRequestSummary(), len(m.reqHeaders), bodySummary(m.reqBody))
 		if e.typ == 1 {
-			line += fmt.Sprintf(" · 响应 %d · 响应头 %d · 响应正文 %s", m.status, len(m.respHeaders), bodySummary(m.respBody))
+			line += fmt.Sprintf(locales.ScriptsResponseSummary(), m.status, len(m.respHeaders), bodySummary(m.respBody))
 		}
 		ui.Text(c, line).FontSize(kit.FontCaption).TextColor(k.Label3).FontFeatures("tnum")
 		for _, n := range m.notes {
@@ -664,9 +667,9 @@ func (t *tester) captured(c *ui.Context, e *editor) {
 func bodySummary(b []byte) string {
 	switch {
 	case len(b) == 0:
-		return "无"
+		return locales.CommonNone()
 	case !utf8.Valid(b) || bytes.IndexByte(b, 0) >= 0:
-		return "二进制 " + strconv.Itoa(len(b)) + " 字节"
+		return locales.ScriptsBinaryBytes(strconv.Itoa(len(b)))
 	}
 	return kit.Bytes(float64(len(b)))
 }
@@ -695,31 +698,33 @@ func (t *tester) manual(c *ui.Context, typ string) {
 	for i, m := range methods {
 		options[i] = kit.Option{Value: m, Label: m}
 	}
-	kit.FormRow(c, "请求", "", func() {
+	kit.FormRow(c, locales.CommonRequest(), "", func() {
 		ui.Row(c).Gap(8).Children(func() {
-			kit.Select(c, "sc-test-method", &t.method, options, kit.SelectOptions{Width: 108, Label: "方法"})
+			kit.Select(c, "sc-test-method", &t.method, options, kit.SelectOptions{Width: 108, Label: locales.CommonMethod()})
 			ui.Column(c).Grow(1).MinWidth(0).Children(func() {
 				kit.Input(c, "sc-test-url", &t.url, "https://example.com/path").Label("URL").Font(kit.MonoFont)
 			})
 		})
 	})
-	kit.FormRow(c, "请求头", "", func() {
-		kit.TextArea(c, "sc-test-reqh", &t.reqHeaders, "Name: value", true).MinHeight(72).Label("请求头")
+	kit.FormRow(c, locales.CommonRequestHeadersFull(), "", func() {
+		kit.TextArea(c, "sc-test-reqh", &t.reqHeaders, "Name: value", true).MinHeight(72).Label(locales.CommonRequestHeadersFull())
 	})
-	kit.FormRow(c, "请求正文", "", func() {
-		kit.CodeEditor(c.Key("sc-test-reqb"), &t.reqBody, kit.CodeOptions{Language: kit.LangJSON, Label: "请求正文", MinHeight: 96, Wrap: true}).Height(120)
+	kit.FormRow(c, locales.CommonRequestBody(), "", func() {
+		kit.CodeEditor(c.Key("sc-test-reqb"), &t.reqBody, kit.CodeOptions{Language: kit.LangJSON, Label: locales.CommonRequestBody(), MinHeight: 96, Wrap: true}).Height(120)
 	})
 	if typ != model.ScriptHTTPResponse {
 		return
 	}
-	kit.FormRow(c, "状态码", "", func() {
-		ui.Row(c).Width(110).Children(func() { kit.Input(c, "sc-test-status", &t.status, "200").Label("状态码").FontFeatures("tnum") })
+	kit.FormRow(c, locales.CommonStatusCode(), "", func() {
+		ui.Row(c).Width(110).Children(func() {
+			kit.Input(c, "sc-test-status", &t.status, "200").Label(locales.CommonStatusCode()).FontFeatures("tnum")
+		})
 	})
-	kit.FormRow(c, "响应头", "", func() {
-		kit.TextArea(c, "sc-test-respH", &t.respHeaders, "Name: value", true).MinHeight(72).Label("响应头")
+	kit.FormRow(c, locales.CommonResponseHeaders(), "", func() {
+		kit.TextArea(c, "sc-test-respH", &t.respHeaders, "Name: value", true).MinHeight(72).Label(locales.CommonResponseHeaders())
 	})
-	kit.FormRow(c, "响应正文", "", func() {
-		kit.CodeEditor(c.Key("sc-test-respb"), &t.respBody, kit.CodeOptions{Language: kit.LangJSON, Label: "响应正文", MinHeight: 96, Wrap: true}).Height(120)
+	kit.FormRow(c, locales.CommonResponseBody(), "", func() {
+		kit.CodeEditor(c.Key("sc-test-respb"), &t.respBody, kit.CodeOptions{Language: kit.LangJSON, Label: locales.CommonResponseBody(), MinHeight: 96, Wrap: true}).Height(120)
 	})
 }
 
@@ -748,25 +753,25 @@ func (t *tester) resultView(c *ui.Context, o *outcome) {
 		if isDecisionType(o.typ) {
 			if label := DecisionLabel(o.typ, res.Decision); label != "" {
 				ui.Row(c).Gap(8).AlignItems(ui.Start).Shrink(0).Children(func() {
-					ui.Text(c, "判定").FontSize(kit.FontCaption).TextColor(k.Label3).Width(32).Shrink(0).Margin(2, 0, 0)
+					ui.Text(c, locales.ScriptsVerdict()).FontSize(kit.FontCaption).TextColor(k.Label3).Width(32).Shrink(0).Margin(2, 0, 0)
 					ui.Text(c, label).FontSize(kit.FontTable).Font(kit.MonoFont).Selectable().Wrap().Grow(1).MinWidth(0)
 				})
 			}
 		} else {
 			d := diffOf(o)
-			kit.Disclosure(c, "差异", t.open("diff"), func() {
+			kit.Disclosure(c, locales.ScriptsDiff(), t.open("diff"), func() {
 				ui.Column(c).Gap(8).Shrink(0).Children(func() {
 					t.diffParts(c, o, d)
 				})
 			})
 		}
 		if len(res.Logs) > 0 || res.Output != "" {
-			kit.Disclosure(c, fmt.Sprintf("日志 · %d", len(res.Logs)), t.open("logs"), func() {
+			kit.Disclosure(c, fmt.Sprintf(locales.ScriptsLogsCount(), len(res.Logs)), t.open("logs"), func() {
 				ui.Column(c).Gap(2).Shrink(0).Children(func() {
 					logLines(c, res.Logs)
 					if res.Output != "" {
 						ui.Row(c).Gap(8).AlignItems(ui.Start).Margin(4, 0, 0).Children(func() {
-							ui.Text(c, "输出").FontSize(kit.FontCaption).TextColor(k.Label3).Width(32).Shrink(0).Margin(2, 0, 0)
+							ui.Text(c, locales.ScriptsOutput()).FontSize(kit.FontCaption).TextColor(k.Label3).Width(32).Shrink(0).Margin(2, 0, 0)
 							ui.Text(c, res.Output).FontSize(kit.FontTable).Font(kit.MonoFont).Selectable().Wrap().Grow(1).MinWidth(0)
 						})
 					}
@@ -774,7 +779,7 @@ func (t *tester) resultView(c *ui.Context, o *outcome) {
 			})
 		}
 		if len(res.Notifications) > 0 {
-			kit.Disclosure(c, fmt.Sprintf("通知 · %d", len(res.Notifications)), t.open("notes"), func() {
+			kit.Disclosure(c, fmt.Sprintf(locales.ScriptsNotificationsCount(), len(res.Notifications)), t.open("notes"), func() {
 				ui.Column(c).Gap(6).Shrink(0).Children(func() {
 					for i, n := range res.Notifications {
 						ui.Column(c.Key(i)).Gap(1).Children(func() {
@@ -848,7 +853,7 @@ func (t *tester) diffParts(c *ui.Context, o *outcome, d diffs) {
 		})
 	}
 	if !d.any {
-		ui.Text(c, "无改动").FontSize(kit.FontTable).TextColor(k.Label3)
+		ui.Text(c, locales.ScriptsNoChanges()).FontSize(kit.FontTable).TextColor(k.Label3)
 		return
 	}
 	if d.hasURL {
@@ -857,28 +862,28 @@ func (t *tester) diffParts(c *ui.Context, o *outcome, d diffs) {
 		})
 	}
 	if d.hasStatus {
-		part("状态码", func() {
+		part(locales.CommonStatusCode(), func() {
 			ui.Text(c, fmt.Sprintf("%d → %d", d.status[0], d.status[1])).FontSize(kit.FontTable).Font(kit.MonoFont).FontFeatures("tnum").Selectable()
 		})
 	}
 	if d.hasHeaders {
-		title := "请求头"
+		title := locales.CommonRequestHeadersFull()
 		if o.typ == model.ScriptHTTPResponse {
-			title = "响应头"
+			title = locales.CommonResponseHeaders()
 		}
 		part(title, func() {
 			kit.CodeDiff(c, d.headers[0], d.headers[1], kit.DiffOptions{Key: "sc-diff-headers", Wrap: true, MinHeight: 40}).Height(diffHeight(d.headers[0], d.headers[1]))
 		})
 	}
 	if d.hasBody {
-		part("正文", func() {
+		part(locales.CommonBody(), func() {
 			kit.CodeDiff(c, d.body[0], d.body[1], kit.DiffOptions{Key: "sc-diff-body", Language: bodyLang(d.body[1]), Wrap: true, MinHeight: 40}).Height(diffHeight(d.body[0], d.body[1]))
 		})
 	}
 	if d.hasResponse {
-		part("模拟响应", func() {
+		part(locales.ScriptsMockResponse(), func() {
 			text := t.reply.Text()
-			kit.CodeEditor(c.Key("sc-reply"), &t.reply, kit.CodeOptions{Language: kit.LangText, ReadOnly: true, Label: "模拟响应", MinHeight: 56, Wrap: true}).
+			kit.CodeEditor(c.Key("sc-reply"), &t.reply, kit.CodeOptions{Language: kit.LangText, ReadOnly: true, Label: locales.ScriptsMockResponse(), MinHeight: 56, Wrap: true}).
 				Height(diffHeight(text, text))
 		})
 	}
@@ -900,8 +905,8 @@ var queryTypes = []string{"A", "AAAA", "HTTPS", "CNAME", "MX", "TXT"}
 // ruleForm is the $request input of a rule or dns script.
 func (t *tester) ruleForm(c *ui.Context, typ string, narrow bool) {
 	r := &t.rule
-	pair(c, narrow, half(c, narrow, "域名", func() {
-		kit.Input(c, "sc-rule-domain", &r.domain, "example.com").Label("域名").Font(kit.MonoFont)
+	pair(c, narrow, half(c, narrow, locales.CommonDomain(), func() {
+		kit.Input(c, "sc-rule-domain", &r.domain, "example.com").Label(locales.CommonDomain()).Font(kit.MonoFont)
 	}), half(c, narrow, "IP", func() {
 		kit.Input(c, "sc-rule-ip", &r.ip, "203.0.113.1").Label("IP").Font(kit.MonoFont)
 	}))
@@ -909,21 +914,21 @@ func (t *tester) ruleForm(c *ui.Context, typ string, narrow bool) {
 	for i, n := range networks {
 		netOptions[i] = kit.Option{Value: n, Label: strings.ToUpper(n)}
 	}
-	pair(c, narrow, half(c, narrow, "端口", func() {
+	pair(c, narrow, half(c, narrow, locales.CommonPort(), func() {
 		ui.Row(c).Gap(8).Children(func() {
-			ui.Row(c).Width(96).Children(func() { kit.Input(c, "sc-rule-port", &r.port, "443").Label("端口").FontFeatures("tnum") })
-			kit.Select(c, "sc-rule-network", &r.network, netOptions, kit.SelectOptions{Width: 88, Label: "传输协议"})
+			ui.Row(c).Width(96).Children(func() { kit.Input(c, "sc-rule-port", &r.port, "443").Label(locales.CommonPort()).FontFeatures("tnum") })
+			kit.Select(c, "sc-rule-network", &r.network, netOptions, kit.SelectOptions{Width: 88, Label: locales.CommonNetworkProtocol()})
 		})
-	}), half(c, narrow, "应用协议", func() {
-		kit.Input(c, "sc-rule-protocol", &r.protocol, "tls").Label("应用协议")
+	}), half(c, narrow, locales.CommonAppProtocol(), func() {
+		kit.Input(c, "sc-rule-protocol", &r.protocol, "tls").Label(locales.CommonAppProtocol())
 	}))
-	pair(c, narrow, half(c, narrow, "入站", func() {
-		kit.Input(c, "sc-rule-inbound", &r.inbound, "").Label("入站")
-	}), half(c, narrow, "来源 IP", func() {
-		kit.Input(c, "sc-rule-source", &r.sourceIP, "192.168.1.2").Label("来源 IP").Font(kit.MonoFont)
+	pair(c, narrow, half(c, narrow, locales.CommonInbound(), func() {
+		kit.Input(c, "sc-rule-inbound", &r.inbound, "").Label(locales.CommonInbound())
+	}), half(c, narrow, locales.CommonSourceIp(), func() {
+		kit.Input(c, "sc-rule-source", &r.sourceIP, "192.168.1.2").Label(locales.CommonSourceIp()).Font(kit.MonoFont)
 	}))
-	pair(c, narrow, half(c, narrow, "进程", func() {
-		kit.Input(c, "sc-rule-process", &r.process, "").Label("进程名")
+	pair(c, narrow, half(c, narrow, locales.CommonProcess(), func() {
+		kit.Input(c, "sc-rule-process", &r.process, "").Label(locales.CommonProcessName())
 	}), func() {
 		if typ != model.ScriptDNS {
 			return
@@ -932,8 +937,8 @@ func (t *tester) ruleForm(c *ui.Context, typ string, narrow bool) {
 		for i, q := range queryTypes {
 			qOptions[i] = kit.Option{Value: q, Label: q}
 		}
-		half(c, narrow, "查询类型", func() {
-			kit.Select(c, "sc-rule-qtype", &r.queryType, qOptions, kit.SelectOptions{Width: 108, Label: "查询类型"})
+		half(c, narrow, locales.CommonQueryType(), func() {
+			kit.Select(c, "sc-rule-qtype", &r.queryType, qOptions, kit.SelectOptions{Width: 108, Label: locales.CommonQueryType()})
 		})()
 	})
 }

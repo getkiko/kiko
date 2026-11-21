@@ -1,9 +1,12 @@
 package settings
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/forms"
@@ -36,9 +39,9 @@ func (l *library) show(mode string) {
 
 func (l *library) title() string {
 	if l.mode == pageTLS {
-		return "高级 TLS 配置"
+		return locales.CommonNetSlotTLS()
 	}
-	return "通用网络配置"
+	return locales.CommonNetSlotGeneral()
 }
 
 func (l *library) profiles() []*model.Profile {
@@ -69,12 +72,12 @@ func (l *library) close() {
 
 // create opens a new config of a kind.
 func (l *library) create(kind string) {
-	base := "新建网络配置"
+	base := locales.SettingsNewNetworkConfig()
 	switch kind {
 	case model.NetworkConfigTLSClient:
-		base = "新建客户端 TLS 配置"
+		base = locales.SettingsNewClientTLSConfig()
 	case model.NetworkConfigTLSServer:
-		base = "新建服务端 TLS 配置"
+		base = locales.SettingsNewServerTLSConfig()
 	}
 	l.open(&model.NetworkConfig{ID: model.NewID("net"), Name: uniqueConfigName(base, l.w.store.NetworkConfigs()),
 		Kind: kind, Fields: model.Fields{}, UpdatedAt: time.Now().UnixMilli()})
@@ -83,7 +86,7 @@ func (l *library) create(kind string) {
 func (l *library) duplicate(c *model.NetworkConfig) {
 	copied := model.Clone(c)
 	copied.ID = model.NewID("net")
-	copied.Name = uniqueConfigName(c.Name+" 副本", l.w.store.NetworkConfigs())
+	copied.Name = uniqueConfigName(locales.CommonNameCopy(c.Name), l.w.store.NetworkConfigs())
 	l.open(copied)
 }
 
@@ -104,20 +107,20 @@ func (l *library) save(valid bool) {
 	draft := l.draft
 	if problem := model.ValidateNetworkConfig(draft); problem != "" || !valid {
 		if problem == "" {
-			problem = "请修正配置格式"
+			problem = locales.SettingsFixConfigFormat()
 		}
 		l.err = problem
 		return
 	}
 	name := strings.TrimSpace(draft.Name)
 	if name == "" {
-		l.err = "请填写配置名称"
+		l.err = locales.CommonEnterConfigName()
 		return
 	}
 	library := l.w.store.NetworkConfigs()
 	for _, c := range library {
 		if c.ID != draft.ID && c.Name == name {
-			l.err = "已存在同名配置"
+			l.err = locales.CommonErrNameTaken()
 			return
 		}
 	}
@@ -154,7 +157,7 @@ func (l *library) uses() []model.NetworkUse {
 func (l *library) delete(done func(error)) {
 	uses := l.uses()
 	if len(uses) > 0 {
-		l.err = fmt.Sprintf("此配置有 %d 处引用，请先更换引用", len(uses))
+		l.err = fmt.Sprintf(locales.SettingsConfigInUse(), len(uses))
 		done(fmt.Errorf("%s", l.err))
 		return
 	}
@@ -168,7 +171,7 @@ func (l *library) delete(done func(error)) {
 		next = []*model.NetworkConfig{}
 	}
 	if err := l.commit(next); err != nil {
-		done(fmt.Errorf("删除失败，请重试"))
+		done(errors.New(locales.SettingsDeleteFailedRetry()))
 		return
 	}
 	done(nil)
@@ -185,10 +188,10 @@ func (l *library) view(c *ui.Context) {
 			backRow(c, l.w)
 			kit.PaneTitle(c, l.title(), "", nil)
 			if l.mode == pageTLS {
-				l.group(c, profiles, "客户端", model.NetworkConfigTLSClient, true)
-				l.group(c, profiles, "服务端", model.NetworkConfigTLSServer, false)
+				l.group(c, profiles, locales.SettingsClient(), model.NetworkConfigTLSClient, true)
+				l.group(c, profiles, locales.SettingsServerSide(), model.NetworkConfigTLSServer, false)
 			} else {
-				l.group(c, profiles, "配置", model.NetworkConfigNetwork, true)
+				l.group(c, profiles, locales.CommonProfile(), model.NetworkConfigNetwork, true)
 			}
 		})
 	})
@@ -206,12 +209,12 @@ func (l *library) matches(cfg *model.NetworkConfig) bool {
 // with the count and, on the page's first group, the search.
 func (l *library) group(c *ui.Context, profiles []*model.Profile, title, kind string, search bool) {
 	k := kit.T(c)
-	add := "新建配置"
+	add := locales.CommonNewProfile()
 	switch kind {
 	case model.NetworkConfigTLSClient:
-		add = "新建客户端配置"
+		add = locales.SettingsNewClientConfig()
 	case model.NetworkConfigTLSServer:
-		add = "新建服务端配置"
+		add = locales.SettingsNewServerConfig()
 	}
 	var all, shown []*model.NetworkConfig
 	for _, cfg := range l.w.store.NetworkConfigs() {
@@ -222,14 +225,14 @@ func (l *library) group(c *ui.Context, profiles []*model.Profile, title, kind st
 			}
 		}
 	}
-	count := fmt.Sprintf("%d 个", len(all))
+	count := fmt.Sprintf(locales.CommonCountItems2(), len(all))
 	if strings.TrimSpace(l.search) != "" {
-		count = fmt.Sprintf("%d / %d 个", len(shown), len(all))
+		count = fmt.Sprintf(locales.SettingsCountShown(), len(shown), len(all))
 	}
 	ui.Column(c.Key("group-" + kind)).Shrink(0).Children(func() {
 		groupHeading(c, title, count, func() {
 			if search {
-				kit.Search(c, "search", &l.search, kit.SearchOptions{Placeholder: "搜索名称与参数", Width: 220}).Label("搜索配置")
+				kit.Search(c, "search", &l.search, kit.SearchOptions{Placeholder: locales.SettingsSearchNameParams(), Width: 220}).Label(locales.SettingsSearchConfigs())
 			}
 		})
 		kit.SettingsGroup(c, "", "", func() {
@@ -238,8 +241,8 @@ func (l *library) group(c *ui.Context, profiles []*model.Profile, title, kind st
 			}
 			if len(shown) == 0 && len(all) > 0 {
 				ui.Row(c.Key("none")).MinHeight(kit.SettingsRowH).Gap(12).Children(func() {
-					ui.Text(c, "没有匹配的配置").FontSize(kit.FontBody).TextColor(k.Label3).Grow(1)
-					kit.Button(c, "清除搜索", kit.ButtonOptions{Small: true}).OnClick(func() { l.search = "" })
+					ui.Text(c, locales.SettingsNoMatchingConfigs()).FontSize(kit.FontBody).TextColor(k.Label3).Grow(1)
+					kit.Button(c, locales.CommonClearSearch(), kit.ButtonOptions{Small: true}).OnClick(func() { l.search = "" })
 				})
 			}
 			ui.Row(c.Key("add-" + kind)).MinHeight(44).Shrink(0).Children(func() {
@@ -268,7 +271,7 @@ func (l *library) row(c *ui.Context, profiles []*model.Profile, cfg *model.Netwo
 	k := kit.T(c)
 	ui.Row(c).Gap(10).Children(func() {
 		b := ui.ButtonBase(c).Grow(1).MinWidth(0).MinHeight(kit.SettingsRowH).PaddingY(10).Gap(12).
-			Justify(ui.Start).Label("编辑 " + cfg.Name).Transition(kit.HoverMotion)
+			Justify(ui.Start).Label(locales.CommonEditName(cfg.Name)).Transition(kit.HoverMotion)
 		if b.Hovered() {
 			b.Opacity(0.85)
 		}
@@ -277,7 +280,7 @@ func (l *library) row(c *ui.Context, profiles []*model.Profile, cfg *model.Netwo
 				ui.Text(c, cfg.Name).FontSize(kit.FontBody).SingleLine().Ellipsis("…").MinWidth(0)
 				ui.Text(c, model.NetworkSummary(cfg)).FontSize(kit.FontCaption).TextColor(k.Label3).SingleLine().Ellipsis("…").MinWidth(0)
 			})
-			ui.Text(c, fmt.Sprintf("%d 处引用", len(model.NetworkUses(profiles, cfg.ID)))).
+			ui.Text(c, fmt.Sprintf(locales.SettingsReferenceCount(), len(model.NetworkUses(profiles, cfg.ID)))).
 				FontSize(kit.FontTable).TextColor(k.Label3).FontFeatures("tnum").SingleLine().Shrink(0)
 			ui.Text(c, timefmt.FormatMilli(cfg.UpdatedAt, "01/02 15:04")).
 				FontSize(kit.FontTable).TextColor(k.Label3).FontFeatures("tnum").SingleLine().Shrink(0)
@@ -285,7 +288,7 @@ func (l *library) row(c *ui.Context, profiles []*model.Profile, cfg *model.Netwo
 		if b.Clicked() {
 			l.open(cfg)
 		}
-		kit.IconButton(c, kit.SymCopy, "复制 "+cfg.Name, kit.IconButtonOptions{Size: kit.SmallControl, IconSize: 13}).
+		kit.IconButton(c, kit.SymCopy, locales.SettingsCopyName(cfg.Name), kit.IconButtonOptions{Size: kit.SmallControl, IconSize: 13}).
 			OnClick(func() { l.duplicate(cfg) })
 	})
 }
@@ -299,20 +302,20 @@ func (l *library) editor(c *ui.Context) {
 	open := l.editorOpen
 	kind := model.ConfigKind(l.draft)
 	all := model.NetworkSchemaForKind(kind)
-	sections := networkSections
+	sections := networkSections()
 	if kind != model.NetworkConfigNetwork {
 		sections = tlsSections(all)
 	}
-	nameLabel := "网络配置名称"
+	nameLabel := locales.SettingsNetworkConfigName()
 	if l.mode == pageTLS {
-		nameLabel = "TLS 配置名称"
+		nameLabel = locales.SettingsTLSConfigName()
 	}
 	valid := true
 	uses := l.uses()
 	existing := findConfigByID(l.w.store.NetworkConfigs(), l.draft.ID) != nil
 	kit.Dialog(c, &open, l.title(), 560, func() {
 		ui.Column(c).Gap(5).Shrink(0).Children(func() {
-			ui.Text(c, "配置名称").FontSize(kit.FontTable).TextColor(k.Label2)
+			ui.Text(c, locales.CommonProfileName()).FontSize(kit.FontTable).TextColor(k.Label2)
 			kit.Input(c, "name", &l.draft.Name, "").Label(nameLabel)
 		})
 		for _, section := range sections {
@@ -329,36 +332,36 @@ func (l *library) editor(c *ui.Context) {
 			})
 		}
 		ui.Column(c).Gap(4).Padding(10, 12).Radius(12).Background(k.Surface2).Shrink(0).Children(func() {
-			ui.Text(c, fmt.Sprintf("使用位置 · %d", len(uses))).FontSize(kit.FontBody).FontWeight(600)
+			ui.Text(c, fmt.Sprintf(locales.SettingsUsedIn(), len(uses))).FontSize(kit.FontBody).FontWeight(600)
 			for _, u := range uses {
 				ui.Text(c.Key(u.ProfileID+u.EntityID+u.Label), u.Label).FontSize(kit.FontTable).TextColor(k.Label2).Wrap()
 			}
-			ui.Text(c, "平台限定参数按目标平台生效；每个项目使用其协议支持的字段。").FontSize(kit.FontCaption).TextColor(k.Label3).Wrap()
+			ui.Text(c, locales.SettingsPlatformParamsHint()).FontSize(kit.FontCaption).TextColor(k.Label3).Wrap()
 		})
 	}, func() {
 		if l.err != "" {
 			ui.Text(c, l.err).FontSize(kit.FontTable).TextColor(k.Danger).Grow(1).MinWidth(0).Wrap()
 		}
 		if existing {
-			del := kit.Button(c, "删除", kit.ButtonOptions{Variant: kit.Danger, Disabled: l.saving})
+			del := kit.Button(c, locales.CommonDelete(), kit.ButtonOptions{Variant: kit.Danger, Disabled: l.saving})
 			if del.Clicked() {
 				if len(uses) > 0 {
-					l.err = fmt.Sprintf("此配置有 %d 处引用，请先更换引用", len(uses))
+					l.err = fmt.Sprintf(locales.SettingsConfigInUse(), len(uses))
 				} else {
 					l.err = ""
 					l.remove.Open = true
 				}
 			}
-			kit.ConfirmPopover(c, del, &l.remove, kit.ConfirmOptions{Title: "删除「" + l.draft.Name + "」？",
-				Message: "此配置将从配置库移除。", Confirm: "删除配置", Danger: true, Run: l.delete})
+			kit.ConfirmPopover(c, del, &l.remove, kit.ConfirmOptions{Title: locales.ModulesDeleteConfirm(l.draft.Name),
+				Message: locales.SettingsConfigRemoveMsg(), Confirm: locales.SettingsDeleteConfig(), Danger: true, Run: l.delete})
 		}
 		if l.err == "" {
 			ui.Spacer(c)
 		}
-		kit.Button(c, "取消", kit.ButtonOptions{Disabled: l.saving}).OnClick(l.close)
-		label := "保存配置"
+		kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{Disabled: l.saving}).OnClick(l.close)
+		label := locales.SettingsSaveConfig()
 		if l.saving {
-			label = "正在保存…"
+			label = locales.CommonSavingEllipsis()
 		}
 		kit.Button(c, label, kit.ButtonOptions{Variant: kit.Primary, Disabled: l.saving}).OnClick(func() { l.save(valid) })
 	})

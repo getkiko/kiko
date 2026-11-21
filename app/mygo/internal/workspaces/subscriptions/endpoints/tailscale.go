@@ -10,6 +10,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -83,7 +85,7 @@ func peerName(p api.TailscalePeer) string {
 func peerTime(value string) string {
 	seconds, err := strconv.ParseFloat(value, 64)
 	if err != nil || seconds <= 0 || math.IsInf(seconds, 0) {
-		return "永不过期"
+		return locales.EndpointNeverExpires()
 	}
 	return timefmt.Format(time.Unix(int64(seconds), 0), "2006/1/2 15:04:05")
 }
@@ -97,14 +99,14 @@ func taildropTime(value string, now time.Time) string {
 	} else if ms, err := strconv.ParseFloat(value, 64); err == nil && ms > 0 {
 		stamp = time.UnixMilli(int64(ms))
 	} else {
-		return "时间未知"
+		return locales.EndpointTimeUnknown()
 	}
 	elapsed := max(now.Sub(stamp), 0)
 	if elapsed < time.Hour {
-		return fmt.Sprintf("%d 分钟前", max(1, int(elapsed/time.Minute)))
+		return fmt.Sprintf(locales.CommonMinutesAgo(), max(1, int(elapsed/time.Minute)))
 	}
 	local := timefmt.In(stamp)
-	return fmt.Sprintf("%d 年 %02d 月 %02d 日 %02d:%02d:%02d", local.Year(), local.Month(), local.Day(), local.Hour(), local.Minute(), local.Second())
+	return fmt.Sprintf(locales.EndpointTaildropTime(), local.Year(), local.Month(), local.Day(), local.Hour(), local.Minute(), local.Second())
 }
 
 func (t *tailscaleSheet) guard(action func(ctx context.Context) error) {
@@ -112,7 +114,7 @@ func (t *tailscaleSheet) guard(action func(ctx context.Context) error) {
 		if err != nil {
 			message := err.Error()
 			if message == "" {
-				message = "操作失败"
+				message = locales.CommonActionFailed()
 			}
 			t.s.env.Toast(message)
 		}
@@ -210,7 +212,7 @@ func (t *tailscaleSheet) downloadFile(name string, size int64) {
 		if err != nil && ctx.Err() == nil {
 			message := err.Error()
 			if message == "" {
-				message = "下载失败，请重试"
+				message = locales.EndpointDownloadFailedRetry()
 			}
 			e.Toast(message)
 		}
@@ -227,7 +229,7 @@ func (t *tailscaleSheet) send(peer api.TailscalePeer, files []api.TaildropUpload
 		return e.API.TaildropSend(ctx, tag, id, files)
 	}, func(task api.TaildropSendTask, err error) {
 		if err != nil {
-			e.Toast(firstOf(err.Error(), "操作失败"))
+			e.Toast(firstOf(err.Error(), locales.CommonActionFailed()))
 			return
 		}
 		t.s.rt.sends.merge(task, false)
@@ -251,7 +253,7 @@ func (t *tailscaleSheet) view(c *ui.Context, tag string) {
 		t.guard(func(ctx context.Context) error { return t.s.env.API.TaildropRead(ctx, tag) })
 	}
 	var groups []api.TailscaleUserGroup
-	connection := stateLine{"状态未知", toneIdle}
+	connection := stateLine{locales.EndpointStatusUnknown(), toneIdle}
 	if status != nil {
 		groups = status.UserGroups
 		connection = tailscaleConnectionState(status, time.Now())
@@ -259,13 +261,13 @@ func (t *tailscaleSheet) view(c *ui.Context, tag string) {
 	open := true
 	kit.Dialog(c, &open, "Tailscale", 600, func() {
 		if status == nil {
-			note(c, kit.Neutral, "暂无运行状态：需要核心正在运行且已应用包含该端点的配置。")
+			note(c, kit.Neutral, locales.EndpointNoRuntimeStatus())
 			t.configView(c, tag)
 			return
 		}
-		detailSection(c, "状态", nil, func() {
+		detailSection(c, locales.CommonStatus(), nil, func() {
 			card(c, func() {
-				infoRow(c, "状态", func() {
+				infoRow(c, locales.CommonStatus(), func() {
 					stateMark(c, connection.tone)
 					ui.Text(c, connection.text)
 					if reconnectable(true, connection) {
@@ -279,9 +281,9 @@ func (t *tailscaleSheet) view(c *ui.Context, tag string) {
 				}
 				if status.Self != nil {
 					self := *status.Self
-					row := ui.ButtonBase(c).MinHeight(44).Gap(12).FillWidth().Label("本机 " + peerName(self))
+					row := ui.ButtonBase(c).MinHeight(44).Gap(12).FillWidth().Label(locales.EndpointThisDevice(peerName(self)))
 					row.Children(func() {
-						ui.Text(c, "本机").FontSize(kit.FontBody).TextColor(k.Label3)
+						ui.Text(c, locales.CommonThisDevice()).FontSize(kit.FontBody).TextColor(k.Label3)
 						ui.Text(c, peerName(self)).FontSize(kit.FontBody).SingleLine().Ellipsis("…").Grow(1).MinWidth(0).TextAlign(ui.End)
 						kit.Icon(c, kit.SymChevronRight, 14).TextColor(k.Label3)
 					})
@@ -289,18 +291,18 @@ func (t *tailscaleSheet) view(c *ui.Context, tag string) {
 						t.selection = "self"
 					}
 				}
-				diagRow := ui.ButtonBase(c).MinHeight(44).Gap(12).FillWidth().Label("网络诊断")
+				diagRow := ui.ButtonBase(c).MinHeight(44).Gap(12).FillWidth().Label(locales.EndpointNetDiagnostics())
 				diagRow.Children(func() {
-					ui.Text(c, "网络诊断").FontSize(kit.FontBody).TextColor(k.Label3).Grow(1)
+					ui.Text(c, locales.EndpointNetDiagnostics()).FontSize(kit.FontBody).TextColor(k.Label3).Grow(1)
 					kit.Icon(c, kit.SymChevronRight, 14).TextColor(k.Label3)
 				})
 				if diagRow.Clicked() {
 					t.diag.open = true
 				}
 				if status.ExitNode != nil {
-					infoRow(c, "出口节点", func() {
+					infoRow(c, locales.OverviewExitNode(), func() {
 						ui.Text(c, peerName(*status.ExitNode))
-						kit.Button(c, "清除", kit.ButtonOptions{Variant: kit.TextButton, Small: true}).OnClick(func() {
+						kit.Button(c, locales.CommonClear(), kit.ButtonOptions{Variant: kit.TextButton, Small: true}).OnClick(func() {
 							t.guard(func(ctx context.Context) error { return t.s.env.API.TailscaleExitNode(ctx, tag, "") })
 						})
 					})
@@ -308,12 +310,12 @@ func (t *tailscaleSheet) view(c *ui.Context, tag string) {
 			})
 			if status.AuthURL != "" {
 				url := status.AuthURL
-				kit.Button(c, "打开登录页面", kit.ButtonOptions{Variant: kit.Primary, Icon: kit.SymExternalLink}).FillWidth().
+				kit.Button(c, locales.EndpointOpenSignInPage(), kit.ButtonOptions{Variant: kit.Primary, Icon: kit.SymExternalLink}).FillWidth().
 					OnClick(func() { t.s.openURL(url) })
 			}
 		})
 		for gi, group := range groups {
-			title := firstOf(group.DisplayName, group.LoginName, "设备")
+			title := firstOf(group.DisplayName, group.LoginName, locales.CommonDevices())
 			ui.Column(c.Key(gi)).Shrink(0).Children(func() {
 				detailSection(c, title, nil, func() {
 					listCard(c, func() {
@@ -324,23 +326,23 @@ func (t *tailscaleSheet) view(c *ui.Context, tag string) {
 				})
 			})
 		}
-		detailSection(c, "Taildrop 接收目录", nil, func() {
+		detailSection(c, locales.EndpointTaildropFolder(), nil, func() {
 			ui.Row(c).Radius(16).Border(1, k.HairlineSoft).Background(k.Surface).Padding(12, 14).Gap(12).Shrink(0).Children(func() {
-				path := "读取中…"
+				path := locales.CommonReading()
 				if t.directoryTag == tag {
 					path = t.directory
 					if path == "" {
-						path = "读取失败"
+						path = locales.CommonLoadFailed()
 					}
 				}
 				ui.Text(c, path).Font(kit.MonoFont).FontSize(kit.FontTable).TextColor(k.Label3).Selectable().Wrap().Grow(1).MinWidth(0)
 				disabled := t.directoryTag != tag || t.directory == "" || t.directoryBusy
-				kit.Button(c, "打开", kit.ButtonOptions{Icon: kit.SymFolderOpen, Disabled: disabled}).OnClick(func() {
+				kit.Button(c, locales.SettingsOpen(), kit.ButtonOptions{Icon: kit.SymFolderOpen, Disabled: disabled}).OnClick(func() {
 					t.directoryBusy = true
 					t.s.env.Run(func(ctx context.Context) error { return t.s.env.API.TaildropOpenDirectory(ctx, tag) }, func(err error) {
 						t.directoryBusy = false
 						if err != nil {
-							t.s.env.Toast(firstOf(err.Error(), "操作失败"))
+							t.s.env.Toast(firstOf(err.Error(), locales.CommonActionFailed()))
 						}
 					})
 				})
@@ -348,12 +350,12 @@ func (t *tailscaleSheet) view(c *ui.Context, tag string) {
 		})
 		t.sendsView(c, tag, groups)
 		t.inboxView(c, tag, inbox)
-		logout := kit.Button(c, "退出登录", kit.ButtonOptions{Variant: kit.Danger, Icon: kit.SymLogOut}).FillWidth()
+		logout := kit.Button(c, locales.EndpointSignOut(), kit.ButtonOptions{Variant: kit.Danger, Icon: kit.SymLogOut}).FillWidth()
 		if logout.Clicked() {
 			t.logout.Open = true
 		}
-		kit.ConfirmPopover(c, logout, &t.logout, kit.ConfirmOptions{Title: "退出登录？", Confirm: "退出", Danger: true,
-			Message: "将退出 Tailscale 账号，需要重新登录才能使用。",
+		kit.ConfirmPopover(c, logout, &t.logout, kit.ConfirmOptions{Title: locales.EndpointSignOutTitle(), Confirm: locales.EndpointSignOutSense(), Danger: true,
+			Message: locales.EndpointSignOutMsg(),
 			Run: func(done func(error)) {
 				t.s.env.Run(func(ctx context.Context) error { return t.s.env.API.TailscaleLogout(ctx, tag) }, done)
 			}})
@@ -394,24 +396,24 @@ func (t *tailscaleSheet) configView(c *ui.Context, tag string) {
 	}
 	facts := tailscaleFacts(doc.Endpoints[i].Fields)
 	last := t.s.rt.lastTailscale[tag]
-	detailSection(c, "配置", nil, func() {
+	detailSection(c, locales.CommonProfile(), nil, func() {
 		card(c, func() {
-			infoText(c, "主机名", firstOf(facts.hostname, "系统主机名"))
-			infoText(c, "控制服务器", firstOf(facts.control, "Tailscale"))
-			infoText(c, "登录方式", facts.login)
+			infoText(c, locales.CommonHostname(), firstOf(facts.hostname, locales.EndpointSystemHostname()))
+			infoText(c, locales.EndpointControlServer(), firstOf(facts.control, "Tailscale"))
+			infoText(c, locales.EndpointSignInMethod(), facts.login)
 			if facts.udpPath != "" {
-				infoText(c, "UDP 路径", facts.udpPath)
+				infoText(c, locales.CommonUdpPath(), facts.udpPath)
 			}
 			if facts.systemInterface {
-				infoText(c, "系统接口", firstOf(facts.interfaceName, "已开启"))
+				infoText(c, locales.EndpointSystemInterface(), firstOf(facts.interfaceName, locales.EndpointOn()))
 			}
 		})
 	})
 	if last != nil && last.Self != nil {
 		self := *last.Self
-		detailSection(c, "上次状态", nil, func() {
+		detailSection(c, locales.EndpointLastStatus(), nil, func() {
 			card(c, func() {
-				infoText(c, "本机", peerName(self))
+				infoText(c, locales.CommonThisDevice(), peerName(self))
 				if ip := preferV4(self.TailscaleIPs); ip != "" {
 					infoText(c, "Tailscale IP", ip)
 				}
@@ -469,7 +471,7 @@ func (t *tailscaleSheet) peerRow(c *ui.Context, tag string, peer api.TailscalePe
 				ui.Text(c, peer.TailscaleIPs[0]).Font(kit.MonoFont).FontSize(kit.FontCaption).TextColor(k.Label3).SingleLine().Shrink(1).MinWidth(0)
 			}
 			if peer.ExitNode {
-				ui.Text(c, "出口").FontSize(10).TextColor(k.Success)
+				ui.Text(c, locales.CommonOutbound2()).FontSize(10).TextColor(k.Success)
 			}
 			if peer.UDPPath != "" {
 				udpPathBadge(c, peer.UDPPath)
@@ -485,22 +487,22 @@ func (t *tailscaleSheet) peerRow(c *ui.Context, tag string, peer api.TailscalePe
 			t.selection = key
 		}
 		open := t.menus[key]
-		more := kit.IconButton(c, kit.SymEllipsis, name+" 操作", kit.IconButtonOptions{Size: 32, IconSize: 17})
+		more := kit.IconButton(c, kit.SymEllipsis, locales.SettingsNameActions(name), kit.IconButtonOptions{Size: 32, IconSize: 17})
 		if more.Clicked() {
 			open = !open
 		}
-		items := []kit.ActionItem{{ID: "detail", Label: "查看详情", Icon: kit.SymInfo, Run: func() { t.selection = key }}}
+		items := []kit.ActionItem{{ID: "detail", Label: locales.SettingsViewDetails(), Icon: kit.SymInfo, Run: func() { t.selection = key }}}
 		if len(peer.SSHHostKeys) > 0 {
-			items = append(items, kit.ActionItem{ID: "ssh", Label: "通过 SSH 连接", Icon: kit.SymTerminal, Run: func() { t.ssh.open(tag, peer) }})
+			items = append(items, kit.ActionItem{ID: "ssh", Label: locales.EndpointConnectSsh(), Icon: kit.SymTerminal, Run: func() { t.ssh.open(tag, peer) }})
 		}
 		if peer.ExitNodeOption {
-			label := "设为出口节点"
+			label := locales.EndpointSetExitNode()
 			if peer.ExitNode {
-				label = "清除出口节点"
+				label = locales.EndpointClearExitNode()
 			}
 			items = append(items, kit.ActionItem{ID: "exit", Label: label, Icon: kit.SymGlobe, Run: func() { t.toggleExit(tag, peer) }})
 		}
-		kit.ActionMenu(c, more, &open, []kit.ActionGroup{{Label: name, Items: items}}, kit.ActionMenuOptions{Label: name + " 操作"})
+		kit.ActionMenu(c, more, &open, []kit.ActionGroup{{Label: name, Items: items}}, kit.ActionMenuOptions{Label: locales.SettingsNameActions(name)})
 		t.menus[key] = open
 	})
 }
@@ -527,7 +529,7 @@ func (t *tailscaleSheet) sendsView(c *ui.Context, tag string, groups []api.Tails
 	now := time.Now()
 	// Its heading as the Taildrop directory's and inbox's.
 	ui.Column(c.Key("sends")).Shrink(0).Children(func() {
-		detailSection(c, "Taildrop 发送", nil, func() {
+		detailSection(c, locales.EndpointTaildropSend(), nil, func() {
 			listCard(c, func() {
 				for _, task := range sends {
 					names := make([]string, len(task.Files))
@@ -537,19 +539,19 @@ func (t *tailscaleSheet) sendsView(c *ui.Context, tag string, groups []api.Tails
 					var state string
 					switch task.State {
 					case "uploading":
-						state = "准备发送…"
+						state = locales.EndpointPreparingSend()
 					case "sending":
 						percent := 0
 						if task.TotalBytes > 0 {
 							percent = min(100, int(math.Round(float64(task.SentBytes)/float64(task.TotalBytes)*100)))
 						}
-						state = fmt.Sprintf("发送中 %d%% · %s / %s", percent, formatBytes(task.SentBytes), formatBytes(task.TotalBytes))
+						state = fmt.Sprintf(locales.EndpointSendingProgress(), percent, formatBytes(task.SentBytes), formatBytes(task.TotalBytes))
 					case "completed":
-						state = "已发送"
+						state = locales.ProcsSent()
 					case "canceled":
-						state = "已取消"
+						state = locales.CommonCancelled()
 					default:
-						state = "发送失败：" + firstOf(task.Error, "未知错误")
+						state = locales.EndpointSendFailed(firstOf(task.Error, locales.EndpointUnknownError()))
 					}
 					who := task.Peer
 					if p, ok := peers[task.Peer]; ok {
@@ -557,7 +559,7 @@ func (t *tailscaleSheet) sendsView(c *ui.Context, tag string, groups []api.Tails
 					}
 					ui.Row(c.Key(task.ID)).Padding(10, 12).Gap(8).Children(func() {
 						ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-							ui.Text(c, strings.Join(names, "、")).FontSize(14).SingleLine().Ellipsis("…")
+							ui.Text(c, strings.Join(names, locales.CommonListSep())).FontSize(14).SingleLine().Ellipsis("…")
 							line := ui.Text(c, who+" · "+state+" · "+taildropTime(task.UpdatedAt, now)).FontSize(kit.FontTable).TextColor(k.Label3).Wrap()
 							if task.State == "failed" {
 								line.TextColor(k.Danger)
@@ -565,7 +567,7 @@ func (t *tailscaleSheet) sendsView(c *ui.Context, tag string, groups []api.Tails
 						})
 						if taildropActive(task) {
 							id := task.ID
-							kit.IconButton(c, kit.SymX, "取消发送", kit.IconButtonOptions{Size: 32}).OnClick(func() {
+							kit.IconButton(c, kit.SymX, locales.EndpointCancelSend(), kit.IconButtonOptions{Size: 32}).OnClick(func() {
 								t.guard(func(ctx context.Context) error { return t.s.env.API.TaildropSendCancel(ctx, id) })
 								t.s.rt.refreshSends()
 							})
@@ -583,7 +585,7 @@ func (t *tailscaleSheet) inboxView(c *ui.Context, tag string, inbox *api.Taildro
 		return
 	}
 	count := strconv.Itoa(len(inbox.Files) + len(inbox.Receiving))
-	detailSection(c, "Taildrop 收件箱", func() {
+	detailSection(c, locales.EndpointTaildropInbox(), func() {
 		ui.Text(c, count).FontSize(kit.FontCaption).TextColor(k.Label3).FontFeatures("tnum")
 	}, func() {
 		listCard(c, func() {
@@ -596,13 +598,13 @@ func (t *tailscaleSheet) inboxView(c *ui.Context, tag string, inbox *api.Taildro
 						if f.Size > 0 {
 							progress = fmt.Sprintf("%.0f%%", math.Round(float64(f.ReceivedBytes)/float64(f.Size)*100))
 						}
-						line := "接收中 " + progress
+						line := locales.EndpointReceiving(progress)
 						if f.SenderName != "" {
 							line += " · " + f.SenderName
 						}
 						ui.Text(c, line).FontSize(kit.FontTable).TextColor(k.Label3)
 					})
-					kit.IconButton(c, kit.SymX, "取消接收", kit.IconButtonOptions{Size: 32}).OnClick(func() {
+					kit.IconButton(c, kit.SymX, locales.EndpointCancelReceive(), kit.IconButtonOptions{Size: 32}).OnClick(func() {
 						t.guard(func(ctx context.Context) error { return t.s.env.API.TaildropCancel(ctx, tag, f.SenderID, f.Name) })
 					})
 				})
@@ -620,16 +622,16 @@ func (t *tailscaleSheet) inboxView(c *ui.Context, tag string, inbox *api.Taildro
 					})
 					if t.download == f.Name {
 						ui.Text(c, formatBytes(t.downloadBytes)).FontSize(kit.FontTable).TextColor(k.Label3).Role(ui.RoleStatus)
-						kit.IconButton(c, kit.SymX, "取消下载", kit.IconButtonOptions{Size: 32}).OnClick(func() {
+						kit.IconButton(c, kit.SymX, locales.EndpointCancelDownload(), kit.IconButtonOptions{Size: 32}).OnClick(func() {
 							if t.downloadCancel != nil {
 								t.downloadCancel()
 							}
 						})
 					} else {
-						kit.IconButton(c, kit.SymDownload, "下载", kit.IconButtonOptions{Size: 32, Disabled: t.download != ""}).
+						kit.IconButton(c, kit.SymDownload, locales.CommonDownload(), kit.IconButtonOptions{Size: 32, Disabled: t.download != ""}).
 							OnClick(func() { t.downloadFile(f.Name, int64(f.Size)) })
 					}
-					kit.IconButton(c, kit.SymTrash2, "删除", kit.IconButtonOptions{Size: 32, Danger: true}).OnClick(func() {
+					kit.IconButton(c, kit.SymTrash2, locales.CommonDelete(), kit.IconButtonOptions{Size: 32, Danger: true}).OnClick(func() {
 						t.guard(func(ctx context.Context) error { return t.s.env.API.TaildropDelete(ctx, tag, f.Name) })
 					})
 				})

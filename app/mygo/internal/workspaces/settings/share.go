@@ -3,6 +3,8 @@ package settings
 import (
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/profiles"
@@ -48,9 +50,9 @@ func (w *Workspace) shareOriginRow(c *ui.Context) {
 	if !s.editing {
 		s.draft = saved
 	}
-	kit.SettingsRow(c, "配置分享地址", "", func() {
+	kit.SettingsRow(c, locales.SettingsShareURL(), "", func() {
 		ui.Column(c.Key("share-origin-field")).Width(300).Gap(4).Children(func() {
-			input := kit.Input(c, "share-origin", &s.draft, "https://share.example.com").Label("配置分享地址")
+			input := kit.Input(c, "share-origin", &s.draft, "https://share.example.com").Label(locales.SettingsShareURL())
 			if s.focus {
 				s.focus = false
 				input.Focus().ScrollIntoView()

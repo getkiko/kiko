@@ -435,16 +435,16 @@ func TestModuleRuleScopeLimits(t *testing.T) {
 		rule ModuleRule
 		want string
 	}{
-		{ModuleRule{Type: ModuleRuleIPCIDR, Value: "0.0.0.0/0", Action: ModuleActionDirect}, ModuleRuleTooBroad},
-		{ModuleRule{Type: ModuleRuleIPCIDR, Value: "10.0.0.0/7", Action: ModuleActionReject}, ModuleRuleTooBroad},
+		{ModuleRule{Type: ModuleRuleIPCIDR, Value: "0.0.0.0/0", Action: ModuleActionDirect}, ModuleRuleTooBroad()},
+		{ModuleRule{Type: ModuleRuleIPCIDR, Value: "10.0.0.0/7", Action: ModuleActionReject}, ModuleRuleTooBroad()},
 		{ModuleRule{Type: ModuleRuleIPCIDR, Value: "10.0.0.0/8", Action: ModuleActionReject}, ""},
 		{ModuleRule{Type: ModuleRuleIPCIDR, Value: "1.2.3.4/32", Action: ModuleActionDirect}, ""},
-		{ModuleRule{Type: ModuleRuleIPCIDR6, Value: "::/0", Action: ModuleActionDirect}, ModuleRuleTooBroad},
-		{ModuleRule{Type: ModuleRuleIPCIDR6, Value: "2000::/31", Action: ModuleActionDirect}, ModuleRuleTooBroad},
+		{ModuleRule{Type: ModuleRuleIPCIDR6, Value: "::/0", Action: ModuleActionDirect}, ModuleRuleTooBroad()},
+		{ModuleRule{Type: ModuleRuleIPCIDR6, Value: "2000::/31", Action: ModuleActionDirect}, ModuleRuleTooBroad()},
 		{ModuleRule{Type: ModuleRuleIPCIDR6, Value: "2001:db8::/32", Action: ModuleActionDirect}, ""},
-		{ModuleRule{Type: ModuleRuleDomainSuffix, Value: "com", Action: ModuleActionReject}, ModuleRuleTooBroad},
+		{ModuleRule{Type: ModuleRuleDomainSuffix, Value: "com", Action: ModuleActionReject}, ModuleRuleTooBroad()},
 		{ModuleRule{Type: ModuleRuleDomainSuffix, Value: "example.com", Action: ModuleActionReject}, ""},
-		{ModuleRule{Type: ModuleRuleDomainKeyword, Value: "ad", Action: ModuleActionReject}, ModuleRuleTooBroad},
+		{ModuleRule{Type: ModuleRuleDomainKeyword, Value: "ad", Action: ModuleActionReject}, ModuleRuleTooBroad()},
 		{ModuleRule{Type: ModuleRuleDomainKeyword, Value: "ads", Action: ModuleActionReject}, ""},
 		{ModuleRule{Type: ModuleRuleDomainKeyword, Value: "", Action: ModuleActionReject}, "关键字无效"},
 		{ModuleRule{Type: ModuleRuleDomain, Value: "localhost", Action: ModuleActionReject}, ""},
@@ -456,7 +456,7 @@ func TestModuleRuleScopeLimits(t *testing.T) {
 	// A module whose contents carry such a rule is invalid.
 	m := testModule()
 	m.Contents = ModuleContents{Rules: []*ModuleRule{{Type: ModuleRuleDomainSuffix, Value: "com", Action: ModuleActionDirect}}}
-	if !strings.Contains(m.Issue(), ModuleRuleTooBroad) {
+	if !strings.Contains(m.Issue(), ModuleRuleTooBroad()) {
 		t.Errorf("module issue = %q", m.Issue())
 	}
 }

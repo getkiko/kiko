@@ -1,6 +1,9 @@
 package kit
 
-import "github.com/egoist/mygo/ui"
+import (
+	"github.com/egoist/mygo/ui"
+	"github.com/getkiko/kiko/app/mygo/locales"
+)
 
 // Bounds of a filter pane the user resizes.
 const (
@@ -37,7 +40,7 @@ func ResizeHandle(c *ui.Context, p *PaneWidth, shown, lo, hi float32, label stri
 	const grip = 7
 	h := ui.Box(c).Absolute().Top(0).Bottom(0).Left(shown - grip/2.0).Width(grip).
 		Cursor(ui.CursorResizeColumn).Focusable().Role(ui.RoleSplitter).Label(label)
-	Hint(c, h, label+"，双击恢复默认")
+	Hint(c, h, locales.KitDoubleClickReset(label))
 	done := false
 	dx, _, held := h.Dragged()
 	switch {
@@ -85,4 +88,4 @@ func FilterPaneSize(c *ui.Context, variant FilterVariant, p *PaneWidth) (shown, 
 }
 
 // FilterResizeLabel names the handle of a resizable filter pane.
-const FilterResizeLabel = "调整筛选栏宽度"
+func FilterResizeLabel() string { return locales.KitResizeFilterPane() }

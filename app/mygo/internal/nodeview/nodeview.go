@@ -9,6 +9,8 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -49,7 +51,7 @@ func Sections(table *model.RegionSettings, m *model.RegionMatcher, names []strin
 	}
 	var out []Section
 	if len(other) > 0 {
-		out = append(out, Section{"", "", "未识别", other})
+		out = append(out, Section{"", "", locales.CommonUnrecognized(), other})
 	}
 	add := func(id string) {
 		if list := byRegion[id]; len(list) > 0 {
@@ -72,18 +74,20 @@ func Sections(table *model.RegionSettings, m *model.RegionMatcher, names []strin
 
 // protocolTags are the short names of outbound types members are tagged
 // with.
-var protocolTags = map[string]string{
-	"vless": "VLESS", "vmess": "VMess", "trojan": "Trojan", "shadowsocks": "SS", "shadowsocksr": "SSR",
-	"hysteria": "Hysteria", "hysteria2": "HY2", "tuic": "TUIC", "anytls": "AnyTLS", "naive": "Naive",
-	"wireguard": "WireGuard", "ssh": "SSH", "shadowtls": "ShadowTLS", "socks": "SOCKS", "http": "HTTP",
-	"snell": "Snell", "tor": "Tor", "direct": "直连", "block": "拒绝", "selector": "手动", "urltest": "最快",
-	"fallback": "故障转移", "loadbalance": "负载均衡", "smart": "智能",
-}
+var protocolTags = locales.Lazy(func() map[string]string {
+	return map[string]string{
+		"vless": "VLESS", "vmess": "VMess", "trojan": "Trojan", "shadowsocks": "SS", "shadowsocksr": "SSR",
+		"hysteria": "Hysteria", "hysteria2": "HY2", "tuic": "TUIC", "anytls": "AnyTLS", "naive": "Naive",
+		"wireguard": "WireGuard", "ssh": "SSH", "shadowtls": "ShadowTLS", "socks": "SOCKS", "http": "HTTP",
+		"snell": "Snell", "tor": "Tor", "direct": locales.CommonDirect(), "block": locales.CommonReject(), "selector": locales.CommonModeManual(), "urltest": locales.CommonModeFastest(),
+		"fallback": locales.CommonModeFallback(), "loadbalance": locales.CommonModeLoadBalance(), "smart": locales.CommonModeSmart(),
+	}
+})
 
 // ProtocolTag is the short name of outbound type t: its tag, else t in
 // upper case.
 func ProtocolTag(t string) string {
-	if protocol := protocolTags[t]; protocol != "" {
+	if protocol := protocolTags()[t]; protocol != "" {
 		return protocol
 	}
 	return strings.ToUpper(t)
@@ -211,7 +215,7 @@ func LatencyTag(k *kit.Tokens, r api.LatencyResult) (text string, fg, bg ui.Colo
 		return failureText(r.Error), k.Danger, k.DangerWeak, true
 	}
 	if r.MedianConnectMs == nil {
-		return "已测量", k.Success, k.SuccessWeak, true
+		return locales.NodeviewMeasured(), k.Success, k.SuccessWeak, true
 	}
 	v := *r.MedianConnectMs
 	fg, bg = LatencyTone(k, v)
@@ -225,9 +229,9 @@ func LatencyTag(k *kit.Tokens, r api.LatencyResult) (text string, fg, bg ui.Colo
 // time, else "Unavailable".
 func failureText(message string) string {
 	if isTimeout(message) {
-		return "超时"
+		return locales.CommonTimeout()
 	}
-	return "不可用"
+	return locales.CommonUnavailable()
 }
 
 // The running core's states of a group's member (api.SelectorMember)
@@ -249,9 +253,9 @@ func MemberTag(k *kit.Tokens, r api.LatencyResult, coreState string) (text strin
 	}
 	switch coreState {
 	case CoreDown:
-		return "不可用", k.Danger, k.DangerWeak, "核心状态：不可用", true
+		return locales.CommonUnavailable(), k.Danger, k.DangerWeak, locales.NodeviewCoreUnavailable(), true
 	case CoreSuspect:
-		return "待确认", k.Warning, k.WarningWeak, "核心状态：待确认", true
+		return locales.CommonPending(), k.Warning, k.WarningWeak, locales.NodeviewCorePending(), true
 	}
 	return "", ui.Color{}, ui.Color{}, "", false
 }
@@ -265,11 +269,11 @@ func LatencyHint(r api.LatencyResult) string {
 	case r.SuccessSamples == 0:
 		return ""
 	case r.Mode == api.LatencyModeDirect:
-		return "直连探测：到服务器的 TCP 连接耗时，不经代理"
+		return locales.NodeviewHintDirect()
 	case r.Mode == api.LatencyModeUnified:
-		return "统一延迟：同一连接上第二次 HTTPS 请求耗时，不含握手"
+		return locales.NodeviewHintUnified()
 	}
-	return "HTTPS 请求耗时：经出站，含握手"
+	return locales.NodeviewHintHTTPS()
 }
 
 // LatencyTone is the colors of a latency of ms, the text's and the
@@ -290,7 +294,7 @@ func LatencyLabel(c *ui.Context, r api.LatencyResult) ui.Element {
 	k := kit.T(c)
 	text, color := failureText(r.Error), k.Danger
 	if r.Error == "" && r.SuccessSamples > 0 {
-		text = "已测量"
+		text = locales.NodeviewMeasured()
 		if r.MedianConnectMs != nil {
 			v := *r.MedianConnectMs
 			text = fmt.Sprintf("%d ms", int(math.Round(v)))
@@ -324,11 +328,11 @@ func TestingMark(c *ui.Context) ui.Element { return testingMark(c, "") }
 // tested ("Japan · Testing").
 func testingMark(c *ui.Context, via string) ui.Element {
 	k := kit.T(c)
-	hint := viaHint(via, "测速中")
+	hint := viaHint(via, locales.CommonTesting())
 	if c.Preferences().ReduceMotion {
-		return kit.Hint(c, ui.Text(c, "测速中").FontSize(kit.FontCaption).TextColor(k.Label2).SingleLine().Shrink(0), hint)
+		return kit.Hint(c, ui.Text(c, locales.CommonTesting()).FontSize(kit.FontCaption).TextColor(k.Label2).SingleLine().Shrink(0), hint)
 	}
-	return kit.Hint(c, kit.SpinnerIn(c, 13, k.Label2).Label("测速中"), hint)
+	return kit.Hint(c, kit.SpinnerIn(c, 13, k.Label2).Label(locales.CommonTesting()), hint)
 }
 
 // viaHint is hint naming the server via it tells of first: "Japan · hint".
@@ -410,7 +414,7 @@ func ViaTest(c *ui.Context, r api.LatencyResult, label string, testing bool, cor
 			testingMark(c, via)
 			cover = kit.BusyCover(c, label)
 		})
-		kit.Hint(c, box, viaHint(via, "测速中"))
+		kit.Hint(c, box, viaHint(via, locales.CommonTesting()))
 		return cover
 	}
 	test := ui.ButtonBase(c).Height(24).MinWidth(24).PaddingX(4).Radius(6).AlignItems(ui.Center).
@@ -441,7 +445,7 @@ func SectionHeader(c *ui.Context, key any, label string, count int, height float
 	var head ui.Element
 	outer.Children(func() {
 		head = ui.ButtonBase(c).Grow(1).MinWidth(0).Gap(7).AlignItems(ui.End).Justify(ui.Start).Padding(0, 10, 7).Radius(10).
-			Label("测速本分组 " + label).Cursor(ui.CursorPointer).Transition(kit.HoverMotion)
+			Label(locales.NodeviewTestGroupLabel(label)).Cursor(ui.CursorPointer).Transition(kit.HoverMotion)
 		switch {
 		case head.Pressed() && !busy:
 			head.Background(k.Fill2)
@@ -463,9 +467,9 @@ func SectionHeader(c *ui.Context, key any, label string, count int, height float
 				}
 			})
 		})
-		kit.Hint(c, head, "测速本分组")
+		kit.Hint(c, head, locales.NodeviewTestGroup())
 		head.ContextMenu(func(m *ui.Menu) {
-			if m.Item("测速本分组").Disabled(busy).Chosen() {
+			if m.Item(locales.NodeviewTestGroup()).Disabled(busy).Chosen() {
 				measure()
 			}
 		})

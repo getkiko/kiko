@@ -5,6 +5,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
 )
 
@@ -103,22 +105,22 @@ func hpNormalizePath(path string) string {
 func ParseBurrowSignalAddress(raw string) (BurrowSignalAddress, string) {
 	input := strings.TrimSpace(raw)
 	if input == "" {
-		return BurrowSignalAddress{}, "请填写信令地址"
+		return BurrowSignalAddress{}, locales.SchemaErrSignalRequired()
 	}
 	if hpSpace.MatchString(input) {
-		return BurrowSignalAddress{}, "信令地址不能包含空格"
+		return BurrowSignalAddress{}, locales.SchemaErrSignalSpaces()
 	}
 	scheme := ""
 	rest := input
 	if m := hpScheme.FindStringSubmatch(input); m != nil {
 		scheme = strings.ToLower(m[1])
 		if scheme != "ws" && scheme != "wss" {
-			return BurrowSignalAddress{}, "协议仅支持 ws:// 或 wss://"
+			return BurrowSignalAddress{}, locales.SchemaErrSignalScheme()
 		}
 		rest = input[len(m[0]):]
 	}
 	if strings.ContainsAny(rest, "?#") {
-		return BurrowSignalAddress{}, "信令地址不能包含查询参数或片段"
+		return BurrowSignalAddress{}, locales.SchemaErrSignalQuery()
 	}
 	authority, path := rest, ""
 	if slash := strings.Index(rest, "/"); slash >= 0 {
@@ -126,38 +128,38 @@ func ParseBurrowSignalAddress(raw string) (BurrowSignalAddress, string) {
 		path = hpNormalizePath(rest[slash:])
 	}
 	if authority == "" || strings.Contains(authority, "@") {
-		return BurrowSignalAddress{}, "信令服务器格式错误"
+		return BurrowSignalAddress{}, locales.SchemaErrSignalServerFormat()
 	}
 	var hostname, portText string
 	if strings.HasPrefix(authority, "[") {
 		m := hpBracketed.FindStringSubmatch(authority)
 		if m == nil {
-			return BurrowSignalAddress{}, "IPv6 格式应为 [地址]:端口"
+			return BurrowSignalAddress{}, locales.SchemaErrIpv6Bracket()
 		}
 		hostname, portText = m[1], m[2]
 		if !hpIPv6(hostname) {
-			return BurrowSignalAddress{}, "IPv6 地址格式错误"
+			return BurrowSignalAddress{}, locales.SchemaErrIpv6Invalid()
 		}
 	} else {
 		m := hpHostPort.FindStringSubmatch(authority)
 		if m == nil {
 			if strings.Contains(authority, ":") {
-				return BurrowSignalAddress{}, "IPv6 地址需要使用方括号，例如 [2001:db8::1]:9960/path"
+				return BurrowSignalAddress{}, locales.SchemaErrIpv6NeedsBrackets()
 			}
-			return BurrowSignalAddress{}, "信令地址格式应为 服务器:端口/路径"
+			return BurrowSignalAddress{}, locales.SchemaErrSignalAddrFormat()
 		}
 		hostname, portText = m[1], m[2]
 	}
 	port := jsv.StringToNumber(portText)
 	if !jsv.IsInteger(port) || port < 1 || port > 65535 {
-		return BurrowSignalAddress{}, "信令端口范围为 1-65535"
+		return BurrowSignalAddress{}, locales.SchemaErrSignalPortRange()
 	}
 	isIP := IsIPAddress(hostname)
 	if !isIP && hpDottedQuad.MatchString(hostname) {
-		return BurrowSignalAddress{}, "IPv4 地址格式错误"
+		return BurrowSignalAddress{}, locales.SchemaErrIpv4Invalid()
 	}
 	if !isIP && !hpDomainName(hostname) {
-		return BurrowSignalAddress{}, "信令服务器域名格式错误"
+		return BurrowSignalAddress{}, locales.SchemaErrSignalDomain()
 	}
 	server := hostname
 	if scheme != "" {
@@ -183,7 +185,7 @@ func ValidateSignalServerIP(value string, _ map[string]any) string {
 	if IsIPAddress(strings.TrimSpace(value)) {
 		return ""
 	}
-	return "请输入正确的 IPv4 或 IPv6 地址"
+	return locales.SchemaErrEnterIpAddress()
 }
 
 // IsBurrowDomainAddress reports a signal address naming a domain.

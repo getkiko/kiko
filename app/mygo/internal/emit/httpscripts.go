@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
 
@@ -36,19 +38,19 @@ func scriptsConfig(tools *model.HTTPTools) ([]any, []string) {
 			continue
 		}
 		skip := func(why string) {
-			warnings = append(warnings, rewriteLabel("脚本", s.Name, s.ID)+why+"，已跳过")
+			warnings = append(warnings, locales.EmitRewriteSkipped(rewriteLabel(locales.EmitScriptLabel(), s.Name, s.ID), why))
 		}
 		if issue := s.Issue(); issue != "" {
-			skip("无效（" + issue + "）")
+			skip(locales.EmitInvalidIssue(issue))
 			continue
 		}
 		tag := s.EffectiveTag()
 		if seen[tag] {
-			skip("的标识「" + tag + "」重复")
+			skip(locales.EmitDuplicateTag(tag))
 			continue
 		}
 		if enabled++; enabled > model.MaxScripts {
-			skip("超过 256 个上限")
+			skip(locales.EmitOver256())
 			continue
 		}
 		seen[tag] = true
@@ -107,16 +109,16 @@ func (e *emitter) scriptRefIssue(tag, want string) string {
 	case want:
 		return ""
 	case "":
-		return "引用的脚本「" + tag + "」不存在、已停用或无效"
+		return locales.EmitScriptRefMissing(tag)
 	}
-	return "引用的脚本「" + tag + "」不是" + scriptTypeLabel(want)
+	return locales.EmitScriptRefWrongType(tag, scriptTypeLabel(want))
 }
 
 func scriptTypeLabel(typ string) string {
 	if typ == model.ScriptDNS {
-		return "DNS 脚本"
+		return locales.CommonDnsScript()
 	}
-	return "规则脚本"
+	return locales.EmitRuleScript()
 }
 
 // scriptConditionTags returns the rule script tags of a `script` condition;

@@ -370,7 +370,7 @@ var modelAdapters = map[string]tsgolden.Adapter{
 		return nilIfEmpty(model.ValidateNetworkConfig(arg[*model.NetworkConfig](c, 0))), nil
 	},
 	"network-config.migrateNetworkDoc": func(c tsgolden.Call) (any, error) {
-		doc, library := model.MigrateNetworkDoc(docArg(c, 0), arg[[]*model.NetworkConfig](c, 1), argOr(c, 2, model.DefaultNetworkProfileName))
+		doc, library := model.MigrateNetworkDoc(docArg(c, 0), arg[[]*model.NetworkConfig](c, 1), argOr(c, 2, model.DefaultNetworkProfileName()))
 		return migratedDoc{doc, library}, nil
 	},
 	"network-config.migrateNetworkStore": func(c tsgolden.Call) (any, error) {

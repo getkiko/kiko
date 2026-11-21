@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -34,7 +36,9 @@ func upperChoices(items ...string) []choice {
 	return out
 }
 
-var networkTypes = []choice{{"wifi", "Wi-Fi"}, {"cellular", "蜂窝网络"}, {"ethernet", "有线网络"}, {"other", "其他网络"}}
+var networkTypes = locales.Lazy(func() []choice {
+	return []choice{{"wifi", "Wi-Fi"}, {"cellular", locales.CommonCellular()}, {"ethernet", locales.CommonEthernet()}, {"other", locales.CommonOtherNetwork()}}
+})
 
 func protocolChoices() []choice {
 	out := upperChoices("tls", "http", "quic", "dns", "stun", "bittorrent", "dtls", "ssh", "rdp", "ntp")
@@ -46,45 +50,49 @@ func protocolChoices() []choice {
 	return out
 }
 
-var trafficFields = []fieldSpec{
-	{key: "source_port", label: "来源端口", section: "来源"},
-	{key: "ip_cidr", label: "目标 IP 地址", section: "目标", placeholder: "1.1.1.1\n10.0.0.0/8", hint: "填写 IPv4、IPv6 或 CIDR 网段，每行一个。"},
-	{key: "port", label: "目标端口", section: "目标", placeholder: "80, 443", hint: "填写 1–65535 的端口号，多个端口用逗号分隔。"},
-	{key: "domain_suffix", label: "域名", section: "目标", placeholder: "example.com", hint: "每行一个域名；后缀匹配同时包含域名及其子域名。"},
-	{key: "domain", label: "完整域名", section: "高级匹配", placeholder: "www.example.com"},
-	{key: "domain_keyword", label: "域名关键词", section: "高级匹配", placeholder: "example"},
-	{key: "domain_regex", label: "域名正则", section: "高级匹配", placeholder: `^.*\.example\.com$`, hint: "每行一个正则表达式。"},
-	{key: "network", label: "传输协议", section: "协议与接入", control: "choices", options: upperChoices("tcp", "udp", "icmp")},
-	{key: "protocol", label: "应用协议", section: "协议与接入", control: "choices", options: protocolChoices()},
-	{key: "inbound", label: "接入入口", section: "协议与接入", hint: "从已配置的入站和端点中选择，可多选。"},
-	{key: "rule_set", label: "规则集", section: "规则集与进程", hint: "直接选择已配置的规则集，匹配内容随规则集更新。"},
-	{key: "process", label: "进程", section: "规则集与进程"},
-	{key: "package_name", label: "Android 应用", section: "规则集与进程", placeholder: "com.android.chrome", hint: "从本机应用中选择，或每行填写一个应用包名。"},
-	{key: "ip_version", label: "IP 版本", section: "协议与接入", control: "select", options: []choice{{"4", "IPv4"}, {"6", "IPv6"}}},
-	{key: "clash_mode", label: "运行模式", section: "高级匹配", control: "select", options: []choice{{"Rule", "规则模式"}, {"Global", "全局模式"}, {"Direct", "直连模式"}}},
-}
+var trafficFields = locales.Lazy(func() []fieldSpec {
+	return []fieldSpec{
+		{key: "source_port", label: locales.CommonSourcePort(), section: locales.CommonSource()},
+		{key: "ip_cidr", label: locales.RoutesDestIp(), section: locales.EmitDestination(), placeholder: "1.1.1.1\n10.0.0.0/8", hint: locales.RoutesDestIpHint()},
+		{key: "port", label: locales.CommonDestinationPort(), section: locales.EmitDestination(), placeholder: "80, 443", hint: locales.RoutesPortHint()},
+		{key: "domain_suffix", label: locales.CommonDomain(), section: locales.EmitDestination(), placeholder: "example.com", hint: locales.RoutesDomainHint()},
+		{key: "domain", label: locales.CommonFullDomain(), section: locales.RoutesAdvancedMatch(), placeholder: "www.example.com"},
+		{key: "domain_keyword", label: locales.CommonDomainKeyword(), section: locales.RoutesAdvancedMatch(), placeholder: "example"},
+		{key: "domain_regex", label: locales.CommonDomainRegex(), section: locales.RoutesAdvancedMatch(), placeholder: `^.*\.example\.com$`, hint: locales.RoutesRegexHint()},
+		{key: "network", label: locales.CommonNetworkProtocol(), section: locales.RoutesProtocolInbound(), control: "choices", options: upperChoices("tcp", "udp", "icmp")},
+		{key: "protocol", label: locales.CommonAppProtocol(), section: locales.RoutesProtocolInbound(), control: "choices", options: protocolChoices()},
+		{key: "inbound", label: locales.CommonInbound2(), section: locales.RoutesProtocolInbound(), hint: locales.RoutesInboundHint()},
+		{key: "rule_set", label: locales.CommonRuleSet(), section: locales.RoutesRuleSetProcess(), hint: locales.RoutesRuleSetHint()},
+		{key: "process", label: locales.CommonProcess(), section: locales.RoutesRuleSetProcess()},
+		{key: "package_name", label: locales.CommonAndroidApp(), section: locales.RoutesRuleSetProcess(), placeholder: "com.android.chrome", hint: locales.RoutesPackageHint()},
+		{key: "ip_version", label: locales.CommonIPVersion(), section: locales.RoutesProtocolInbound(), control: "select", options: []choice{{"4", "IPv4"}, {"6", "IPv6"}}},
+		{key: "clash_mode", label: locales.RoutesClashMode(), section: locales.RoutesAdvancedMatch(), control: "select", options: []choice{{"Rule", locales.CommonRuleMode()}, {"Global", locales.CommonGlobalMode()}, {"Direct", locales.CommonDirectMode()}}},
+	}
+})
 
-var advancedFields = []fieldSpec{
-	{key: "auth_user", label: "认证用户", section: "高级匹配", placeholder: "proxy-user", hint: "填写入站认证用户名，每行一个。"},
-	{key: "client", label: "客户端类型", section: "高级匹配", control: "choices", options: []choice{
-		{"chromium", "Chromium"}, {"safari", "Safari"}, {"firefox", "Firefox"}, {"quic-go", "quic-go"}, {"unknown", "未知客户端"}}},
-	{key: "user", label: "系统用户", section: "高级匹配", placeholder: "ubuntu", hint: "每行一个系统用户名。"},
-	{key: "user_id", label: "用户 ID", section: "高级匹配", placeholder: "1000, 1001", hint: "填写数字用户 ID，多个值用逗号分隔。"},
-	{key: "network_type", label: "网络接口类型", section: "协议与接入", control: "choices", options: networkTypes},
-	{key: "network_is_expensive", label: "按流量计费网络", section: "高级匹配", control: "boolean"},
-	{key: "network_is_constrained", label: "低数据模式", section: "高级匹配", control: "boolean"},
-	{key: "wifi", label: "Wi-Fi", section: "高级匹配"},
-	{key: "interface_address", label: "接口地址", section: "高级匹配", control: "address-map", hint: "按接口名称填写地址或网段，例如 en0。"},
-	{key: "network_interface_address", label: "接口类型地址", section: "高级匹配", control: "address-map", options: networkTypes, hint: "按网络接口类型填写地址或网段。"},
-	{key: "default_interface_address", label: "默认接口地址", section: "高级匹配", placeholder: "192.168.1.0/24", hint: "每行一个 IP 地址或 CIDR 网段。"},
-	{key: "preferred_by", label: "首选出站", section: "高级匹配", hint: "选择用于识别首选连接的出站或端点。"},
-	{key: "script", label: "脚本条件", section: "高级匹配"},
-}
+var advancedFields = locales.Lazy(func() []fieldSpec {
+	return []fieldSpec{
+		{key: "auth_user", label: locales.CommonAuthUser(), section: locales.RoutesAdvancedMatch(), placeholder: "proxy-user", hint: locales.RoutesAuthUserHint()},
+		{key: "client", label: locales.CommonClientType(), section: locales.RoutesAdvancedMatch(), control: "choices", options: []choice{
+			{"chromium", "Chromium"}, {"safari", "Safari"}, {"firefox", "Firefox"}, {"quic-go", "quic-go"}, {"unknown", locales.RoutesUnknownClient()}}},
+		{key: "user", label: locales.CommonSystemUser(), section: locales.RoutesAdvancedMatch(), placeholder: "ubuntu", hint: locales.RoutesSystemUserHint()},
+		{key: "user_id", label: locales.CommonUserID(), section: locales.RoutesAdvancedMatch(), placeholder: "1000, 1001", hint: locales.RoutesUserIdHint()},
+		{key: "network_type", label: locales.CommonNetworkType(), section: locales.RoutesProtocolInbound(), control: "choices", options: networkTypes()},
+		{key: "network_is_expensive", label: locales.CommonNetworkExpensive(), section: locales.RoutesAdvancedMatch(), control: "boolean"},
+		{key: "network_is_constrained", label: locales.CommonNetworkConstrained(), section: locales.RoutesAdvancedMatch(), control: "boolean"},
+		{key: "wifi", label: "Wi-Fi", section: locales.RoutesAdvancedMatch()},
+		{key: "interface_address", label: locales.CommonInterfaceAddress(), section: locales.RoutesAdvancedMatch(), control: "address-map", hint: locales.RoutesIfaceAddrHint()},
+		{key: "network_interface_address", label: locales.CommonInterfaceTypeAddr(), section: locales.RoutesAdvancedMatch(), control: "address-map", options: networkTypes(), hint: locales.RoutesIfaceTypeAddrHint()},
+		{key: "default_interface_address", label: locales.CommonDefaultInterfaceAddr(), section: locales.RoutesAdvancedMatch(), placeholder: "192.168.1.0/24", hint: locales.RoutesIpCidrLineHint()},
+		{key: "preferred_by", label: locales.RoutesPreferredOutbound(), section: locales.RoutesAdvancedMatch(), hint: locales.RoutesPreferredHint()},
+		{key: "script", label: locales.CommonScriptCondition(), section: locales.RoutesAdvancedMatch()},
+	}
+})
 
 // dnsFields are the DNS rule's fields; others show only while present.
 func dnsFields() []fieldSpec {
 	var out []fieldSpec
-	for _, f := range trafficFields {
+	for _, f := range trafficFields() {
 		if slices.Contains([]string{"domain_suffix", "domain", "domain_keyword", "domain_regex", "rule_set", "network", "protocol", "ip_version", "clash_mode"}, f.key) {
 			if f.key == "network" {
 				f.options = upperChoices("tcp", "udp")
@@ -93,11 +101,11 @@ func dnsFields() []fieldSpec {
 		}
 	}
 	out = append(out,
-		fieldSpec{key: "query_type", label: "查询类型", section: "目标", control: "choices",
-			options: upperChoices("A", "AAAA", "HTTPS", "SVCB", "CNAME", "MX", "TXT", "PTR", "SRV", "NS", "SOA", "CAA"), hint: "可多选常用查询类型；兼容已有的其他类型。"},
-		fieldSpec{key: "preferred_by", label: "首选 DNS", section: "高级匹配"},
+		fieldSpec{key: "query_type", label: locales.CommonQueryType(), section: locales.EmitDestination(), control: "choices",
+			options: upperChoices("A", "AAAA", "HTTPS", "SVCB", "CNAME", "MX", "TXT", "PTR", "SRV", "NS", "SOA", "CAA"), hint: locales.RoutesQueryTypeHint()},
+		fieldSpec{key: "preferred_by", label: locales.RoutesPreferredDns(), section: locales.RoutesAdvancedMatch()},
 	)
-	for _, f := range advancedFields {
+	for _, f := range advancedFields() {
 		if f.key == "network_type" || f.key == "script" {
 			out = append(out, f)
 		}
@@ -167,19 +175,19 @@ func (w *Workspace) conditionEditor(c *ui.Context, doc *model.Doc, e *ruleEditor
 	e.cond.init()
 	ui.Column(c).Gap(10).Shrink(0).Margin(4, 0, 0).Children(func() {
 		ui.Row(c).Gap(10).Shrink(0).Children(func() {
-			ui.Text(c, "匹配条件").FontSize(kit.FontBody).FontWeight(600).TextColor(k.Label).Grow(1)
+			ui.Text(c, locales.CommonMatchConditions()).FontSize(kit.FontBody).FontWeight(600).TextColor(k.Label).Grow(1)
 			mode := 0
 			if e.tree.Mode == "or" {
 				mode = 1
 			}
-			if kit.Segmented(c, "mode", &mode, kit.Segment{Label: "全部满足"}, kit.Segment{Label: "任一满足"}).Label("条件组合方式").Changed() {
+			if kit.Segmented(c, "mode", &mode, kit.Segment{Label: locales.RoutesMatchAll()}, kit.Segment{Label: locales.RoutesMatchAny()}).Label(locales.RoutesConditionMode()).Changed() {
 				next := model.SetConditionMode(e.tree, []string{"and", "or"}[mode])
 				tree := model.CloneCondition(e.tree)
 				tree.Mode, tree.Rules = next.Mode, next.Rules
 				e.tree = tree
 			}
 			invert := e.tree.Invert
-			if kit.Checkbox(c, &invert, "排除").Changed() {
+			if kit.Checkbox(c, &invert, locales.CommonExclude()).Changed() {
 				tree := model.CloneCondition(e.tree)
 				tree.Invert = invert
 				e.tree = tree
@@ -200,7 +208,7 @@ func specsFor(doc *model.Doc, dns bool, root *model.Condition, leaves []*model.C
 	var base []fieldSpec
 	if dns {
 		base = dnsFields()
-		for _, f := range append(slices.Clone(trafficFields), advancedFields...) {
+		for _, f := range append(slices.Clone(trafficFields()), advancedFields()...) {
 			var keys []string
 			switch f.key {
 			case "process":
@@ -217,7 +225,7 @@ func specsFor(doc *model.Doc, dns bool, root *model.Condition, leaves []*model.C
 			}
 		}
 	} else {
-		for _, f := range append(slices.Clone(trafficFields), advancedFields...) {
+		for _, f := range append(slices.Clone(trafficFields()), advancedFields()...) {
 			if f.key != "package_name" || doc.Platform == model.PlatformAndroid {
 				base = append(base, f)
 			}
@@ -254,19 +262,19 @@ func specsFor(doc *model.Doc, dns bool, root *model.Condition, leaves []*model.C
 	// Historical domain-owned rule-set references stay in advanced fields.
 	for _, field := range model.DomainFields {
 		if slices.ContainsFunc(leaves, func(l *model.Condition) bool { _, ok := l.Match["rule_set"]; return l.UIField == field && ok }) {
-			specs = append(specs, fieldSpec{key: field, label: model.ConditionLabels[field], section: "高级匹配"})
+			specs = append(specs, fieldSpec{key: field, label: model.ConditionLabels()[field], section: locales.RoutesAdvancedMatch()})
 		}
 	}
 	for _, key := range advancedKeys {
 		if strings.HasPrefix(key, "source_ip") || key == "source_mac_address" || key == "source_hostname" {
 			continue
 		}
-		label := model.ConditionLabels[key]
+		label := model.ConditionLabels()[key]
 		if label == "" {
 			label = key
 		}
 		isJSON := slices.ContainsFunc(leaves, func(l *model.Condition) bool { _, ok := l.Match[key].(map[string]any); return ok })
-		specs = append(specs, fieldSpec{key: key, label: label, section: "高级匹配", json: isJSON})
+		specs = append(specs, fieldSpec{key: key, label: label, section: locales.RoutesAdvancedMatch(), json: isJSON})
 	}
 	return specs
 }
@@ -281,7 +289,7 @@ func sortedMatchKeys(match map[string]any) []string {
 	}
 	var rest []string
 	for k := range match {
-		if _, ok := model.ConditionLabels[k]; !ok {
+		if _, ok := model.ConditionLabels()[k]; !ok {
 			rest = append(rest, k)
 		}
 	}
@@ -334,18 +342,18 @@ func (w *Workspace) groupForm(c *ui.Context, doc *model.Doc, e *ruleEditor, grou
 	box.Children(func() {
 		if !root {
 			ui.Row(c).MinHeight(30).Gap(6).Shrink(0).Children(func() {
-				head := ui.ButtonBase(c).Gap(5).Grow(1).Justify(ui.Start).Label("条件组 " + strconv.Itoa(path[len(path)-1]+1))
+				head := ui.ButtonBase(c).Gap(5).Grow(1).Justify(ui.Start).Label(locales.RoutesConditionGroupN(strconv.Itoa(path[len(path)-1] + 1)))
 				head.Children(func() {
 					sym := kit.SymChevronDown
 					if s.collapsed[key] {
 						sym = kit.SymChevronRight
 					}
 					kit.Icon(c, sym, 12).TextColor(k.Label3)
-					ui.Text(c, "条件组 "+strconv.Itoa(path[len(path)-1]+1)).FontSize(kit.FontBody).FontWeight(600)
+					ui.Text(c, locales.RoutesConditionGroupN(strconv.Itoa(path[len(path)-1]+1))).FontSize(kit.FontBody).FontWeight(600)
 					if s.collapsed[key] {
-						summary := fmt.Sprintf("%s · %d 项", strings.ToUpper(group.Mode), len(group.Rules))
+						summary := fmt.Sprintf(locales.ModulesScopeItems(), strings.ToUpper(group.Mode), len(group.Rules))
 						if group.Invert {
-							summary += " · 已排除"
+							summary += locales.RoutesExcludedSuffix()
 						}
 						ui.Text(c, summary).FontSize(kit.FontCaption).TextColor(k.Label3)
 					}
@@ -353,7 +361,7 @@ func (w *Workspace) groupForm(c *ui.Context, doc *model.Doc, e *ruleEditor, grou
 				if head.Clicked() {
 					s.collapsed[key] = !s.collapsed[key]
 				}
-				kit.IconButton(c, kit.SymX, "移除条件组", kit.IconButtonOptions{Size: 24, IconSize: 13}).OnClick(func() {
+				kit.IconButton(c, kit.SymX, locales.RoutesRemoveConditionGroup(), kit.IconButtonOptions{Size: 24, IconSize: 13}).OnClick(func() {
 					parent, at := path[:len(path)-1], path[len(path)-1]
 					e.update(parent, func(g *model.Condition) { g.Rules = slices.Delete(g.Rules, at, at+1) })
 				})
@@ -366,23 +374,23 @@ func (w *Workspace) groupForm(c *ui.Context, doc *model.Doc, e *ruleEditor, grou
 				if group.Mode == "or" {
 					mode = 1
 				}
-				if kit.Segmented(c, "logic", &mode, kit.Segment{Label: "全部满足"}, kit.Segment{Label: "任一满足"}).Label("条件组合方式").Changed() {
+				if kit.Segmented(c, "logic", &mode, kit.Segment{Label: locales.RoutesMatchAll()}, kit.Segment{Label: locales.RoutesMatchAny()}).Label(locales.RoutesConditionMode()).Changed() {
 					e.update(path, func(g *model.Condition) {
 						next := model.SetConditionMode(g, []string{"and", "or"}[mode])
 						g.Mode, g.Rules = next.Mode, next.Rules
 					})
 				}
 				invert := group.Invert
-				if kit.Checkbox(c, &invert, "排除此组").Changed() {
+				if kit.Checkbox(c, &invert, locales.RoutesExcludeGroup()).Changed() {
 					e.update(path, func(g *model.Condition) { g.Invert = invert })
 				}
 			})
 		}
 		for position, item := range groups {
 			if position > 0 {
-				junction := "或者 OR"
+				junction := locales.RoutesJunctionOr()
 				if group.Mode == "and" {
-					junction = "并且 AND"
+					junction = locales.RoutesJunctionAnd()
 				}
 				ui.Text(c, junction).FontSize(kit.FontCaption).FontWeight(600).TextColor(k.Label3).Padding(4, 2)
 			}
@@ -415,7 +423,7 @@ func (w *Workspace) groupForm(c *ui.Context, doc *model.Doc, e *ruleEditor, grou
 						})
 					}
 					ui.Column(c.Key("advanced")).Shrink(0).Margin(6, 0, 0).Padding(8, 0, 0).BorderWidth(1, 0, 0, 0).BorderColor(k.HairlineSoft).Children(func() {
-						kit.Disclosure(c, "高级匹配", &open, func() {
+						kit.Disclosure(c, locales.RoutesAdvancedMatch(), &open, func() {
 							ui.Column(c).Gap(2).Margin(0, 0, 0, -16).Children(fields)
 						})
 					})
@@ -427,8 +435,8 @@ func (w *Workspace) groupForm(c *ui.Context, doc *model.Doc, e *ruleEditor, grou
 		}
 		if len(sharedLegacy) > 0 {
 			open := s.legacy[key]
-			kit.Disclosure(c, "既有核心组合结构", &open, func() {
-				ui.Text(c, "以上字段沿用原有组合关系。").FontSize(kit.FontCaption).TextColor(k.Label3)
+			kit.Disclosure(c, locales.RoutesLegacyLogic(), &open, func() {
+				ui.Text(c, locales.RoutesLegacyLogicHint()).FontSize(kit.FontCaption).TextColor(k.Label3)
 				for _, leaf := range sharedLegacy {
 					raw, _ := json.MarshalIndent(leaf.Match, "", "  ")
 					kit.CodeBlock(c, string(raw))
@@ -442,13 +450,13 @@ func (w *Workspace) groupForm(c *ui.Context, doc *model.Doc, e *ruleEditor, grou
 			})
 			if legacySource {
 				ui.Column(c).Gap(4).Shrink(0).Children(func() {
-					ui.Text(c, "旧版来源条件 · 保留").FontSize(kit.FontCaption).FontWeight(600).TextColor(k.Label2)
+					ui.Text(c, locales.RoutesLegacySource()).FontSize(kit.FontCaption).FontWeight(600).TextColor(k.Label2)
 					raw, _ := json.MarshalIndent(leaf.Match, "", "  ")
 					kit.CodeBlock(c, string(raw))
 				})
 			}
 		}
-		kit.Button(c, "条件组", kit.ButtonOptions{Variant: kit.TextButton, Small: true, Icon: kit.SymPlus}).AlignSelf(ui.Start).OnClick(func() {
+		kit.Button(c, locales.RoutesConditionGroup(), kit.ButtonOptions{Variant: kit.TextButton, Small: true, Icon: kit.SymPlus}).AlignSelf(ui.Start).OnClick(func() {
 			e.update(path, func(g *model.Condition) {
 				// Wrap the existing fields to expose mixed Boolean expressions
 				// without changing their meaning.
@@ -474,16 +482,16 @@ func fieldKey(c *ui.Context, label string, active, excluded, mixed bool, toggle 
 		ui.Text(c, label).FontSize(kit.FontBody).TextColor(k.Label2)
 		return
 	}
-	icon, tone, action := kit.SymCircleCheck, k.AccentText, "排除"
-	title := "匹配"
+	icon, tone, action := kit.SymCircleCheck, k.AccentText, locales.CommonExclude()
+	title := locales.CommonMatch()
 	switch {
 	case excluded:
-		icon, tone, action, title = kit.SymMinus, k.Danger, "匹配", "排除"
+		icon, tone, action, title = kit.SymMinus, k.Danger, locales.CommonMatch(), locales.CommonExclude()
 	case mixed:
-		icon, title = kit.SymChevronsUpDown, "包含匹配和排除条件"
+		icon, title = kit.SymChevronsUpDown, locales.RoutesIncludeExclude()
 	}
-	b := ui.ButtonBase(c).Gap(5).Radius(6).PaddingX(4).Height(24).Label("将" + label + "改为" + action).Transition(kit.HoverMotion)
-	kit.Hint(c, b, title+" · 点击改为"+action)
+	b := ui.ButtonBase(c).Gap(5).Radius(6).PaddingX(4).Height(24).Label(locales.RoutesChangeTo(label, action)).Transition(kit.HoverMotion)
+	kit.Hint(c, b, locales.RoutesClickToChange(title, action))
 	if b.Hovered() {
 		b.Background(k.Fill)
 	}
@@ -502,7 +510,7 @@ func fieldHead(c *ui.Context, label string, active, excluded, mixed bool, toggle
 		fieldKey(c, label, active, excluded, mixed, toggle)
 		ui.Spacer(c)
 		if active && clear != nil {
-			kit.IconButton(c, kit.SymX, "清除"+label+"条件", kit.IconButtonOptions{Size: 22, IconSize: 12}).OnClick(clear)
+			kit.IconButton(c, kit.SymX, locales.RoutesClearCondition(label), kit.IconButtonOptions{Size: 22, IconSize: 12}).OnClick(clear)
 		}
 	})
 }
@@ -590,7 +598,7 @@ func (w *Workspace) fieldForm(c *ui.Context, doc *model.Doc, e *ruleEditor, grou
 	options = append(options, spec.options...)
 	for _, v := range current {
 		if !slices.ContainsFunc(spec.options, func(o choice) bool { return o.value == v }) {
-			options = append(options, choice{v, v + "（已有值）"})
+			options = append(options, choice{v, locales.RoutesExistingValue(v)})
 		}
 	}
 	ui.Column(cc).Gap(4).Shrink(0).PaddingY(6).Children(func() {
@@ -631,7 +639,7 @@ func (w *Workspace) fieldForm(c *ui.Context, doc *model.Doc, e *ruleEditor, grou
 			if len(current) > 0 {
 				value = current[0]
 			}
-			opts := []kit.Option{{Value: "", Label: "不限"}}
+			opts := []kit.Option{{Value: "", Label: locales.RoutesAny()}}
 			for _, o := range options {
 				opts = append(opts, kit.Option{Value: o.value, Label: o.label})
 			}
@@ -648,7 +656,7 @@ func (w *Workspace) fieldForm(c *ui.Context, doc *model.Doc, e *ruleEditor, grou
 		case spec.control == "boolean":
 			on := fieldValue == true
 			ui.Row(c).Children(func() {
-				if kit.Switch(c, &on, "匹配"+spec.label).Changed() {
+				if kit.Switch(c, &on, locales.RoutesMatchLabel(spec.label)).Changed() {
 					if on {
 						put(true)
 					} else {
@@ -694,7 +702,7 @@ func (w *Workspace) fieldForm(c *ui.Context, doc *model.Doc, e *ruleEditor, grou
 					opts = append(opts, kit.Option{Value: ep.ID, Label: ep.Tag})
 				}
 			}
-			if next, changed := multiSelect(c, "value", current, opts, spec.label, "选择"+spec.label); changed {
+			if next, changed := multiSelect(c, "value", current, opts, spec.label, locales.KitChooseLabel(spec.label)); changed {
 				put(anyList(next))
 			}
 		case spec.key == "user_id":
@@ -728,7 +736,7 @@ func (w *Workspace) fieldForm(c *ui.Context, doc *model.Doc, e *ruleEditor, grou
 			}
 			placeholder := spec.placeholder
 			if placeholder == "" {
-				placeholder = "每行一个值"
+				placeholder = locales.RoutesOneValuePerLine()
 			}
 			area := kit.TextArea(c, fmt.Sprint("value", s.clears[rowKey]), &draft, placeholder, spec.json || strings.Contains(spec.key, "regex"))
 			area.MinHeight(36).Label(spec.label)
@@ -745,7 +753,7 @@ func (w *Workspace) fieldForm(c *ui.Context, doc *model.Doc, e *ruleEditor, grou
 			ui.Text(c, spec.hint).FontSize(kit.FontCaption).TextColor(k.Label3).Wrap()
 		}
 		if field == "rule_set" && spec.key != "rule_set" && spec.key != "ip_cidr" {
-			ui.Text(c, "保留已有规则集引用，内容随规则集更新。").FontSize(kit.FontCaption).TextColor(k.Label3).Wrap()
+			ui.Text(c, locales.RoutesRuleSetKeptHint()).FontSize(kit.FontCaption).TextColor(k.Label3).Wrap()
 		}
 	})
 }
@@ -788,36 +796,36 @@ func (w *Workspace) addressMap(c *ui.Context, e *ruleEditor, rowKey string, valu
 			ui.Row(c.Key(i)).Gap(6).AlignItems(ui.Start).Children(func() {
 				name := row.name
 				if spec.options != nil {
-					opts := []kit.Option{{Value: "", Label: "选择接口类型"}}
+					opts := []kit.Option{{Value: "", Label: locales.RoutesChooseIfaceType()}}
 					for _, o := range spec.options {
 						opts = append(opts, kit.Option{Value: o.value, Label: o.label})
 					}
-					if kit.Select(c, "name", &name, opts, kit.SelectOptions{Width: 130, Label: fmt.Sprintf("%s类型 %d", spec.label, i+1)}).Changed() {
+					if kit.Select(c, "name", &name, opts, kit.SelectOptions{Width: 130, Label: fmt.Sprintf(locales.RoutesIfaceTypeN(), spec.label, i+1)}).Changed() {
 						next := slices.Clone(rows)
 						next[i].name = name
 						change(next)
 					}
 				} else {
-					if kit.Input(c, "name", &name, "接口名称，如 en0").Width(130).Label(fmt.Sprintf("%s名称 %d", spec.label, i+1)).Changed() {
+					if kit.Input(c, "name", &name, locales.RoutesIfaceNamePh()).Width(130).Label(fmt.Sprintf(locales.RoutesIfaceNameN(), spec.label, i+1)).Changed() {
 						next := slices.Clone(rows)
 						next[i].name = name
 						change(next)
 					}
 				}
 				addresses := row.addresses
-				area := kit.TextArea(c, "addresses", &addresses, "192.168.1.0/24，一行一个地址或网段", false)
-				area.MinHeight(52).Grow(1).Label(fmt.Sprintf("%s地址 %d", spec.label, i+1))
+				area := kit.TextArea(c, "addresses", &addresses, locales.RoutesAddrPh(), false)
+				area.MinHeight(52).Grow(1).Label(fmt.Sprintf(locales.RoutesIfaceAddrN(), spec.label, i+1))
 				if area.Changed() {
 					next := slices.Clone(rows)
 					next[i].addresses = addresses
 					change(next)
 				}
-				kit.IconButton(c, kit.SymX, fmt.Sprintf("移除%s %d", spec.label, i+1), kit.IconButtonOptions{Size: 26, IconSize: 12}).OnClick(func() {
+				kit.IconButton(c, kit.SymX, fmt.Sprintf(locales.RoutesRemoveIfaceN(), spec.label, i+1), kit.IconButtonOptions{Size: 26, IconSize: 12}).OnClick(func() {
 					change(slices.Delete(slices.Clone(rows), i, i+1))
 				})
 			})
 		}
-		kit.Button(c, "添加接口", kit.ButtonOptions{Variant: kit.TextButton, Small: true, Icon: kit.SymPlus}).Label("添加" + spec.label).
+		kit.Button(c, locales.RoutesAddInterface(), kit.ButtonOptions{Variant: kit.TextButton, Small: true, Icon: kit.SymPlus}).Label(locales.CommonAddLabel(spec.label)).
 			AlignSelf(ui.Start).OnClick(func() { s.maps[rowKey] = append(slices.Clone(rows), addressRow{}) })
 	})
 }
@@ -834,10 +842,10 @@ func sortedKeys(m map[string]any) []string {
 // ipVersionField is the IP Version check boxes; none selected is no limit.
 func ipVersionField(c *ui.Context, group *model.Condition, set func(*model.Condition)) {
 	versions, excluded := model.IPVersionSelection(group)
-	fieldHead(c, "IP 版本", len(versions) > 0, excluded, false,
+	fieldHead(c, locales.CommonIPVersion(), len(versions) > 0, excluded, false,
 		func() { set(model.SetIPVersions(group, versions, !excluded)) },
 		func() { set(model.SetIPVersions(group, nil, false)) })
-	ui.Row(c).Gap(18).Label("IP 版本").Children(func() {
+	ui.Row(c).Gap(18).Label(locales.CommonIPVersion()).Children(func() {
 		for _, v := range []int{4, 6} {
 			on := slices.Contains(versions, v)
 			if kit.Checkbox(c.Key(v), &on, fmt.Sprintf("IPv%d", v)).Changed() {
@@ -863,10 +871,10 @@ func ruleSetSelect(c *ui.Context, key any, doc *model.Doc, value any) ([]string,
 	}
 	for _, tag := range selected {
 		if !known[tag] {
-			options = append(options, kit.Option{Value: tag, Label: tag + " · 当前不可用"})
+			options = append(options, kit.Option{Value: tag, Label: locales.RoutesTagUnavailable(tag)})
 		}
 	}
-	return multiSelect(c, key, selected, options, "规则集", "选择规则集")
+	return multiSelect(c, key, selected, options, locales.CommonRuleSet(), locales.RoutesChooseRuleSet())
 }
 
 // multiSelect chooses several options as the other TAG fields do: chips

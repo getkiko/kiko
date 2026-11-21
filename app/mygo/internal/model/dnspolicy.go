@@ -3,6 +3,8 @@ package model
 import (
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/schema"
 	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
 )
@@ -85,7 +87,7 @@ func DNSDetourError(doc *Doc, id string) string {
 					tag = name
 				}
 			}
-			return "出口「" + tag + "」已删除或停用，请重新选择"
+			return locales.ModelDnsDetourGone(tag)
 		}
 		if t.outbound != nil && IsGroup(t.outbound.Type) {
 			var members []string
@@ -95,7 +97,7 @@ func DNSDetourError(doc *Doc, id string) string {
 				}
 			}
 			if len(members) == 0 {
-				return "分组「" + t.outbound.Tag + "」需要至少一个可用成员"
+				return locales.ModelDnsGroupNoMember(t.outbound.Tag)
 			}
 			pending = append(pending, members...)
 			continue

@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/forms"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -28,7 +30,7 @@ func inboundAddLabel(t string) string {
 func inboundSummary(in *model.Inbound) string {
 	switch in.Type {
 	case "tun":
-		return "虚拟网卡"
+		return locales.SubVirtualInterface()
 	case "burrow":
 		return jsv.StringOr(in.Fields["signal_address"], "")
 	}
@@ -80,7 +82,7 @@ func (s *inboundsSection) init(w *Workspace) {
 // heading is the section's heading and its count; the grid's ＋ card
 // opens the type picker.
 func (s *inboundsSection) heading(c *ui.Context, doc *model.Doc) {
-	kit.SectionHeading(c, "入站", fmt.Sprintf("%d 个", len(doc.Inbounds)), nil)
+	kit.SectionHeading(c, locales.SubSectionInbounds(), fmt.Sprintf(locales.CommonCountItems2(), len(doc.Inbounds)), nil)
 }
 
 // grid is the cards of inbounds, reordered by dragging, then "+ Add inbound",
@@ -91,7 +93,7 @@ func (s *inboundsSection) grid(c *ui.Context, doc *model.Doc, inbounds []*model.
 		ids[i] = in.ID
 	}
 	reorderGrid(c, "inbounds", ids, s.w.reorderInbound, func(i int) { s.card(c, doc, inbounds[i]) }, func() {
-		s.add.Card("card", kit.AddCard(c.Key("add-inbound"), "添加入站"))
+		s.add.Card("card", kit.AddCard(c.Key("add-inbound"), locales.SubAddInbound()))
 	})
 }
 
@@ -103,7 +105,7 @@ func (s *inboundsSection) overlays(c *ui.Context, doc *model.Doc) {
 		for _, t := range model.InboundTypes {
 			items = append(items, pickerItem{id: t, label: inboundAddLabel(t), search: t + " " + typeLabel(t), icon: kit.SymServer})
 		}
-		if t := typePicker(c, anchor, &s.add, "搜索入站类型", 240, []pickerGroup{{label: "入站类型", items: items}}); t != "" {
+		if t := typePicker(c, anchor, &s.add, locales.SubSearchInboundTypes(), 240, []pickerGroup{{label: locales.SubInboundTypes(), items: items}}); t != "" {
 			s.editor.openAdd(doc, t)
 		}
 	}
@@ -136,7 +138,7 @@ func (s *inboundsSection) card(c *ui.Context, doc *model.Doc, in *model.Inbound)
 	}
 	main, note, mono := inboundFacts(in)
 	more := kit.HeroCard(c, id, kit.HeroCardOptions{
-		Label:     "编辑 " + title,
+		Label:     locales.CommonEditTitle(title),
 		Muted:     !in.Enabled,
 		Header:    func() { cardTitle(c, func() { kit.HeroDot(c, in.Enabled) }, title, invalid) },
 		HeaderEnd: func() { kit.HeroTag(c, strings.ToUpper(in.Type)) },
@@ -155,7 +157,7 @@ func (s *inboundsSection) card(c *ui.Context, doc *model.Doc, in *model.Inbound)
 			ui.Spacer(c)
 			conns := "—"
 			if n, ok := s.w.conns.count(s.w.infoOf(doc).inboundTag(id, in.Tag)); ok {
-				conns = fmt.Sprintf("%d 个连接", n)
+				conns = fmt.Sprintf(locales.SubConnCount(), n)
 			}
 			ui.Text(c, conns).FontFeatures("tnum").SingleLine().Shrink(0)
 		},
@@ -170,8 +172,8 @@ func (s *inboundsSection) card(c *ui.Context, doc *model.Doc, in *model.Inbound)
 			})
 		},
 		Menu: []kit.EntityMenuItem{
-			{Label: "恢复默认", Icon: kit.SymRotateCcw, Run: func(ui.Element) { s.confirm.start(id, "reset") }},
-			{Label: "删除", Icon: kit.SymTrash2, Danger: true, Run: func(ui.Element) { s.confirm.start(id, "delete") }},
+			{Label: locales.CommonRestoreDefaults(), Icon: kit.SymRotateCcw, Run: func(ui.Element) { s.confirm.start(id, "reset") }},
+			{Label: locales.CommonDelete(), Icon: kit.SymTrash2, Danger: true, Run: func(ui.Element) { s.confirm.start(id, "delete") }},
 		},
 		KeepMore: s.confirm.showing(id),
 		OnOpen:   func() { s.editor.openEdit(s.w.store.Doc(), id) },
@@ -194,31 +196,31 @@ func inboundFacts(in *model.Inbound) (main, note string, mono bool) {
 			parts = append(parts, "/"+prefix)
 		}
 		if jsv.Truthy(in.Fields["auto_route"]) {
-			parts = append(parts, "自动路由")
+			parts = append(parts, locales.SubAutoRoute())
 		} else {
-			parts = append(parts, "手动路由")
+			parts = append(parts, locales.SubManualRoute())
 		}
 		if jsv.Truthy(in.Fields["strict_route"]) {
-			parts = append(parts, "严格路由")
+			parts = append(parts, locales.SubStrictRoute())
 		}
 		if addr == "" {
-			addr = "虚拟网卡"
+			addr = locales.SubVirtualInterface()
 		}
 		return addr, strings.Join(parts, " · "), true
 	case "burrow":
-		return jsv.StringOr(in.Fields["signal_address"], "—"), "打洞信令", true
+		return jsv.StringOr(in.Fields["signal_address"], "—"), locales.SubHolePunchSignaling(), true
 	}
 	listen, port := inboundListen(in)
 	if port != "" {
 		return ":" + port, listen, false
 	}
-	return listen, "未设置端口", true
+	return listen, locales.SubNoPort(), true
 }
 
 func inboundConfirmPopover(c *ui.Context, anchor ui.Element, state *kit.ConfirmState, p inboundConfirm, run func(func(error))) {
-	o := kit.ConfirmOptions{Title: "删除入站？", Message: "「" + p.tag + "」将从入站列表中删除。", Confirm: "删除", Danger: true, Run: run}
+	o := kit.ConfirmOptions{Title: locales.SubDeleteInboundTitle(), Message: locales.SubRemoveFromInbounds(p.tag), Confirm: locales.CommonDelete(), Danger: true, Run: run}
 	if p.reset {
-		o.Title, o.Message, o.Confirm = "恢复默认值？", "「"+p.tag+"」当前填写的参数将恢复默认值。", "恢复"
+		o.Title, o.Message, o.Confirm = locales.EndpointRestoreDefaults(), locales.EndpointRestoreDefaultsMsg(p.tag), locales.CommonRestore()
 	}
 	kit.ConfirmPopover(c, anchor, state, o)
 }
@@ -365,7 +367,7 @@ func (e *inEditor) save() {
 	doc := e.w.store.Doc()
 	e.tried = true
 	if !e.form.Valid {
-		e.w.env.Toast("请修正 JSON 格式")
+		e.w.env.Toast(locales.CommonFixJSON())
 		return
 	}
 	if msg := model.TagValidationError(doc, in.Tag, in.ID); msg != "" {
@@ -373,19 +375,19 @@ func (e *inEditor) save() {
 		return
 	}
 	if owner := portOwner(doc, in); owner != nil {
-		e.w.env.Toast("监听端口已被入站「" + owner.Tag + "」使用")
+		e.w.env.Toast(locales.SubListenPortInUse(owner.Tag))
 		return
 	}
 	if !doc.IPv6Enabled && in.Fields["listen"] == "::" {
-		e.w.env.Toast("请先在概览中启用 IPv6，再选择 :: 监听地址")
+		e.w.env.Toast(locales.SubEnableIpv6First())
 		return
 	}
 	if in.Type == "tun" {
 		ipv4, ipv6 := tunAddresses(in)
 		if ipv4 == "" || !schema.IsCIDR(ipv4) || doc.IPv6Enabled && (ipv6 == "" || !schema.IsCIDR(ipv6)) {
-			msg := "请填写有效的 TUN IPv4 网段"
+			msg := locales.SubInvalidTunIpv4()
 			if doc.IPv6Enabled {
-				msg += "和 IPv6 网段"
+				msg += locales.SubAndIpv6Subnet()
 			}
 			e.w.env.Toast(msg)
 			return
@@ -394,7 +396,7 @@ func (e *inEditor) save() {
 	table := schema.Fields(schema.KindInbound, in.Type)
 	effective := model.EffectiveNetworkFields(table, in.Fields, in.NetworkConfigRefs, e.w.store.NetworkConfigs(), doc.Platform)
 	if errs := schema.FormValidationErrors(table, effective, platformOf(doc)); len(errs) > 0 {
-		e.w.env.Toast(errs[0].Field.Label + "：" + errs[0].Message)
+		e.w.env.Toast(locales.CommonFieldIssue(errs[0].Field.Label, errs[0].Message))
 		return
 	}
 	saved := model.Clone(in)
@@ -411,9 +413,9 @@ func (e *inEditor) view(c *ui.Context) {
 	k := kit.T(c)
 	in := e.draft
 	doc := e.w.store.Doc()
-	verb := "编辑"
+	verb := locales.CommonEdit()
 	if e.isNew {
-		verb = "添加"
+		verb = locales.CommonAdd()
 	}
 	name := in.Tag
 	if name == "" {
@@ -440,14 +442,14 @@ func (e *inEditor) view(c *ui.Context) {
 			ExcludeRef:    in.ID, InOptions: inOptions, ShowErrors: e.tried,
 			Leading: func() {
 				ui.Column(c).Gap(5).Shrink(0).Children(func() {
-					ui.Text(c, "名称").FontSize(kit.FontBody).TextColor(k.Label2)
-					kit.Input(c, "name", &in.Tag, "").Label("名称")
+					ui.Text(c, locales.CommonName()).FontSize(kit.FontBody).TextColor(k.Label2)
+					kit.Input(c, "name", &in.Tag, "").Label(locales.CommonName())
 				})
 			},
 		})
 	}, func() {
 		if !e.isNew {
-			reset := kit.Button(c, "恢复默认", kit.ButtonOptions{Small: true})
+			reset := kit.Button(c, locales.CommonRestoreDefaults(), kit.ButtonOptions{Small: true})
 			if reset.Clicked() {
 				e.pending, e.confirm = inboundConfirm{reset: true, id: in.ID, tag: in.Tag}, kit.ConfirmState{Open: true}
 			}
@@ -458,7 +460,7 @@ func (e *inEditor) view(c *ui.Context) {
 				})
 			}
 			ui.Spacer(c)
-			del := kit.Button(c, "删除", kit.ButtonOptions{Variant: kit.Danger, Small: true})
+			del := kit.Button(c, locales.CommonDelete(), kit.ButtonOptions{Variant: kit.Danger, Small: true})
 			if del.Clicked() {
 				e.pending, e.confirm = inboundConfirm{id: in.ID, tag: in.Tag}, kit.ConfirmState{Open: true}
 			}
@@ -476,8 +478,8 @@ func (e *inEditor) view(c *ui.Context) {
 		} else {
 			ui.Spacer(c)
 		}
-		kit.Button(c, "取消", kit.ButtonOptions{}).OnClick(e.close)
-		kit.Button(c, "保存", kit.ButtonOptions{Variant: kit.Primary}).OnClick(e.save)
+		kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).OnClick(e.close)
+		kit.Button(c, locales.CommonSave(), kit.ButtonOptions{Variant: kit.Primary}).OnClick(e.save)
 	})
 	if !open {
 		e.close()
@@ -505,24 +507,24 @@ func (e *inEditor) tunFields(c *ui.Context, doc *model.Doc) {
 	}
 	ui.Grid(c).Columns(columns).Gap(12).FillWidth().Shrink(0).Children(func() {
 		ui.Column(c).Gap(5).MinWidth(0).Children(func() {
-			fieldLabel(c, "IPv4 网段")
+			fieldLabel(c, locales.SubIpv4Subnet())
 			v := ipv4
-			if kit.Input(c, "tun-ipv4", &v, placeholder4).Label("IPv4 网段").Changed() {
+			if kit.Input(c, "tun-ipv4", &v, placeholder4).Label(locales.SubIpv4Subnet()).Changed() {
 				setTunAddresses(in, v, ipv6, doc.IPv6Enabled)
 			}
 			if v != "" && !schema.IsCIDR(v) {
-				kit.FormError(c, "请输入 IPv4 CIDR，例如 172.18.0.1/30")
+				kit.FormError(c, locales.SubIpv4CidrHint())
 			}
 		})
 		if doc.IPv6Enabled {
 			ui.Column(c).Gap(5).MinWidth(0).Children(func() {
-				fieldLabel(c, "IPv6 网段")
+				fieldLabel(c, locales.SubIpv6Subnet())
 				v := ipv6
-				if kit.Input(c, "tun-ipv6", &v, placeholder6).Label("IPv6 网段").Changed() {
+				if kit.Input(c, "tun-ipv6", &v, placeholder6).Label(locales.SubIpv6Subnet()).Changed() {
 					setTunAddresses(in, ipv4, v, doc.IPv6Enabled)
 				}
 				if v != "" && !schema.IsCIDR(v) {
-					kit.FormError(c, "请输入 IPv6 CIDR，例如 fdfe:dcba:9876::1/126")
+					kit.FormError(c, locales.SubIpv6CidrHint())
 				}
 			})
 		}

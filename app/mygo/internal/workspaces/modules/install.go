@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -106,9 +108,9 @@ func (w *Workspace) installDialog(c *ui.Context) {
 		}
 		return
 	}
-	title := "添加模块"
+	title := locales.ModulesAdd()
 	if in.pendingID != "" {
-		title = "待确认的更新"
+		title = locales.ModulesPendingUpdate()
 	}
 	kit.Dialog(c, &in.open, title, installWidth, func() { w.installForm(c) }, func() { w.installFooter(c) })
 }
@@ -119,7 +121,7 @@ func (w *Workspace) installForm(c *ui.Context) {
 	case in.pendingID != "":
 		m := find(w.doc.Doc(), in.pendingID)
 		if m == nil || m.Pending == nil {
-			ui.Text(c, "更新已不存在").FontSize(kit.FontBody)
+			ui.Text(c, locales.ModulesUpdateGone()).FontSize(kit.FontBody)
 			return
 		}
 		p := m.Pending
@@ -174,38 +176,38 @@ func (w *Workspace) confirmRow(c *ui.Context, diff model.ModuleDiff) {
 func ConfirmLabel(diff model.ModuleDiff) string {
 	var parts []string
 	if len(diff.Hostnames) > 0 {
-		parts = append(parts, "解密以上主机名")
+		parts = append(parts, locales.ModulesDecryptHosts())
 	}
 	if len(diff.Scripts) > 0 {
-		parts = append(parts, "运行以上脚本")
+		parts = append(parts, locales.ModulesRunScripts())
 	}
 	if len(diff.Direct) > 0 {
-		parts = append(parts, "直连以上规则")
+		parts = append(parts, locales.ModulesDirectRules())
 	}
 	if len(parts) == 2 {
-		return "确认" + parts[0] + "并" + parts[1]
+		return locales.ModulesConfirmTwo(parts[0], parts[1])
 	}
-	return "确认" + strings.Join(parts, "、")
+	return locales.ModulesConfirmOne(strings.Join(parts, locales.CommonListSep()))
 }
 
 // sourceForm is the first page: where the module comes from.
 func (w *Workspace) sourceForm(c *ui.Context) {
 	in := &w.install
-	kit.FormRow(c, "来源", "", func() {
+	kit.FormRow(c, locales.CommonSource(), "", func() {
 		sel := in.kind
-		kit.Segmented(c, "mod-source", &sel, kit.Segment{Label: "链接"}, kit.Segment{Label: "本地文件"}).Label("模块来源")
+		kit.Segmented(c, "mod-source", &sel, kit.Segment{Label: locales.CommonLink()}, kit.Segment{Label: locales.ModulesLocalFile()}).Label(locales.ModulesSource())
 		if sel != in.kind && !in.busy {
 			in.kind, in.err = sel, ""
 		}
 	})
 	if in.kind == sourceURL {
-		kit.FormRow(c, "链接", "", func() {
-			kit.Input(c, "mod-url", &in.address, "https://example.com/module.sgmodule").Label("模块链接").AutoFocus()
+		kit.FormRow(c, locales.CommonLink(), "", func() {
+			kit.Input(c, "mod-url", &in.address, "https://example.com/module.sgmodule").Label(locales.ModulesLink()).AutoFocus()
 		})
 	} else {
-		kit.FormRow(c, "文件", "", func() {
+		kit.FormRow(c, locales.ModulesFile(), "", func() {
 			ui.Row(c).Gap(10).AlignItems(ui.Center).MinWidth(0).Children(func() {
-				pick := kit.Button(c, "选择文件", kit.ButtonOptions{Icon: kit.SymFileUp, Disabled: in.picking || in.busy})
+				pick := kit.Button(c, locales.ModulesChooseFile(), kit.ButtonOptions{Icon: kit.SymFileUp, Disabled: in.picking || in.busy})
 				if pick.Clicked() {
 					w.chooseFile()
 				}
@@ -216,9 +218,9 @@ func (w *Workspace) sourceForm(c *ui.Context) {
 		})
 	}
 	if in.busy {
-		text := "正在获取"
+		text := locales.ModulesFetching()
 		if in.total > 0 {
-			text = fmt.Sprintf("正在下载脚本 %d / %d", in.done, in.total)
+			text = fmt.Sprintf(locales.ModulesDownloadingScripts(), in.done, in.total)
 		}
 		kit.Notice(c, kit.AccentTone, "", text, nil)
 	}
@@ -230,34 +232,34 @@ func (w *Workspace) sourceForm(c *ui.Context) {
 func (w *Workspace) installFooter(c *ui.Context) {
 	in := &w.install
 	if in.pendingID != "" {
-		if kit.Button(c, "放弃更新", kit.ButtonOptions{Variant: kit.Danger}).Clicked() {
+		if kit.Button(c, locales.ModulesDiscardUpdate(), kit.ButtonOptions{Variant: kit.Danger}).Clicked() {
 			w.decidePending(false)
 		}
-		approve := kit.Button(c, "确认更新", kit.ButtonOptions{Variant: kit.Primary, Disabled: !in.confirmed || in.deciding})
+		approve := kit.Button(c, locales.ModulesConfirmUpdate(), kit.ButtonOptions{Variant: kit.Primary, Disabled: !in.confirmed || in.deciding})
 		if approve.Clicked() {
 			w.decidePending(true)
 		}
 		return
 	}
 	if in.conv != nil {
-		if kit.Button(c, "返回", kit.ButtonOptions{}).Clicked() {
+		if kit.Button(c, locales.ModulesBack(), kit.ButtonOptions{}).Clicked() {
 			in.conv, in.err, in.confirmed = nil, "", false
 		}
-		install := kit.Button(c, "安装", kit.ButtonOptions{Variant: kit.Primary, Disabled: !in.diff.Empty() && !in.confirmed})
+		install := kit.Button(c, locales.ModulesInstall(), kit.ButtonOptions{Variant: kit.Primary, Disabled: !in.diff.Empty() && !in.confirmed})
 		if install.Clicked() {
 			w.installModule()
 		}
 		return
 	}
-	if kit.Button(c, "取消", kit.ButtonOptions{}).Clicked() {
+	if kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).Clicked() {
 		in.open = false
 	}
-	label := "获取"
+	label := locales.ModulesFetch()
 	switch {
 	case in.busy:
-		label = "获取中…"
+		label = locales.ModulesFetchingEllipsis()
 	case in.err != "":
-		label = "重试"
+		label = locales.CommonRetry()
 	}
 	ready := (in.kind == sourceURL && strings.TrimSpace(in.address) != "") || (in.kind == sourceFile && in.file.data != nil)
 	get := kit.Button(c, label, kit.ButtonOptions{Variant: kit.Primary, Disabled: in.busy || !ready})
@@ -273,7 +275,7 @@ func (w *Workspace) chooseFile() {
 		return
 	}
 	if w.env == nil || w.env.Shell == nil {
-		in.err = "无法选择文件"
+		in.err = locales.CommonCannotChooseFile()
 		return
 	}
 	in.picking, in.err = true, ""
@@ -285,7 +287,7 @@ func (w *Workspace) chooseFile() {
 		ok   bool
 	}
 	env.Go(w.env, func(context.Context) (picked, error) {
-		data, name, ok, err := shell.OpenFile(env.FileFilter{Name: "模块", Extensions: []string{"sgmodule", "kikomodule", "poppymodule", "txt", "conf"}})
+		data, name, ok, err := shell.OpenFile(env.FileFilter{Name: locales.CommonModule(), Extensions: []string{"sgmodule", "kikomodule", "poppymodule", "txt", "conf"}})
 		return picked{data, name, ok}, err
 	}, func(p picked, err error) {
 		if gen != w.install.gen {
@@ -295,9 +297,9 @@ func (w *Workspace) chooseFile() {
 		in.picking = false
 		switch {
 		case err != nil:
-			in.err = "读取失败：" + err.Error()
+			in.err = locales.ModulesReadFailed(err.Error())
 		case p.ok && len(p.data) > modules.MaxKikoSize:
-			in.err = "文件过大"
+			in.err = locales.CommonErrFileTooLarge()
 		case p.ok:
 			in.file.name, in.file.data = p.name, p.data
 		}
@@ -315,12 +317,12 @@ func (w *Workspace) fetchSource() {
 	var source model.ModuleSource
 	if in.kind == sourceURL {
 		if !strings.HasPrefix(address, "http://") && !strings.HasPrefix(address, "https://") {
-			in.err = "请输入 http 或 https 链接"
+			in.err = locales.ModulesEnterHttpLink()
 			return
 		}
 		for _, m := range modulesOf(w.doc.Doc()) {
 			if m.Source.Kind == model.ModuleSourceURL && m.Source.URL == address {
-				in.err = "已安装此链接的模块"
+				in.err = locales.ModulesLinkInstalled()
 				return
 			}
 		}
@@ -329,11 +331,11 @@ func (w *Workspace) fetchSource() {
 		source = model.ModuleSource{Kind: model.ModuleSourceFile}
 	}
 	if w.fetch == nil {
-		in.err = "无法下载"
+		in.err = locales.ModulesCannotDownload()
 		return
 	}
 	if len(modulesOf(w.doc.Doc())) >= model.MaxModules {
-		in.err = fmt.Sprintf("最多安装 %d 个模块", model.MaxModules)
+		in.err = fmt.Sprintf(locales.ModulesMaxModules(), model.MaxModules)
 		return
 	}
 	in.busy, in.err, in.done, in.total = true, "", 0, 0
@@ -369,7 +371,7 @@ func (w *Workspace) fetchSource() {
 		in := &w.install
 		in.busy, in.cancel = false, nil
 		if err != nil {
-			in.err = "获取失败：" + shorten(err.Error(), 160)
+			in.err = locales.ModulesFetchFailed(shorten(err.Error(), 160))
 			return
 		}
 		in.conv, in.source, in.fileName = conv, source, fileName
@@ -387,7 +389,7 @@ func (w *Workspace) installModule() {
 	}
 	m := NewModule(in.conv, in.source, in.fileName, w.now())
 	if issue := m.Issue(); issue != "" {
-		in.err = "无法安装：" + issue
+		in.err = locales.ModulesCannotInstall(issue)
 		return
 	}
 	var full bool
@@ -401,13 +403,13 @@ func (w *Workspace) installModule() {
 	})
 	switch {
 	case full:
-		in.err = fmt.Sprintf("最多安装 %d 个模块", model.MaxModules)
+		in.err = fmt.Sprintf(locales.ModulesMaxModules(), model.MaxModules)
 	case err != nil:
-		in.err = "安装失败：" + err.Error()
+		in.err = locales.ModulesInstallFailed(err.Error())
 	default:
 		in.open = false
 		w.focusID = m.ID
-		w.env.Toast("已安装「" + m.Name + "」")
+		w.env.Toast(locales.ModulesInstalled(m.Name))
 	}
 }
 
@@ -441,7 +443,7 @@ func (w *Workspace) decidePending(approve bool) {
 	case err != nil:
 		w.env.ToastError(err)
 	case stale:
-		in.confirmed, in.err = false, "更新内容已变化，请重新查看"
+		in.confirmed, in.err = false, locales.ModulesUpdateChanged()
 		if m := find(w.doc.Doc(), id); m != nil && m.Pending != nil {
 			in.pendingHash, in.pendingStamp = m.Pending.Hash, m.Pending.Fingerprint()
 		}
@@ -450,7 +452,7 @@ func (w *Workspace) decidePending(approve bool) {
 	default:
 		in.open = false
 		if approve {
-			w.env.Toast("已确认更新")
+			w.env.Toast(locales.ModulesUpdateConfirmed())
 		}
 	}
 }
@@ -499,7 +501,7 @@ func (w *Workspace) preview(c *ui.Context, p previewData) {
 			for _, s := range []struct {
 				n     int
 				label string
-			}{{n.Hostnames, "主机名"}, {n.Rewrites, "改写"}, {n.Scripts, "脚本"}, {n.Rules, "规则"}} {
+			}{{n.Hostnames, locales.CommonHostnames()}, {n.Rewrites, locales.CommonRewrites()}, {n.Scripts, locales.CommonScripts()}, {n.Rules, locales.CommonRules()}} {
 				ui.Row(c).Gap(4).AlignItems(ui.Baseline).Children(func() {
 					ui.Text(c, kit.Count(s.n)).FontSize(18).FontWeight(600).FontFeatures("tnum")
 					ui.Text(c, s.label).FontSize(kit.FontCaption).TextColor(k.Label3)
@@ -508,11 +510,11 @@ func (w *Workspace) preview(c *ui.Context, p previewData) {
 		})
 	}
 	if len(p.Hosts) > 0 {
-		title := fmt.Sprintf("将解密 %s 个主机名", kit.Count(len(p.Hosts)))
+		title := fmt.Sprintf(locales.ModulesWillDecryptHosts(), kit.Count(len(p.Hosts)))
 		w.sensitiveBox(c, title, func() {
 			for i, h := range p.Hosts {
 				if i >= maxShown {
-					ui.Text(c, fmt.Sprintf("另有 %s 个", kit.Count(len(p.Hosts)-maxShown))).FontSize(kit.FontCaption).TextColor(k.Label3)
+					ui.Text(c, fmt.Sprintf(locales.ModulesMoreHosts(), kit.Count(len(p.Hosts)-maxShown))).FontSize(kit.FontCaption).TextColor(k.Label3)
 					break
 				}
 				ui.Text(c, h).Font(kit.MonoFont).FontSize(kit.FontTable).Selectable().Wrap()
@@ -524,7 +526,7 @@ func (w *Workspace) preview(c *ui.Context, p previewData) {
 		for _, s := range p.Contents.Scripts {
 			sizes[model.ScriptApprovalKey(s)] = len(s.Source)
 		}
-		title := fmt.Sprintf("将运行 %s 个脚本", kit.Count(len(p.Scripts)))
+		title := fmt.Sprintf(locales.ModulesWillRunScripts(), kit.Count(len(p.Scripts)))
 		w.sensitiveBox(c, title, func() {
 			for _, s := range p.Scripts {
 				name := s.Name
@@ -533,7 +535,7 @@ func (w *Workspace) preview(c *ui.Context, p previewData) {
 				}
 				note := fmt.Sprintf("%s · %s", ShortSHA(s.SHA256), size(sizes[s.Key]))
 				if s.Changed {
-					note += " · 已变更"
+					note += locales.ModulesChangedNote()
 				}
 				ui.Column(c).Gap(1).MinWidth(0).Shrink(0).Children(func() {
 					ui.Row(c).Gap(10).AlignItems(ui.Baseline).MinWidth(0).Children(func() {
@@ -549,11 +551,11 @@ func (w *Workspace) preview(c *ui.Context, p previewData) {
 		})
 	}
 	if len(p.Direct) > 0 {
-		title := fmt.Sprintf("将直连 %s 条规则", kit.Count(len(p.Direct)))
+		title := fmt.Sprintf(locales.ModulesWillDirectRules(), kit.Count(len(p.Direct)))
 		w.sensitiveBox(c, title, func() {
 			for i, r := range p.Direct {
 				if i >= maxShown {
-					ui.Text(c, fmt.Sprintf("另有 %s 条", kit.Count(len(p.Direct)-maxShown))).FontSize(kit.FontCaption).TextColor(k.Label3)
+					ui.Text(c, fmt.Sprintf(locales.ModulesMoreRules(), kit.Count(len(p.Direct)-maxShown))).FontSize(kit.FontCaption).TextColor(k.Label3)
 					break
 				}
 				ui.Text(c, r).Font(kit.MonoFont).FontSize(kit.FontTable).Selectable().Wrap()
@@ -564,7 +566,7 @@ func (w *Workspace) preview(c *ui.Context, p previewData) {
 		w.downloadList(c, p.Downloads)
 	}
 	if len(p.Failures) > 0 {
-		kit.Notice(c, kit.DangerTone, fmt.Sprintf("%s 个下载失败", kit.Count(len(p.Failures))), "", nil)
+		kit.Notice(c, kit.DangerTone, fmt.Sprintf(locales.ModulesDownloadsFailed(), kit.Count(len(p.Failures))), "", nil)
 		ui.Column(c).Gap(2).Shrink(0).Children(func() {
 			for _, f := range p.Failures {
 				ui.Text(c, f.String()).FontSize(kit.FontCaption).TextColor(k.Label2).Selectable().Wrap()
@@ -573,7 +575,7 @@ func (w *Workspace) preview(c *ui.Context, p previewData) {
 	}
 	if !p.OnlyAdded {
 		for _, g := range Groups(p.Contents) {
-			if g.Title == "主机名" || g.Title == "脚本" {
+			if g.Title == locales.CommonHostnames() || g.Title == locales.CommonScripts() {
 				continue
 			}
 			w.group(c, g)
@@ -597,9 +599,9 @@ func ScriptTrigger(s model.ModuleScriptChange) string {
 
 func downloadKind(kind string) string {
 	if kind == modules.FetchScript {
-		return "脚本"
+		return locales.CommonScript()
 	}
-	return "数据"
+	return locales.ModulesData()
 }
 
 // downloadList folds the addresses fetched for the module.
@@ -609,11 +611,11 @@ func (w *Workspace) downloadList(c *ui.Context, list []modules.Fetch) {
 	if st.open == nil {
 		st.open = map[string]bool{}
 	}
-	open := st.open["下载"]
-	kit.Disclosure(c, fmt.Sprintf("下载 %s", kit.Count(len(list))), &open, func() {
+	open := st.open[locales.CommonDownload()]
+	kit.Disclosure(c, fmt.Sprintf(locales.ModulesDownloadsCount(), kit.Count(len(list))), &open, func() {
 		for i, f := range list {
 			if i >= maxShown {
-				ui.Text(c, fmt.Sprintf("另有 %s 个", kit.Count(len(list)-maxShown))).FontSize(kit.FontCaption).TextColor(k.Label3)
+				ui.Text(c, fmt.Sprintf(locales.ModulesMoreHosts(), kit.Count(len(list)-maxShown))).FontSize(kit.FontCaption).TextColor(k.Label3)
 				return
 			}
 			ui.Row(c).Gap(10).AlignItems(ui.Baseline).MinWidth(0).Children(func() {
@@ -622,7 +624,7 @@ func (w *Workspace) downloadList(c *ui.Context, list []modules.Fetch) {
 			})
 		}
 	})
-	st.open["下载"] = open
+	st.open[locales.CommonDownload()] = open
 }
 
 // sensitiveBox sets apart what the user must confirm: a warning-tinted
@@ -655,7 +657,7 @@ func (w *Workspace) group(c *ui.Context, g ContentGroup) {
 func itemLines(c *ui.Context, items []Item, fg, note ui.Color) {
 	for i, it := range items {
 		if i >= maxShown {
-			ui.Text(c, fmt.Sprintf("另有 %s 项", kit.Count(len(items)-maxShown))).FontSize(kit.FontCaption).TextColor(note)
+			ui.Text(c, fmt.Sprintf(locales.ModulesMoreItems(), kit.Count(len(items)-maxShown))).FontSize(kit.FontCaption).TextColor(note)
 			return
 		}
 		ui.Row(c).Gap(10).AlignItems(ui.Baseline).MinWidth(0).Children(func() {
@@ -674,15 +676,15 @@ func (w *Workspace) unsupportedList(c *ui.Context, items []model.UnsupportedItem
 	if st.open == nil {
 		st.open = map[string]bool{}
 	}
-	open := st.open["未支持"]
+	open := st.open[locales.ModulesUnsupported()]
 	ui.Row(c).AlignItems(ui.Start).Shrink(0).Children(func() {
-		kit.Disclosure(c, fmt.Sprintf("未支持 %s", kit.Count(len(items))), &open, func() { unsupportedLines(c, items) }).Grow(1).MinWidth(0)
-		if kit.IconButton(c, kit.SymCopy, "复制未支持的行", kit.IconButtonOptions{Size: 26, IconSize: 14}).Clicked() {
+		kit.Disclosure(c, fmt.Sprintf(locales.ModulesUnsupportedCount(), kit.Count(len(items))), &open, func() { unsupportedLines(c, items) }).Grow(1).MinWidth(0)
+		if kit.IconButton(c, kit.SymCopy, locales.ModulesCopyUnsupported(), kit.IconButtonOptions{Size: 26, IconSize: 14}).Clicked() {
 			c.WriteClipboard(UnsupportedText(items))
-			w.env.Toast("已复制")
+			w.env.Toast(locales.CommonCopied())
 		}
 	})
-	st.open["未支持"] = open
+	st.open[locales.ModulesUnsupported()] = open
 }
 
 // unsupportedLines draws the unsupported lines: where, why and the text.
@@ -690,12 +692,12 @@ func unsupportedLines(c *ui.Context, items []model.UnsupportedItem) {
 	k := kit.T(c)
 	for i, u := range items {
 		if i >= maxShown {
-			ui.Text(c, fmt.Sprintf("另有 %s 项", kit.Count(len(items)-maxShown))).FontSize(kit.FontCaption).TextColor(k.Label3)
+			ui.Text(c, fmt.Sprintf(locales.ModulesMoreItems(), kit.Count(len(items)-maxShown))).FontSize(kit.FontCaption).TextColor(k.Label3)
 			return
 		}
 		where := u.Section
 		if u.Line > 0 {
-			where += fmt.Sprintf(" · 第 %d 行", u.Line)
+			where += fmt.Sprintf(locales.ModulesAtLine(), u.Line)
 		}
 		ui.Column(c).Gap(1).Shrink(0).Children(func() {
 			ui.Text(c, where+" · "+u.Reason).FontSize(kit.FontTable).Selectable().Wrap()

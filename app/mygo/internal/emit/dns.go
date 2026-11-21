@@ -5,6 +5,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/schema"
@@ -16,7 +18,7 @@ import (
 func (e *emitter) buildDNSServer(instance *dnsInstance) *object {
 	s := model.DNSServerForType(instance.server, instance.server.Type)
 	if problem := model.FakeIPRangeError(s); problem != "" {
-		e.errors = append(e.errors, "DNS「"+s.Tag+"」："+problem)
+		e.errors = append(e.errors, locales.EmitDnsProblem(s.Tag, problem))
 	}
 	o := obj("type", s.Type, "tag", instance.tag)
 	if s.Type == "tailscale" {
@@ -32,7 +34,7 @@ func (e *emitter) buildDNSServer(instance *dnsInstance) *object {
 			o.set("accept_search_domain", true)
 		}
 		if endpointID != "" && !ok {
-			e.warnings = append(e.warnings, "DNS「"+instance.tag+"」引用的 Tailscale 端点已删除或停用")
+			e.warnings = append(e.warnings, locales.EmitDnsTailscaleGone(instance.tag))
 		}
 		return prune(o).(*object)
 	}
@@ -82,7 +84,7 @@ func (e *emitter) buildDNSServer(instance *dnsInstance) *object {
 		} else if !slices.ContainsFunc(append(slices.Clone(e.outbounds), e.endpoints...), func(out any) bool {
 			return out.(*object).get("tag") == detourTag && detourTag != ""
 		}) {
-			e.dnsError("DNS「" + s.Tag + "」的查询出口未生成有效配置，请检查出口及分组成员")
+			e.dnsError(locales.EmitDnsDetourInvalid(s.Tag))
 		}
 	}
 	protocol := model.Fields{}
@@ -97,7 +99,7 @@ func (e *emitter) buildDNSServer(instance *dnsInstance) *object {
 	}
 	o.assign(fromMap(protocol))
 	if model.IsDialerDNS(s.Type) {
-		applyFields(o, dialerValues, schema.DNSDialerSchema, e.resolve, e.platform, e.noteSkip("DNS「"+instance.tag+"」"), nil, e.resolveDNS)
+		applyFields(o, dialerValues, schema.DNSDialerSchema, e.resolve, e.platform, e.noteSkip(locales.EmitDnsLabel(instance.tag)), nil, e.resolveDNS)
 	}
 	return prune(o).(*object)
 }
@@ -118,11 +120,11 @@ func (e *emitter) convertDNSMatch(raw map[string]any) *object {
 				if e.rsTags.has(t) {
 					sets = append(sets, t)
 				} else {
-					e.errors = append(e.errors, "DNS 规则引用的规则集「"+t+"」缺失或尚未拉取")
+					e.errors = append(e.errors, locales.EmitDnsRuleSetMissing(t))
 				}
 			}
 			if len(sets) == 0 {
-				e.errors = append(e.errors, "DNS 规则引用的规则集缺失或尚未拉取")
+				e.errors = append(e.errors, locales.EmitDnsRuleSetMissingAny())
 				continue
 			}
 			if len(sets) == 1 {
@@ -153,7 +155,7 @@ func (e *emitter) convertDNSMatch(raw map[string]any) *object {
 				m.set(k, mode)
 			}
 		case k == "script":
-			if tags := e.scriptConditionTags(v, "DNS 规则"); len(tags) > 0 {
+			if tags := e.scriptConditionTags(v, locales.EmitDnsRule()); len(tags) > 0 {
 				m.set(k, anyStrings(tags))
 			}
 		default:
@@ -161,7 +163,7 @@ func (e *emitter) convertDNSMatch(raw map[string]any) *object {
 		}
 	}
 	if hasConditionKey(raw) && m.len() == 0 {
-		e.errors = append(e.errors, "匹配条件缺少有效内容或规则集引用，请修正后应用")
+		e.errors = append(e.errors, locales.EmitMatchEmpty())
 	}
 	return m
 }
@@ -174,7 +176,7 @@ func (e *emitter) resolveDNSTargets(r *model.DNSRule) []string {
 	var tags []string
 	for _, t := range targets {
 		if s := e.dnsByID[t.Server.ID()]; len(targets) > 1 && s != nil && s.Type == "fakeip" {
-			e.dnsError("DNS 分流规则「" + ruleName(r.Name, r.ID) + "」：FakeIP 不能与其他服务器同时查询")
+			e.dnsError(locales.EmitDnsFakeIPMixed(ruleName(r.Name, r.ID)))
 			tags = append(tags, "")
 			continue
 		}
@@ -214,20 +216,20 @@ func (e *emitter) resolveDNSFinal(owner string) string {
 			if d, _, ok := model.ScopeDevice(doc, owner); ok && owner != d.ID {
 				name = model.ScopeName(doc, owner)
 			}
-			e.errors = append(e.errors, "设备「"+name+"」的兜底 DNS 需要选择已启用的普通服务器")
+			e.errors = append(e.errors, locales.EmitDnsDeviceFallback(name))
 		}
 		tag, _ := e.resolveDNS(id, detour)
 		return tag
 	}
 	if len(e.enabledDNS) > 0 {
 		if e.enabledDNS[0].Type == "fakeip" {
-			e.errors = append(e.errors, "核心默认 DNS 需要首个服务器为普通服务器")
+			e.errors = append(e.errors, locales.EmitDnsCoreDefault())
 		}
 		tag, _ := e.resolveDNS(e.enabledDNS[0].ID, detour)
 		return tag
 	}
 	if detour != "" {
-		e.dnsError("请先添加 DNS 服务器，再为兜底 DNS 指定查询出口")
+		e.dnsError(locales.EmitDnsAddServerFirst())
 	}
 	if e.coreDNSTag == "" {
 		e.coreDNSTag = "kiko-default-dns"
@@ -274,10 +276,10 @@ func (e *emitter) emitDNS(route *object) *object {
 			}
 			owner := r.PolicyOwner()
 			if _, _, ok := model.ScopeDevice(doc, owner); !model.IsFixedDevice(owner) && !ok {
-				e.errors = append(e.errors, "DNS 规则「"+ruleName(r.Name, r.ID)+"」的来源设备已删除")
+				e.errors = append(e.errors, locales.EmitDnsRuleDeviceGone(ruleName(r.Name, r.ID)))
 			}
 			if !slices.ContainsFunc(doc.DNS.Groups, func(g *model.RouteGroup) bool { return g.ID == r.GroupID && model.DeviceOwner(g.DeviceID) == owner }) {
-				e.errors = append(e.errors, "DNS 规则「"+ruleName(r.Name, r.ID)+"」的分组需要修正")
+				e.errors = append(e.errors, locales.EmitDnsRuleGroupFix(ruleName(r.Name, r.ID)))
 			}
 		}
 	} else {
@@ -293,13 +295,13 @@ func (e *emitter) emitDNS(route *object) *object {
 		owner := r.PolicyOwner()
 		if r.ConditionTree != nil {
 			if problem := model.ValidateCondition(r.ConditionTree, r.CatchAll && owner != model.PreDeviceID); problem != "" {
-				e.errors = append(e.errors, "DNS 分流规则「"+ruleName(r.Name, r.ID)+"」："+problem)
+				e.errors = append(e.errors, locales.EmitDnsRoutingProblem(ruleName(r.Name, r.ID), problem))
 				continue
 			}
 		}
 		if r.ConditionTree == nil {
 			if problem := model.ScriptInvertProblem(model.LegacyCondition(r.Match, "")); problem != "" {
-				e.errors = append(e.errors, "DNS 分流规则「"+ruleName(r.Name, r.ID)+"」："+problem)
+				e.errors = append(e.errors, locales.EmitDnsRoutingProblem(ruleName(r.Name, r.ID), problem))
 				continue
 			}
 		}
@@ -310,7 +312,7 @@ func (e *emitter) emitDNS(route *object) *object {
 			m = e.convertDNSMatch(r.Match)
 		}
 		if scopedDNS && owner == model.PreDeviceID && m.len() == 0 {
-			e.errors = append(e.errors, "前置 DNS 规则「"+ruleName(r.Name, r.ID)+"」请至少添加一个匹配条件")
+			e.errors = append(e.errors, locales.EmitDnsPreRuleNoMatch(ruleName(r.Name, r.ID)))
 			continue
 		}
 		if m.len() == 0 && !r.CatchAll {
@@ -322,7 +324,7 @@ func (e *emitter) emitDNS(route *object) *object {
 		if r.Action == model.ActionScript {
 			tag := strings.TrimSpace(r.Script)
 			if issue := e.scriptRefIssue(tag, model.ScriptDNS); issue != "" {
-				e.dnsError("DNS 规则「" + ruleName(r.Name, r.ID) + "」" + issue)
+				e.dnsError(locales.EmitDnsRuleIssue(ruleName(r.Name, r.ID), issue))
 				continue
 			}
 			m.set("action", "script")
@@ -340,7 +342,7 @@ func (e *emitter) emitDNS(route *object) *object {
 				tags = e.resolveDNSTargets(r)
 			}
 			if len(tags) == 0 || slices.Contains(tags, "") {
-				e.dnsError("DNS 分流规则「" + ruleName(r.Name, r.ID) + "」需要选择可用的 DNS 服务器和查询出口")
+				e.dnsError(locales.EmitDnsRoutingNeedsServer(ruleName(r.Name, r.ID)))
 				continue
 			}
 			if tags = compactTags(tags); len(tags) == 1 {
@@ -461,13 +463,13 @@ func (e *emitter) emitDNS(route *object) *object {
 func (e *emitter) dnsRuleRef(r *model.DNSRule, final bool) (api.RuleRef, bool) {
 	owner := r.PolicyOwner()
 	if final {
-		return api.RuleRef{Owner: owner, Section: "dns", Final: true, Name: "兜底 DNS"}, true
+		return api.RuleRef{Owner: owner, Section: "dns", Final: true, Name: locales.CommonFallbackDns()}, true
 	}
 	for i, rule := range model.DNSRulesOf(e.source, owner) {
 		if rule.ID == r.ID {
 			name := r.Name
 			if name == "" {
-				name = "未命名规则"
+				name = locales.CommonUnnamedRule()
 			}
 			return api.RuleRef{ID: r.ID, Owner: owner, Section: "dns", Ordinal: i + 1, Name: name}, true
 		}
@@ -482,7 +484,7 @@ func (e *emitter) dnsRuleMap(dns *object) []api.RuleRef {
 	if e.doc.DNS.DevicePolicyVersion != 1 {
 		return nil
 	}
-	out := []api.RuleRef{{Index: -1, Owner: model.OtherDeviceID, Section: "dns", Final: true, Name: "兜底 DNS"}}
+	out := []api.RuleRef{{Index: -1, Owner: model.OtherDeviceID, Section: "dns", Final: true, Name: locales.CommonFallbackDns()}}
 	rules, _ := dns.get("rules").([]any)
 	for i, raw := range rules {
 		o, ok := raw.(*object)

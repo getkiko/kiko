@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // This file holds small helpers: group members, tags, SSH options and the
@@ -64,7 +66,7 @@ func MatchesMemberSource(outbound *Outbound, filter string) bool {
 func TagValidationError(doc *Doc, tag, selfID string) string {
 	value := strings.TrimSpace(tag)
 	if value == "" {
-		return "请填写名称"
+		return locales.CommonEnterName()
 	}
 	taken := func(id, t string) bool { return id != selfID && strings.TrimSpace(t) == value }
 	duplicate := false
@@ -81,7 +83,7 @@ func TagValidationError(doc *Doc, tag, selfID string) string {
 		duplicate = duplicate || taken(s.ID, s.Tag)
 	}
 	if duplicate {
-		return "名称「" + value + "」已被使用"
+		return locales.ModelNameTaken(value)
 	}
 	return ""
 }
@@ -91,11 +93,11 @@ func TagValidationError(doc *Doc, tag, selfID string) string {
 func ServiceTagValidationError(doc *Doc, tag, selfID string) string {
 	value := strings.TrimSpace(tag)
 	if value == "" {
-		return "请填写名称"
+		return locales.CommonEnterName()
 	}
 	for _, s := range doc.Services {
 		if s.ID != selfID && strings.TrimSpace(s.Tag) == value {
-			return "名称「" + value + "」已被使用"
+			return locales.ModelNameTaken(value)
 		}
 	}
 	return ""

@@ -6,6 +6,8 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -112,15 +114,15 @@ func (v *configViewer) copy(c *ui.Context, e *env.Env, redacted bool) {
 	if redacted {
 		var err error
 		if text, err = profiles.RedactConfigForCopy(v.content); err != nil {
-			e.Toast("脱敏失败，配置未复制")
+			e.Toast(locales.OverviewRedactFailed())
 			return
 		}
 	}
 	c.WriteClipboard(text)
 	v.copied, v.copiedAt = "raw", c.Now()
-	message := "已复制配置"
+	message := locales.OverviewConfigCopied()
 	if redacted {
-		v.copied, message = "redacted", "已复制脱敏配置"
+		v.copied, message = "redacted", locales.OverviewRedactedCopied()
 	}
 	e.Toast(message)
 	c.After(1500 * time.Millisecond)
@@ -136,8 +138,8 @@ func (v *configViewer) view(c *ui.Context, e *env.Env, height float32, disabled 
 	}
 	active := v.active()
 	ui.Row(c).Gap(8).Shrink(0).Children(func() {
-		search := kit.Search(c, "config-search", &v.query, kit.SearchOptions{Placeholder: "搜索 config.json", Width: 360})
-		search.Label("搜索配置文件")
+		search := kit.Search(c, "config-search", &v.query, kit.SearchOptions{Placeholder: locales.OverviewSearchConfigJson(), Width: 360})
+		search.Label(locales.OverviewSearchConfig())
 		if search.Changed() {
 			v.index = 0
 		}
@@ -152,21 +154,21 @@ func (v *configViewer) view(c *ui.Context, e *env.Env, height float32, disabled 
 		}
 		ui.Text(c, counter).FontSize(kit.FontTable).TextColor(k.Label3).FontFeatures("tnum").MinWidth(48).TextAlign(ui.End).Role(ui.RoleStatus)
 		kit.ToolbarGroup(c, func() {
-			kit.IconButton(c, kit.SymChevronLeft, "上一个匹配", kit.IconButtonOptions{Disabled: len(v.matches) == 0, IconSize: 15}).OnClick(func() { v.step(-1) })
-			kit.IconButton(c, kit.SymChevronRight, "下一个匹配", kit.IconButtonOptions{Disabled: len(v.matches) == 0, IconSize: 15}).OnClick(func() { v.step(1) })
-		}).Label("搜索结果导航")
+			kit.IconButton(c, kit.SymChevronLeft, locales.OverviewPrevMatch(), kit.IconButtonOptions{Disabled: len(v.matches) == 0, IconSize: 15}).OnClick(func() { v.step(-1) })
+			kit.IconButton(c, kit.SymChevronRight, locales.OverviewNextMatch(), kit.IconButtonOptions{Disabled: len(v.matches) == 0, IconSize: 15}).OnClick(func() { v.step(1) })
+		}).Label(locales.OverviewSearchNav())
 		kit.ToolbarGroup(c, func() {
-			rawLabel, rawIcon := "复制原始配置", kit.SymCopy
+			rawLabel, rawIcon := locales.OverviewCopyRaw(), kit.SymCopy
 			if v.copied == "raw" {
-				rawLabel, rawIcon = "已复制配置", kit.SymCheck
+				rawLabel, rawIcon = locales.OverviewConfigCopied(), kit.SymCheck
 			}
 			kit.IconButton(c, rawIcon, rawLabel, kit.IconButtonOptions{Disabled: disabled}).OnClick(func() { v.copy(c, e, false) })
-			redactedLabel, redactedIcon := "复制脱敏配置（屏蔽地址、端口和认证信息）", kit.SymShieldCheck
+			redactedLabel, redactedIcon := locales.OverviewCopyRedacted(), kit.SymShieldCheck
 			if v.copied == "redacted" {
-				redactedLabel, redactedIcon = "已复制脱敏配置", kit.SymCheck
+				redactedLabel, redactedIcon = locales.OverviewRedactedCopied(), kit.SymCheck
 			}
 			kit.IconButton(c, redactedIcon, redactedLabel, kit.IconButtonOptions{Disabled: disabled}).OnClick(func() { v.copy(c, e, true) })
-		}).Label("复制配置")
+		}).Label(locales.OverviewCopyConfig())
 	})
 	// The search field may have changed the query: find its matches
 	// before the lines highlight them.
@@ -207,7 +209,7 @@ func (v *configViewer) view(c *ui.Context, e *env.Env, height float32, disabled 
 		spans = append(spans, ui.Span{Text: line[from:] + " "})
 		ui.RichText(c, spans...).Font(kit.MonoFont).FontSize(kit.FontTable).NoWrap().TextColor(k.Label).PaddingX(12)
 	}).Height(height).RowWidth(v.width).PaddingY(10).Radius(kit.RadiusInput).Border(1, k.HairlineSoft).
-		Background(k.Surface2).Label("配置文件内容")
+		Background(k.Surface2).Label(locales.OverviewConfigContent())
 }
 
 // dialog shows the viewer in a wide dialog.

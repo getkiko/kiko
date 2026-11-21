@@ -9,6 +9,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
 
@@ -20,19 +22,19 @@ func (c *converter) bad(section string, no int, reason, text string) {
 
 // mitmIgnoredKeys are the global decryption settings a module may not
 // change.
-const mitmGlobalReason = "模块不能修改解密的全局设置"
+func mitmGlobalReason() string { return locales.ModulesMitmGlobal() }
 
 func (c *converter) mitm(no int, line string) {
 	key, value, found := strings.Cut(line, "=")
 	if !found {
-		c.bad(secMITM, no, "格式无法识别", line)
+		c.bad(secMITM, no, locales.ModulesFormatUnrecognized(), line)
 		return
 	}
 	key = strings.ToLower(strings.TrimSpace(key))
 	if key != "hostname" {
-		reason := mitmGlobalReason
+		reason := mitmGlobalReason()
 		if key == "hostname-disabled" {
-			reason = "已停用的主机名不转换"
+			reason = locales.ModulesDisabledHostSkipped()
 		}
 		c.bad(secMITM, no, reason, line)
 		return
@@ -56,7 +58,7 @@ func (c *converter) mitm(no int, line string) {
 		host = strings.TrimSuffix(host, ":443")
 		norm, ok := model.NormalizeMITMHostname(host)
 		if !ok {
-			c.bad(secMITM, no, "主机名「"+host+"」格式不被支持", line)
+			c.bad(secMITM, no, locales.ModulesHostFormatUnsupported(host), line)
 			continue
 		}
 		key := norm
@@ -85,7 +87,7 @@ func (c *converter) rule(no int, line string) {
 		parts[i] = strings.TrimSpace(parts[i])
 	}
 	if len(parts) < 3 {
-		c.bad(secRule, no, "仅支持域名与 IP 段规则配合 DIRECT 或 REJECT", line)
+		c.bad(secRule, no, locales.ModulesRuleOnlyDirectReject(), line)
 		return
 	}
 	var action string
@@ -95,17 +97,17 @@ func (c *converter) rule(no int, line string) {
 	case "REJECT", "REJECT-DROP", "REJECT-NO-DROP", "REJECT-TINYGIF":
 		action = model.ModuleActionReject
 	default:
-		c.bad(secRule, no, "策略「"+parts[2]+"」不支持，仅支持 DIRECT 与 REJECT", line)
+		c.bad(secRule, no, locales.ModulesPolicyUnsupported(parts[2]), line)
 		return
 	}
 	rule := &model.ModuleRule{Action: action, Value: parts[1]}
 	if strings.EqualFold(parts[0], "SCRIPT") {
 		// The script name becomes the script's tag once all lines are read.
 		if len(parts) > 3 {
-			c.bad(secRule, no, "选项「"+parts[3]+"」已忽略", line)
+			c.bad(secRule, no, locales.ModulesOptionIgnoredParts(parts[3]), line)
 		}
 		if len(c.res.Contents.Rules) >= model.MaxModuleRules {
-			c.bad(secRule, no, "规则过多", line)
+			c.bad(secRule, no, locales.CommonTooManyRules(), line)
 			return
 		}
 		rule.Type = model.ModuleRuleScript
@@ -125,7 +127,7 @@ func (c *converter) rule(no int, line string) {
 		if err != nil {
 			a, aerr := netip.ParseAddr(parts[1])
 			if aerr != nil {
-				c.bad(secRule, no, "IP 段无效", line)
+				c.bad(secRule, no, locales.CommonInvalidIPRange(), line)
 				return
 			}
 			p = netip.PrefixFrom(a, a.BitLen())
@@ -137,7 +139,7 @@ func (c *converter) rule(no int, line string) {
 			rule.Type = model.ModuleRuleIPCIDR6
 		}
 	default:
-		c.bad(secRule, no, "规则类型「"+parts[0]+"」不支持", line)
+		c.bad(secRule, no, locales.ModulesRuleTypeUnsupported(parts[0]), line)
 		return
 	}
 	for _, flag := range parts[3:] {
@@ -146,7 +148,7 @@ func (c *converter) rule(no int, line string) {
 			rule.NoResolve = true
 		case "":
 		default:
-			c.bad(secRule, no, "选项「"+flag+"」已忽略", line)
+			c.bad(secRule, no, locales.ModulesOptionIgnoredFlag(flag), line)
 		}
 	}
 	if issue := rule.Issue(); issue != "" {
@@ -154,7 +156,7 @@ func (c *converter) rule(no int, line string) {
 		return
 	}
 	if len(c.res.Contents.Rules) >= model.MaxModuleRules {
-		c.bad(secRule, no, "规则过多", line)
+		c.bad(secRule, no, locales.CommonTooManyRules(), line)
 		return
 	}
 	c.res.Contents.Rules = append(c.res.Contents.Rules, rule)
@@ -175,7 +177,7 @@ func (c *converter) urlRewrite(no int, line string) {
 	case 3:
 		pattern, target, kind = toks[0], toks[1], toks[2]
 	default:
-		c.bad(secURL, no, "格式应为「正则 目标 类型」", line)
+		c.bad(secURL, no, locales.ModulesURLRewriteFormat(), line)
 		return
 	}
 	rule := &model.URLRewrite{ID: c.id("u"), Pattern: pattern}
@@ -201,9 +203,9 @@ func (c *converter) urlRewrite(no int, line string) {
 	case "reject-drop", "reject-no-drop":
 		// The core has no connection drop: an empty 404 is the closest.
 		rule.Action = model.URLActionReject
-		c.bad(secURL, no, "近似映射为 reject（返回空响应）", line)
+		c.bad(secURL, no, locales.ModulesURLRewriteApprox(), line)
 	default:
-		c.bad(secURL, no, "类型「"+kind+"」不支持", line)
+		c.bad(secURL, no, locales.ModulesURLRewriteKind(kind), line)
 		return
 	}
 	if issue := rule.Issue(); issue != "" {
@@ -211,7 +213,7 @@ func (c *converter) urlRewrite(no int, line string) {
 		return
 	}
 	if c.full(len(c.rewrites.URL)) {
-		c.bad(secURL, no, "改写规则过多", line)
+		c.bad(secURL, no, locales.CommonTooManyRewrites(), line)
 		return
 	}
 	c.rewrites.URL = append(c.rewrites.URL, rule)
@@ -226,7 +228,7 @@ func (c *converter) headerRewrite(no int, line string) {
 		return
 	}
 	if len(toks) < 4 {
-		c.bad(secHeader, no, "格式应为「作用范围 正则 操作 头名称 …」", line)
+		c.bad(secHeader, no, locales.ModulesHeaderRewriteFormat(), line)
 		return
 	}
 	rule := &model.HeaderRewrite{ID: c.id("h"), Pattern: toks[1]}
@@ -236,7 +238,7 @@ func (c *converter) headerRewrite(no int, line string) {
 	case "http-response":
 		rule.Scope = model.HeaderScopeResponse
 	default:
-		c.bad(secHeader, no, "作用范围「"+toks[0]+"」不支持", line)
+		c.bad(secHeader, no, locales.ModulesHeaderScopeUnsupported(toks[0]), line)
 		return
 	}
 	op := &model.HeaderEdit{Name: toks[3]}
@@ -244,7 +246,7 @@ func (c *converter) headerRewrite(no int, line string) {
 	case "header-add":
 		op.Action = model.HeaderActionAdd
 		if len(toks) < 5 {
-			c.bad(secHeader, no, "缺少头的值", line)
+			c.bad(secHeader, no, locales.ModulesHeaderValueMissing(), line)
 			return
 		}
 		op.Value = strings.Join(toks[4:], " ")
@@ -253,19 +255,19 @@ func (c *converter) headerRewrite(no int, line string) {
 	case "header-replace":
 		op.Action = model.HeaderActionReplace
 		if len(toks) < 5 {
-			c.bad(secHeader, no, "缺少头的值", line)
+			c.bad(secHeader, no, locales.ModulesHeaderValueMissing(), line)
 			return
 		}
 		op.Value = strings.Join(toks[4:], " ")
 	case "header-replace-regex":
 		op.Action = model.HeaderActionReplaceRegex
 		if len(toks) != 6 {
-			c.bad(secHeader, no, "格式应为「header-replace-regex 头名称 正则 替换」", line)
+			c.bad(secHeader, no, locales.ModulesHeaderReplaceFormat(), line)
 			return
 		}
 		op.Regex, op.Value = toks[4], toks[5]
 	default:
-		c.bad(secHeader, no, "操作「"+toks[2]+"」不支持", line)
+		c.bad(secHeader, no, locales.ModulesHeaderOpUnsupported(toks[2]), line)
 		return
 	}
 	rule.Ops = []*model.HeaderEdit{op}
@@ -274,7 +276,7 @@ func (c *converter) headerRewrite(no int, line string) {
 		return
 	}
 	if c.full(len(c.rewrites.Headers)) {
-		c.bad(secHeader, no, "改写规则过多", line)
+		c.bad(secHeader, no, locales.CommonTooManyRewrites(), line)
 		return
 	}
 	c.rewrites.Headers = append(c.rewrites.Headers, rule)
@@ -289,7 +291,7 @@ func (c *converter) bodyRewrite(no int, line string) {
 		return
 	}
 	if len(toks) < 3 {
-		c.bad(secBody, no, "格式应为「类型 正则 …」", line)
+		c.bad(secBody, no, locales.ModulesBodyRewriteFormat(), line)
 		return
 	}
 	rule := &model.BodyRewrite{ID: c.id("b"), Pattern: toks[1]}
@@ -311,14 +313,14 @@ func (c *converter) bodyRewrite(no int, line string) {
 		rule.Scope = model.HeaderScopeResponse
 		kind = strings.TrimPrefix(kind, "http-response-")
 	default:
-		c.bad(secBody, no, "类型「"+toks[0]+"」不支持", line)
+		c.bad(secBody, no, locales.ModulesBodyTypeUnsupported(toks[0]), line)
 		return
 	}
 	switch kind {
 	case "replace-regex":
 		pairs := toks[2:]
 		if len(pairs)%2 != 0 {
-			c.bad(secBody, no, "正则与替换内容应成对出现", line)
+			c.bad(secBody, no, locales.ModulesBodyRegexPairs(), line)
 			return
 		}
 		for i := 0; i < len(pairs); i += 2 {
@@ -326,7 +328,7 @@ func (c *converter) bodyRewrite(no int, line string) {
 		}
 	case "jq":
 		if len(toks) != 3 {
-			c.bad(secBody, no, "格式应为「类型 正则 jq 表达式」", line)
+			c.bad(secBody, no, locales.ModulesBodyJqFormat(), line)
 			return
 		}
 		edits, reason := jqEdits(toks[2])
@@ -336,7 +338,7 @@ func (c *converter) bodyRewrite(no int, line string) {
 		}
 		rule.Edits = edits
 	default:
-		c.bad(secBody, no, "类型「"+toks[0]+"」不支持", line)
+		c.bad(secBody, no, locales.ModulesBodyTypeUnsupported(toks[0]), line)
 		return
 	}
 	if issue := rule.Issue(); issue != "" {
@@ -344,7 +346,7 @@ func (c *converter) bodyRewrite(no int, line string) {
 		return
 	}
 	if c.full(len(c.rewrites.Body)) {
-		c.bad(secBody, no, "改写规则过多", line)
+		c.bad(secBody, no, locales.CommonTooManyRewrites(), line)
 		return
 	}
 	c.rewrites.Body = append(c.rewrites.Body, rule)
@@ -381,7 +383,7 @@ func (c *converter) mapLocal(no int, line string) {
 		case "status-code":
 			n, err := strconv.Atoi(strings.TrimSpace(p.value))
 			if err != nil {
-				c.bad(secMapLoc, no, "状态码无效", line)
+				c.bad(secMapLoc, no, locales.ModulesMapLocalStatus(), line)
 				return
 			}
 			rule.Status = n
@@ -401,7 +403,7 @@ func (c *converter) mapLocal(no int, line string) {
 		}
 		name, value, ok := strings.Cut(field, ":")
 		if !ok {
-			c.bad(secMapLoc, no, "头「"+field+"」缺少冒号", line)
+			c.bad(secMapLoc, no, locales.ModulesMapLocalHeaderColon(field), line)
 			return
 		}
 		rule.Headers = append(rule.Headers, model.HeaderField{Name: strings.TrimSpace(name), Value: strings.TrimSpace(value)})
@@ -421,7 +423,7 @@ func (c *converter) mapLocal(no int, line string) {
 			decoded, err = base64.RawStdEncoding.DecodeString(raw)
 		}
 		if err != nil {
-			c.bad(secMapLoc, no, "base64 内容无效", line)
+			c.bad(secMapLoc, no, locales.ModulesMapLocalBase64(), line)
 			return
 		}
 		rule.BodyBase64 = base64.StdEncoding.EncodeToString(decoded)
@@ -432,12 +434,12 @@ func (c *converter) mapLocal(no int, line string) {
 		}
 	case "file":
 		if !hasData || !isHTTPURL(data) {
-			c.bad(secMapLoc, no, "仅支持 http(s) 地址的映射数据，不支持本地文件", line)
+			c.bad(secMapLoc, no, locales.ModulesMapLocalHTTPOnly(), line)
 			return
 		}
 		fetch = data
 	default:
-		c.bad(secMapLoc, no, "数据类型「"+dataType+"」不支持", line)
+		c.bad(secMapLoc, no, locales.ModulesMapLocalDataType(dataType), line)
 		return
 	}
 	if fetch == "" {
@@ -446,11 +448,11 @@ func (c *converter) mapLocal(no int, line string) {
 			return
 		}
 	} else if rule.Status < 200 || rule.Status > 599 {
-		c.bad(secMapLoc, no, "状态码须在 200–599 之间", line)
+		c.bad(secMapLoc, no, locales.CommonStatusCodeRange(), line)
 		return
 	}
 	if c.full(len(c.rewrites.MapLocal)) {
-		c.bad(secMapLoc, no, "改写规则过多", line)
+		c.bad(secMapLoc, no, locales.CommonTooManyRewrites(), line)
 		return
 	}
 	c.rewrites.MapLocal = append(c.rewrites.MapLocal, rule)
@@ -459,7 +461,7 @@ func (c *converter) mapLocal(no int, line string) {
 		c.res.maps = append(c.res.maps, pendingMap{url: fetch, rule: rule, line: no, text: line})
 	}
 	for _, key := range notes {
-		c.bad(secMapLoc, no, "参数「"+key+"」已忽略", line)
+		c.bad(secMapLoc, no, locales.ModulesMapLocalArgIgnored(key), line)
 	}
 }
 
@@ -518,7 +520,7 @@ func (c *converter) script(no int, line string) {
 	name, rest, found := strings.Cut(line, "=")
 	name = strings.TrimSpace(name)
 	if !found || name == "" {
-		c.bad(secScript, no, "格式应为「名称 = type=…, script-path=…」", line)
+		c.bad(secScript, no, locales.ModulesScriptFormat(), line)
 		return
 	}
 	s := &model.HTTPScript{ID: c.id("s"), Name: name}
@@ -534,7 +536,7 @@ func (c *converter) script(no int, line string) {
 	for _, p := range params {
 		key, value := p.key, p.value
 		if !p.hasValue {
-			notes = append(notes, "参数「"+key+"」已忽略")
+			notes = append(notes, locales.ModulesMapLocalArgIgnored(key))
 			continue
 		}
 		switch key {
@@ -551,7 +553,7 @@ func (c *converter) script(no int, line string) {
 		case "max-size":
 			n, err := strconv.Atoi(value)
 			if err != nil {
-				c.bad(secScript, no, "max-size 无效", line)
+				c.bad(secScript, no, locales.ModulesScriptMaxSize(), line)
 				return
 			}
 			switch {
@@ -569,7 +571,7 @@ func (c *converter) script(no int, line string) {
 		case "timeout":
 			n, err := strconv.Atoi(value)
 			if err != nil || n < 0 {
-				c.bad(secScript, no, "timeout 无效", line)
+				c.bad(secScript, no, locales.ModulesScriptTimeout(), line)
 				return
 			}
 			s.Timeout = n
@@ -579,7 +581,7 @@ func (c *converter) script(no int, line string) {
 			disabled = strings.EqualFold(value, "false") || value == "0"
 		default:
 			if !cosmeticScriptKeys[key] {
-				notes = append(notes, "参数「"+key+"」已忽略")
+				notes = append(notes, locales.ModulesMapLocalArgIgnored(key))
 			}
 		}
 	}
@@ -597,14 +599,14 @@ func (c *converter) script(no int, line string) {
 	case "dns":
 		s.Type = model.ScriptDNS
 	case "":
-		c.bad(secScript, no, "缺少 type", line)
+		c.bad(secScript, no, locales.ModulesScriptNoType(), line)
 		return
 	default:
-		c.bad(secScript, no, "脚本类型「"+typ+"」不支持", line)
+		c.bad(secScript, no, locales.ModulesScriptTypeUnsupported(typ), line)
 		return
 	}
 	if s.IsHTTP() && strings.TrimSpace(s.Pattern) == "" {
-		c.bad(secScript, no, "缺少 pattern", line)
+		c.bad(secScript, no, locales.ModulesScriptNoPattern(), line)
 		return
 	}
 	if !s.IsHTTP() {
@@ -615,7 +617,7 @@ func (c *converter) script(no int, line string) {
 	}
 	if s.BinaryBody && !s.RequiresBody {
 		s.BinaryBody = false
-		notes = append(notes, "未开启 requires-body，binary-body-mode 已忽略")
+		notes = append(notes, locales.ModulesScriptBinaryIgnored())
 	}
 	if !s.IsHTTP() {
 		s.RequiresBody, s.BinaryBody, s.MaxSize = false, false, 0
@@ -626,7 +628,7 @@ func (c *converter) script(no int, line string) {
 		if s.Timeout > 0 {
 			ms := s.Timeout * 1000
 			if s.Timeout > model.MaxScriptTimeoutDecision/1000 {
-				c.bad(secScript, no, "超时 "+strconv.Itoa(s.Timeout)+" 秒降为上限 "+strconv.Itoa(model.MaxScriptTimeoutDecision)+" 毫秒", line)
+				c.bad(secScript, no, locales.ModulesScriptTimeoutCapMs(strconv.Itoa(s.Timeout), strconv.Itoa(model.MaxScriptTimeoutDecision)), line)
 				ms = model.MaxScriptTimeoutDecision
 			}
 			s.Timeout = ms
@@ -637,17 +639,17 @@ func (c *converter) script(no int, line string) {
 			limit = model.MaxScriptTimeoutRun
 		}
 		if s.Timeout > limit {
-			c.bad(secScript, no, "超时 "+strconv.Itoa(s.Timeout)+" 秒降为上限 "+strconv.Itoa(limit)+" 秒", line)
+			c.bad(secScript, no, locales.ModulesScriptTimeoutCapSec(strconv.Itoa(s.Timeout), strconv.Itoa(limit)), line)
 			s.Timeout = limit
 		}
 	}
 	if path == "" {
-		c.bad(secScript, no, "缺少 script-path", line)
+		c.bad(secScript, no, locales.ModulesScriptNoPath(), line)
 		return
 	}
 	target, ok := c.resolveURL(path)
 	if !ok {
-		c.bad(secScript, no, "仅支持 http(s) 地址的脚本，不支持本地文件", line)
+		c.bad(secScript, no, locales.ModulesScriptHTTPOnly(), line)
 		return
 	}
 	s.Disabled = disabled
@@ -659,7 +661,7 @@ func (c *converter) script(no int, line string) {
 		}
 	}
 	if len(c.res.Contents.Scripts) >= model.MaxModuleScripts {
-		c.bad(secScript, no, "脚本过多", line)
+		c.bad(secScript, no, locales.CommonTooManyScripts(), line)
 		return
 	}
 	c.res.Contents.Scripts = append(c.res.Contents.Scripts, s)
@@ -716,13 +718,13 @@ func (r *Result) Resolve(fetched map[string][]byte) (missing []string, err error
 			if !slices.Contains(missing, p.url) {
 				missing = append(missing, p.url)
 			}
-			r.unsupported(secScript, p.line, "脚本未能下载", p.text)
+			r.unsupported(secScript, p.line, locales.ModulesScriptDownloadFailed(), p.text)
 			failed[p.script] = true
 			continue
 		}
 		p.script.Source = string(body)
 		if !utf8.ValidString(p.script.Source) {
-			r.unsupported(secScript, p.line, "脚本含有无效字符", p.text)
+			r.unsupported(secScript, p.line, locales.CommonScriptInvalidChars(), p.text)
 			failed[p.script] = true
 		}
 	}
@@ -732,7 +734,7 @@ func (r *Result) Resolve(fetched map[string][]byte) (missing []string, err error
 		if !failed[s] {
 			if issue := s.Issue(); issue != "" {
 				p := lineOf[s]
-				r.unsupported(secScript, p.line, "脚本「"+s.EffectiveTag()+"」："+issue, p.text)
+				r.unsupported(secScript, p.line, locales.CommonScriptIssue(s.EffectiveTag(), issue), p.text)
 				continue
 			}
 			kept = append(kept, s)
@@ -747,7 +749,7 @@ func (r *Result) Resolve(fetched map[string][]byte) (missing []string, err error
 			if !slices.Contains(missing, p.url) {
 				missing = append(missing, p.url)
 			}
-			r.unsupported(secMapLoc, p.line, "映射数据未能下载", p.text)
+			r.unsupported(secMapLoc, p.line, locales.ModulesMapDataDownloadFailed(), p.text)
 			badMap[p.rule] = true
 			continue
 		}
@@ -797,10 +799,10 @@ func (c *converter) resolveScriptRules() {
 		script := c.scriptByName[p.name]
 		switch {
 		case script == nil:
-			c.bad(secRule, p.line, "脚本「"+p.name+"」不存在", p.text)
+			c.bad(secRule, p.line, locales.ModulesScriptNotFound(p.name), p.text)
 			drop[p.rule] = true
 		case script.Type != model.ScriptRule:
-			c.bad(secRule, p.line, "脚本「"+p.name+"」不是 rule 类型", p.text)
+			c.bad(secRule, p.line, locales.ModulesScriptNotRule(p.name), p.text)
 			drop[p.rule] = true
 		default:
 			p.rule.Value = script.Tag
@@ -831,7 +833,7 @@ func (r *Result) dropOrphanScriptRules() {
 	var kept []*model.ModuleRule
 	for _, rule := range r.Contents.Rules {
 		if rule.Type == model.ModuleRuleScript && !tags[rule.Value] {
-			r.unsupported(secRule, 0, "脚本「"+rule.Value+"」不可用", "SCRIPT,"+rule.Value)
+			r.unsupported(secRule, 0, locales.ModulesScriptUnavailable(rule.Value), "SCRIPT,"+rule.Value)
 			continue
 		}
 		kept = append(kept, rule)

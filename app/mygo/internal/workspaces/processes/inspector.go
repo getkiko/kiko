@@ -7,14 +7,18 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/ruleactions"
 )
 
 // statusLabels name the process states.
-var statusLabels = map[string]string{"running": "运行", "sleep": "睡眠", "sleeping": "睡眠", "idle": "空闲",
-	"stopped": "已停止", "zombie": "僵尸", "blocked": "等待", "wait": "等待"}
+var statusLabels = locales.Lazy(func() map[string]string {
+	return map[string]string{"running": locales.ProcsStatusRunning(), "sleep": locales.ProcsStatusSleeping(), "sleeping": locales.ProcsStatusSleeping(), "idle": locales.ProcsStatusIdle(),
+		"stopped": locales.CommonStopped(), "zombie": locales.ProcsStatusZombie(), "blocked": locales.ProcsStatusWaiting(), "wait": locales.ProcsStatusWaiting()}
+})
 
 // confirmPopover asks to quit the process beside the button anchor
 // names, when that button opened it.
@@ -23,9 +27,9 @@ func (w *Workspace) confirmPopover(c *ui.Context, trigger ui.Element, anchor str
 		return
 	}
 	t := w.confirmTarget
-	title, body, label := "退出进程", "将向进程发送退出请求。", "退出"
+	title, body, label := locales.ProcsQuitProcess(), locales.ProcsQuitBody(), locales.ProcsQuit()
 	if t.force {
-		title, body, label = "强制退出进程", "强制退出会立即终止进程，未保存的工作可能丢失。", "强制退出"
+		title, body, label = locales.ProcsForceQuitProcess(), locales.ProcsForceQuitBody(), locales.ProcsForceQuit()
 	}
 	kit.ConfirmPopover(c, trigger, &w.confirm, kit.ConfirmOptions{
 		Title: title, Message: fmt.Sprintf("%s\n%s · PID %d", body, t.process.Name, t.process.PID),
@@ -42,7 +46,7 @@ func (w *Workspace) inspector(c *ui.Context, v *view) {
 	subtitle := fmt.Sprintf("PID %d", p.PID)
 	if w.selection != nil && w.selection.group {
 		// A group shows its own process's PID with its count.
-		subtitle += fmt.Sprintf(" · %d 个进程", len(v.members))
+		subtitle += fmt.Sprintf(locales.ProcsProcessCountSuffix(), len(v.members))
 	}
 	user := p.User
 	if user == "" {
@@ -50,40 +54,40 @@ func (w *Workspace) inspector(c *ui.Context, v *view) {
 	}
 	kit.ScrollingInspector(c, p.Name, subtitle+" · "+user, func() { w.icon(c, p, true) }, nil, func() { w.details = false }, func() {
 		if v.exited {
-			ui.Text(c, "进程已退出 · 显示最后选中快照").FontSize(kit.FontTable).TextColor(k.Label3)
+			ui.Text(c, locales.ProcsExitedSnapshot()).FontSize(kit.FontTable).TextColor(k.Label3)
 		}
 		disabled := v.exited || p.PID <= 1
 		ui.Row(c).Gap(8).Shrink(0).Children(func() {
-			quit := kit.Button(c, "退出", kit.ButtonOptions{Small: true, Disabled: disabled}).Grow(1)
+			quit := kit.Button(c, locales.ProcsQuit(), kit.ButtonOptions{Small: true, Disabled: disabled}).Grow(1)
 			if quit.Clicked() && !disabled {
 				w.askQuit(p, false, "quit")
 			}
 			w.confirmPopover(c, quit, "quit")
-			force := kit.Button(c, "强制退出", kit.ButtonOptions{Small: true, Variant: kit.Danger, Disabled: disabled}).Grow(1)
+			force := kit.Button(c, locales.ProcsForceQuit(), kit.ButtonOptions{Small: true, Variant: kit.Danger, Disabled: disabled}).Grow(1)
 			if force.Clicked() && !disabled {
 				w.askQuit(p, true, "force")
 			}
 			w.confirmPopover(c, force, "force")
 			canReveal := p.Path != "" && !v.exited
-			reveal := kit.IconButton(c, kit.SymFolder, "显示进程文件位置", kit.IconButtonOptions{Size: kit.SmallControl, IconSize: 15, Disabled: !canReveal, Hint: "在文件管理器中显示"})
+			reveal := kit.IconButton(c, kit.SymFolder, locales.ProcsRevealProcessFile(), kit.IconButtonOptions{Size: kit.SmallControl, IconSize: 15, Disabled: !canReveal, Hint: locales.ProcsRevealInFileManager()})
 			if reveal.Clicked() && canReveal {
 				w.reveal(p)
 			}
 		})
 		ui.Row(c).Gap(8).Shrink(0).Children(func() {
-			kit.Button(c, "连接", kit.ButtonOptions{Small: true, Icon: kit.SymCable, Hint: "在连接中查看此进程"}).Grow(1).PopoverMenuButton(func(menu *ui.Menu) {
-				if menu.Item(fmt.Sprintf("此进程（PID %d）", p.PID)).Disabled(p.PID <= 0).Chosen() {
+			kit.Button(c, locales.CommonConnections(), kit.ButtonOptions{Small: true, Icon: kit.SymCable, Hint: locales.ProcsViewInConnections()}).Grow(1).PopoverMenuButton(func(menu *ui.Menu) {
+				if menu.Item(fmt.Sprintf(locales.ProcsThisProcess(), p.PID)).Disabled(p.PID <= 0).Chosen() {
 					w.showConnections(p, true)
 				}
-				if menu.Item("同名全部（" + connectionName(p) + "）").Disabled(connectionName(p) == "").Chosen() {
+				if menu.Item(locales.ProcsAllSameName(connectionName(p))).Disabled(connectionName(p) == "").Chosen() {
 					w.showConnections(p, false)
 				}
 			})
-			if kit.Button(c, "用量", kit.ButtonOptions{Small: true, Icon: kit.SymActivity, Disabled: p.Path == "", Hint: "在用量中查看此进程"}).Grow(1).Clicked() {
+			if kit.Button(c, locales.CommonUsage(), kit.ButtonOptions{Small: true, Icon: kit.SymActivity, Disabled: p.Path == "", Hint: locales.ProcsViewInUsage()}).Grow(1).Clicked() {
 				w.showUsage(p)
 			}
 			target := ruleTarget(p)
-			kit.Button(c, "添加到规则…", kit.ButtonOptions{Small: true, Icon: kit.SymRoute, Disabled: !ruleactions.Available(w.store, target)}).
+			kit.Button(c, locales.CommonAddToRule(), kit.ButtonOptions{Small: true, Icon: kit.SymRoute, Disabled: !ruleactions.Available(w.store, target)}).
 				Grow(1).PopoverMenuButton(func(menu *ui.Menu) { ruleactions.Items(menu, w.env, w.store, target) })
 		})
 		var points []sample
@@ -99,9 +103,9 @@ func (w *Workspace) inspector(c *ui.Context, v *view) {
 			cpuValue = FormatPercent(p.CPU, 0) + "%"
 		}
 		kit.DotChart(c, cpu, kit.DotChartOptions{Label: "CPU", Value: cpuValue, Tone: kit.ChartBlue, MinimumScale: 100})
-		kit.DotChart(c, memory, kit.DotChartOptions{Label: "内存", Value: FormatBytes(p.Memory), Tone: kit.ChartGreen, MinimumScale: 1 << 30})
+		kit.DotChart(c, memory, kit.DotChartOptions{Label: locales.CommonMemory(), Value: FormatBytes(p.Memory), Tone: kit.ChartGreen, MinimumScale: 1 << 30})
 
-		kit.Section(c, "详细信息", nil, func() {
+		kit.Section(c, locales.ProcsDetails(), nil, func() {
 			io := func(rate, total *float64) string {
 				r := "—"
 				if rate != nil {
@@ -111,7 +115,7 @@ func (w *Workspace) inspector(c *ui.Context, v *view) {
 			}
 			wakeups := "—"
 			if p.Wakeups != nil {
-				wakeups = fmt.Sprintf("%.1f /秒", *p.Wakeups)
+				wakeups = fmt.Sprintf(locales.ProcsPerSecond(), *p.Wakeups)
 			}
 			started := "—"
 			if p.StartedAt != 0 && w.snapshot != nil {
@@ -119,30 +123,30 @@ func (w *Workspace) inspector(c *ui.Context, v *view) {
 				uptime := max(0, float64(w.snapshot.CapturedAt-p.StartedAt)/1000)
 				started += " · " + FormatUptime(&uptime)
 			}
-			status := statusLabels[p.Status]
+			status := statusLabels()[p.Status]
 			switch {
 			case v.exited:
-				status = "已退出"
+				status = locales.ProcsExited()
 			case status == "" && p.Status != "":
 				status = p.Status
 			case status == "":
 				status = "—"
 			}
 			kit.Property(c, "PID", strconv.Itoa(p.PID))
-			kit.Property(c, "CPU 时间", FormatCPUTime(p.CPUTime))
-			kit.Property(c, "线程", FormatCount(p.Threads))
-			kit.Property(c, "常驻内存", FormatBytes(p.ResidentMemory))
-			kit.Property(c, "虚拟内存", FormatBytes(p.VirtualMemory))
-			kit.Property(c, "功率", FormatPower(p.Power))
-			kit.Property(c, "唤醒", wakeups)
-			kit.Property(c, "磁盘读取", io(p.ReadRate, p.ReadBytes))
-			kit.Property(c, "磁盘写入", io(p.WriteRate, p.WriteBytes))
-			kit.Property(c, "已接收", io(p.ReceiveRate, p.ReceivedBytes))
-			kit.Property(c, "已发送", io(p.SendRate, p.SentBytes))
-			kit.PropertyWith(c, "启动时间", func() {
+			kit.Property(c, locales.ProcsCpuTime(), FormatCPUTime(p.CPUTime))
+			kit.Property(c, locales.ProcsThreads(), FormatCount(p.Threads))
+			kit.Property(c, locales.ProcsResidentMemory(), FormatBytes(p.ResidentMemory))
+			kit.Property(c, locales.ProcsVirtualMemory(), FormatBytes(p.VirtualMemory))
+			kit.Property(c, locales.ProcsPower(), FormatPower(p.Power))
+			kit.Property(c, locales.ProcsWakeups(), wakeups)
+			kit.Property(c, locales.ProcsDiskRead(), io(p.ReadRate, p.ReadBytes))
+			kit.Property(c, locales.ProcsDiskWrite(), io(p.WriteRate, p.WriteBytes))
+			kit.Property(c, locales.ProcsReceived(), io(p.ReceiveRate, p.ReceivedBytes))
+			kit.Property(c, locales.ProcsSent(), io(p.SendRate, p.SentBytes))
+			kit.PropertyWith(c, locales.ProcsStartTime(), func() {
 				ui.Text(c, started).FontSize(kit.FontTable).SingleLine().Ellipsis("…").MinWidth(0)
 			})
-			kit.Property(c, "状态", status)
+			kit.Property(c, locales.CommonStatus(), status)
 		})
 
 		var parent *Process
@@ -152,7 +156,7 @@ func (w *Workspace) inspector(c *ui.Context, v *view) {
 				break
 			}
 		}
-		kit.Section(c, "父进程", nil, func() {
+		kit.Section(c, locales.ProcsParent(), nil, func() {
 			if parent != nil {
 				if w.related(c, *parent, strconv.Itoa(parent.PID), "").Clicked() {
 					w.selectProcess(*parent, v)
@@ -182,13 +186,13 @@ func (w *Workspace) inspector(c *ui.Context, v *view) {
 		}
 		slices.SortStableFunc(related, Compare(SortCPU, true))
 		if len(related) > 0 {
-			title := "子进程"
+			title := locales.ProcsChildren()
 			if w.selection != nil && w.selection.group {
 				switch v.mode {
 				case ModeApp:
-					title = "App 内其他进程"
+					title = locales.ProcsOtherInApp()
 				case ModeName:
-					title = "同名进程"
+					title = locales.ProcsSameName()
 				}
 			}
 			kit.Section(c, fmt.Sprintf("%s · %d", title, len(related)), nil, func() {
@@ -205,8 +209,8 @@ func (w *Workspace) inspector(c *ui.Context, v *view) {
 				}
 			})
 		}
-		w.code(c, "命令", p.Command, false)
-		w.code(c, "路径", p.Path, true)
+		w.code(c, locales.ProcsCommand(), p.Command, false)
+		w.code(c, locales.CommonPath(), p.Path, true)
 		if w.snapshot != nil {
 			for _, warning := range w.snapshot.Warnings {
 				ui.Text(c, warning).FontSize(kit.FontTable).TextColor(k.Label3).Wrap()
@@ -247,7 +251,7 @@ func (w *Workspace) code(c *ui.Context, label, value string, plain bool) {
 			if w.copied == label {
 				icon = kit.SymCheck
 			}
-			copyButton := kit.IconButton(c, icon, "复制"+label, kit.IconButtonOptions{Size: 20, IconSize: 12, Disabled: value == ""})
+			copyButton := kit.IconButton(c, icon, locales.ProcsCopyLabel(label), kit.IconButtonOptions{Size: 20, IconSize: 12, Disabled: value == ""})
 			if copyButton.Clicked() && value != "" {
 				c.WriteClipboard(value)
 				w.copied, w.copiedAt = label, time.Now()
@@ -279,9 +283,9 @@ func (w *Workspace) code(c *ui.Context, label, value string, plain bool) {
 				text.MaxLines(4).Ellipsis("…")
 			}
 			if long {
-				toggle := "显示更多"
+				toggle := locales.ProcsShowMore()
 				if w.codeExpanded {
-					toggle = "显示更少"
+					toggle = locales.ProcsShowLess()
 				}
 				b := ui.ButtonBase(c).Gap(4).Margin(8, 0, 0).FontSize(kit.FontTable).TextColor(k.Label3).Label(toggle)
 				b.Children(func() {

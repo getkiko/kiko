@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -167,7 +169,7 @@ func (x *Editors) New(kind Kind, seed Seed) {
 		}
 		e.body, e.binary = m.Body, m.BodyBase64
 		if e.binary != "" {
-			e.binaryName = "二进制内容"
+			e.binaryName = locales.RewritesBinaryContent()
 		}
 	}
 	x.ed, x.closed = e, false
@@ -244,7 +246,7 @@ func (x *Editors) Edit(kind Kind, id string) bool {
 				}
 				e.body, e.binary = m.Body, m.BodyBase64
 				if e.binary != "" {
-					e.binaryName = "二进制内容"
+					e.binaryName = locales.RewritesBinaryContent()
 				}
 			}
 		}
@@ -310,7 +312,7 @@ func (e *editor) compute() issues {
 		}
 	case KindHeader:
 		if len(e.ops) == 0 {
-			s.ops = issue{"请添加至少一项操作", true}
+			s.ops = issue{locales.CommonAddOneOperation(), true}
 		}
 		for _, op := range e.ops {
 			probe := &model.HeaderRewrite{Pattern: ".", Scope: model.HeaderScopeRequest, Ops: []*model.HeaderEdit{e.edit(op)}}
@@ -320,10 +322,10 @@ func (e *editor) compute() issues {
 		}
 	case KindBody:
 		if len(e.edits) == 0 {
-			s.edits = issue{"请添加至少一项编辑", true}
+			s.edits = issue{locales.CommonAddOneEdit(), true}
 		}
 		if len(e.edits) > model.MaxBodyEdits {
-			s.edits = issue{"编辑项过多", false}
+			s.edits = issue{locales.CommonTooManyEdits(), false}
 		}
 		for _, ed := range e.edits {
 			required := ed.regex == "" && ed.action == model.BodyActionReplaceRegex ||
@@ -336,7 +338,7 @@ func (e *editor) compute() issues {
 		}
 	case KindMapLocal:
 		if status, err := strconv.Atoi(strings.TrimSpace(e.status)); err != nil || status < 200 || status > 599 {
-			s.status = issue{"状态码须在 200–599 之间", strings.TrimSpace(e.status) == ""}
+			s.status = issue{locales.CommonStatusCodeRange(), strings.TrimSpace(e.status) == ""}
 		}
 		for _, f := range e.fields {
 			var msg string
@@ -350,10 +352,10 @@ func (e *editor) compute() issues {
 			s.fieldRows = append(s.fieldRows, issue{msg, false})
 		}
 		if e.bodySize() > model.MaxMapLocalBody {
-			s.body = issue{"正文超过 2 MiB", false}
+			s.body = issue{locales.CommonBodyTooLarge(), false}
 		} else if e.bodySize() > 0 && s.status.msg == "" {
 			if status, _ := strconv.Atoi(strings.TrimSpace(e.status)); status == 204 || status == 205 || status == 304 {
-				s.status = issue{"该状态码不能带正文", false}
+				s.status = issue{locales.CommonStatusNoBody(), false}
 			}
 		}
 	}
@@ -459,7 +461,7 @@ func (x *Editors) save(e *editor) bool {
 		return false
 	}
 	if x.doc == nil {
-		e.saveErr = "无法保存"
+		e.saveErr = locales.RewritesCannotSave()
 		return false
 	}
 	// Nothing may be saved that the core config would drop.
@@ -488,7 +490,7 @@ func (x *Editors) save(e *editor) bool {
 			}
 		}
 		if total > model.MaxMapLocalBodyTotal {
-			e.saveErr = "本地映射的正文合计超过 4 MiB"
+			e.saveErr = locales.RewritesBodyTooLarge()
 			return false
 		}
 	}
@@ -524,7 +526,7 @@ func (x *Editors) save(e *editor) bool {
 		return false
 	}
 	if gone {
-		e.saveErr = "规则已被删除"
+		e.saveErr = locales.RewritesRuleDeleted()
 		return false
 	}
 	if x.OnSaved != nil {
@@ -561,7 +563,7 @@ func (x *Editors) chooseFile(e *editor) {
 		return
 	}
 	if x.env == nil || x.env.Shell == nil {
-		e.fileErr = "无法选择文件"
+		e.fileErr = locales.CommonCannotChooseFile()
 		return
 	}
 	e.importing, e.fileErr = true, ""
@@ -573,7 +575,7 @@ func (x *Editors) chooseFile(e *editor) {
 		e.importing = false
 		switch {
 		case err != nil:
-			e.fileErr = "读取失败：" + err.Error()
+			e.fileErr = locales.ModulesReadFailed(err.Error())
 		case p.ok:
 			e.takeFile(p.name, p.data)
 		}
@@ -584,7 +586,7 @@ func (x *Editors) chooseFile(e *editor) {
 // A file beyond the limit is refused and the body stays.
 func (e *editor) takeFile(name string, data []byte) {
 	if len(data) > model.MaxMapLocalBody {
-		e.fileErr = "正文超过 2 MiB"
+		e.fileErr = locales.CommonBodyTooLarge()
 		return
 	}
 	e.fileErr = ""
@@ -618,14 +620,14 @@ func (x *Editors) View(c *ui.Context) {
 	if e == nil {
 		return
 	}
-	title := "添加 " + e.kind.Label()
+	title := locales.RewritesAddKind(e.kind.Label())
 	if !e.isNew {
-		title = "编辑 " + e.kind.Label()
+		title = locales.RewritesEditKind(e.kind.Label())
 	}
 	saved := false
 	kit.Dialog(c, &e.open, title, dialogWidth, func() { x.form(c, e) }, func() {
-		kit.Button(c, "取消", kit.ButtonOptions{}).OnClick(func() { e.open = false })
-		save := kit.Button(c, "保存", kit.ButtonOptions{Variant: kit.Primary})
+		kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).OnClick(func() { e.open = false })
+		save := kit.Button(c, locales.CommonSave(), kit.ButtonOptions{Variant: kit.Primary})
 		if save.Clicked() {
 			saved = x.save(e)
 		}
@@ -644,19 +646,19 @@ func (x *Editors) View(c *ui.Context) {
 func (x *Editors) form(c *ui.Context, e *editor) {
 	s := e.compute()
 	if e.isNew {
-		kit.FormRow(c, "类型", "", func() {
+		kit.FormRow(c, locales.CommonType(), "", func() {
 			sel := int(e.kind)
 			segs := make([]kit.Segment, len(Kinds))
 			for i, kind := range Kinds {
 				segs[i] = kit.Segment{Label: kind.Label()}
 			}
-			kit.Segmented(c, "rw-kind", &sel, segs...).Label("规则类型")
+			kit.Segmented(c, "rw-kind", &sel, segs...).Label(locales.RewritesRuleType())
 			e.kind = Kind(sel)
 		})
 	}
-	kit.FormRow(c, "名称", "", func() { kit.Input(c, "rw-name", &e.name, "可选").Label("名称") })
-	kit.FormRow(c, "匹配模式", "", func() {
-		kit.Input(c, "rw-pattern", &e.pattern, "^https://example\\.com/").Label("匹配模式（RE2）").Font(kit.MonoFont).AutoFocus()
+	kit.FormRow(c, locales.CommonName(), "", func() { kit.Input(c, "rw-name", &e.name, locales.RewritesOptional()).Label(locales.CommonName()) })
+	kit.FormRow(c, locales.CommonPattern(), "", func() {
+		kit.Input(c, "rw-pattern", &e.pattern, "^https://example\\.com/").Label(locales.RewritesPatternRe2()).Font(kit.MonoFont).AutoFocus()
 		kit.FormError(c, s.pattern.shown(e.submitted))
 	})
 	x.patternTest(c, e)
@@ -670,7 +672,7 @@ func (x *Editors) form(c *ui.Context, e *editor) {
 	case KindMapLocal:
 		x.mapForm(c, e, s)
 	}
-	kit.FormRow(c, "启用", "", func() { kit.Switch(c, &e.enabled, "启用") })
+	kit.FormRow(c, locales.CommonEnable(), "", func() { kit.Switch(c, &e.enabled, locales.CommonEnable()) })
 	if e.notice != "" {
 		kit.Notice(c, kit.WarningTone, "", e.notice, nil)
 	}
@@ -683,8 +685,8 @@ func (x *Editors) form(c *ui.Context, e *editor) {
 // groups of the pattern.
 func (x *Editors) patternTest(c *ui.Context, e *editor) {
 	k := kit.T(c)
-	kit.FormRow(c, "测试 URL", "", func() {
-		kit.Input(c, "rw-test", &e.test, "https://example.com/path").Label("测试地址")
+	kit.FormRow(c, locales.RewritesTestUrl(), "", func() {
+		kit.Input(c, "rw-test", &e.test, "https://example.com/path").Label(locales.RewritesTestAddress())
 		if strings.TrimSpace(e.test) == "" {
 			return
 		}
@@ -693,10 +695,10 @@ func (x *Editors) patternTest(c *ui.Context, e *editor) {
 			return
 		}
 		if !t.Hit {
-			kit.Status(c, "未命中", kit.Neutral)
+			kit.Status(c, locales.RewritesNoMatch(), kit.Neutral)
 			return
 		}
-		kit.Status(c, "命中", kit.SuccessTone)
+		kit.Status(c, locales.CommonHit(), kit.SuccessTone)
 		for i, g := range t.Groups {
 			if i >= 20 {
 				ui.Text(c, "…").FontSize(kit.FontTable).TextColor(k.Label3)
@@ -723,36 +725,36 @@ func (x *Editors) patternTest(c *ui.Context, e *editor) {
 }
 
 func (x *Editors) urlForm(c *ui.Context, e *editor, s issues) {
-	kit.FormRow(c, "动作", "", func() {
+	kit.FormRow(c, locales.CommonAction(), "", func() {
 		options := make([]kit.Option, len(urlActions))
 		for i, a := range urlActions {
 			options[i] = kit.Option{Value: a, Label: URLActionLabel(a)}
 		}
-		kit.Select(c, "rw-url-action", &e.action, options, kit.SelectOptions{Width: 200, Label: "动作"})
+		kit.Select(c, "rw-url-action", &e.action, options, kit.SelectOptions{Width: 200, Label: locales.CommonAction()})
 	})
 	if e.action == model.URLActionFound || e.action == model.URLActionTemporary {
-		kit.FormRow(c, "跳转地址", "", func() {
-			kit.Input(c, "rw-target", &e.target, "https://example.com/$1").Label("跳转地址").Font(kit.MonoFont)
+		kit.FormRow(c, locales.RewritesRedirectUrl(), "", func() {
+			kit.Input(c, "rw-target", &e.target, "https://example.com/$1").Label(locales.RewritesRedirectUrl()).Font(kit.MonoFont)
 			kit.FormError(c, s.target.shown(e.submitted))
 		})
 	}
 	if e.action == model.URLActionHeader {
-		kit.FormRow(c, "目标地址", "", func() {
-			kit.Input(c, "rw-target", &e.target, "https://internal.example.com/$1").Label("目标地址").Font(kit.MonoFont)
+		kit.FormRow(c, locales.CommonDestination(), "", func() {
+			kit.Input(c, "rw-target", &e.target, "https://internal.example.com/$1").Label(locales.CommonDestination()).Font(kit.MonoFont)
 			kit.FormError(c, s.target.shown(e.submitted))
 		})
 	}
 }
 
 func (x *Editors) bodyForm(c *ui.Context, e *editor, s issues) {
-	kit.FormRow(c, "范围", "", func() {
-		kit.Segmented(c, "rw-scope", &e.scope, kit.Segment{Label: "请求"}, kit.Segment{Label: "响应"}).Label("作用范围")
+	kit.FormRow(c, locales.RewritesScope(), "", func() {
+		kit.Segmented(c, "rw-scope", &e.scope, kit.Segment{Label: locales.CommonRequest()}, kit.Segment{Label: locales.CommonResponse()}).Label(locales.RewritesScopeLabel())
 	})
-	kit.FormRow(c, "内容类型", "", func() {
-		kit.Input(c, "rw-ctypes", &e.contentTypes, "json, text/html").Label("内容类型").Font(kit.MonoFont)
+	kit.FormRow(c, locales.CommonContentType(), "", func() {
+		kit.Input(c, "rw-ctypes", &e.contentTypes, "json, text/html").Label(locales.CommonContentType()).Font(kit.MonoFont)
 		kit.FormError(c, s.types.shown(e.submitted))
 	})
-	kit.FormRow(c, "编辑", "", func() {
+	kit.FormRow(c, locales.CommonEdit(), "", func() {
 		actions := make([]kit.Option, len(bodyActions))
 		for i, a := range bodyActions {
 			actions[i] = kit.Option{Value: a, Label: BodyActionLabel(a)}
@@ -762,29 +764,29 @@ func (x *Editors) bodyForm(c *ui.Context, e *editor, s issues) {
 			for i, d := range e.edits {
 				ui.Column(c.Key(d.key)).Gap(4).Shrink(0).Children(func() {
 					ui.Row(c).Gap(6).Shrink(0).Children(func() {
-						kit.Select(c, fmt.Sprint("rw-ed-action", d.key), &d.action, actions, kit.SelectOptions{Width: 112, Label: "编辑动作"})
+						kit.Select(c, fmt.Sprint("rw-ed-action", d.key), &d.action, actions, kit.SelectOptions{Width: 112, Label: locales.RewritesEditAction()})
 						ui.Row(c).Grow(1).MinWidth(0).Children(func() {
 							if d.action == model.BodyActionReplaceRegex {
-								kit.Input(c, fmt.Sprint("rw-ed-regex", d.key), &d.regex, "匹配的正则表达式").Label("匹配的正则表达式").Font(kit.MonoFont)
+								kit.Input(c, fmt.Sprint("rw-ed-regex", d.key), &d.regex, locales.RewritesMatchRegex()).Label(locales.RewritesMatchRegex()).Font(kit.MonoFont)
 							} else {
 								kit.Input(c, fmt.Sprint("rw-ed-path", d.key), &d.path, "$.data.items[*].id").Label("JSONPath").Font(kit.MonoFont)
 							}
 						})
-						if kit.IconButton(c, kit.SymArrowUp, fmt.Sprint("上移编辑 ", i+1), kit.IconButtonOptions{Size: 26, IconSize: 14, Disabled: i == 0}).Clicked() {
+						if kit.IconButton(c, kit.SymArrowUp, fmt.Sprint(locales.RewritesMoveEditUp(), i+1), kit.IconButtonOptions{Size: 26, IconSize: 14, Disabled: i == 0}).Clicked() {
 							move, delta = i, -1
 						}
-						if kit.IconButton(c, kit.SymArrowDown, fmt.Sprint("下移编辑 ", i+1), kit.IconButtonOptions{Size: 26, IconSize: 14, Disabled: i == len(e.edits)-1}).Clicked() {
+						if kit.IconButton(c, kit.SymArrowDown, fmt.Sprint(locales.RewritesMoveEditDown(), i+1), kit.IconButtonOptions{Size: 26, IconSize: 14, Disabled: i == len(e.edits)-1}).Clicked() {
 							move, delta = i, 1
 						}
-						if kit.IconButton(c, kit.SymX, fmt.Sprint("移除编辑 ", i+1), kit.IconButtonOptions{Size: 26, IconSize: 14}).Clicked() {
+						if kit.IconButton(c, kit.SymX, fmt.Sprint(locales.RewritesRemoveEdit(), i+1), kit.IconButtonOptions{Size: 26, IconSize: 14}).Clicked() {
 							remove = i
 						}
 					})
 					switch d.action {
 					case model.BodyActionReplaceRegex:
-						kit.Input(c, fmt.Sprint("rw-ed-value", d.key), &d.value, "替换为（$1）").Label("替换为").Font(kit.MonoFont)
+						kit.Input(c, fmt.Sprint("rw-ed-value", d.key), &d.value, locales.RewritesReplaceWithPh()).Label(locales.RewritesReplaceWith()).Font(kit.MonoFont)
 					case model.BodyActionJSONSet, model.BodyActionJSONAppend:
-						kit.Input(c, fmt.Sprint("rw-ed-value", d.key), &d.value, `JSON 值，如 {"a":1}`).Label("JSON 值").Font(kit.MonoFont)
+						kit.Input(c, fmt.Sprint("rw-ed-value", d.key), &d.value, locales.RewritesJsonValuePh()).Label(locales.RewritesJsonValue()).Font(kit.MonoFont)
 					}
 					if i < len(s.editRows) {
 						kit.FormError(c, s.editRows[i].shown(e.submitted))
@@ -793,7 +795,7 @@ func (x *Editors) bodyForm(c *ui.Context, e *editor, s issues) {
 			}
 			kit.FormError(c, s.edits.shown(e.submitted))
 			ui.Row(c).Children(func() {
-				kit.Button(c, "添加编辑", kit.ButtonOptions{Small: true, Icon: kit.SymPlus, Disabled: len(e.edits) >= model.MaxBodyEdits}).
+				kit.Button(c, locales.RewritesAddEdit(), kit.ButtonOptions{Small: true, Icon: kit.SymPlus, Disabled: len(e.edits) >= model.MaxBodyEdits}).
 					OnClick(func() { e.addEdit(model.BodyActionReplaceRegex) })
 			})
 		})
@@ -809,10 +811,10 @@ func (x *Editors) bodyForm(c *ui.Context, e *editor, s issues) {
 }
 
 func (x *Editors) headerForm(c *ui.Context, e *editor, s issues) {
-	kit.FormRow(c, "范围", "", func() {
-		kit.Segmented(c, "rw-scope", &e.scope, kit.Segment{Label: "请求"}, kit.Segment{Label: "响应"}).Label("作用范围")
+	kit.FormRow(c, locales.RewritesScope(), "", func() {
+		kit.Segmented(c, "rw-scope", &e.scope, kit.Segment{Label: locales.CommonRequest()}, kit.Segment{Label: locales.CommonResponse()}).Label(locales.RewritesScopeLabel())
 	})
-	kit.FormRow(c, "操作", "", func() {
+	kit.FormRow(c, locales.CommonOperation(), "", func() {
 		actions := make([]kit.Option, len(headerActions))
 		for i, a := range headerActions {
 			actions[i] = kit.Option{Value: a, Label: HeaderActionLabel(a)}
@@ -823,32 +825,32 @@ func (x *Editors) headerForm(c *ui.Context, e *editor, s issues) {
 			for i, op := range e.ops {
 				ui.Column(c.Key(op.key)).Gap(4).Shrink(0).Children(func() {
 					ui.Row(c).Gap(6).Shrink(0).Children(func() {
-						kit.Select(c, fmt.Sprint("rw-op-action", op.key), &op.action, actions, kit.SelectOptions{Width: 112, Label: "操作类型"})
+						kit.Select(c, fmt.Sprint("rw-op-action", op.key), &op.action, actions, kit.SelectOptions{Width: 112, Label: locales.RewritesOpType()})
 						ui.Row(c).Width(150).Shrink(0).Children(func() {
-							kit.Input(c, fmt.Sprint("rw-op-name", op.key), &op.name, "头名称").Label("头名称")
+							kit.Input(c, fmt.Sprint("rw-op-name", op.key), &op.name, locales.RewritesHeaderName()).Label(locales.RewritesHeaderName())
 						})
 						ui.Row(c).Grow(1).MinWidth(0).Children(func() {
 							switch op.action {
 							case model.HeaderActionDelete:
 								ui.Box(c).Grow(1)
 							case model.HeaderActionReplaceRegex:
-								kit.Input(c, fmt.Sprint("rw-op-value", op.key), &op.value, "替换为").Label("替换为").Font(kit.MonoFont)
+								kit.Input(c, fmt.Sprint("rw-op-value", op.key), &op.value, locales.RewritesReplaceWith()).Label(locales.RewritesReplaceWith()).Font(kit.MonoFont)
 							default:
-								kit.Input(c, fmt.Sprint("rw-op-value", op.key), &op.value, "值").Label("值")
+								kit.Input(c, fmt.Sprint("rw-op-value", op.key), &op.value, locales.CommonValue()).Label(locales.CommonValue())
 							}
 						})
-						if kit.IconButton(c, kit.SymArrowUp, fmt.Sprint("上移操作 ", i+1), kit.IconButtonOptions{Size: 26, IconSize: 14, Disabled: i == 0}).Clicked() {
+						if kit.IconButton(c, kit.SymArrowUp, fmt.Sprint(locales.RewritesMoveOpUp(), i+1), kit.IconButtonOptions{Size: 26, IconSize: 14, Disabled: i == 0}).Clicked() {
 							move, delta = i, -1
 						}
-						if kit.IconButton(c, kit.SymArrowDown, fmt.Sprint("下移操作 ", i+1), kit.IconButtonOptions{Size: 26, IconSize: 14, Disabled: i == len(e.ops)-1}).Clicked() {
+						if kit.IconButton(c, kit.SymArrowDown, fmt.Sprint(locales.RewritesMoveOpDown(), i+1), kit.IconButtonOptions{Size: 26, IconSize: 14, Disabled: i == len(e.ops)-1}).Clicked() {
 							move, delta = i, 1
 						}
-						if kit.IconButton(c, kit.SymX, fmt.Sprint("移除操作 ", i+1), kit.IconButtonOptions{Size: 26, IconSize: 14}).Clicked() {
+						if kit.IconButton(c, kit.SymX, fmt.Sprint(locales.RewritesRemoveOp(), i+1), kit.IconButtonOptions{Size: 26, IconSize: 14}).Clicked() {
 							remove = i
 						}
 					})
 					if op.action == model.HeaderActionReplaceRegex {
-						kit.Input(c, fmt.Sprint("rw-op-regex", op.key), &op.regex, "匹配的正则表达式").Label("匹配的正则表达式").Font(kit.MonoFont)
+						kit.Input(c, fmt.Sprint("rw-op-regex", op.key), &op.regex, locales.RewritesMatchRegex()).Label(locales.RewritesMatchRegex()).Font(kit.MonoFont)
 					}
 					if i < len(s.opRows) {
 						kit.FormError(c, s.opRows[i].shown(e.submitted))
@@ -857,7 +859,7 @@ func (x *Editors) headerForm(c *ui.Context, e *editor, s issues) {
 			}
 			kit.FormError(c, s.ops.shown(e.submitted))
 			ui.Row(c).Children(func() {
-				kit.Button(c, "添加操作", kit.ButtonOptions{Small: true, Icon: kit.SymPlus}).OnClick(func() { e.addOp(model.HeaderActionAdd) })
+				kit.Button(c, locales.RewritesAddOp(), kit.ButtonOptions{Small: true, Icon: kit.SymPlus}).OnClick(func() { e.addOp(model.HeaderActionAdd) })
 			})
 		})
 		if delta != 0 {
@@ -873,23 +875,25 @@ func (x *Editors) headerForm(c *ui.Context, e *editor, s issues) {
 
 func (x *Editors) mapForm(c *ui.Context, e *editor, s issues) {
 	k := kit.T(c)
-	kit.FormRow(c, "状态码", "", func() {
-		ui.Row(c).Width(110).Children(func() { kit.Input(c, "rw-status", &e.status, "200").Label("状态码").FontFeatures("tnum") })
+	kit.FormRow(c, locales.CommonStatusCode(), "", func() {
+		ui.Row(c).Width(110).Children(func() {
+			kit.Input(c, "rw-status", &e.status, "200").Label(locales.CommonStatusCode()).FontFeatures("tnum")
+		})
 		kit.FormError(c, s.status.shown(e.submitted))
 	})
-	kit.FormRow(c, "响应头", "", func() {
+	kit.FormRow(c, locales.CommonResponseHeaders(), "", func() {
 		remove := -1
 		ui.Column(c).Gap(6).Children(func() {
 			for i, f := range e.fields {
 				ui.Column(c.Key(f.key)).Gap(4).Shrink(0).Children(func() {
 					ui.Row(c).Gap(6).Shrink(0).Children(func() {
 						ui.Row(c).Width(170).Shrink(0).Children(func() {
-							kit.Input(c, fmt.Sprint("rw-h-name", f.key), &f.name, "名称").Label("头名称")
+							kit.Input(c, fmt.Sprint("rw-h-name", f.key), &f.name, locales.CommonName()).Label(locales.RewritesHeaderName())
 						})
 						ui.Row(c).Grow(1).MinWidth(0).Children(func() {
-							kit.Input(c, fmt.Sprint("rw-h-value", f.key), &f.value, "值").Label("头的值")
+							kit.Input(c, fmt.Sprint("rw-h-value", f.key), &f.value, locales.CommonValue()).Label(locales.RewritesHeaderValue())
 						})
-						if kit.IconButton(c, kit.SymX, "移除响应头", kit.IconButtonOptions{Size: 26, IconSize: 14}).Clicked() {
+						if kit.IconButton(c, kit.SymX, locales.RewritesRemoveRespHeader(), kit.IconButtonOptions{Size: 26, IconSize: 14}).Clicked() {
 							remove = i
 						}
 					})
@@ -899,14 +903,14 @@ func (x *Editors) mapForm(c *ui.Context, e *editor, s issues) {
 				})
 			}
 			ui.Row(c).Children(func() {
-				kit.Button(c, "添加响应头", kit.ButtonOptions{Small: true, Icon: kit.SymPlus}).OnClick(func() { e.addField("", "") })
+				kit.Button(c, locales.RewritesAddRespHeader(), kit.ButtonOptions{Small: true, Icon: kit.SymPlus}).OnClick(func() { e.addField("", "") })
 			})
 		})
 		if remove >= 0 {
 			e.fields = append(e.fields[:remove:remove], e.fields[remove+1:]...)
 		}
 	})
-	kit.FormRow(c, "正文", "", func() {
+	kit.FormRow(c, locales.CommonBody(), "", func() {
 		if e.binary != "" {
 			ui.Row(c).Gap(8).Height(kit.ControlHeight).Children(func() {
 				kit.Icon(c, kit.SymFileText, 15).TextColor(k.Label3)
@@ -914,16 +918,16 @@ func (x *Editors) mapForm(c *ui.Context, e *editor, s issues) {
 				ui.Text(c, kit.Bytes(float64(e.bodySize()))).FontSize(kit.FontTable).TextColor(k.Label3).FontFeatures("tnum").Shrink(0)
 			})
 		} else {
-			kit.TextArea(c, "rw-body", &e.body, "", true).MinHeight(120).Label("响应正文")
+			kit.TextArea(c, "rw-body", &e.body, "", true).MinHeight(120).Label(locales.CommonResponseBody())
 		}
 		ui.Row(c).Gap(8).Children(func() {
-			label := "选择文件"
+			label := locales.ModulesChooseFile()
 			if e.importing {
-				label = "读取中…"
+				label = locales.CommonReading()
 			}
 			kit.Button(c, label, kit.ButtonOptions{Small: true, Icon: kit.SymFileUp, Disabled: e.importing}).OnClick(func() { x.chooseFile(e) })
 			if e.binary != "" {
-				kit.Button(c, "清除", kit.ButtonOptions{Small: true, Variant: kit.TextButton}).OnClick(func() { e.binary, e.binaryName = "", "" })
+				kit.Button(c, locales.CommonClear(), kit.ButtonOptions{Small: true, Variant: kit.TextButton}).OnClick(func() { e.binary, e.binaryName = "", "" })
 			}
 			if e.binary == "" && e.body != "" {
 				ui.Text(c, kit.Bytes(float64(e.bodySize()))).FontSize(kit.FontCaption).TextColor(k.Label3).FontFeatures("tnum")

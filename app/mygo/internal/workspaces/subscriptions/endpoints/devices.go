@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -38,7 +40,7 @@ func (l *localDevices) load(s *Section) {
 		if err != nil {
 			l.err = err.Error()
 			if l.err == "" {
-				l.err = "无法枚举本机 USB 设备"
+				l.err = locales.EndpointsUSBEnumFailed()
 			}
 			return
 		}
@@ -68,12 +70,18 @@ type devicesField struct {
 	picker     localDevices
 }
 
-var deviceKeys = []struct{ key, label, placeholder string }{
-	{"bus_id", "Bus ID", "1-2"},
-	{"vendor_id", "Vendor ID", "0-65535 或 0x1d6b"},
-	{"product_id", "Product ID", "0-65535 或 0x0002"},
-	{"serial", "序列号", ""},
-}
+var deviceKeys = locales.Lazy(func() []struct {
+	key         string
+	label       string
+	placeholder string
+} {
+	return []struct{ key, label, placeholder string }{
+		{"bus_id", "Bus ID", "1-2"},
+		{"vendor_id", "Vendor ID", locales.EndpointsVendorIDHint()},
+		{"product_id", "Product ID", locales.EndpointsProductIDHint()},
+		{"serial", locales.EndpointsSerial(), ""},
+	}
+})
 
 func rowsOf(value any) []map[string]any {
 	list, _ := value.([]any)
@@ -81,7 +89,7 @@ func rowsOf(value any) []map[string]any {
 	for _, entry := range list {
 		item, _ := entry.(map[string]any)
 		row := map[string]any{}
-		for _, k := range deviceKeys {
+		for _, k := range deviceKeys() {
 			row[k.key] = jsv.StringOr(item[k.key], "")
 		}
 		out = append(out, row)
@@ -94,7 +102,7 @@ func rowOf(r deviceRow) map[string]any {
 }
 
 func sameRow(a, b map[string]any) bool {
-	for _, k := range deviceKeys {
+	for _, k := range deviceKeys() {
 		if strings.TrimSpace(jsv.String(a[k.key])) != strings.TrimSpace(jsv.String(b[k.key])) {
 			return false
 		}
@@ -127,25 +135,25 @@ func (d *devicesField) view(c *ui.Context, s *Section, service *model.Service) {
 	set := func(next []map[string]any) { service.Fields["devices"] = toAny(next) }
 	ui.Column(c.Key("devices")).Gap(8).Margin(0, 0, 8).Shrink(0).Children(func() {
 		ui.Row(c).Gap(8).Children(func() {
-			ui.Text(c, "设备匹配 devices").FontSize(kit.FontBody).FontWeight(500)
+			ui.Text(c, locales.EndpointsDeviceMatch()).FontSize(kit.FontBody).FontWeight(500)
 			if required {
 				ui.Text(c, "*").TextColor(k.Danger)
 			}
 			ui.Spacer(c)
-			kit.Button(c, "从本机选择", kit.ButtonOptions{Small: true, Icon: kit.SymUsb}).OnClick(func() {
+			kit.Button(c, locales.EndpointsPickLocal(), kit.ButtonOptions{Small: true, Icon: kit.SymUsb}).OnClick(func() {
 				d.pickerOpen = true
 				d.picker.selected = nil
 				d.picker.load(s)
 			})
-			kit.Button(c, "添加设备", kit.ButtonOptions{Small: true, Icon: kit.SymPlus}).OnClick(func() {
+			kit.Button(c, locales.CommonAddDevice(), kit.ButtonOptions{Small: true, Icon: kit.SymPlus}).OnClick(func() {
 				set(append(rows, map[string]any{"bus_id": "", "vendor_id": "", "product_id": "", "serial": ""}))
 			})
 		})
-		ui.Text(c, "同一行的条件同时满足才匹配，多行之间取并集；每行至少填写一项。").FontSize(kit.FontTable).TextColor(k.Label3).Wrap()
+		ui.Text(c, locales.EndpointsDeviceMatchHint()).FontSize(kit.FontTable).TextColor(k.Label3).Wrap()
 		if len(rows) == 0 {
-			message := "未添加设备，将导入服务端导出的全部设备"
+			message := locales.EndpointsImportAllDevices()
 			if required {
-				message = "尚未添加要导出的设备"
+				message = locales.EndpointsNoExportDevices()
 			}
 			ui.Box(c).Radius(kit.RadiusInput).Border(1, k.Hairline).Background(k.Surface).Padding(14, 12).Shrink(0).Children(func() {
 				ui.Text(c, message).FontSize(kit.FontBody).TextColor(k.Label3).TextAlign(ui.Center).FillWidth()
@@ -154,11 +162,11 @@ func (d *devicesField) view(c *ui.Context, s *Section, service *model.Service) {
 		for i, row := range rows {
 			ui.Row(c.Key(i)).Gap(8).AlignItems(ui.End).Radius(kit.RadiusInput).Border(1, k.HairlineSoft).Background(k.Surface).Padding(8).Shrink(0).Children(func() {
 				ui.Grid(c).Columns(4).Gap(8).Grow(1).MinWidth(0).Children(func() {
-					for _, key := range deviceKeys {
+					for _, key := range deviceKeys() {
 						ui.Column(c.Key(key.key)).Gap(2).MinWidth(0).Children(func() {
 							ui.Text(c, key.label).FontSize(kit.FontTable).TextColor(k.Label3)
 							value := jsv.String(row[key.key])
-							input := kit.Input(c, "v", &value, key.placeholder).Label(fmt.Sprintf("第 %d 项 %s", i+1, key.label))
+							input := kit.Input(c, "v", &value, key.placeholder).Label(fmt.Sprintf(locales.EndpointsItemField(), i+1, key.label))
 							if (key.key == "vendor_id" || key.key == "product_id") && invalidID(value) {
 								input.TextColor(k.Danger)
 							}
@@ -170,7 +178,7 @@ func (d *devicesField) view(c *ui.Context, s *Section, service *model.Service) {
 						})
 					}
 				})
-				kit.IconButton(c, kit.SymTrash2, "删除设备", kit.IconButtonOptions{Danger: true}).OnClick(func() {
+				kit.IconButton(c, kit.SymTrash2, locales.RoutesDeleteDevice(), kit.IconButtonOptions{Danger: true}).OnClick(func() {
 					next := rowsOf(service.Fields["devices"])
 					set(slices.Delete(next, i, i+1))
 				})
@@ -197,19 +205,19 @@ func (d *devicesField) pickerView(c *ui.Context, s *Section, existing []map[stri
 			rows = append(rows, rowOf(usbDeviceToRow(dev)))
 		}
 	}
-	kit.Dialog(c, &d.pickerOpen, "从本机选择设备", 0, func() {
-		note(c, kit.Neutral, "列出的是运行 Kiko 服务端的这台机器上的 USB 设备。导出设备需要 root（Linux）或管理员（Windows）权限，且核心需带 with_usbip 构建。")
+	kit.Dialog(c, &d.pickerOpen, locales.EndpointsPickLocalDevice(), 0, func() {
+		note(c, kit.Neutral, locales.EndpointsLocalDevicesNote())
 		ui.Row(c).Gap(8).Children(func() {
-			ui.Text(c, fmt.Sprintf("本机设备 %d", len(p.devices))).FontSize(kit.FontBody).TextColor(k.Label3).Grow(1)
-			kit.IconButton(c, kit.SymRefreshCw, "刷新", kit.IconButtonOptions{Disabled: p.loading, Size: 28, IconSize: 15}).OnClick(func() { p.load(s) })
+			ui.Text(c, fmt.Sprintf(locales.EndpointsLocalDeviceCount(), len(p.devices))).FontSize(kit.FontBody).TextColor(k.Label3).Grow(1)
+			kit.IconButton(c, kit.SymRefreshCw, locales.EndpointsRefresh(), kit.IconButtonOptions{Disabled: p.loading, Size: 28, IconSize: 15}).OnClick(func() { p.load(s) })
 		})
 		switch {
 		case p.err != "":
 			note(c, kit.WarningTone, p.err)
 		case len(p.devices) == 0:
-			message := "没有可导出的设备"
+			message := locales.EndpointsNoExportable()
 			if p.loading {
-				message = "正在读取…"
+				message = locales.CommonLoading2()
 			}
 			emptyBox(c, func() { ui.Text(c, message) })
 		default:
@@ -221,17 +229,17 @@ func (d *devicesField) pickerView(c *ui.Context, s *Section, existing []map[stri
 						detail += " · " + dev.Serial
 					}
 					if already {
-						detail += " · 已添加"
+						detail += locales.EndpointsAddedSuffix()
 					}
 					deviceRowView(c, dev, detail, slices.Contains(p.selected, dev.BusID), already, func(on bool) { p.toggle(dev.BusID, on) })
 				}
 			})
 		}
 	}, func() {
-		kit.Button(c, "取消", kit.ButtonOptions{}).OnClick(func() { d.pickerOpen = false })
-		label := "添加"
+		kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).OnClick(func() { d.pickerOpen = false })
+		label := locales.CommonAdd()
 		if len(rows) > 0 {
-			label = fmt.Sprintf("添加 (%d)", len(rows))
+			label = fmt.Sprintf(locales.EndpointsAddCount(), len(rows))
 		}
 		kit.Button(c, label, kit.ButtonOptions{Variant: kit.Primary, Disabled: len(rows) == 0}).OnClick(func() {
 			add(rows)

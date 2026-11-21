@@ -9,6 +9,8 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 )
 
@@ -22,9 +24,11 @@ const secretMask = "********"
 var backendTypes = []string{api.SyncWebDAV, api.SyncS3, api.SyncKV}
 
 // backendLabel names a backup location.
-var backendLabel = map[string]string{
-	api.SyncWebDAV: "WebDAV", api.SyncS3: "S3 及兼容存储", api.SyncKV: "Cloudflare KV",
-}
+var backendLabel = locales.Lazy(func() map[string]string {
+	return map[string]string{
+		api.SyncWebDAV: "WebDAV", api.SyncS3: locales.SettingsS3Compatible(), api.SyncKV: "Cloudflare KV",
+	}
+})
 
 // emptyBackend is a new location of a type, with its defaults.
 func emptyBackend(typ string) api.SyncBackendConfig {
@@ -132,19 +136,19 @@ var (
 
 func checkURL(v *backendValidation, key, value string, allowInsecure bool, label string) {
 	if strings.TrimSpace(value) == "" {
-		v.Errors[key] = "请填写 " + label
+		v.Errors[key] = locales.SettingsFillIn(label)
 		return
 	}
 	u := parseHTTPURL(value)
 	if u == nil {
-		v.Errors[key] = label + "需要以 https:// 开头的完整地址"
+		v.Errors[key] = locales.SettingsNeedsHTTPSURL(label)
 		return
 	}
 	if u.Scheme == "http" {
 		if !allowInsecure {
-			v.Errors[key] = "为保护凭据，默认只允许 https；确需使用 http（例如局域网 NAS）请勾选“允许不安全连接”"
+			v.Errors[key] = locales.SettingsHTTPSOnlyHint()
 		} else {
-			v.Warnings = append(v.Warnings, label+"使用 http，账号密码会以明文在网络中传输；备份内容本身已加密。")
+			v.Warnings = append(v.Warnings, locales.SettingsHTTPWarning(label))
 		}
 	}
 }
@@ -159,44 +163,44 @@ func validateBackend(config api.SyncBackendConfig) backendValidation {
 		if c == nil {
 			c = emptyBackend(api.SyncWebDAV).WebDAV
 		}
-		checkURL(&v, "webdav.url", c.URL, c.AllowInsecure, "WebDAV 地址")
+		checkURL(&v, "webdav.url", c.URL, c.AllowInsecure, locales.SettingsBackupWebdavUrl())
 		if filled(c.Username) && !filled(c.Password) {
-			v.Errors["webdav.password"] = "填写了用户名，请同时填写密码"
+			v.Errors["webdav.password"] = locales.SettingsPasswordRequired()
 		}
 		if dotDotRE.MatchString(c.Path) {
-			v.Errors["webdav.path"] = "目录不能包含 .."
+			v.Errors["webdav.path"] = locales.SettingsErrPathDotDot()
 		}
 	case api.SyncS3:
 		c := config.S3
 		if c == nil {
 			c = emptyBackend(api.SyncS3).S3
 		}
-		checkURL(&v, "s3.endpoint", c.Endpoint, c.AllowInsecure, "服务地址（Endpoint）")
+		checkURL(&v, "s3.endpoint", c.Endpoint, c.AllowInsecure, locales.SettingsBackupEndpoint())
 		if !filled(c.Region) {
-			v.Errors["s3.region"] = "请填写区域（不确定时填 auto 或 us-east-1）"
+			v.Errors["s3.region"] = locales.SettingsErrRegion()
 		}
 		if !filled(c.Bucket) {
-			v.Errors["s3.bucket"] = "请填写存储桶名称"
+			v.Errors["s3.bucket"] = locales.SettingsErrBucketName()
 		} else if !bucketRE.MatchString(strings.TrimSpace(c.Bucket)) {
-			v.Errors["s3.bucket"] = "存储桶名称只能包含字母、数字、点和连字符"
+			v.Errors["s3.bucket"] = locales.SettingsErrBucketChars()
 		}
 		if !filled(c.AccessKey) {
-			v.Errors["s3.accessKey"] = "请填写 Access Key"
+			v.Errors["s3.accessKey"] = locales.SettingsErrAccessKey()
 		}
 		if !filled(c.SecretKey) {
-			v.Errors["s3.secretKey"] = "请填写 Secret Key"
+			v.Errors["s3.secretKey"] = locales.SettingsErrSecretKey()
 		}
 		if dotDotRE.MatchString(c.Prefix) {
-			v.Errors["s3.prefix"] = "前缀不能包含 .."
+			v.Errors["s3.prefix"] = locales.SettingsErrPrefixDotDot()
 		}
 	default:
 		c := config.KV
 		if c == nil {
 			c = emptyBackend(api.SyncKV).KV
 		}
-		checkURL(&v, "kv.url", c.URL, c.AllowInsecure, "Worker 地址")
+		checkURL(&v, "kv.url", c.URL, c.AllowInsecure, locales.SettingsWorkerURL())
 		if !filled(c.Token) {
-			v.Errors["kv.token"] = "请填写 Worker 的访问令牌（SYNC_TOKEN）"
+			v.Errors["kv.token"] = locales.SettingsErrWorkerToken()
 		}
 	}
 	return v
@@ -255,7 +259,7 @@ func passwordStrength(password string) (score int, label string, tone passwordTo
 		points = min(points, 0)
 	}
 	score = max(0, min(4, points))
-	labels := []string{"太弱", "较弱", "一般", "较强", "很强"}
+	labels := []string{locales.SettingsPwTooWeak(), locales.SettingsPwWeak(), locales.SettingsPwFair(), locales.SettingsPwStrong(), locales.SettingsPwVeryStrong()}
 	tones := []passwordTone{toneWeak, toneWeak, toneFair, toneGood, toneStrong}
 	return score, labels[score], tones[score]
 }
@@ -264,10 +268,10 @@ func passwordStrength(password string) (score int, label string, tone passwordTo
 // they pass.
 func validateNewPassword(password, confirm string) string {
 	if utf8.RuneCountInString(password) < minPasswordLength {
-		return fmt.Sprintf("密码至少需要 %d 位", minPasswordLength)
+		return fmt.Sprintf(locales.SettingsPwMinLength(), minPasswordLength)
 	}
 	if password != confirm {
-		return "两次输入的密码不一致"
+		return locales.SettingsPwMismatch()
 	}
 	return ""
 }
@@ -280,17 +284,17 @@ func formatAgo(timestamp int64, now time.Time) string {
 	}
 	seconds := max(0, roundDiv(now.UnixMilli()-timestamp, 1000))
 	if seconds < 45 {
-		return "刚刚"
+		return locales.CommonJustNow()
 	}
 	minutes := roundDiv(seconds, 60)
 	if minutes < 60 {
-		return fmt.Sprintf("%d 分钟前", minutes)
+		return fmt.Sprintf(locales.CommonMinutesAgo(), minutes)
 	}
 	hours := roundDiv(minutes, 60)
 	if hours < 24 {
-		return fmt.Sprintf("%d 小时前", hours)
+		return fmt.Sprintf(locales.SettingsHoursAgoFmt(), hours)
 	}
-	return fmt.Sprintf("%d 天前", roundDiv(hours, 24))
+	return fmt.Sprintf(locales.SettingsDaysAgo(), roundDiv(hours, 24))
 }
 
 // roundDiv divides rounding half up, as Math.round.
@@ -305,25 +309,25 @@ func roundDiv(a, b int64) int64 {
 // formatSyncResult summarizes what a sync moved.
 func formatSyncResult(result *api.SyncResult) string {
 	if result == nil {
-		return "已是最新"
+		return locales.ModulesUpToDate()
 	}
 	var parts []string
 	if result.Pulled > 0 {
-		parts = append(parts, fmt.Sprintf("拉取 %d 个", result.Pulled))
+		parts = append(parts, fmt.Sprintf(locales.SettingsSyncPulled(), result.Pulled))
 	}
 	if result.Pushed > 0 {
-		parts = append(parts, fmt.Sprintf("推送 %d 个", result.Pushed))
+		parts = append(parts, fmt.Sprintf(locales.SettingsSyncPushed(), result.Pushed))
 	}
 	if result.Deleted > 0 {
-		parts = append(parts, fmt.Sprintf("删除 %d 个", result.Deleted))
+		parts = append(parts, fmt.Sprintf(locales.SettingsSyncDeleted(), result.Deleted))
 	}
 	if result.Conflicts > 0 {
-		parts = append(parts, fmt.Sprintf("冲突副本 %d 个", result.Conflicts))
+		parts = append(parts, fmt.Sprintf(locales.SettingsSyncConflicts(), result.Conflicts))
 	}
 	if len(parts) == 0 {
-		return "已是最新"
+		return locales.ModulesUpToDate()
 	}
-	return strings.Join(parts, "、")
+	return strings.Join(parts, locales.CommonListSep())
 }
 
 // syncTone colors the summary.
@@ -339,44 +343,46 @@ const (
 // syncSummary is the subtitle of the settings row of backups.
 func syncSummary(status *api.SyncStatus, now time.Time) (string, syncTone) {
 	if status == nil {
-		return "端到端加密备份到 WebDAV / S3 / Cloudflare KV", syncIdle
+		return locales.SettingsSyncIdle(), syncIdle
 	}
 	switch status.State {
 	case api.SyncLocked:
-		return "已锁定 · 输入密码后即可同步", syncWarn
+		return locales.SettingsSyncLocked(), syncWarn
 	case api.SyncNeedsSetup:
-		return "还没有云端备份 · 设置密码后创建", syncWarn
+		return locales.SettingsSyncNoBackup(), syncWarn
 	case api.SyncUnlocked:
 		switch {
 		case status.Syncing:
-			return "正在同步…", syncIdle
+			return locales.CommonSyncing(), syncIdle
 		case status.LastError != "":
-			return "同步出错：" + status.LastError, syncError
+			return locales.SettingsSyncError(status.LastError), syncError
 		case status.LastSyncedAt != 0:
-			text := "上次同步 " + formatAgo(status.LastSyncedAt, now)
+			text := locales.SettingsLastSynced(formatAgo(status.LastSyncedAt, now))
 			if status.AutoSync {
-				text += " · 自动同步已开启"
+				text += locales.SettingsAutoSyncOn()
 			}
 			return text, syncOK
 		}
-		return "已解锁 · 尚未同步", syncIdle
+		return locales.SettingsSyncUnlocked(), syncIdle
 	}
-	return "未配置 · 端到端加密备份到 WebDAV / S3 / Cloudflare KV", syncIdle
+	return locales.SettingsSyncNotConfigured(), syncIdle
 }
 
-var syncErrorCodes = map[string]string{
-	"wrong-password": "密码错误，请重新输入",
-	"vault-missing":  "云端还没有备份，请先创建",
-}
+var syncErrorCodes = locales.Lazy(func() map[string]string {
+	return map[string]string{
+		"wrong-password": locales.SettingsWrongPassword(),
+		"vault-missing":  locales.SettingsVaultMissing(),
+	}
+})
 
 // syncErrorMessage is the message to show for a sync request's failure:
 // a known code's wording, else the server's text.
 func syncErrorMessage(err error) string {
-	const fallback = "操作失败，请稍后重试"
+	fallback := locales.SettingsTryLater()
 	if err == nil {
 		return fallback
 	}
-	if message, ok := syncErrorCodes[api.SyncErrorCode(err)]; ok {
+	if message, ok := syncErrorCodes()[api.SyncErrorCode(err)]; ok {
 		return message
 	}
 	var apiErr *api.Error
@@ -418,7 +424,7 @@ func backendHost(backend *api.SyncBackendConfig) string {
 // backendName names a location, "Cloud" when there is none.
 func backendName(backend *api.SyncBackendConfig) string {
 	if backend == nil {
-		return "云端"
+		return locales.SettingsCloud()
 	}
-	return backendLabel[backend.Type]
+	return backendLabel()[backend.Type]
 }

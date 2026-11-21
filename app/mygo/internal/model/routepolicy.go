@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
 )
 
@@ -86,7 +88,7 @@ func MigrateRoutePolicy(route Route) Route {
 	}
 	for _, owner := range owners {
 		if !slices.ContainsFunc(groups, func(g *RouteGroup) bool { return DeviceOwner(g.DeviceID) == owner }) {
-			g := &RouteGroup{ID: NewID("rg"), Name: "默认分组"}
+			g := &RouteGroup{ID: NewID("rg"), Name: locales.CommonDefaultGroup()}
 			if owner != LocalDeviceID {
 				g.DeviceID = owner
 			}
@@ -184,49 +186,51 @@ var ConditionLabelKeys = []string{
 }
 
 // ConditionLabels names condition fields for display.
-var ConditionLabels = map[string]string{
-	"source_port":               "来源端口",
-	"source_port_range":         "来源端口范围",
-	"ip_cidr":                   "目标 IP",
-	"port":                      "目标端口",
-	"port_range":                "目标端口范围",
-	"domain":                    "完整域名",
-	"domain_suffix":             "域名后缀",
-	"domain_keyword":            "域名关键词",
-	"domain_regex":              "域名正则",
-	"rule_set":                  "规则集",
-	"network":                   "传输协议",
-	"protocol":                  "应用协议",
-	"process_name":              "进程名",
-	"process_path":              "进程路径",
-	"process_path_regex":        "进程路径正则",
-	"inbound":                   "接入入口",
-	"query_type":                "查询类型",
-	"ip_is_private":             "私有目标",
-	"ip_version":                "IP 版本",
-	"clash_mode":                "Clash 模式",
-	"package_name":              "Android 应用",
-	"preferred_by":              "首选资源",
-	"source_ip_cidr":            "旧版来源 IP",
-	"source_mac_address":        "旧版来源 MAC",
-	"source_hostname":           "旧版来源主机名",
-	"auth_user":                 "认证用户",
-	"client":                    "客户端类型",
-	"user":                      "系统用户",
-	"user_id":                   "用户 ID",
-	"network_type":              "网络接口类型",
-	"network_is_expensive":      "按流量计费网络",
-	"network_is_constrained":    "低数据模式",
-	"wifi_ssid":                 "Wi-Fi 名称",
-	"wifi_bssid":                "Wi-Fi 接入点",
-	"interface_address":         "接口地址",
-	"network_interface_address": "接口类型地址",
-	"default_interface_address": "默认接口地址",
-	"script":                    "脚本条件",
-}
+var ConditionLabels = locales.Lazy(func() map[string]string {
+	return map[string]string{
+		"source_port":               locales.CommonSourcePort(),
+		"source_port_range":         locales.ModelCondSourcePortRange(),
+		"ip_cidr":                   locales.CommonDestinationIP(),
+		"port":                      locales.CommonDestinationPort(),
+		"port_range":                locales.ModelCondPortRange(),
+		"domain":                    locales.CommonFullDomain(),
+		"domain_suffix":             locales.CommonDomainSuffix(),
+		"domain_keyword":            locales.CommonDomainKeyword(),
+		"domain_regex":              locales.CommonDomainRegex(),
+		"rule_set":                  locales.CommonRuleSet(),
+		"network":                   locales.CommonNetworkProtocol(),
+		"protocol":                  locales.CommonAppProtocol(),
+		"process_name":              locales.CommonProcessName(),
+		"process_path":              locales.CommonProcessPath(),
+		"process_path_regex":        locales.CommonProcessPathRegex(),
+		"inbound":                   locales.CommonInbound2(),
+		"query_type":                locales.CommonQueryType(),
+		"ip_is_private":             locales.ModelCondPrivateDest(),
+		"ip_version":                locales.CommonIPVersion(),
+		"clash_mode":                locales.CommonClashMode(),
+		"package_name":              locales.CommonAndroidApp(),
+		"preferred_by":              locales.ModelCondPreferredBy(),
+		"source_ip_cidr":            locales.ModelCondLegacySourceIP(),
+		"source_mac_address":        locales.ModelCondLegacySourceMAC(),
+		"source_hostname":           locales.ModelCondLegacySourceHost(),
+		"auth_user":                 locales.CommonAuthUser(),
+		"client":                    locales.CommonClientType(),
+		"user":                      locales.CommonSystemUser(),
+		"user_id":                   locales.CommonUserID(),
+		"network_type":              locales.CommonNetworkType(),
+		"network_is_expensive":      locales.CommonNetworkExpensive(),
+		"network_is_constrained":    locales.CommonNetworkConstrained(),
+		"wifi_ssid":                 locales.CommonWifiSSID(),
+		"wifi_bssid":                locales.CommonWifiBSSID(),
+		"interface_address":         locales.CommonInterfaceAddress(),
+		"network_interface_address": locales.CommonInterfaceTypeAddr(),
+		"default_interface_address": locales.CommonDefaultInterfaceAddr(),
+		"script":                    locales.CommonScriptCondition(),
+	}
+})
 
 func conditionLabel(key string) string {
-	if label := ConditionLabels[key]; label != "" {
+	if label := ConditionLabels()[key]; label != "" {
 		return label
 	}
 	return key
@@ -243,7 +247,7 @@ func matchKeys(match map[string]any) []string {
 		}
 	}
 	for _, k := range sortedKeys(match) {
-		if _, labelled := ConditionLabels[k]; !labelled {
+		if _, labelled := ConditionLabels()[k]; !labelled {
 			keys = append(keys, k)
 		}
 	}
@@ -268,7 +272,7 @@ func ConditionSummary(node *Condition) string {
 			}
 			text := ProcessSelectionType(item) + " " + ProcessSelectionLabel(item)
 			if node.Invert {
-				return "排除（" + text + "）"
+				return locales.ModelCondExcludeParen(text)
 			}
 			return text
 		}
@@ -288,19 +292,19 @@ func ConditionSummary(node *Condition) string {
 		for i, rule := range node.Rules {
 			parts[i] = ConditionSummary(rule)
 		}
-		sep := " 或 "
+		sep := locales.ModelCondOrSep()
 		if node.Mode == "and" {
-			sep = " 且 "
+			sep = locales.ModelCondAndSep()
 		}
-		text = "（" + strings.Join(parts, sep) + "）"
+		text = locales.ModelCondGroupParen(strings.Join(parts, sep))
 	} else {
-		text = "全部连接"
+		text = locales.ModelCondAllConnections()
 	}
 	if node.Invert {
 		if node.Kind == ConditionMatch {
-			return "排除（" + text + "）"
+			return locales.ModelCondExcludeParen(text)
 		}
-		return "排除" + text
+		return locales.ModelCondExclude(text)
 	}
 	return text
 }
@@ -309,22 +313,22 @@ func matchValueDisplay(key string, value any) string {
 	var names map[string]string
 	switch key {
 	case "network_type":
-		names = map[string]string{"wifi": "Wi-Fi", "cellular": "蜂窝网络", "ethernet": "有线网络", "other": "其他网络"}
+		names = map[string]string{"wifi": "Wi-Fi", "cellular": locales.CommonCellular(), "ethernet": locales.CommonEthernet(), "other": locales.CommonOtherNetwork()}
 	case "clash_mode":
-		names = map[string]string{"Rule": "规则模式", "Global": "全局模式", "Direct": "直连模式"}
+		names = map[string]string{"Rule": locales.CommonRuleMode(), "Global": locales.CommonGlobalMode(), "Direct": locales.CommonDirectMode()}
 	}
 	if b, ok := value.(bool); ok {
 		if b {
-			return "是"
+			return locales.CommonYes()
 		}
-		return "否"
+		return locales.CommonNo()
 	}
 	if m, ok := value.(map[string]any); ok {
 		var parts []string
 		for _, name := range sortedKeys(m) {
 			parts = append(parts, name+": "+strings.Join(Values(m[name]), ", "))
 		}
-		return strings.Join(parts, "；")
+		return strings.Join(parts, locales.CommonSemicolonSep())
 	}
 	var items []string
 	for _, item := range Values(value) {
@@ -489,7 +493,7 @@ const DevicesMax = 512
 // may include it), "" when valid.
 func ValidateDevice(device *RouteDevice, others []*RouteDevice) string {
 	if device.ID == "" || IsFixedDevice(device.ID) || IsLocalScope(device.ID) {
-		return "设备标识无效"
+		return locales.ModelDeviceIDInvalid()
 	}
 	same := 0
 	for _, o := range others {
@@ -498,19 +502,19 @@ func ValidateDevice(device *RouteDevice, others []*RouteDevice) string {
 		}
 	}
 	if same > 1 {
-		return "设备标识重复"
+		return locales.ModelDeviceIDDup()
 	}
 	if strings.TrimSpace(device.Name) == "" {
-		return "请填写设备名称"
+		return locales.ModelDeviceNameRequired()
 	}
 	if n := len(others) - same; n >= DevicesMax {
-		return "设备数量已达上限"
+		return locales.ModelDeviceLimit()
 	}
 	if len(device.Addresses) == 0 || slices.ContainsFunc(device.Addresses, func(a string) bool { return !ValidNetwork(a) }) {
-		return "请填写有效的来源 IP 或 CIDR 网段"
+		return locales.ModelDeviceSourceInvalid()
 	}
 	if device.Final == "" {
-		return "请选择设备默认出口"
+		return locales.ModelDeviceNoDefaultOut()
 	}
 	if problem := validateProfiles(device); problem != "" {
 		return problem
@@ -522,7 +526,7 @@ func ValidateDevice(device *RouteDevice, others []*RouteDevice) string {
 		for _, a := range device.Addresses {
 			for _, b := range other.Addresses {
 				if NetworksOverlap(a, b) {
-					return "来源范围与「" + other.Name + "」重叠，请调整"
+					return locales.ModelDeviceSourceOverlap(other.Name)
 				}
 			}
 		}
@@ -548,7 +552,7 @@ func ValidateCondition(node *Condition, allowEmpty bool) string {
 // counts as no match, and an exclusion would turn that into a match.
 func ScriptInvertProblem(node *Condition) string {
 	if node != nil && scriptUnderInvert(node, false) {
-		return "脚本条件不能与「排除」同用"
+		return locales.ModelScriptNoInvert()
 	}
 	return ""
 }
@@ -568,7 +572,7 @@ func validateConditionShape(node *Condition, allowEmpty bool) string {
 			if allowEmpty && !node.Invert {
 				return ""
 			}
-			return "请配置至少一项条件"
+			return locales.ModelCondRequireOne()
 		}
 		for _, rule := range node.Rules {
 			if err := validateConditionShape(rule, false); err != "" {
@@ -578,7 +582,7 @@ func validateConditionShape(node *Condition, allowEmpty bool) string {
 		return ""
 	}
 	if len(node.Match) == 0 {
-		return "请填写匹配内容"
+		return locales.ModelCondValueRequired()
 	}
 	for _, key := range matchKeys(node.Match) {
 		if key == "package_apps" {
@@ -586,13 +590,13 @@ func validateConditionShape(node *Condition, allowEmpty bool) string {
 		}
 		value := node.Match[key]
 		if value == nil {
-			return "请填写" + conditionLabel(key)
+			return locales.ModelCondFieldRequired(conditionLabel(key))
 		}
 		if s, ok := value.(string); ok && strings.TrimSpace(s) == "" {
-			return "请填写" + conditionLabel(key)
+			return locales.ModelCondFieldRequired(conditionLabel(key))
 		}
 		if list, ok := jsv.Array(value); ok && len(Values(list)) == 0 {
-			return "请填写" + conditionLabel(key)
+			return locales.ModelCondFieldRequired(conditionLabel(key))
 		}
 		switch key {
 		case "port", "source_port":
@@ -600,7 +604,7 @@ func validateConditionShape(node *Condition, allowEmpty bool) string {
 				n := jsv.StringToNumber(v)
 				return !isDigits(v) || n < 1 || n > 65535
 			}) {
-				return "端口应为 1–65535 的整数"
+				return locales.ModelCondPortInt()
 			}
 		case "port_range", "source_port_range":
 			if slices.ContainsFunc(Values(value), func(v string) bool {
@@ -611,15 +615,15 @@ func validateConditionShape(node *Condition, allowEmpty bool) string {
 				a, b := jsv.StringToNumber(m[1]), jsv.StringToNumber(m[2])
 				return a < 1 || b > 65535 || a > b
 			}) {
-				return "端口范围应为起始:结束，范围为 1–65535"
+				return locales.ModelCondPortRangeFormat()
 			}
 		case "ip_cidr", "source_ip_cidr", "default_interface_address":
 			if slices.ContainsFunc(Values(value), func(v string) bool { return !ValidNetwork(v) }) {
-				return "请填写有效的 IP 地址或 CIDR 网段"
+				return locales.ModelCondIPInvalid()
 			}
 		case "user_id":
 			if slices.ContainsFunc(Values(value), func(v string) bool { return !isDigits(v) || jsv.StringToNumber(v) > 2147483647 }) {
-				return "用户 ID 应为 0–2147483647 的整数"
+				return locales.ModelCondUserIDRange()
 			}
 		case "interface_address", "network_interface_address":
 			if err := validateInterfaceAddresses(key, value); err != "" {
@@ -634,23 +638,23 @@ func validateInterfaceAddresses(key string, value any) string {
 	v := value
 	if s, ok := value.(string); ok {
 		if json.Unmarshal([]byte(s), &v) != nil {
-			return "请填写有效 JSON 对象"
+			return locales.ModelIfaceJSONObject()
 		}
 	}
 	m, ok := v.(map[string]any)
 	if !ok || len(m) == 0 {
-		return "请添加接口及其地址"
+		return locales.ModelIfaceAddRequired()
 	}
 	for _, name := range sortedKeys(m) {
 		if strings.TrimSpace(name) == "" {
-			return "请填写接口名称或选择接口类型"
+			return locales.ModelIfaceNameRequired()
 		}
 		if key == "network_interface_address" && !slices.Contains([]string{"wifi", "cellular", "ethernet", "other"}, name) {
-			return "请选择有效的网络接口类型"
+			return locales.ModelIfaceTypeInvalid()
 		}
 		addresses := Values(m[name])
 		if len(addresses) == 0 || slices.ContainsFunc(addresses, func(a string) bool { return !ValidNetwork(a) }) {
-			return "请为每个接口填写有效的 IP 地址或 CIDR 网段"
+			return locales.ModelIfaceAddrInvalid()
 		}
 	}
 	return ""

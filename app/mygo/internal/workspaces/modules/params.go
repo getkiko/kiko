@@ -5,6 +5,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -20,11 +22,11 @@ var intervals = []int{0, 1, 6, 12, 24, 72, 168}
 func intervalLabel(h int) string {
 	switch {
 	case h == 0:
-		return "手动"
+		return locales.CommonModeManual()
 	case h%24 == 0:
-		return strconv.Itoa(h/24) + " 天"
+		return locales.ModulesDays(strconv.Itoa(h / 24))
 	}
-	return strconv.Itoa(h) + " 小时"
+	return locales.ModulesHours(strconv.Itoa(h))
 }
 
 // paramsEditor is the Parameters dialog: the module's arguments (key, default,
@@ -80,13 +82,13 @@ func (w *Workspace) paramsDialog(c *ui.Context) {
 		p.open = false
 		return
 	}
-	kit.Dialog(c, &p.open, "参数 · "+m.Name, paramsWidth, func() { w.paramsForm(c, m) }, func() {
-		if kit.Button(c, "取消", kit.ButtonOptions{}).Clicked() {
+	kit.Dialog(c, &p.open, locales.ModulesParamsTitle(m.Name), paramsWidth, func() { w.paramsForm(c, m) }, func() {
+		if kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).Clicked() {
 			p.open = false
 		}
-		label := "保存"
+		label := locales.CommonSave()
 		if p.busy {
-			label = "保存中…"
+			label = locales.ModulesSaving()
 		}
 		if kit.Button(c, label, kit.ButtonOptions{Variant: kit.Primary, Disabled: p.busy}).Clicked() {
 			w.saveParams(m)
@@ -100,9 +102,9 @@ func (w *Workspace) paramsForm(c *ui.Context, m *model.HTTPModule) {
 	for i := range p.args {
 		a := p.args[i]
 		kit.FormRow(c, a.Name, "", func() {
-			kit.Input(c, "mod-arg-"+strconv.Itoa(i), &p.values[i], a.Default).Label(a.Name + " 的值")
+			kit.Input(c, "mod-arg-"+strconv.Itoa(i), &p.values[i], a.Default).Label(locales.ModulesValueOf(a.Name))
 			if a.Default != "" {
-				ui.Text(c, "默认 "+a.Default).Font(kit.MonoFont).FontSize(kit.FontCaption).TextColor(k.Label3).Selectable().Wrap()
+				ui.Text(c, locales.ModulesDefaultValue(a.Default)).Font(kit.MonoFont).FontSize(kit.FontCaption).TextColor(k.Label3).Selectable().Wrap()
 			}
 			if a.Description != "" {
 				ui.Text(c, a.Description).FontSize(kit.FontCaption).TextColor(k.Label3).Selectable().Wrap()
@@ -110,7 +112,7 @@ func (w *Workspace) paramsForm(c *ui.Context, m *model.HTTPModule) {
 		})
 	}
 	if p.hasURL {
-		kit.FormRow(c, "自动更新", "", func() {
+		kit.FormRow(c, locales.ModulesAutoUpdate(), "", func() {
 			options := make([]kit.Option, 0, len(intervals)+1)
 			known := false
 			for _, h := range intervals {
@@ -121,11 +123,11 @@ func (w *Workspace) paramsForm(c *ui.Context, m *model.HTTPModule) {
 				n, _ := strconv.Atoi(p.interval)
 				options = append(options, kit.Option{Value: p.interval, Label: intervalLabel(n)})
 			}
-			kit.Select(c, "mod-interval", &p.interval, options, kit.SelectOptions{Width: 140, Label: "自动更新"})
+			kit.Select(c, "mod-interval", &p.interval, options, kit.SelectOptions{Width: 140, Label: locales.ModulesAutoUpdate()})
 		})
 	}
 	if p.busy {
-		kit.Notice(c, kit.AccentTone, "", "正在获取", nil)
+		kit.Notice(c, kit.AccentTone, "", locales.ModulesFetching(), nil)
 	}
 	if p.err != "" {
 		kit.Notice(c, kit.DangerTone, "", p.err, nil)
@@ -161,7 +163,7 @@ func (w *Workspace) saveParams(m *model.HTTPModule) {
 	}
 	p.busy, p.err = true, ""
 	if w.updates.busy(id) {
-		p.busy, p.err = false, "模块正在更新"
+		p.busy, p.err = false, locales.ModulesUpdating()
 		return
 	}
 	w.enqueue(job{id: id, raw: true, arguments: values, interval: &hours, done: func(o Outcome, err error) {
@@ -176,7 +178,7 @@ func (w *Workspace) saveParams(m *model.HTTPModule) {
 		default:
 			p.open = false
 			if o == Awaiting {
-				w.env.Toast("有新内容待确认")
+				w.env.Toast(locales.ModulesNewContentPending())
 			}
 		}
 	}})
@@ -227,11 +229,11 @@ func (w *Workspace) contentDialog(c *ui.Context) {
 		return
 	}
 	kit.Dialog(c, &v.open, m.Name, contentWidth, func() { w.contentForm(c, m) }, func() {
-		if kit.Button(c, "复制全部", kit.ButtonOptions{Icon: kit.SymCopy}).Clicked() {
+		if kit.Button(c, locales.KitCopyAll(), kit.ButtonOptions{Icon: kit.SymCopy}).Clicked() {
 			c.WriteClipboard(ContentText(m))
-			w.env.Toast("已复制")
+			w.env.Toast(locales.CommonCopied())
 		}
-		if kit.Button(c, "关闭", kit.ButtonOptions{Variant: kit.Primary}).Clicked() {
+		if kit.Button(c, locales.CommonClose(), kit.ButtonOptions{Variant: kit.Primary}).Clicked() {
 			v.open = false
 		}
 	})
@@ -258,12 +260,12 @@ func (w *Workspace) contentForm(c *ui.Context, m *model.HTTPModule) {
 		v.folds[g.Title] = open
 	}
 	if len(m.Unsupported) > 0 {
-		open := v.folds["未支持"]
-		kit.Disclosure(c, "未支持 "+kit.Count(len(m.Unsupported)), &open, func() { unsupportedLines(c, m.Unsupported) })
-		v.folds["未支持"] = open
+		open := v.folds[locales.ModulesUnsupported()]
+		kit.Disclosure(c, locales.ModulesUnsupportedN(kit.Count(len(m.Unsupported))), &open, func() { unsupportedLines(c, m.Unsupported) })
+		v.folds[locales.ModulesUnsupported()] = open
 	}
 	if len(groups) == 0 && len(m.Unsupported) == 0 {
-		ui.Text(c, "没有内容").FontSize(kit.FontBody).TextColor(k.Label3)
+		ui.Text(c, locales.ModulesNoContent()).FontSize(kit.FontBody).TextColor(k.Label3)
 	}
 }
 
@@ -279,13 +281,13 @@ func (w *Workspace) export(id string) {
 	name := fileName(m.Name) + ".kikomodule"
 	shell := w.env.Shell
 	env.Go(w.env, func(context.Context) (bool, error) {
-		return shell.SaveFile(name, data, env.FileFilter{Name: "模块", Extensions: []string{"kikomodule"}})
+		return shell.SaveFile(name, data, env.FileFilter{Name: locales.CommonModule(), Extensions: []string{"kikomodule"}})
 	}, func(ok bool, err error) {
 		switch {
 		case err != nil:
-			w.env.Toast("导出失败：" + err.Error())
+			w.env.Toast(locales.CommonExportFailed(err.Error()))
 		case ok:
-			w.env.Toast("已导出")
+			w.env.Toast(locales.ModulesExported())
 		}
 	})
 }
@@ -299,7 +301,7 @@ func fileName(name string) string {
 		return r
 	}, strings.TrimSpace(name))
 	if name == "" {
-		return "模块"
+		return locales.CommonModule()
 	}
 	return name
 }

@@ -6,6 +6,8 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 )
 
@@ -125,7 +127,7 @@ func SearchMultiSelect(c *ui.Context, key any, values *[]string, options []Optio
 	}
 	current, muted := searchSelectEmpty(o), len(labels) == 0
 	if !muted {
-		current = strings.Join(labels, "、")
+		current = strings.Join(labels, locales.CommonListSep())
 	}
 	trigger, s := searchSelectTrigger(c, key, current, muted, o)
 	selected := func(v string) bool { return slices.Contains(*values, v) }
@@ -147,7 +149,7 @@ func SearchMultiSelect(c *ui.Context, key any, values *[]string, options []Optio
 
 func searchSelectEmpty(o SearchSelectOptions) string {
 	if o.Empty == "" {
-		return "请选择"
+		return locales.CommonPleaseSelect()
 	}
 	return o.Empty
 }
@@ -167,7 +169,7 @@ func searchSelectTrigger(c *ui.Context, key any, current string, muted bool, o S
 		trigger.Opacity(0.5)
 	}
 	s := ui.Local(trigger, "search-select", func() searchSelectState { return searchSelectState{active: -1} })
-	trigger.Label(o.Label + "：" + current)
+	trigger.Label(locales.KitLabelCurrent(o.Label, current))
 	trigger.Children(func() {
 		text := ui.Text(c, current).SingleLine().Ellipsis("…").Grow(1).MinWidth(0)
 		if muted {
@@ -198,12 +200,12 @@ func searchSelectPanel(c *ui.Context, trigger ui.Element, s *searchSelectState, 
 	}
 	placeholder := o.Placeholder
 	if placeholder == "" {
-		placeholder = "输入名称或代码筛选…"
+		placeholder = locales.KitFilterNameOrCode()
 	}
 	ui.PopoverBase(c, trigger, &s.open, func(panel ui.Element) {
 		w, h := c.Size()
 		panelW := min(width, max(w-32, 200))
-		Popup(c, panel).Width(panelW).Padding(6).Gap(4).Label("选择" + o.Label)
+		Popup(c, panel).Width(panelW).Padding(6).Gap(4).Label(locales.KitChooseLabel(o.Label))
 		AttachPopover(c, panel, trigger, ui.AnchorBottomStart, ui.AnchorTopStart, 4, max(min(h*0.6, 420), 200))
 		if o.OnOpen != nil && !s.announced {
 			s.announced = true
@@ -230,7 +232,7 @@ func searchSelectPanel(c *ui.Context, trigger ui.Element, s *searchSelectState, 
 		ui.Row(c).Height(30).PaddingX(9).Gap(6).Radius(8).Background(k.Fill).TextColor(k.Label3).Shrink(0).Children(func() {
 			Icon(c, SymSearch, 14)
 			input = ui.TextInputBase(c, &s.query).Grow(1).MinWidth(0).FontSize(FontBody).TextColor(k.Label).
-				Placeholder(placeholder).SingleLine().Label("筛选" + o.Label).AutoFocus()
+				Placeholder(placeholder).SingleLine().Label(locales.KitFilterLabel(o.Label)).AutoFocus()
 		})
 		switch {
 		case input.Shortcut(0, ui.KeyDown):
@@ -243,7 +245,7 @@ func searchSelectPanel(c *ui.Context, trigger ui.Element, s *searchSelectState, 
 			return
 		}
 		if len(visible) == 0 {
-			ui.Text(c, "没有匹配项，试试其他名称或代码").FontSize(FontTable).TextColor(k.Label3).Padding(10)
+			ui.Text(c, locales.KitNoMatchTryOther()).FontSize(FontTable).TextColor(k.Label3).Padding(10)
 		} else {
 			ui.List(c, &s.list, len(visible), func(i int) {
 				option := visible[i]
@@ -294,12 +296,12 @@ func searchSelectPanel(c *ui.Context, trigger ui.Element, s *searchSelectState, 
 				if item.Clicked() {
 					choose(option)
 				}
-			}).Grow(1).Shrink(1).MinHeight(0).Label(o.Label + "选项")
+			}).Grow(1).Shrink(1).MinHeight(0).Label(locales.KitLabelOptions(o.Label))
 			if s.reveal && s.active >= 0 {
 				s.list.ScrollIntoView(s.active)
 				s.reveal = false
 			}
 		}
-		ui.Text(c, fmt.Sprintf("%d 项匹配", total)).FontSize(FontCaption).TextColor(k.Label3).Padding(2, 6, 0).Shrink(0)
+		ui.Text(c, fmt.Sprintf(locales.KitMatchCount(), total)).FontSize(FontCaption).TextColor(k.Label3).Padding(2, 6, 0).Shrink(0)
 	})
 }

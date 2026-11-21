@@ -3,6 +3,8 @@ package kit
 import (
 	"slices"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 )
 
@@ -292,13 +294,13 @@ func headerCell(c *ui.Context, s *TableState, col Column, grip func(box ui.Eleme
 				ui.Text(c, col.Title).SingleLine().FontWeight(500)
 				return
 			}
-			h := ui.ButtonBase(c).Label("移动" + col.Title + "列").MinWidth(24).Cursor(ui.CursorGrab)
+			h := ui.ButtonBase(c).Label(locales.KitMoveColumn(col.Title)).MinWidth(24).Cursor(ui.CursorGrab)
 			h.Children(func() { ui.Text(c, col.Title).SingleLine().FontWeight(500) })
 			ord.Header(c, box, h, visual, col.Title)
 			return
 		}
 		sorted := s.Sort.Column == col.id()
-		b := ui.ButtonBase(c).Gap(3).Label("按" + col.Title + "排序").MinWidth(0).Transition(HoverMotion)
+		b := ui.ButtonBase(c).Gap(3).Label(locales.KitSortBy(col.Title)).MinWidth(0).Transition(HoverMotion)
 		if sorted {
 			b.TextColor(k.Label).FontWeight(600)
 		} else if b.Hovered() {

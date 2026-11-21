@@ -29,6 +29,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/schema"
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // RefOption is an entity a reference field may name.
@@ -213,7 +214,7 @@ func (f *form) prepare() {
 		f.shown = f.values
 	} else {
 		f.shown = model.EffectiveNetworkFields(f.all, f.values, f.fc.NetworkRefs, f.fc.NetworkConfigs, platform)
-		if problems := model.NetworkReferenceErrors(f.all, f.fc.NetworkRefs, f.fc.NetworkConfigs, "当前项目"); len(problems) > 0 {
+		if problems := model.NetworkReferenceErrors(f.all, f.fc.NetworkRefs, f.fc.NetworkConfigs, locales.FormsCurrentItem()); len(problems) > 0 {
 			f.errors[NetworkRefsKey] = problems[0]
 		}
 	}
@@ -320,7 +321,7 @@ func advancedGroups(fields []schema.Field) []fieldGroup {
 		}
 	}
 	if len(rest) > 0 {
-		groups = append(groups, fieldGroup{"_rest", "其他", "", rest})
+		groups = append(groups, fieldGroup{"_rest", locales.CommonOther(), "", rest})
 	}
 	return groups
 }
@@ -359,7 +360,7 @@ func (f *form) build() {
 	for _, g := range advancedGroups(adv) {
 		label := g.label
 		if !f.fc.EditNetworkConfig && g.key == "dialer" {
-			label = "连接解析设置"
+			label = locales.FormsConnResolveSettings()
 		}
 		f.group("adv-"+g.key, label, g.desc, g.fields)
 	}
@@ -383,7 +384,7 @@ func (f *form) build() {
 		}
 		k := kit.T(f.c)
 		ui.Column(f.c.Key("platform-" + target)).Gap(12).Shrink(0).Children(func() {
-			ui.Text(f.c, schema.PlatformLabel[target]+" 专有配置").FontSize(kit.FontBody).FontWeight(600).TextColor(k.Label2).Margin(4, 4, 0)
+			ui.Text(f.c, locales.FormsPlatformSpecific(schema.PlatformLabel[target])).FontSize(kit.FontBody).FontWeight(600).TextColor(k.Label2).Margin(4, 4, 0)
 			if len(pbasic) > 0 {
 				f.layout(pbasic)
 			}
@@ -436,6 +437,7 @@ func configuredCount(values []any) int {
 // are filled, with a "Filled" badge and the field count.
 func (f *form) group(key, title, desc string, fields []schema.Field) {
 	k := kit.T(f.c)
+	title, desc = locales.T(title), locales.T(desc)
 	st := f.st
 	values := make([]any, len(fields))
 	for i, field := range fields {
@@ -459,7 +461,7 @@ func (f *form) group(key, title, desc string, fields []schema.Field) {
 				}
 			})
 			if filled > 0 {
-				kit.Badge(f.c, "已填 "+itoa(filled), kit.AccentTone)
+				kit.Badge(f.c, locales.FormsFilledCount(itoa(filled)), kit.AccentTone)
 			}
 			ui.Text(f.c, itoa(len(fields))).FontSize(kit.FontCaption).TextColor(k.Label3).FontFeatures("tnum")
 			chev := kit.Icon(f.c, kit.SymChevronDown, 13).TextColor(k.Label3)

@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -110,7 +112,7 @@ func usedRuleSetTags(doc *model.Doc) []string {
 // the custom rule sets.
 func displayRuleSets(doc *model.Doc) []*model.RuleSet {
 	var out []*model.RuleSet
-	for _, b := range model.BuiltinRuleSets {
+	for _, b := range model.BuiltinRuleSets() {
 		var found *model.RuleSet
 		for _, r := range doc.Route.RuleSets {
 			if r.ID == model.BuiltinRuleSetID(b.Tag) || r.Tag == b.Tag {
@@ -187,7 +189,7 @@ func (p *ruleSetState) updateBlocker(r *model.RuleSet) string {
 		return ""
 	}
 	if _, ok := p.status[r.Tag]; !ok {
-		return "核心未加载此规则集"
+		return locales.RoutesCoreNotLoadedRuleSet()
 	}
 	return ""
 }
@@ -284,14 +286,14 @@ func (w *Workspace) ruleSetListView(c *ui.Context, doc *model.Doc, p *ruleSetPag
 	}
 	kit.Workspace(c, func() {
 		kit.PreferencesForm(c, func() {
-			backButton(c, "设置", "返回设置", &p.focusBack, back)
-			kit.PaneTitle(c, "规则集", "", func() {
-				label := "全部更新"
+			backButton(c, locales.CommonSettings(), locales.RoutesBackToSettings(), &p.focusBack, back)
+			kit.PaneTitle(c, locales.CommonRuleSet(), "", func() {
+				label := locales.RoutesUpdateAll()
 				if p.busy {
-					label = "正在更新…"
+					label = locales.CommonUpdating()
 				}
 				kit.Button(c, label, kit.ButtonOptions{Icon: kit.SymRefreshCw, Disabled: p.busy}).OnClick(func() { w.updateAllRuleSets(doc) })
-				kit.Button(c, "新建规则集", kit.ButtonOptions{Variant: kit.Primary, Icon: kit.SymPlus}).OnClick(func() { w.addRuleSet(doc) })
+				kit.Button(c, locales.RoutesNewRuleSet(), kit.ButtonOptions{Variant: kit.Primary, Icon: kit.SymPlus}).OnClick(func() { w.addRuleSet(doc) })
 			})
 			if p.message != "" {
 				ui.Column(c).Margin(0, 0, 16).Shrink(0).Children(func() { kit.Notice(c, kit.Neutral, "", p.message, nil) })
@@ -312,7 +314,7 @@ func (w *Workspace) ruleSetListView(c *ui.Context, doc *model.Doc, p *ruleSetPag
 func (p *ruleSetPage) ruleSetCaption(r *model.RuleSet) string {
 	parts := []string{model.RuleSetKind(r)}
 	if r.Mode == "inline" && r.Rules != nil {
-		parts = append(parts, kit.Count(p.countEntries(r))+" 条")
+		parts = append(parts, locales.CommonCountItems(kit.Count(p.countEntries(r))))
 	}
 	if s := model.OverrideSummary(r.Overrides); s != "" {
 		parts = append(parts, s)
@@ -336,7 +338,7 @@ func (w *Workspace) ruleSetRow(c *ui.Context, doc *model.Doc, p *ruleSetPage, it
 		// The button reaches the controls: a click just before them opens
 		// the rule set too.
 		open := ui.ButtonBase(c).MinHeight(kit.SettingsRowH).Padding(8, 12, 8, 0).Gap(12).Grow(1).MinWidth(0).Justify(ui.Start).
-			Label("打开规则集 " + item.Tag).Transition(kit.HoverMotion)
+			Label(locales.RoutesOpenRuleSet(item.Tag)).Transition(kit.HoverMotion)
 		open.Children(func() {
 			if model.HasInvalidRuleSetReferences(doc, item) {
 				kit.Icon(c, kit.SymTriangleAlert, 16).TextColor(k.Warning)
@@ -350,22 +352,22 @@ func (w *Workspace) ruleSetRow(c *ui.Context, doc *model.Doc, p *ruleSetPage, it
 		})
 		ui.Row(c).Gap(8).Shrink(0).Children(func() {
 			if err := p.updateError(item); err != "" && !p.updating[item.ID] {
-				kit.Hint(c, kit.Icon(c, kit.SymCircleX, 15).TextColor(k.Danger).Label("更新失败："+err), err)
+				kit.Hint(c, kit.Icon(c, kit.SymCircleX, 15).TextColor(k.Danger).Label(locales.CommonUpdateFailedErr(err)), err)
 			}
 			if ruleSetUpdateKind(item) != "" {
 				blocker := p.updateBlocker(item)
-				hint := "更新"
+				hint := locales.CommonUpdate()
 				if blocker != "" {
 					hint = blocker
 				}
-				update = kit.IconButton(c, kit.SymRefreshCw, "更新规则集 "+item.Tag, kit.IconButtonOptions{Size: 26, IconSize: 14,
-					Disabled: blocker != "", Busy: p.updating[item.ID], BusyHint: "正在更新", Hint: hint})
+				update = kit.IconButton(c, kit.SymRefreshCw, locales.RoutesUpdateRuleSetTag(item.Tag), kit.IconButtonOptions{Size: 26, IconSize: 14,
+					Disabled: blocker != "", Busy: p.updating[item.ID], BusyHint: locales.RoutesUpdatingBusy(), Hint: hint})
 				if update.Clicked() {
 					w.updateRuleSet(item)
 				}
 			}
 			enabled := item.Enabled
-			if kit.Switch(c, &enabled, "启用规则集 "+item.Tag).Changed() {
+			if kit.Switch(c, &enabled, locales.RoutesEnableRuleSet(item.Tag)).Changed() {
 				w.toggleRuleSet(item, enabled)
 			}
 			// A catalog set keeps the place of the delete button, so that the
@@ -373,7 +375,7 @@ func (w *Workspace) ruleSetRow(c *ui.Context, doc *model.Doc, p *ruleSetPage, it
 			if isBuiltin {
 				ui.Box(c).Width(26).Height(26).Shrink(0)
 			} else {
-				trash = kit.IconButton(c, kit.SymTrash2, "删除规则集 "+item.Tag, kit.IconButtonOptions{Size: 26, IconSize: 14})
+				trash = kit.IconButton(c, kit.SymTrash2, locales.RoutesDeleteRuleSetTag(item.Tag), kit.IconButtonOptions{Size: 26, IconSize: 14})
 				if trash.Clicked() {
 					p.confirmID, p.confirm.Open = item.ID, true
 				}
@@ -407,8 +409,8 @@ func (w *Workspace) ruleSetDeleteConfirm(c *ui.Context, doc *model.Doc, p *ruleS
 		}
 	}
 	id := p.confirmID
-	kit.ConfirmPopover(c, anchor, state, kit.ConfirmOptions{Title: "删除规则集", Message: "删除「" + tag + "」后，关联匹配条件需要重新选择。",
-		Confirm: "删除规则集", Danger: true, Run: func(done func(error)) {
+	kit.ConfirmPopover(c, anchor, state, kit.ConfirmOptions{Title: locales.RoutesDeleteRuleSet(), Message: locales.RoutesDeleteRuleSetMsg(tag),
+		Confirm: locales.RoutesDeleteRuleSet(), Danger: true, Run: func(done func(error)) {
 			if w.save(func(doc *model.Doc) error {
 				doc.Route.RuleSets = slices.DeleteFunc(slices.Clone(doc.Route.RuleSets), func(r *model.RuleSet) bool { return r.ID == id })
 				return nil
@@ -420,7 +422,7 @@ func (w *Workspace) ruleSetDeleteConfirm(c *ui.Context, doc *model.Doc, p *ruleS
 				}
 				return
 			}
-			done(errString("保存失败，请重试"))
+			done(errString(locales.CommonSaveFailedRetry()))
 		}})
 }
 
@@ -436,7 +438,7 @@ func (w *Workspace) patchRuleSet(item *model.RuleSet, patch func(r *model.RuleSe
 			}
 		}
 		if !isBuiltin {
-			return errors.New("规则集已删除")
+			return errors.New(locales.RoutesErrRuleSetDeleted())
 		}
 		next := model.Clone(item)
 		patch(next)
@@ -457,14 +459,14 @@ func fetchRuleSetJSON(ctx context.Context, client *api.Client, url string) (rule
 		return nil, 0, err
 	}
 	if result.Status < 200 || result.Status > 299 {
-		return nil, 0, fmt.Errorf("下载失败：HTTP %d", result.Status)
+		return nil, 0, fmt.Errorf(locales.RoutesErrDownloadHttp(), result.Status)
 	}
 	var content struct {
 		Version float64 `json:"version"`
 		Rules   []any   `json:"rules"`
 	}
 	if json.Unmarshal([]byte(result.Body), &content) != nil || content.Rules == nil || !slices.Contains([]float64{1, 2, 3, 4}, content.Version) {
-		return nil, 0, errors.New("不是有效的规则集 JSON")
+		return nil, 0, errors.New(locales.RoutesErrInvalidRuleSetJson())
 	}
 	return content.Rules, int(content.Version), nil
 }
@@ -530,7 +532,7 @@ func (w *Workspace) updateRuleSet(item *model.RuleSet) {
 			// custom) keeps what it has.
 			current := findDisplayRuleSet(w.doc(), id)
 			if current == nil || current.Mode != "inline" || current.URL != url {
-				p.updateErr[id] = "配置已变化，请重新更新"
+				p.updateErr[id] = locales.RoutesErrConfigChanged()
 				return
 			}
 			at := time.Now().UnixMilli()
@@ -564,10 +566,10 @@ func (w *Workspace) addRuleSet(doc *model.Doc) {
 		used[r.Tag] = true
 	}
 	index := len(doc.Route.RuleSets) + 1
-	for used[fmt.Sprintf("自定义规则集 %d", index)] {
+	for used[fmt.Sprintf(locales.RoutesCustomRuleSetN(), index)] {
 		index++
 	}
-	draft := model.RuleSet{ID: model.NewID("rs"), Tag: fmt.Sprintf("自定义规则集 %d", index), Enabled: true, Mode: "remote", UpdateInterval: "24h0m0s"}
+	draft := model.RuleSet{ID: model.NewID("rs"), Tag: fmt.Sprintf(locales.RoutesCustomRuleSetN(), index), Enabled: true, Mode: "remote", UpdateInterval: "24h0m0s"}
 	w.ruleSets.detail = newRuleSetDetail(&draft, true)
 }
 
@@ -585,24 +587,24 @@ func (w *Workspace) downloadClients(c *ui.Context, doc *model.Doc, remote []*mod
 			shared = "__mixed__"
 		}
 	}
-	kit.SettingsGroup(c, "下载", "", func() {
-		kit.SettingsRow(c, "下载客户端", "", func() {
-			options := []kit.Option{{Value: "", Label: "默认网络"}}
+	kit.SettingsGroup(c, locales.CommonDownload(), "", func() {
+		kit.SettingsRow(c, locales.RoutesDownloadClient(), "", func() {
+			options := []kit.Option{{Value: "", Label: locales.RoutesDefaultNetwork()}}
 			if shared == "__mixed__" {
-				options = append(options, kit.Option{Value: "__mixed__", Label: "当前设置不同"})
+				options = append(options, kit.Option{Value: "__mixed__", Label: locales.RoutesMixedSettings()})
 			}
 			for _, cl := range doc.HTTPClients {
 				if cl.Enabled {
-					options = append(options, kit.Option{Value: cl.ID, Label: fmt.Sprintf("%s（%s）", cl.Tag, clientDetourName(doc, cl))})
+					options = append(options, kit.Option{Value: cl.ID, Label: fmt.Sprintf(locales.CommonNameWithParen(), cl.Tag, clientDetourName(doc, cl))})
 				}
 			}
 			for _, o := range doc.Outbounds {
 				if o.Enabled {
-					options = append(options, kit.Option{Value: "outbound:" + o.ID, Label: "新建客户端：" + o.Tag})
+					options = append(options, kit.Option{Value: "outbound:" + o.ID, Label: locales.RoutesNewClientTag(o.Tag)})
 				}
 			}
 			value := shared
-			if kit.Select(c, "client", &value, options, kit.SelectOptions{Width: controlWidth(c), Label: "规则集下载客户端"}).Changed() && value != "__mixed__" {
+			if kit.Select(c, "client", &value, options, kit.SelectOptions{Width: controlWidth(c), Label: locales.RoutesRuleSetDownloadClient()}).Changed() && value != "__mixed__" {
 				w.setAllHTTPClients(value)
 			}
 		})
@@ -610,7 +612,7 @@ func (w *Workspace) downloadClients(c *ui.Context, doc *model.Doc, remote []*mod
 			ui.Row(c).Wrap().Gap(8).PaddingY(12).Children(func() {
 				for _, cl := range doc.HTTPClients {
 					id := cl.ID
-					kit.Button(c.Key(id), "删除 "+cl.Tag, kit.ButtonOptions{Small: true, Variant: kit.Danger}).OnClick(func() {
+					kit.Button(c.Key(id), locales.RoutesDeleteTag(cl.Tag), kit.ButtonOptions{Small: true, Variant: kit.Danger}).OnClick(func() {
 						w.save(func(doc *model.Doc) error {
 							doc.HTTPClients = slices.DeleteFunc(slices.Clone(doc.HTTPClients), func(x *model.HTTPClient) bool { return x.ID == id })
 							return nil
@@ -627,7 +629,7 @@ func clientDetourName(doc *model.Doc, cl *model.HTTPClient) string {
 	if t := model.FindOutboundTarget(doc, cl.Detour.ID()); t.Valid() {
 		return t.Tag()
 	}
-	return "默认出口"
+	return locales.CommonDefaultOutbound()
 }
 
 // setAllHTTPClients sets every remote rule set's HTTP client, creating
@@ -645,10 +647,10 @@ func (w *Workspace) setAllHTTPClients(value string) {
 				}
 			}
 			if clientID == "" {
-				base := "规则集下载"
+				base := locales.RoutesRuleSetDownloadBase()
 				for _, o := range doc.Outbounds {
 					if o.ID == outbound {
-						base = "规则集下载-" + o.Tag
+						base = locales.RoutesRuleSetDownloadTag(o.Tag)
 					}
 				}
 				cl := &model.HTTPClient{ID: model.NewID("http"), Tag: uniqueClientTag(doc.HTTPClients, base), Enabled: true, Detour: model.Some(outbound)}
@@ -713,7 +715,7 @@ func (w *Workspace) fetchRuleSets(doc *model.Doc, p *ruleSetState) {
 	}, func(out outcome, _ error) {
 		p.busy = false
 		if w.store.Version() != version {
-			p.message = "配置已变化，请重新更新"
+			p.message = locales.RoutesErrConfigChanged()
 			return
 		}
 		byID := map[string]loaded{}
@@ -749,9 +751,9 @@ func (w *Workspace) fetchRuleSets(doc *model.Doc, p *ruleSetState) {
 		case !saved:
 			p.message = w.err
 		case len(out.failed) > 0:
-			p.message = "更新失败：" + strings.Join(out.failed, "、")
+			p.message = locales.RoutesUpdateFailedList(strings.Join(out.failed, locales.CommonListSep()))
 		default:
-			p.message = fmt.Sprintf("已导入 %d 个规则集", len(targets))
+			p.message = fmt.Sprintf(locales.RoutesImportedRuleSets(), len(targets))
 		}
 	})
 }

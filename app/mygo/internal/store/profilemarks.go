@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
@@ -141,7 +143,7 @@ func (s *Store) SwitchedProfileChanges(doc *model.Doc) []string {
 			from, ok = s.ProfileInterrupt(d.ID)
 		}
 		if ok && from != scope && slices.Contains(model.DeviceScopes(d), from) {
-			out = append(out, fmt.Sprintf("设备「%s」切换到「%s」", d.Name, model.ActiveProfileOf(d).Name))
+			out = append(out, fmt.Sprintf(locales.StoreDeviceSwitched(), d.Name, model.ActiveProfileOf(d).Name))
 		}
 	}
 	return out

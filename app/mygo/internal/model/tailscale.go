@@ -1,5 +1,7 @@
 package model
 
+import "github.com/getkiko/kiko/app/mygo/locales"
+
 // The app keeps at most one Tailscale endpoint: its UDP path hook and
 // state are process-wide in the core, and the console manages one tailnet
 // identity.
@@ -48,7 +50,7 @@ func nameTailscale(doc *Doc) {
 }
 
 // TailscaleLimitMessage says why a second Tailscale endpoint is refused.
-const TailscaleLimitMessage = "已有 Tailscale 端点，只能保留一个"
+func TailscaleLimitMessage() string { return locales.ModelTailscaleLimit() }
 
 // TailscaleEndpoint is the document's first Tailscale endpoint, enabled
 // or not, or nil.
@@ -65,7 +67,7 @@ func TailscaleEndpoint(doc *Doc) *Endpoint {
 // ("" when it can): a document holds one Tailscale endpoint at most.
 func CanAddEndpoint(doc *Doc, typ string) string {
 	if typ == "tailscale" && TailscaleEndpoint(doc) != nil {
-		return TailscaleLimitMessage
+		return TailscaleLimitMessage()
 	}
 	return ""
 }
@@ -101,7 +103,7 @@ func TailscaleLimitError(doc *Doc) string {
 		}
 	}
 	if count > 1 {
-		return "只能保留一个 Tailscale 端点，当前有 " + itoa(count) + " 个，请删除多余的端点"
+		return locales.ModelTailscaleTooMany(itoa(count))
 	}
 	return ""
 }

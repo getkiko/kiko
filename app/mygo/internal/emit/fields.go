@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/schema"
 	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
@@ -100,7 +102,7 @@ func applyFields(target *object, fields model.Fields, table []schema.Field, reso
 		}
 		if !schema.FieldAvailable(f, platform) {
 			if v != false && onSkip != nil {
-				onSkip(f.Label)
+				onSkip(locales.T(f.Label))
 			}
 			continue
 		}
@@ -335,7 +337,7 @@ func postProcessEndpoint(typ string, o *object, f model.Fields, warnings *[]stri
 		}
 	}
 	if jsv.Truthy(f["advertise_exit_node"]) && jsv.Text(f["exit_node"]) != "" {
-		*warnings = append(*warnings, "Tailscale 不能同时作为出口节点并使用其他出口节点，核心将拒绝启动")
+		*warnings = append(*warnings, locales.EmitTailscaleExitNodeConflict())
 	}
 	fixUDPPath(o, warnings)
 }
@@ -388,7 +390,7 @@ func fixUDPPath(o *object, warnings *[]string) {
 	}
 	o.set("udp_path", udpPath)
 	if usesDetour && !o.has("detour") {
-		*warnings = append(*warnings, "Tailscale 的 UDP 路径「经代理」需要前置代理，核心将拒绝启动")
+		*warnings = append(*warnings, locales.EmitTailscaleUdpViaProxy())
 	}
 }
 

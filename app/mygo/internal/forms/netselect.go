@@ -4,6 +4,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -19,7 +21,7 @@ func NetworkConfigSelect(c *ui.Context, key any, fields []schema.Field, values m
 	library []*model.NetworkConfig, platform string, onChange func(model.NetworkConfigRefs)) ui.Element {
 	k := kit.T(c)
 	effective := model.EffectiveNetworkFields(fields, values, refs, library, platform)
-	problems := model.NetworkReferenceErrors(fields, refs, library, "当前项目")
+	problems := model.NetworkReferenceErrors(fields, refs, library, locales.FormsCurrentItem())
 	return ui.Column(c.Key(key)).Gap(12).Shrink(0).Children(func() {
 		for _, slot := range orderedSlots(fields) {
 			id := refs[slot]
@@ -32,7 +34,7 @@ func NetworkConfigSelect(c *ui.Context, key any, fields []schema.Field, values m
 					}
 				}
 			}
-			options := []kit.Option{{Value: "", Label: "核心默认"}}
+			options := []kit.Option{{Value: "", Label: locales.CommonCoreDefault()}}
 			kind := model.NetworkSlotKind(fields, slot)
 			for _, cfg := range library {
 				if model.ConfigKind(cfg) == kind {
@@ -44,7 +46,7 @@ func NetworkConfigSelect(c *ui.Context, key any, fields []schema.Field, values m
 				ui.Row(c).Gap(12).Children(func() {
 					ui.Text(c, label).FontSize(kit.FontBody).Grow(1).MinWidth(0)
 					value := id
-					if kit.Select(c, "select", &value, options, kit.SelectOptions{Width: 200, Label: label, Placeholder: "核心默认"}).Changed() {
+					if kit.Select(c, "select", &value, options, kit.SelectOptions{Width: 200, Label: label, Placeholder: locales.CommonCoreDefault()}).Changed() {
 						next := model.NetworkConfigRefs{}
 						for k, v := range refs {
 							next[k] = v
@@ -60,9 +62,9 @@ func NetworkConfigSelect(c *ui.Context, key any, fields []schema.Field, values m
 				help := strings.Join(summary, " · ")
 				switch {
 				case id != "" && config == nil:
-					help = "配置已缺失，请重新选择"
+					help = locales.FormsNetConfigMissing()
 				case help == "":
-					help = "使用核心默认网络参数"
+					help = locales.FormsNetCoreDefault()
 				}
 				ui.Text(c, help).FontSize(kit.FontCaption).TextColor(k.Label3).Wrap()
 				for _, problem := range problems {

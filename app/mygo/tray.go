@@ -7,6 +7,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -76,6 +78,13 @@ func (s *shell) startTray() {
 	}
 	t.tray = tray
 	t.render()
+	// Another language: build the menu again in it.
+	mygo.App.OnLocaleChanged(func(string) {
+		t.mu.Lock()
+		t.shape = ""
+		t.mu.Unlock()
+		t.render()
+	})
 	go t.follow(context.Background())
 	go t.pollSpeed(context.Background())
 }
@@ -234,9 +243,9 @@ func (t *trayController) renderTitle() {
 // statusLabelLocked is the first line of the menu.
 func (t *trayController) statusLabelLocked() string {
 	if t.running {
-		return "Kiko 正在运行"
+		return locales.AppRunning()
 	}
-	return "Kiko 未运行"
+	return locales.AppNotRunning()
 }
 
 // buildLocked builds the menu: the state, the console, a submenu per
@@ -248,16 +257,16 @@ func (t *trayController) buildLocked() *mygo.Menu {
 	t.statusItem = &mygo.MenuItem{Label: t.statusLabelLocked(), Disabled: true}
 	items := []*mygo.MenuItem{
 		t.statusItem,
-		{Label: "打开 Kiko 控制台", Click: func(*mygo.MenuItem, *mygo.Window) {
+		{Label: locales.AppOpenConsole(), Click: func(*mygo.MenuItem, *mygo.Window) {
 			go t.shell.openServer(servers.LocalID)
 		}},
 		mygo.Separator(),
 	}
 	switch {
 	case !t.running:
-		items = append(items, &mygo.MenuItem{Label: "启动内核后可在这里切换节点", Disabled: true})
+		items = append(items, &mygo.MenuItem{Label: locales.AppStartCoreToSwitch(), Disabled: true})
 	case len(t.groups) == 0:
-		items = append(items, &mygo.MenuItem{Label: "没有策略组", Disabled: true})
+		items = append(items, &mygo.MenuItem{Label: locales.OverviewNoGroups(), Disabled: true})
 	}
 	if t.running {
 		for _, g := range t.groups {
@@ -266,14 +275,14 @@ func (t *trayController) buildLocked() *mygo.Menu {
 	}
 	items = append(items, mygo.Separator())
 	if runtimeIsDarwin() {
-		items = append(items, &mygo.MenuItem{Label: "在菜单栏显示网速", Type: mygo.MenuItemCheckbox, Checked: t.showSpeed,
+		items = append(items, &mygo.MenuItem{Label: locales.AppShowSpeedInMenuBar(), Type: mygo.MenuItemCheckbox, Checked: t.showSpeed,
 			Click: func(item *mygo.MenuItem, _ *mygo.Window) {
 				show := item.Checked
 				go t.setShowSpeed(show)
 			}})
 		items = append(items, mygo.Separator())
 	}
-	items = append(items, &mygo.MenuItem{Label: "退出 Kiko", Click: func(*mygo.MenuItem, *mygo.Window) {
+	items = append(items, &mygo.MenuItem{Label: locales.AppQuit(), Click: func(*mygo.MenuItem, *mygo.Window) {
 		mygo.App.Quit()
 	}})
 	return mygo.NewMenu(items)
@@ -285,7 +294,7 @@ func (t *trayController) buildLocked() *mygo.Menu {
 // core chooses for itself (fastest, fallback) show, but cannot be chosen.
 func (t *trayController) groupItemLocked(g api.Selector) *mygo.MenuItem {
 	name := g.Name
-	test := &mygo.MenuItem{Label: "测速", KeepOpen: true, Click: func(*mygo.MenuItem, *mygo.Window) {
+	test := &mygo.MenuItem{Label: locales.CommonTestLatency(), KeepOpen: true, Click: func(*mygo.MenuItem, *mygo.Window) {
 		go t.testGroup(name)
 	}}
 	t.testItems[name] = test
@@ -327,9 +336,9 @@ func (t *trayController) applyGroupLocked(g api.Selector) {
 		group.SetSubtitle(g.Now)
 	}
 	if test := t.testItems[g.Name]; test != nil {
-		label := "测速"
+		label := locales.CommonTestLatency()
 		if t.testing[g.Name] {
-			label = "正在测速…"
+			label = locales.AppTestingLatency()
 		}
 		if test.Label != label {
 			test.SetLabel(label)
@@ -374,7 +383,7 @@ func (t *trayController) choose(group, member string) {
 	}
 	t.mu.Unlock()
 	if err != nil {
-		mygo.RunOnMain(func() { mygo.Dialog.Error("切换节点失败", err.Error()) })
+		mygo.RunOnMain(func() { mygo.Dialog.Error(locales.AppSwitchNodeFailed(), err.Error()) })
 		return
 	}
 	t.render()

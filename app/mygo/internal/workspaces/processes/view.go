@@ -5,21 +5,25 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 )
 
 // columns of the table, as ProcessMonitor's.
-var columns = []kit.Column{
-	{ID: SortName, Title: "名称", MinWidth: 220, Sortable: true},
-	{ID: SortCPU, Title: "% CPU", Width: 73, Align: ui.End, Sortable: true},
-	{ID: SortMemory, Title: "内存", Width: 90, Align: ui.End, Sortable: true},
-	{ID: SortPower, Title: "功率", Width: 90, Align: ui.End, Sortable: true},
-	{ID: SortThreads, Title: "线程", Width: 62, Align: ui.End, Sortable: true},
-	{ID: SortCPUTime, Title: "CPU 时间", Width: 94, Align: ui.End, Sortable: true},
-	{ID: SortPID, Title: "PID", Width: 70, Align: ui.End, Sortable: true},
-	{ID: SortUser, Title: "用户", Width: 90, Sortable: true},
-}
+var columns = locales.Lazy(func() []kit.Column {
+	return []kit.Column{
+		{ID: SortName, Title: locales.CommonName(), MinWidth: 220, Sortable: true},
+		{ID: SortCPU, Title: "% CPU", Width: 73, Align: ui.End, Sortable: true},
+		{ID: SortMemory, Title: locales.CommonMemory(), Width: 90, Align: ui.End, Sortable: true},
+		{ID: SortPower, Title: locales.ProcsPower(), Width: 90, Align: ui.End, Sortable: true},
+		{ID: SortThreads, Title: locales.ProcsThreads(), Width: 62, Align: ui.End, Sortable: true},
+		{ID: SortCPUTime, Title: locales.ProcsCpuTime(), Width: 94, Align: ui.End, Sortable: true},
+		{ID: SortPID, Title: "PID", Width: 70, Align: ui.End, Sortable: true},
+		{ID: SortUser, Title: locales.CommonUser(), Width: 90, Sortable: true},
+	}
+})
 
 // Colors of hot and warm values.
 var (
@@ -52,34 +56,34 @@ func (w *Workspace) View(c *ui.Context) {
 
 func (w *Workspace) subtitle() string {
 	if w.snapshot == nil {
-		return "正在读取进程…"
+		return locales.ProcsLoading()
 	}
 	total := float64(w.snapshot.Total)
-	return FormatCount(&total) + " 个进程 · " + FormatThreads(w.snapshot.Threads, w.snapshot.ThreadsUnavailable)
+	return locales.ProcsSummary(FormatCount(&total), FormatThreads(w.snapshot.Threads, w.snapshot.ThreadsUnavailable))
 }
 
 // groupingChoices are the grouping menu's items for the filter.
 func groupingChoices(filter string) [][2]string {
 	switch filter {
 	case FilterApps:
-		return [][2]string{{ModeApp, "按 App 分组"}}
+		return [][2]string{{ModeApp, locales.ConnGroupByApp()}}
 	case FilterSystem:
-		return [][2]string{{ModeName, "按名称分组"}}
+		return [][2]string{{ModeName, locales.ProcsGroupByName()}}
 	}
-	return [][2]string{{ModeApp, "按 App 分组"}, {ModeParent, "按父子进程分组"}, {"none", "平铺显示"}}
+	return [][2]string{{ModeApp, locales.ConnGroupByApp()}, {ModeParent, locales.ConnGroupByProcessTree()}, {"none", locales.CommonFlatView()}}
 }
 
 func groupingLabel(v *view) string {
 	if !v.grouped {
-		return "平铺显示"
+		return locales.CommonFlatView()
 	}
 	switch v.mode {
 	case ModeApp:
-		return "按 App 分组"
+		return locales.ConnGroupByApp()
 	case ModeName:
-		return "按名称分组"
+		return locales.ProcsGroupByName()
 	}
-	return "按父子进程分组"
+	return locales.ConnGroupByProcessTree()
 }
 
 func (w *Workspace) groupingItems(m *ui.Menu, v *view) {
@@ -95,7 +99,7 @@ func (w *Workspace) groupingItems(m *ui.Menu, v *view) {
 }
 
 func (w *Workspace) toolbar(c *ui.Context, v *view) {
-	kit.Toolbar(c, "进程", w.subtitle(), func() {
+	kit.Toolbar(c, locales.CommonProcesses(), w.subtitle(), func() {
 		w.search(c, v)
 		segments := Filters("")
 		if w.snapshot != nil {
@@ -109,26 +113,26 @@ func (w *Workspace) toolbar(c *ui.Context, v *view) {
 				chosen = i
 			}
 		}
-		if kit.Segmented(c, "filter", &chosen, parts...).Label("进程筛选").Changed() {
+		if kit.Segmented(c, "filter", &chosen, parts...).Label(locales.ProcsFilter()).Changed() {
 			w.changeFilter(segments[chosen].Key, v)
 		}
 		kit.ToolbarGroup(c, func() {
-			group := kit.IconButton(c, kit.SymLayers, "分组方式", kit.IconButtonOptions{Active: v.grouped, Hint: groupingLabel(v)})
+			group := kit.IconButton(c, kit.SymLayers, locales.ProcsGrouping(), kit.IconButtonOptions{Active: v.grouped, Hint: groupingLabel(v)})
 			group.PopoverMenuButton(func(m *ui.Menu) { w.groupingItems(m, v) })
 			canQuit := v.selected != nil && !v.exited && v.selected.PID > 1
-			quit := kit.IconButton(c, kit.SymCircleX, "结束选中进程", kit.IconButtonOptions{Disabled: !canQuit})
+			quit := kit.IconButton(c, kit.SymCircleX, locales.ProcsQuitSelected(), kit.IconButtonOptions{Disabled: !canQuit})
 			if quit.Clicked() && canQuit {
 				w.askQuit(*v.selected, false, "toolbar")
 			}
 			w.confirmPopover(c, quit, "toolbar")
-			if kit.IconButton(c, kit.SymPanelRight, "显示详情", kit.IconButtonOptions{Active: w.details && w.selection != nil}).Clicked() {
+			if kit.IconButton(c, kit.SymPanelRight, locales.ProcsShowDetails(), kit.IconButtonOptions{Active: w.details && w.selection != nil}).Clicked() {
 				w.details = !w.details
 			}
 		})
 		kit.ToolbarGroup(c, func() {
-			label, icon := "暂停刷新", kit.SymPause
+			label, icon := locales.ProcsPauseRefresh(), kit.SymPause
 			if !w.running {
-				label, icon = "继续刷新", kit.SymPlay
+				label, icon = locales.ProcsResumeRefresh(), kit.SymPlay
 			}
 			pause := kit.IconButton(c, icon, label, kit.IconButtonOptions{})
 			if !w.running {
@@ -142,21 +146,21 @@ func (w *Workspace) toolbar(c *ui.Context, v *view) {
 					w.stopPoll()
 				}
 			}
-			kit.IconButton(c, kit.SymSettings2, "查看选项", kit.IconButtonOptions{}).PopoverMenuButton(func(m *ui.Menu) {
-				m.Item("刷新间隔").Disabled(true)
+			kit.IconButton(c, kit.SymSettings2, locales.ProcsViewOptions(), kit.IconButtonOptions{}).PopoverMenuButton(func(m *ui.Menu) {
+				m.Item(locales.ProcsRefreshInterval()).Disabled(true)
 				for _, ms := range []int{1000, 2000, 5000} {
 					d := time.Duration(ms) * time.Millisecond
-					if m.Item(fmt.Sprintf("%d 秒", ms/1000)).Checked(w.interval == d).Chosen() {
+					if m.Item(fmt.Sprintf(locales.ProcsSeconds(), ms/1000)).Checked(w.interval == d).Chosen() {
 						w.interval = d
 						w.restartPoll()
 					}
 				}
 				m.Separator()
-				m.Item("分组方式").Disabled(true)
+				m.Item(locales.ProcsGrouping()).Disabled(true)
 				w.groupingItems(m, v)
 				m.Separator()
-				m.Item("显示").Disabled(true)
-				if m.Item("折叠所有分组").Chosen() {
+				m.Item(locales.ProcsDisplay()).Disabled(true)
+				if m.Item(locales.ProcsCollapseAll()).Chosen() {
 					w.expanded = map[string]bool{}
 				}
 			})
@@ -175,7 +179,7 @@ func (w *Workspace) search(c *ui.Context, v *view) {
 		kit.Icon(c, kit.SymSearch, 15)
 		before := w.query
 		cb := ui.ComboboxBase(c, &w.query)
-		cb.Input.Grow(1).MinWidth(0).FontSize(kit.FontBody).TextColor(k.Label).Placeholder("搜索").SingleLine().Label("搜索进程")
+		cb.Input.Grow(1).MinWidth(0).FontSize(kit.FontBody).TextColor(k.Label).Placeholder(locales.CommonSearch()).SingleLine().Label(locales.ProcsSearch())
 		if w.focus {
 			cb.Input.Focus()
 			w.focus = false
@@ -206,7 +210,7 @@ func (w *Workspace) search(c *ui.Context, v *view) {
 		}
 		if w.query != "" {
 			clear := ui.ButtonBase(c).Size(18, 18).Radius(kit.RadiusCapsule).Center().Background(k.Fill2).
-				TextColor(k.Surface).Label("清除搜索").Children(func() { kit.Icon(c, kit.SymX, 11) })
+				TextColor(k.Surface).Label(locales.CommonClearSearch()).Children(func() { kit.Icon(c, kit.SymX, 11) })
 			if clear.Clicked() {
 				w.exactPID, w.query = -1, ""
 			}
@@ -229,18 +233,18 @@ func (w *Workspace) list(c *ui.Context, v *view) {
 		}
 	}
 	w.table.Sort = ui.SortOrder{Column: w.sortKey, Descending: w.desc}
-	list := kit.Table(c, &w.table, columns, len(rows), kit.TableOptions{
-		Label: "进程", Density: kit.Compact, Striped: true, KeepOffset: true,
+	list := kit.Table(c, &w.table, columns(), len(rows), kit.TableOptions{
+		Label: locales.CommonProcesses(), Density: kit.Compact, Striped: true, KeepOffset: true,
 		// 4 DIPs shorter than the compact rows: the process list runs long.
 		RowHeight: func(int) float32 { return kit.RowHeight - 4 },
 		Key:       func(row int) any { return w.rowKey(rows[row].Process, rows[row].Group, v) },
 		Menu:      func(menu *ui.Menu, row int) { w.rowMenu(c, menu, rows[row], v) },
 		Empty: func() {
-			text := "没有匹配的进程"
+			text := locales.ProcsNoMatches()
 			if w.snapshot == nil {
-				text = "正在采集系统进程…"
+				text = locales.ProcsCollecting()
 				if w.err != "" {
-					text = "等待重新采样…"
+					text = locales.ProcsResampling()
 				}
 			}
 			ui.Text(c, text).TextColor(k.Label3).TextAlign(ui.Center).FillWidth().Padding(40, 20)
@@ -254,14 +258,14 @@ func (w *Workspace) list(c *ui.Context, v *view) {
 				e.TextColor(cl)
 			}
 		}
-		switch columns[col].ID {
+		switch columns()[col].ID {
 		case SortName:
 			ui.Box(c).Width(float32(min(row.Depth, 8)) * 18).Shrink(0)
 			if row.Group && row.Count > 1 {
 				open := w.expanded[GroupIdentity(p, v.mode)]
-				action := "展开 "
+				action := locales.ProcsExpandPrefix()
 				if open {
-					action = "折叠 "
+					action = locales.ProcsCollapsePrefix()
 				}
 				d := ui.ButtonBase(c).Size(20, 20).Radius(5).Center().Shrink(0).Label(action + p.Name).Transition(kit.HoverMotion)
 				if d.Hovered() {
@@ -378,12 +382,12 @@ func (w *Workspace) footer(c *ui.Context, v *view) {
 	if w.snapshot != nil {
 		total = strconv.Itoa(w.snapshot.Total)
 	}
-	left := fmt.Sprintf("显示 %d 个进程，共 %s 个", len(seen), total)
+	left := fmt.Sprintf(locales.ProcsShownOfTotal(), len(seen), total)
 	if w.snapshot != nil && w.snapshot.Estimated > 0 {
-		left += fmt.Sprintf(" · %d 个进程使用系统估算值", w.snapshot.Estimated)
+		left += fmt.Sprintf(locales.ProcsEstimatedSuffix(), w.snapshot.Estimated)
 	}
 	if !w.running {
-		left += " · 已暂停"
+		left += locales.ProcsPausedSuffix()
 	}
 	kit.StatusBar(c, left, "", func() {
 		ui.Row(c).Gap(20).Children(func() {
@@ -403,7 +407,7 @@ func (w *Workspace) footer(c *ui.Context, v *view) {
 				memory = w.snapshot.Memory
 			}
 			metric(ui.Hex("#0A84FF"), "CPU", cpu)
-			metric(ui.Hex("#30B34C"), "内存", FormatBytes(memory))
+			metric(ui.Hex("#30B34C"), locales.CommonMemory(), FormatBytes(memory))
 		})
 	})
 }
@@ -423,7 +427,7 @@ func (w *Workspace) candidates(c *ui.Context, cb ui.ComboboxParts, candidates []
 		item.Children(func() {
 			w.icon(c, row.Process, false)
 			ui.Text(c, row.Process.Name).SingleLine().Ellipsis("…").Grow(1).MinWidth(0)
-			ui.Text(c, fmt.Sprintf("%d 个进程", row.Count)).FontSize(kit.FontCaption).TextColor(muted).Shrink(0)
+			ui.Text(c, fmt.Sprintf(locales.ProcsCount(), row.Count)).FontSize(kit.FontCaption).TextColor(muted).Shrink(0)
 		})
 	}
 }

@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 )
@@ -38,7 +40,7 @@ func (s *Server) serveRemote(key string, w http.ResponseWriter, r *http.Request)
 		status := s.Remote()
 		if !status.Enabled {
 			w.WriteHeader(http.StatusConflict)
-			JSON(map[string]string{"error": "远程访问未开启"})(w, r)
+			JSON(map[string]string{"error": locales.TestkitRemoteDisabled()})(w, r)
 			return true
 		}
 		JSON(api.Pairing{Code: "ABCD-EFGH", ExpiresAt: time.Now().Add(5 * time.Minute).UTC().Format(time.RFC3339),

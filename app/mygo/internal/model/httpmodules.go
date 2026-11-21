@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // HTTP modules bundle MITM hostnames, rewrite rules, scripts and routing
@@ -246,38 +248,38 @@ func ValidModuleRuleType(t string) bool {
 // Issue returns the first problem of the rule; empty when it is valid.
 func (r *ModuleRule) Issue() string {
 	if r == nil || !ValidModuleRuleType(r.Type) {
-		return "未知的规则类型"
+		return locales.ModelModRuleUnknownType()
 	}
 	if r.Action != ModuleActionDirect && r.Action != ModuleActionReject {
-		return "未知的动作"
+		return locales.CommonUnknownAction()
 	}
 	switch r.Type {
 	case ModuleRuleScript:
 		if ScriptTagIssue(r.Value) != "" || len(r.Value) > MaxModuleScriptTag {
-			return "脚本标识无效"
+			return locales.ModelModRuleBadScript()
 		}
 	case ModuleRuleDomain, ModuleRuleDomainSuffix:
 		if !validRuleDomain(r.Value) {
-			return "域名无效"
+			return locales.ModelModRuleBadDomain()
 		}
 	case ModuleRuleDomainKeyword:
 		if r.Value == "" || len(r.Value) > 253 || strings.ContainsAny(r.Value, " ,\t\r\n\x00") || !utf8.ValidString(r.Value) {
-			return "关键字无效"
+			return locales.ModelModRuleBadKeyword()
 		}
 	case ModuleRuleIPCIDR, ModuleRuleIPCIDR6:
 		p, err := netip.ParsePrefix(r.Value)
 		if err != nil || p.Addr().Zone() != "" {
-			return "IP 段无效"
+			return locales.CommonInvalidIPRange()
 		}
 		if r.Type == ModuleRuleIPCIDR && !p.Addr().Is4() || r.Type == ModuleRuleIPCIDR6 && !p.Addr().Is6() || p.Addr().Is4In6() {
-			return "IP 段与类型不符"
+			return locales.ModelModRuleIPMismatch()
 		}
 		if p.Addr().Is4() && p.Bits() < MinModuleIPv4Bits || p.Addr().Is6() && p.Bits() < MinModuleIPv6Bits {
-			return ModuleRuleTooBroad
+			return ModuleRuleTooBroad()
 		}
 	}
 	if moduleRuleTooBroad(r) {
-		return ModuleRuleTooBroad
+		return ModuleRuleTooBroad()
 	}
 	return ""
 }
@@ -285,10 +287,9 @@ func (r *ModuleRule) Issue() string {
 // Module rules that reach too far are refused: they would send a large share
 // of the traffic past the proxy (DIRECT) or break it (REJECT).
 const (
-	MinModuleIPv4Bits  = 8
-	MinModuleIPv6Bits  = 32
-	MinModuleKeyword   = 3
-	ModuleRuleTooBroad = "范围过大"
+	MinModuleIPv4Bits = 8
+	MinModuleIPv6Bits = 32
+	MinModuleKeyword  = 3
 )
 
 func moduleRuleTooBroad(r *ModuleRule) bool {
@@ -323,82 +324,82 @@ func validRuleDomain(host string) bool {
 func (c *ModuleContents) Issue() string {
 	for _, list := range [][]string{c.Hostnames.includes(), c.Hostnames.excludes()} {
 		if len(list) > MaxModuleHosts {
-			return "主机名过多"
+			return locales.ModelModTooManyHosts()
 		}
 		if r := NormalizeMITMHostnames(list); len(r.Invalid) > 0 {
-			return "主机名「" + r.Invalid[0] + "」无效"
+			return locales.ModelModBadHost(r.Invalid[0])
 		}
 	}
 	if rw := c.Rewrites; rw != nil {
 		if len(rw.URL) > MaxModuleRewrites || len(rw.Headers) > MaxModuleRewrites || len(rw.MapLocal) > MaxModuleRewrites || len(rw.Body) > MaxModuleRewrites {
-			return "改写规则过多"
+			return locales.CommonTooManyRewrites()
 		}
 		if rw.MaxBodySize != 0 {
-			return "模块不能设置正文缓冲上限"
+			return locales.ModelModNoBodyLimit()
 		}
 		for i, r := range rw.URL {
 			if r == nil {
-				return "URL 改写第 " + strconv.Itoa(i+1) + " 条为空"
+				return locales.ModelModURLRewriteEmpty(strconv.Itoa(i + 1))
 			}
 			if issue := r.Issue(); issue != "" {
-				return "URL 改写第 " + strconv.Itoa(i+1) + " 条：" + issue
+				return locales.ModelModURLRewriteIssue(strconv.Itoa(i+1), issue)
 			}
 		}
 		for i, r := range rw.Headers {
 			if r == nil {
-				return "头改写第 " + strconv.Itoa(i+1) + " 条为空"
+				return locales.ModelModHeaderRewriteEmpty(strconv.Itoa(i + 1))
 			}
 			if issue := r.Issue(); issue != "" {
-				return "头改写第 " + strconv.Itoa(i+1) + " 条：" + issue
+				return locales.ModelModHeaderRewriteIssue(strconv.Itoa(i+1), issue)
 			}
 		}
 		for i, r := range rw.Body {
 			if r == nil {
-				return "正文改写第 " + strconv.Itoa(i+1) + " 条为空"
+				return locales.ModelModBodyRewriteEmpty(strconv.Itoa(i + 1))
 			}
 			if issue := r.Issue(); issue != "" {
-				return "正文改写第 " + strconv.Itoa(i+1) + " 条：" + issue
+				return locales.ModelModBodyRewriteIssue(strconv.Itoa(i+1), issue)
 			}
 		}
 		for i, r := range rw.MapLocal {
 			if r == nil {
-				return "本地映射第 " + strconv.Itoa(i+1) + " 条为空"
+				return locales.ModelModMapLocalEmpty(strconv.Itoa(i + 1))
 			}
 			if issue := r.Issue(); issue != "" {
-				return "本地映射第 " + strconv.Itoa(i+1) + " 条：" + issue
+				return locales.ModelModMapLocalIssue(strconv.Itoa(i+1), issue)
 			}
 		}
 	}
 	if len(c.Scripts) > MaxModuleScripts {
-		return "脚本过多"
+		return locales.CommonTooManyScripts()
 	}
 	seen := map[string]bool{}
 	for i, s := range c.Scripts {
 		if s == nil {
-			return "脚本第 " + strconv.Itoa(i+1) + " 个为空"
+			return locales.ModelModScriptEmpty(strconv.Itoa(i + 1))
 		}
 		if issue := s.Issue(); issue != "" {
-			return "脚本「" + s.EffectiveTag() + "」：" + issue
+			return locales.CommonScriptIssue(s.EffectiveTag(), issue)
 		}
 		tag := s.EffectiveTag()
 		if len(tag) > MaxModuleScriptTag {
-			return "脚本标识「" + tag + "」过长"
+			return locales.ModelModScriptTagLong(tag)
 		}
 		if seen[tag] {
-			return "脚本标识「" + tag + "」重复"
+			return locales.ModelModScriptTagDup(tag)
 		}
 		seen[tag] = true
 	}
 	if len(c.Rules) > MaxModuleRules {
-		return "规则过多"
+		return locales.CommonTooManyRules()
 	}
 	for i, r := range c.Rules {
 		if issue := r.Issue(); issue != "" {
-			return "规则第 " + strconv.Itoa(i+1) + " 条：" + issue
+			return locales.ModelModRuleIssue(strconv.Itoa(i+1), issue)
 		}
 	}
 	if c.SourceBytes() > MaxModuleSources {
-		return "脚本与映射内容超过 4 MiB"
+		return locales.ModelModContentTooLarge()
 	}
 	return ""
 }
@@ -452,11 +453,11 @@ func plainText(s string, limit int) bool {
 // ModuleArgumentNameIssue explains why name is not an argument name.
 func ModuleArgumentNameIssue(name string) string {
 	if name == "" || len(name) > 64 || !utf8.ValidString(name) {
-		return "参数名无效"
+		return locales.ModelModArgNameInvalid()
 	}
 	for _, r := range name {
 		if r < 0x20 || r == 0x7f || strings.ContainsRune("{}:,=\"'", r) || r == ' ' {
-			return "参数名含有无效字符"
+			return locales.ModelModArgNameChars()
 		}
 	}
 	return ""
@@ -465,37 +466,37 @@ func ModuleArgumentNameIssue(name string) string {
 // Issue returns the first problem of the module; empty when it is valid.
 func (m *HTTPModule) Issue() string {
 	if !ValidModuleID(m.ID) {
-		return "模块标识无效"
+		return locales.ModelModIDInvalid()
 	}
 	if strings.TrimSpace(m.Name) == "" {
-		return "请填写模块名称"
+		return locales.ModelModNameRequired()
 	}
 	if !plainText(m.Name, MaxModuleName) || strings.ContainsRune(m.Name, '\n') {
-		return "模块名称无效"
+		return locales.ModelModNameInvalid()
 	}
 	if !plainText(m.Description, MaxModuleDescription) {
-		return "模块说明无效"
+		return locales.ModelModDescInvalid()
 	}
 	if !plainText(m.Version, 64) || strings.ContainsRune(m.Version, '\n') {
-		return "模块版本无效"
+		return locales.ModelModVersionInvalid()
 	}
 	switch m.Source.Kind {
 	case ModuleSourceURL:
 		if m.Source.URL == "" || len(m.Source.URL) > 2048 {
-			return "模块地址无效"
+			return locales.ModelModURLInvalid()
 		}
 	case ModuleSourceFile, ModuleSourceInline:
 	default:
-		return "未知的模块来源"
+		return locales.ModelModUnknownSource()
 	}
 	if m.UpdateInterval < 0 || m.UpdateInterval > MaxModuleUpdateHours {
-		return "更新间隔须在 0 到 8760 小时之间"
+		return locales.ModelModIntervalRange()
 	}
 	if len(m.Raw) > MaxModuleRaw {
-		return "模块内容超过 1 MiB"
+		return locales.CommonModuleTooLarge()
 	}
 	if len(m.Arguments) > MaxModuleArguments {
-		return "参数过多"
+		return locales.ModelModTooManyArgs()
 	}
 	names := map[string]bool{}
 	for _, a := range m.Arguments {
@@ -503,12 +504,12 @@ func (m *HTTPModule) Issue() string {
 			return issue
 		}
 		if names[a.Name] {
-			return "参数「" + a.Name + "」重复"
+			return locales.ModelModArgDup(a.Name)
 		}
 		names[a.Name] = true
 		if len(a.Default) > MaxModuleArgumentValue || len(a.Value) > MaxModuleArgumentValue ||
 			strings.ContainsAny(a.Value, "\r\n\x00") || !utf8.ValidString(a.Value) {
-			return "参数「" + a.Name + "」的值无效"
+			return locales.ModelModArgValueInvalid(a.Name)
 		}
 	}
 	if issue := m.Contents.Issue(); issue != "" {
@@ -516,12 +517,12 @@ func (m *HTTPModule) Issue() string {
 	}
 	for _, s := range m.Contents.Scripts {
 		if len(m.ID)+1+len(s.EffectiveTag()) > MaxScriptTag {
-			return "脚本标识「" + s.EffectiveTag() + "」过长"
+			return locales.ModelModEffectiveTagLong(s.EffectiveTag())
 		}
 	}
 	if m.Pending != nil {
 		if issue := m.Pending.Contents.Issue(); issue != "" {
-			return "待确认的更新：" + issue
+			return locales.ModelModPendingIssue(issue)
 		}
 	}
 	return ""
@@ -533,19 +534,19 @@ func (t *HTTPTools) ModulesIssue() string {
 		return ""
 	}
 	if len(t.Modules) > MaxModules {
-		return "模块过多"
+		return locales.ModelModTooMany()
 	}
 	seen := map[string]bool{}
 	for _, m := range t.Modules {
 		if m == nil {
-			return "模块为空"
+			return locales.ModelModEmpty()
 		}
 		if seen[m.ID] {
-			return "模块标识重复"
+			return locales.ModelModIDDup()
 		}
 		seen[m.ID] = true
 		if issue := m.Issue(); issue != "" {
-			return "模块「" + m.Name + "」：" + issue
+			return locales.ModelModIssue(m.Name, issue)
 		}
 	}
 	return ""
@@ -906,3 +907,6 @@ func (m *HTTPModule) ActiveContents() (active ModuleContents, skippedHosts []str
 	}
 	return active, skippedHosts, skippedScripts, skippedDirect
 }
+
+// ModuleRuleTooBroad is said in the language the app shows.
+func ModuleRuleTooBroad() string { return locales.ModelModRuleTooBroad() }

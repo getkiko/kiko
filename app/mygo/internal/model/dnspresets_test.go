@@ -7,7 +7,7 @@ import (
 )
 
 func TestDNSPresetAddress(t *testing.T) {
-	p := model.DNSPresets[0]
+	p := model.DNSPresets()[0]
 	if p.Address() != "tls://dns.alidns.com" {
 		t.Fatal(p.Address())
 	}
@@ -25,7 +25,7 @@ func TestAddDNSPresets(t *testing.T) {
 	doc := model.EmptyDoc(model.PlatformLinux)
 	next := model.AddDNSPresets(doc)
 	// EmptyDoc's dns-cn is AliDNS's DoH on 223.5.5.5.
-	if len(next.DNS.Servers) != 2+len(model.DNSPresets)-1 || next.DNS.PresetsVersion != model.DNSPresetsVersion {
+	if len(next.DNS.Servers) != 2+len(model.DNSPresets())-1 || next.DNS.PresetsVersion != model.DNSPresetsVersion {
 		t.Fatalf("%d servers, version %d", len(next.DNS.Servers), next.DNS.PresetsVersion)
 	}
 	if len(doc.DNS.Servers) != 2 {

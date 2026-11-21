@@ -7,6 +7,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -100,7 +102,7 @@ func (p *httpsPage) load() {
 		return p.w.env.API.MITMStatus(ctx)
 	}, func(status api.MITMStatus, err error) {
 		if err != nil {
-			p.statusErr = errorText(err, "读取失败")
+			p.statusErr = errorText(err, locales.CommonLoadFailed())
 			return
 		}
 		if writes == p.writes {
@@ -146,7 +148,7 @@ func (p *httpsPage) act(work func(ctx context.Context, c *api.Client) (api.MITMS
 func (p *httpsPage) simple(work func(ctx context.Context, c *api.Client) (api.MITMStatus, error)) {
 	p.act(work, func(err error) {
 		if err != nil {
-			p.actionErr = errorText(err, "操作失败")
+			p.actionErr = errorText(err, locales.CommonActionFailed())
 		}
 	})
 }
@@ -155,12 +157,12 @@ func (p *httpsPage) simple(work func(ctx context.Context, c *api.Client) (api.MI
 func (p *httpsPage) confirmed(work func(ctx context.Context, c *api.Client) (api.MITMStatus, error)) func(func(error)) {
 	return func(done func(error)) {
 		if p.busy {
-			done(errors.New("正在处理"))
+			done(errors.New(locales.SettingsBusy()))
 			return
 		}
 		p.act(work, func(err error) {
 			if err != nil {
-				done(errors.New(errorText(err, "操作失败")))
+				done(errors.New(errorText(err, locales.CommonActionFailed())))
 				return
 			}
 			p.turnOff()
@@ -177,8 +179,8 @@ func (p *httpsPage) export(format string) {
 	p.actionErr = ""
 	name := mitmExportName(p.status.CA, format)
 	filter := env.FileFilter{Name: format, Extensions: []string{format}}
-	if i := slices.IndexFunc(exportFormats, func(e exportFormat) bool { return e.Format == format }); i >= 0 {
-		filter.Name = exportFormats[i].Filter
+	if i := slices.IndexFunc(exportFormats(), func(e exportFormat) bool { return e.Format == format }); i >= 0 {
+		filter.Name = exportFormats()[i].Filter
 	}
 	p.w.env.Run(func(ctx context.Context) error {
 		data, err := p.w.env.API.MITMExport(ctx, format)
@@ -189,7 +191,7 @@ func (p *httpsPage) export(format string) {
 		return err
 	}, func(err error) {
 		if err != nil {
-			p.actionErr = errorText(err, "导出失败")
+			p.actionErr = errorText(err, locales.SettingsExportFailed())
 		}
 	})
 }
@@ -199,25 +201,25 @@ func (p *httpsPage) view(c *ui.Context) {
 	kit.Workspace(c, func() {
 		kit.PreferencesForm(c, func() {
 			backRow(c, p.w)
-			kit.PaneTitle(c, "HTTPS 解密", "", nil)
+			kit.PaneTitle(c, locales.CommonHttpsDecrypt(), "", nil)
 			if p.status == nil {
 				if p.statusErr != "" {
-					kit.Notice(c, kit.DangerTone, "无法读取证书状态", p.statusErr, func() {
-						kit.Button(c, "重试", kit.ButtonOptions{Small: true}).OnClick(p.load)
+					kit.Notice(c, kit.DangerTone, locales.SettingsCertStatusFailed(), p.statusErr, func() {
+						kit.Button(c, locales.CommonRetry(), kit.ButtonOptions{Small: true}).OnClick(p.load)
 					})
 					return
 				}
 				ui.Row(c).Gap(8).Padding(12, 14).Children(func() {
 					ui.Spinner(c)
-					ui.Text(c, "正在读取…").FontSize(kit.FontBody).TextColor(k.Label3)
+					ui.Text(c, locales.CommonLoading2()).FontSize(kit.FontBody).TextColor(k.Label3)
 				})
 				return
 			}
 			p.switchGroup(c)
 			p.certificateGroup(c)
 			p.shareGroup(c)
-			p.hostsGroup(c, "包含", false)
-			p.hostsGroup(c, "排除", true)
+			p.hostsGroup(c, locales.CommonInclude(), false)
+			p.hostsGroup(c, locales.CommonExclude(), true)
 			p.builtinGroup(c)
 			p.failuresGroup(c)
 			p.devicesGroup(c)
@@ -233,9 +235,9 @@ func (p *httpsPage) switchGroup(c *ui.Context) {
 	blocker := mitmBlocker(p.status)
 	kit.SettingsGroup(c, "", "", func() {
 		description := blocker
-		kit.SettingsRow(c, "解密 HTTPS", description, func() {
+		kit.SettingsRow(c, locales.SettingsDecryptHTTPS(), description, func() {
 			on := m.Enabled
-			sw := kit.Switch(c, &on, "解密 HTTPS")
+			sw := kit.Switch(c, &on, locales.SettingsDecryptHTTPS())
 			// An enabled switch can always turn off.
 			if !on && blocker != "" {
 				sw.Disabled(true)
@@ -252,8 +254,8 @@ func (p *httpsPage) switchGroup(c *ui.Context) {
 				}
 			}
 			kit.ConfirmPopover(c, sw, &p.enableConfirm, kit.ConfirmOptions{
-				Title: "解密 HTTPS？", Message: "Kiko 将用自己的根证书代签所选主机的证书，并读取其中的明文流量。",
-				Confirm: "开启", Run: func(done func(error)) {
+				Title: locales.SettingsDecryptHTTPSQ(), Message: locales.SettingsDecryptHTTPSMsg(),
+				Confirm: locales.CommonTurnOn(), Run: func(done func(error)) {
 					if mitmBlocker(p.status) != "" {
 						done(errors.New(mitmBlocker(p.status)))
 						return
@@ -270,81 +272,81 @@ func (p *httpsPage) certificateGroup(c *ui.Context) {
 	k := kit.T(c)
 	s := p.status
 	ca := s.CA
-	kit.SettingsGroup(c, "根证书", "", func() {
+	kit.SettingsGroup(c, locales.SettingsRootCert(), "", func() {
 		if ca.State == caAbsent || ca.State == "" {
-			kit.SettingsRow(c, "根证书", "未生成", func() {
-				kit.Button(c, "生成", kit.ButtonOptions{Small: true, Variant: kit.Primary, Disabled: p.busy || !s.Supported}).
-					Label("生成根证书").OnClick(func() {
+			kit.SettingsRow(c, locales.SettingsRootCert(), locales.SettingsNotGenerated(), func() {
+				kit.Button(c, locales.SettingsGenerate(), kit.ButtonOptions{Small: true, Variant: kit.Primary, Disabled: p.busy || !s.Supported}).
+					Label(locales.SettingsGenerateRootCert()).OnClick(func() {
 					p.simple(func(ctx context.Context, cl *api.Client) (api.MITMStatus, error) { return cl.MITMGenerate(ctx) })
 				})
 			})
 			p.actionError(c)
 			return
 		}
-		kit.SettingsRow(c, "名称", "", func() {
+		kit.SettingsRow(c, locales.CommonName(), "", func() {
 			ui.Text(c, ca.CommonName).FontSize(kit.FontBody).Selectable()
 		})
-		kit.SettingsRow(c, "指纹", "", func() {
+		kit.SettingsRow(c, locales.CommonFingerprint(), "", func() {
 			text := ca.Fingerprint
 			if fp, err := api.ParseFingerprint(text); err == nil {
 				text = api.GroupFingerprint(fp)
 			}
 			ui.Text(c, text).Font(kit.MonoFont).FontSize(11).TextColor(k.Label2).Selectable().Wrap().MaxWidth(330)
-			kit.IconButton(c, kit.SymCopy, "复制指纹", kit.IconButtonOptions{}).OnClick(func() {
+			kit.IconButton(c, kit.SymCopy, locales.SettingsCopyFingerprint(), kit.IconButtonOptions{}).OnClick(func() {
 				c.WriteClipboard(ca.Fingerprint)
-				p.w.env.Toast("已复制指纹")
+				p.w.env.Toast(locales.SettingsFingerprintCopied())
 			})
 		})
-		kit.SettingsRow(c, "到期", "", func() {
+		kit.SettingsRow(c, locales.CommonExpiry(), "", func() {
 			ui.Text(c, mitmDate(ca.NotAfter)).FontSize(kit.FontBody).FontFeatures("tnum")
 		})
-		kit.SettingsRow(c, "信任", "", func() {
+		kit.SettingsRow(c, locales.SettingsTrust(), "", func() {
 			ui.Text(c, mitmTrustText(ca)).FontSize(kit.FontBody)
 			if ca.TrustSupported {
 				if ca.Trusted {
-					kit.Button(c, "移除信任", kit.ButtonOptions{Small: true, Variant: kit.TextButton, Disabled: p.busy}).OnClick(func() {
+					kit.Button(c, locales.SettingsRemoveTrust(), kit.ButtonOptions{Small: true, Variant: kit.TextButton, Disabled: p.busy}).OnClick(func() {
 						p.act(func(ctx context.Context, cl *api.Client) (api.MITMStatus, error) { return cl.MITMRemoveTrust(ctx) }, func(err error) {
 							if err != nil {
-								p.actionErr = errorText(err, "操作失败")
+								p.actionErr = errorText(err, locales.CommonActionFailed())
 								return
 							}
 							p.turnOff()
 						})
 					})
 				} else if ca.State == caReady {
-					kit.Button(c, "安装信任", kit.ButtonOptions{Small: true, Variant: kit.Primary, Disabled: p.busy}).OnClick(func() {
+					kit.Button(c, locales.SettingsInstallTrust(), kit.ButtonOptions{Small: true, Variant: kit.Primary, Disabled: p.busy}).OnClick(func() {
 						p.simple(func(ctx context.Context, cl *api.Client) (api.MITMStatus, error) { return cl.MITMInstallTrust(ctx) })
 					})
 				}
 			}
 		})
-		kit.SettingsRow(c, "核心", "", func() {
+		kit.SettingsRow(c, locales.CommonCore(), "", func() {
 			ui.Text(c, mitmCoreText(s)).FontSize(kit.FontBody)
 		})
-		kit.SettingsRow(c, "操作", "", func() {
+		kit.SettingsRow(c, locales.CommonActions(), "", func() {
 			if ca.State == caReady {
-				export := kit.Button(c, "导出", kit.ButtonOptions{Small: true, Disabled: p.busy, Icon: kit.SymDownload}).Label("导出根证书")
+				export := kit.Button(c, locales.CommonExport(), kit.ButtonOptions{Small: true, Disabled: p.busy, Icon: kit.SymDownload}).Label(locales.SettingsExportRootCert())
 				export.PopoverMenuButton(func(menu *ui.Menu) {
-					for _, e := range exportFormats {
+					for _, e := range exportFormats() {
 						if menu.Item(e.Label).Chosen() {
 							p.export(e.Format)
 						}
 					}
 				})
 			}
-			regen := kit.Button(c, "重新生成", kit.ButtonOptions{Small: true, Disabled: p.busy && !p.regenConfirm.Busy}).Label("重新生成根证书")
+			regen := kit.Button(c, locales.SettingsRegenerate(), kit.ButtonOptions{Small: true, Disabled: p.busy && !p.regenConfirm.Busy}).Label(locales.SettingsRegenRootCert())
 			if regen.Clicked() {
 				p.regenConfirm.Open = true
 			}
-			kit.ConfirmPopover(c, regen, &p.regenConfirm, kit.ConfirmOptions{Title: "重新生成根证书？",
-				Message: "旧证书的信任将被移除，需要重新安装信任。", Confirm: "重新生成", Danger: true,
+			kit.ConfirmPopover(c, regen, &p.regenConfirm, kit.ConfirmOptions{Title: locales.SettingsRegenRootCertQ(),
+				Message: locales.SettingsRegenRootCertMsg(), Confirm: locales.SettingsRegenerate(), Danger: true,
 				Run: p.confirmed(func(ctx context.Context, cl *api.Client) (api.MITMStatus, error) { return cl.MITMRegenerate(ctx) })})
-			del := kit.Button(c, "删除", kit.ButtonOptions{Small: true, Variant: kit.Danger, Disabled: p.busy && !p.deleteConfirm.Busy}).Label("删除根证书")
+			del := kit.Button(c, locales.CommonDelete(), kit.ButtonOptions{Small: true, Variant: kit.Danger, Disabled: p.busy && !p.deleteConfirm.Busy}).Label(locales.SettingsDeleteRootCert())
 			if del.Clicked() {
 				p.deleteConfirm.Open = true
 			}
-			kit.ConfirmPopover(c, del, &p.deleteConfirm, kit.ConfirmOptions{Title: "删除根证书？",
-				Message: "证书与私钥将被删除，信任一并移除。", Confirm: "删除", Danger: true,
+			kit.ConfirmPopover(c, del, &p.deleteConfirm, kit.ConfirmOptions{Title: locales.SettingsDeleteRootCertQ(),
+				Message: locales.SettingsDeleteRootCertMsg(), Confirm: locales.CommonDelete(), Danger: true,
 				Run: p.confirmed(func(ctx context.Context, cl *api.Client) (api.MITMStatus, error) { return cl.MITMDelete(ctx) })})
 		})
 		p.actionError(c)
@@ -371,13 +373,13 @@ type hostSpec struct {
 }
 
 func (p *httpsPage) listSpec(exclude bool) hostSpec {
-	spec := hostSpec{title: "包含", key: "mitm-include", field: &p.include,
+	spec := hostSpec{title: locales.CommonInclude(), key: "mitm-include", field: &p.include,
 		modules: true,
 		get:     func(m model.MITMSettings) []string { return hostList(m, false) },
 		set:     func(m *model.MITMSettings, l []string) { setHostList(m, false, l) },
 		other:   func(m model.MITMSettings) []string { return hostList(m, true) }}
 	if exclude {
-		spec = hostSpec{title: "排除", key: "mitm-exclude", field: &p.exclude, modules: true, exclude: true,
+		spec = hostSpec{title: locales.CommonExclude(), key: "mitm-exclude", field: &p.exclude, modules: true, exclude: true,
 			get:   func(m model.MITMSettings) []string { return hostList(m, true) },
 			set:   func(m *model.MITMSettings, l []string) { setHostList(m, true, l) },
 			other: func(m model.MITMSettings) []string { return hostList(m, false) }}
@@ -386,7 +388,7 @@ func (p *httpsPage) listSpec(exclude bool) hostSpec {
 }
 
 func (p *httpsPage) skipVerifySpec() hostSpec {
-	return hostSpec{title: "跳过证书校验", key: "mitm-skipverify", field: &p.skipVerify,
+	return hostSpec{title: locales.SchemaSkipCertVerify(), key: "mitm-skipverify", field: &p.skipVerify,
 		get: func(m model.MITMSettings) []string { return upstreamOf(m).SkipVerify },
 		set: func(m *model.MITMSettings, l []string) {
 			editUpstream(m, func(u *model.MITMUpstream) { u.SkipVerify = l })
@@ -419,7 +421,7 @@ func (p *httpsPage) hostListGroup(c *ui.Context, groupTitle string, spec hostSpe
 		for _, host := range list {
 			ui.Column(c.Key(host)).Children(func() {
 				kit.SettingsRow(c, host, "", func() {
-					if kit.IconButton(c, kit.SymX, "移除 "+host, kit.IconButtonOptions{Size: kit.SmallControl, IconSize: 14}).Clicked() {
+					if kit.IconButton(c, kit.SymX, locales.SettingsRemoveHost(host), kit.IconButtonOptions{Size: kit.SmallControl, IconSize: 14}).Clicked() {
 						remove = host
 					}
 				})
@@ -429,16 +431,16 @@ func (p *httpsPage) hostListGroup(c *ui.Context, groupTitle string, spec hostSpe
 			p.moduleHostLine(c, row)
 		}
 		if len(list) == 0 && len(fromModules) == 0 {
-			ui.Text(c, "无").FontSize(kit.FontBody).TextColor(k.Label3).PaddingY(16)
+			ui.Text(c, locales.CommonNone()).FontSize(kit.FontBody).TextColor(k.Label3).PaddingY(16)
 		}
-		kit.SettingsRow(c, "添加", "", func() {
+		kit.SettingsRow(c, locales.CommonAdd(), "", func() {
 			ui.Column(c).Width(240).Children(func() {
-				in := kit.Input(c, key, &field.text, "example.com").Label(title + "主机名").FontFeatures("tnum")
+				in := kit.Input(c, key, &field.text, "example.com").Label(locales.SettingsHostName(title)).FontFeatures("tnum")
 				if in.Submitted() {
 					p.addHost(field, spec, list, other)
 				}
 			})
-			kit.Button(c, "添加", kit.ButtonOptions{Small: true, Disabled: field.text == ""}).Label("添加" + title + "主机名").
+			kit.Button(c, locales.CommonAdd(), kit.ButtonOptions{Small: true, Disabled: field.text == ""}).Label(locales.SettingsAddHostName(title)).
 				OnClick(func() { p.addHost(field, spec, list, other) })
 		})
 		if field.err != "" {
@@ -476,12 +478,12 @@ func (p *httpsPage) builtinGroup(c *ui.Context) {
 	}
 	m := mitmSettingsOf(p.w.store.Doc())
 	kit.SettingsGroup(c, "", "", func() {
-		kit.SettingsRow(c, "内置排除", "", func() {
+		kit.SettingsRow(c, locales.MitmOutcomeBuiltinExclude(), "", func() {
 			on := m.BuiltinExcludeOn()
 			if count := builtinShown(p.status.BuiltinCount, m, on); count > 0 {
 				ui.Text(c, kit.Count(count)).FontSize(kit.FontBody).TextColor(k.Label2).FontFeatures("tnum")
 			}
-			if kit.Switch(c, &on, "内置排除").Changed() {
+			if kit.Switch(c, &on, locales.MitmOutcomeBuiltinExclude()).Changed() {
 				p.w.update(func(d *model.Doc) {
 					editMITM(d, func(m *model.MITMSettings) {
 						if on {
@@ -504,23 +506,23 @@ func (p *httpsPage) failuresGroup(c *ui.Context) {
 	if len(rows) == 0 {
 		return
 	}
-	kit.SettingsGroup(c, "解密失败的主机", "", func() {
+	kit.SettingsGroup(c, locales.SettingsDecryptFailedHosts(), "", func() {
 		for _, row := range rows {
 			ui.Column(c.Key("skip:" + row.Host)).Children(func() {
 				kit.SettingsRow(c, row.Host, row.Detail, func() {
-					kit.Button(c, "加入排除", kit.ButtonOptions{Small: true, Disabled: p.skipBusy}).Label("加入排除 " + row.Host).
+					kit.Button(c, locales.SettingsAddToExclude(), kit.ButtonOptions{Small: true, Disabled: p.skipBusy}).Label(locales.SettingsAddHostToExclude(row.Host)).
 						OnClick(func() { p.excludeFailed(row.Host) })
-					kit.Button(c, "清除", kit.ButtonOptions{Small: true, Variant: kit.TextButton, Disabled: p.skipBusy}).Label("清除 " + row.Host).
+					kit.Button(c, locales.CommonClear(), kit.ButtonOptions{Small: true, Variant: kit.TextButton, Disabled: p.skipBusy}).Label(locales.SettingsClearHost(row.Host)).
 						OnClick(func() { p.clearSkip(row.Host, nil) })
 				})
 			})
 		}
-		kit.SettingsRow(c, "全部", "", func() {
-			clearAll := kit.Button(c, "全部清除", kit.ButtonOptions{Small: true, Disabled: p.skipBusy && !p.clearConfirm.Busy}).Label("清除全部跳过记录")
+		kit.SettingsRow(c, locales.CommonAll(), "", func() {
+			clearAll := kit.Button(c, locales.SettingsClearAll(), kit.ButtonOptions{Small: true, Disabled: p.skipBusy && !p.clearConfirm.Busy}).Label(locales.SettingsClearAllSkipped())
 			if clearAll.Clicked() {
 				p.clearConfirm.Open = true
 			}
-			kit.ConfirmPopover(c, clearAll, &p.clearConfirm, kit.ConfirmOptions{Title: "清除全部记录？", Confirm: "清除", Danger: true,
+			kit.ConfirmPopover(c, clearAll, &p.clearConfirm, kit.ConfirmOptions{Title: locales.SettingsClearAllRecordsQ(), Confirm: locales.CommonClear(), Danger: true,
 				Run: func(done func(error)) { p.clearSkip("", done) }})
 		})
 		if p.skipErr != "" {
@@ -548,7 +550,7 @@ func (p *httpsPage) excludeFailed(host string) {
 func (p *httpsPage) clearSkip(host string, done func(error)) {
 	if p.skipBusy {
 		if done != nil {
-			done(errors.New("正在处理"))
+			done(errors.New(locales.SettingsBusy()))
 		}
 		return
 	}
@@ -556,7 +558,7 @@ func (p *httpsPage) clearSkip(host string, done func(error)) {
 	p.w.env.Run(func(ctx context.Context) error { return p.w.env.API.ClearMITMSkip(ctx, host) }, func(err error) {
 		p.skipBusy = false
 		if err != nil {
-			err = errors.New(errorText(err, "清除失败"))
+			err = errors.New(errorText(err, locales.SettingsClearFailed()))
 			if done == nil {
 				p.skipErr = err.Error()
 			}
@@ -576,10 +578,10 @@ func (p *httpsPage) devicesGroup(c *ui.Context) {
 		return
 	}
 	m := mitmSettingsOf(doc)
-	kit.SettingsGroup(c, "设备", "", func() {
-		kit.SettingsRow(c, "本机", "", func() {
+	kit.SettingsGroup(c, locales.CommonDevices(), "", func() {
+		kit.SettingsRow(c, locales.CommonThisDevice(), "", func() {
 			on := !m.NoLocal
-			if kit.Switch(c, &on, "解密本机").Changed() {
+			if kit.Switch(c, &on, locales.SettingsDecryptThisDevice()).Changed() {
 				p.w.update(func(d *model.Doc) { editMITM(d, func(m *model.MITMSettings) { m.NoLocal = !on && len(m.Devices) > 0 }) })
 			}
 		})
@@ -588,7 +590,7 @@ func (p *httpsPage) devicesGroup(c *ui.Context) {
 			ui.Column(c.Key("device:" + device.ID)).Children(func() {
 				kit.SettingsRow(c, name, "", func() {
 					on := slices.Contains(m.Devices, device.ID)
-					if kit.Switch(c, &on, "解密 "+name).Changed() {
+					if kit.Switch(c, &on, locales.SettingsDecryptName(name)).Changed() {
 						p.w.update(func(d *model.Doc) { editMITM(d, func(m *model.MITMSettings) { setDeviceScope(m, device.ID, on) }) })
 					}
 				})
@@ -601,11 +603,11 @@ func (p *httpsPage) devicesGroup(c *ui.Context) {
 func (p *httpsPage) upstreamGroup(c *ui.Context) {
 	m := mitmSettingsOf(p.w.store.Doc())
 	fingerprints := []string{model.MITMFingerprintNone, model.MITMFingerprintChrome, model.MITMFingerprintSafari, model.MITMFingerprintFirefox}
-	kit.SettingsGroup(c, "上游", "", func() {
-		kit.SettingsRow(c, "指纹", "", func() {
+	kit.SettingsGroup(c, locales.SettingsUpstream(), "", func() {
+		kit.SettingsRow(c, locales.CommonFingerprint(), "", func() {
 			current := cmp.Or(upstreamOf(m).Fingerprint, model.MITMFingerprintChrome)
 			selected := max(0, slices.Index(fingerprints, current))
-			if kit.Segmented(c, "mitm-fingerprint", &selected, kit.Segment{Label: "无"}, kit.Segment{Label: "Chrome"},
+			if kit.Segmented(c, "mitm-fingerprint", &selected, kit.Segment{Label: locales.CommonNone()}, kit.Segment{Label: "Chrome"},
 				kit.Segment{Label: "Safari"}, kit.Segment{Label: "Firefox"}).Changed() {
 				fp := fingerprints[selected]
 				p.w.update(func(d *model.Doc) {
@@ -614,18 +616,18 @@ func (p *httpsPage) upstreamGroup(c *ui.Context) {
 			}
 		})
 	})
-	p.hostListGroup(c, "跳过证书校验", p.skipVerifySpec())
+	p.hostListGroup(c, locales.SchemaSkipCertVerify(), p.skipVerifySpec())
 }
 
 func (p *httpsPage) optionsGroup(c *ui.Context) {
 	m := mitmSettingsOf(p.w.store.Doc())
-	kit.SettingsGroup(c, "选项", "", func() {
+	kit.SettingsGroup(c, locales.CommonOptions(), "", func() {
 		kit.SettingsRow(c, "QUIC", "", func() {
 			selected := 0
 			if m.QUIC == model.MITMQUICAllow {
 				selected = 1
 			}
-			if kit.Segmented(c, "mitm-quic", &selected, kit.Segment{Label: "阻止"}, kit.Segment{Label: "放行"}).Changed() {
+			if kit.Segmented(c, "mitm-quic", &selected, kit.Segment{Label: locales.SettingsBlock()}, kit.Segment{Label: locales.SettingsAllow()}).Changed() {
 				mode := model.MITMQUICBlock
 				if selected == 1 {
 					mode = model.MITMQUICAllow
@@ -633,9 +635,9 @@ func (p *httpsPage) optionsGroup(c *ui.Context) {
 				p.w.update(func(d *model.Doc) { editMITM(d, func(m *model.MITMSettings) { m.QUIC = mode }) })
 			}
 		})
-		kit.SettingsRow(c, "保存正文", "", func() {
+		kit.SettingsRow(c, locales.SettingsSaveBody(), "", func() {
 			on := m.SaveBody
-			if kit.Switch(c, &on, "保存正文").Changed() {
+			if kit.Switch(c, &on, locales.SettingsSaveBody()).Changed() {
 				p.w.update(func(d *model.Doc) { editMITM(d, func(m *model.MITMSettings) { m.SaveBody = on }) })
 			}
 		})

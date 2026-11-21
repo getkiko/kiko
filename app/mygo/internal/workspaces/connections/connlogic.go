@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/emit"
 	"github.com/getkiko/kiko/app/mygo/internal/mitmpolicy"
@@ -96,9 +98,9 @@ func hostName(c *api.Connection) string {
 // refusals merged into it.
 func rejectedLabel(c *api.Connection) string {
 	if c.RejectCount > 1 {
-		return fmt.Sprintf("拒绝 × %d", c.RejectCount)
+		return fmt.Sprintf(locales.ConnRejectedTimes(), c.RejectCount)
 	}
-	return "拒绝"
+	return locales.CommonRejectedChain()
 }
 
 // chainName is the outbound chain in the order traffic takes it, the
@@ -106,7 +108,7 @@ func rejectedLabel(c *api.Connection) string {
 // "Rejected" for a refused connection. The core lists it the other way.
 func chainName(c *api.Connection) string {
 	if c.Rejected() {
-		return "拒绝"
+		return locales.CommonRejectedChain()
 	}
 	return pathText(connectionPath(c, nil, nil))
 }
@@ -196,9 +198,9 @@ func pathDetail(path []hop) string {
 	for i, h := range path {
 		switch h.Role {
 		case hopGroup:
-			parts[i] = h.Tag + "（策略组）"
+			parts[i] = locales.ConnHopGroup(h.Tag)
 		case hopDetour:
-			parts[i] = h.Tag + "（前置代理）"
+			parts[i] = locales.ConnHopDetour(h.Tag)
 		default:
 			parts[i] = h.Tag
 		}
@@ -284,11 +286,13 @@ const (
 var allColumns = []Column{colHost, colRule, colUploadRate, colDownloadRate, colUploadTotal, colDownloadTotal,
 	colSource, colDestination, colCreated, colNetwork, colInbound, colOutbound, colUser}
 
-var columnLabels = map[Column]string{
-	colHost: "主机 / 进程", colRule: "规则 / 链路", colUploadRate: "上传速度", colDownloadRate: "下载速度",
-	colUploadTotal: "上传量", colDownloadTotal: "下载量", colSource: "源地址", colDestination: "目标地址",
-	colCreated: "建立时间", colNetwork: "网络", colInbound: "入站", colOutbound: "出站", colUser: "用户",
-}
+var columnLabels = locales.Lazy(func() map[Column]string {
+	return map[Column]string{
+		colHost: locales.ConnColHost(), colRule: locales.ConnColRule(), colUploadRate: locales.ConnUploadSpeed(), colDownloadRate: locales.ConnDownloadSpeed(),
+		colUploadTotal: locales.ConnUploaded(), colDownloadTotal: locales.ConnDownloaded(), colSource: locales.CommonSourceAddress(), colDestination: locales.CommonDestination(),
+		colCreated: locales.ConnEstablishedAt(), colNetwork: locales.CommonNetwork(), colInbound: locales.CommonInbound(), colOutbound: locales.CommonOutbound(), colUser: locales.CommonUser(),
+	}
+})
 
 var defaultColumns = []Column{colHost, colRule, colUploadRate, colDownloadRate, colUploadTotal, colDownloadTotal, colSource, colCreated}
 
@@ -385,17 +389,17 @@ func formatConnectionTime(value int64, now time.Time) string {
 	}
 	elapsed := max(0, now.UnixMilli()-stamp)
 	if elapsed < 60_000 {
-		return "刚刚"
+		return locales.CommonJustNow()
 	}
 	if elapsed < 3_600_000 {
-		return fmt.Sprintf("%d分钟前", max(1, elapsed/60_000))
+		return fmt.Sprintf(locales.ConnMinutesAgo(), max(1, elapsed/60_000))
 	}
 	now = timefmt.In(now)
 	created := time.UnixMilli(stamp).In(now.Location())
 	if y, m, d := created.Date(); y == now.Year() && m == now.Month() && d == now.Day() {
 		return created.Format("15:04:05")
 	}
-	return created.Format("01月02日 15:04:05")
+	return created.Format(locales.ConnTimeLayout())
 }
 
 // formatConnectionDateTime is a full date and time: month, day and the
@@ -405,7 +409,7 @@ func formatConnectionDateTime(value int64) string {
 	if stamp == 0 {
 		return "—"
 	}
-	return timefmt.FormatMilli(stamp, "01月02日 15:04:05")
+	return timefmt.FormatMilli(stamp, locales.ConnTimeLayout())
 }
 
 // formatConnectionDuration is how long a connection lasted or has lasted.
@@ -423,7 +427,7 @@ func formatConnectionDuration(createdAt, closedAt int64, now time.Time) string {
 
 // formatConnectionDetailTime is the inspector's Created time with its duration.
 func formatConnectionDetailTime(createdAt, closedAt int64, now time.Time) string {
-	return formatConnectionDateTime(createdAt) + "（" + formatConnectionDuration(createdAt, closedAt, now) + "）"
+	return locales.ConnTimeWithDuration(formatConnectionDateTime(createdAt), formatConnectionDuration(createdAt, closedAt, now))
 }
 
 var ruleLabels = map[string]string{
@@ -448,7 +452,7 @@ func ruleText(c *api.Connection) string {
 	if rule := formatRule(c.Rule); rule != "" || c.Outbound == "" {
 		return rule
 	}
-	return "默认出口"
+	return locales.CommonDefaultOutbound()
 }
 
 // formatRule prettifies the field notation of a rule, keeping logical
@@ -486,11 +490,11 @@ func connectionNetworkText(c *api.Connection) string {
 	network := upperOr(c.Network, "—")
 	switch c.Mitm {
 	case api.MitmDecrypted:
-		return network + " · HTTPS · 已解密"
+		return locales.ConnNetHttpsDecrypted(network)
 	case api.MitmFailed:
-		return network + " · HTTPS · 解密失败"
+		return locales.ConnNetHttpsDecryptFailed(network)
 	case api.MitmPlain:
-		return network + " · HTTP · 改写"
+		return locales.ConnNetHttpRewritten(network)
 	}
 	return network + " · " + firstNonEmpty(c.Protocol, "—")
 }

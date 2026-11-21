@@ -5,6 +5,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/forms"
@@ -18,11 +20,11 @@ import (
 // column shows no title.
 func (w *Workspace) columns() []kit.Column {
 	ids := columnIDs(w.sec)
-	cols := []kit.Column{{Title: "序号", Width: 64}, {Title: "动作", Width: 44}, {Title: "规则名称", Width: 170},
-		{Title: "匹配条件", MinWidth: 120}, {Title: "目标出口", Width: 150}}
+	cols := []kit.Column{{Title: locales.CommonIndex(), Width: 64}, {Title: locales.CommonAction(), Width: 44}, {Title: locales.RoutesRuleName(), Width: 170},
+		{Title: locales.CommonMatchConditions(), MinWidth: 120}, {Title: locales.RoutesTargetOutbound(), Width: 150}}
 	if w.sec == sectionDNS {
-		cols[4].Title = "解析服务器"
-		cols = append(cols, kit.Column{Title: "查询出口", Width: 160})
+		cols[4].Title = locales.RoutesResolver()
+		cols = append(cols, kit.Column{Title: locales.CommonQueryOutbound(), Width: 160})
 	}
 	for i := range cols {
 		cols[i].ID = ids[i]
@@ -83,23 +85,23 @@ func actionLook(c *ui.Context, action string, dns bool) (string, kit.Symbol, ui.
 	switch action {
 	case model.ActionReject:
 		if dns {
-			return "拒绝查询", kit.SymBan, k.Danger
+			return locales.CommonRejectQuery(), kit.SymBan, k.Danger
 		}
-		return "拒绝连接", kit.SymBan, k.Danger
+		return locales.CommonRejectConnection(), kit.SymBan, k.Danger
 	case model.ActionResolve:
-		return "解析域名", kit.SymSearch, k.AccentText
+		return locales.CommonResolveDomain(), kit.SymSearch, k.AccentText
 	case model.ActionSniff:
-		return "协议嗅探", kit.SymActivity, k.Label2
+		return locales.RoutesSniffProtocol(), kit.SymActivity, k.Label2
 	case model.ActionHijackDNS:
-		return "DNS 接管", kit.SymGlobe2, k.AccentText
+		return locales.CommonDnsHijack(), kit.SymGlobe2, k.AccentText
 	}
 	if dns && action == model.ActionScript {
-		return "脚本应答", kit.SymFileCode, k.AccentText
+		return locales.RoutesScriptAnswer(), kit.SymFileCode, k.AccentText
 	}
 	if dns {
-		return "使用 DNS 服务器", kit.SymCircleCheck, k.Success
+		return locales.RoutesUseDnsServer(), kit.SymCircleCheck, k.Success
 	}
-	return "转发到出口", kit.SymCircleCheck, k.Success
+	return locales.RoutesForwardOutbound(), kit.SymCircleCheck, k.Success
 }
 
 // tableView is the policy table of the current device and section, with
@@ -113,9 +115,9 @@ func (w *Workspace) tableView(c *ui.Context, doc *model.Doc) {
 			kit.Notice(c, kit.DangerTone, "", w.err, nil).Grow(1)
 		})
 	}
-	label := "路由规则"
+	label := locales.CommonRouteRule()
 	if w.sec == sectionDNS {
-		label = "DNS 分流规则"
+		label = locales.RoutesDnsRoutingRules()
 	}
 	minRow := w.minRowWidth() + 2*kit.TableInset + w.orderView().Reserved()
 	// A row picked up with the keyboard puts down as it leaves the table,
@@ -145,7 +147,7 @@ func (w *Workspace) tableView(c *ui.Context, doc *model.Doc) {
 		case rowRule, rowModuleRule:
 			return displayName(r.rule.Name)
 		case rowModuleGroup:
-			return model.ModuleRuleGroupPrefix + r.moduleName
+			return locales.T(model.ModuleRuleGroupPrefix) + r.moduleName
 		}
 		return ""
 	}
@@ -173,7 +175,7 @@ func (w *Workspace) tableView(c *ui.Context, doc *model.Doc) {
 				w.cellBoxes(c, true, func(col, visual int, box ui.Element) {
 					defer kit.ColumnGrip(c, w.columnWidths(), cols[col], box, w.saveColumnWidths)
 					label := cols[col].Title
-					h := ui.ButtonBase(c).Label("移动" + label + "列").MinWidth(24).Cursor(ui.CursorGrab).Children(func() {
+					h := ui.ButtonBase(c).Label(locales.RoutesMoveColumn(label)).MinWidth(24).Cursor(ui.CursorGrab).Children(func() {
 						if col == 0 {
 							ui.Text(c, "").Label(label)
 							return
@@ -190,9 +192,9 @@ func (w *Workspace) tableView(c *ui.Context, doc *model.Doc) {
 		list.Rows(func(r ui.ListRow) {
 			w.row(r.Context, doc, t, r.Index)
 		})
-		footer := fmt.Sprintf("%d 条规则 · %d 个分组", t.all, len(t.groups))
+		footer := fmt.Sprintf(locales.RoutesFooterCounts(), t.all, len(t.groups))
 		if w.search != "" {
-			footer = fmt.Sprintf("%d / %d 条规则 · %d 个分组", t.shown, t.all, len(t.groups))
+			footer = fmt.Sprintf(locales.RoutesFooterCountsFiltered(), t.shown, t.all, len(t.groups))
 		}
 		kit.StatusBar(c, footer, "", nil)
 	})
@@ -229,7 +231,7 @@ func (w *Workspace) row(c *ui.Context, doc *model.Doc, t policyTable, i int) {
 		}
 	case rowEmptyGroup:
 		ui.Row(c).Height(42).FillWidth().Center().Background(k.Surface).Children(func() {
-			ui.Text(c, "暂无规则，可从顶部添加规则或拖入已有规则").FontSize(kit.FontCaption).TextColor(k.Label3)
+			ui.Text(c, locales.RoutesEmptyGroupHint()).FontSize(kit.FontCaption).TextColor(k.Label3)
 		})
 	case rowEmpty:
 		w.emptyRow(c, doc, t)
@@ -253,11 +255,11 @@ func (w *Workspace) openModule(id string) { w.env.Navigate(env.PageRewrites, "mo
 func (w *Workspace) moduleGroupRow(c *ui.Context, r tableRow) {
 	k := kit.T(c)
 	ui.Row(c).Height(kit.RowHeight).PaddingX(kit.TableInset + kit.TableCellInset).Gap(8).FillWidth().Background(k.Surface).
-		TextColor(k.Label2).FontSize(kit.FontTable).FontWeight(600).Label(model.ModuleRuleGroupPrefix + r.moduleName).Children(func() {
+		TextColor(k.Label2).FontSize(kit.FontTable).FontWeight(600).Label(locales.T(model.ModuleRuleGroupPrefix) + r.moduleName).Children(func() {
 		kit.Icon(c, kit.SymLayers, 14).TextColor(k.Label3)
-		kit.Clipped(c, model.ModuleRuleGroupPrefix+r.moduleName, kit.FontTable, 600).Grow(1)
+		kit.Clipped(c, locales.T(model.ModuleRuleGroupPrefix)+r.moduleName, kit.FontTable, 600).Grow(1)
 		kit.Badge(c, fmt.Sprint(r.count), kit.Neutral)
-		kit.IconButton(c, kit.SymArrowRight, "前往模块", kit.IconButtonOptions{Size: 24, IconSize: 13}).OnClick(func() { w.openModule(r.moduleID) })
+		kit.IconButton(c, kit.SymArrowRight, locales.CommonGoToModule(), kit.IconButtonOptions{Size: 24, IconSize: 13}).OnClick(func() { w.openModule(r.moduleID) })
 	})
 }
 
@@ -286,10 +288,10 @@ func (w *Workspace) moduleRuleRow(c *ui.Context, r tableRow) {
 		row.Background(k.Stripe)
 	}
 	row.PopoverMenu(func(m *ui.Menu) {
-		if m.Item("复制").Chosen() {
+		if m.Item(locales.CommonCopy()).Chosen() {
 			c.WriteClipboard(rule.Summary)
 		}
-		if m.Item("前往模块").Chosen() {
+		if m.Item(locales.CommonGoToModule()).Chosen() {
 			w.openModule(r.moduleID)
 		}
 		w.exitTests(m, rule.targetID, true)
@@ -307,7 +309,7 @@ func (w *Workspace) moduleRuleRow(c *ui.Context, r tableRow) {
 			case 2:
 				kit.Icon(c, kit.SymLayers, 14).TextColor(k.Label3)
 				kit.Clipped(c, rule.Name, kit.FontTable, 400)
-				kit.Hint(c, kit.Icon(c, kit.SymLock, 12).TextColor(k.Label3).Label("只读"), "只读")
+				kit.Hint(c, kit.Icon(c, kit.SymLock, 12).TextColor(k.Label3).Label(locales.RoutesReadOnly()), locales.RoutesReadOnly())
 			case 3:
 				kit.Clipped(c, rule.Summary, kit.FontTable, 400)
 			case 4:
@@ -330,7 +332,7 @@ func (w *Workspace) ruleRow(c *ui.Context, doc *model.Doc, t policyTable, r tabl
 	selected := w.editor != nil && w.editor.id() == rule.ID
 	name := displayName(rule.Name)
 	b := ui.ButtonBase(c).Height(kit.RowHeight).PaddingX(kit.TableInset).FillWidth().FontSize(kit.FontTable).
-		TextColor(k.Label).Justify(ui.Start).Label("编辑 " + name).Transition(kit.HoverMotion)
+		TextColor(k.Label).Justify(ui.Start).Label(locales.CommonEditName(name)).Transition(kit.HoverMotion)
 	muted := k.Label3
 	highlighted := false
 	if w.highlight == rule.ID {
@@ -358,10 +360,10 @@ func (w *Workspace) ruleRow(c *ui.Context, doc *model.Doc, t policyTable, r tabl
 		muted = k.Label4
 	}
 	b.PopoverMenu(func(m *ui.Menu) {
-		if !dns && m.Item("在连接中查看").Chosen() {
+		if !dns && m.Item(locales.CommonViewInConnections()).Chosen() {
 			w.env.Navigate(env.PageConnections, env.ConnectionsView{Filter: map[string][]string{"rule": {ruleLabel(r.ordinal, name)}}})
 		}
-		if m.Item("复制到设备…").Chosen() {
+		if m.Item(locales.RoutesCopyToDevice()).Chosen() {
 			w.err = ""
 			w.copy = newCopyDialog(w.doc(), copyRequest{sec: w.sec, owner: w.owner, ruleID: rule.ID})
 		}
@@ -393,7 +395,7 @@ func (w *Workspace) ruleRow(c *ui.Context, doc *model.Doc, t policyTable, r tabl
 				kit.Icon(c, kit.SymRoute, 14).TextColor(muted)
 				kit.Clipped(c, name, kit.FontTable, 400)
 				if rule.Invalid {
-					kit.Hint(c, kit.Icon(c, kit.SymTriangleAlert, 13).TextColor(k.Warning).Label("请修正配置"), "请修正配置")
+					kit.Hint(c, kit.Icon(c, kit.SymTriangleAlert, 13).TextColor(k.Warning).Label(locales.CommonFixConfig()), locales.CommonFixConfig())
 				}
 			case 3:
 				kit.Clipped(c, rule.Summary, kit.FontTable, 400)
@@ -431,25 +433,25 @@ func (w *Workspace) emptyRow(c *ui.Context, doc *model.Doc, t policyTable) {
 	ui.Column(c).FillWidth().MinHeight(220).Children(func() {
 		switch {
 		case w.search != "":
-			description := "尝试其他规则名称、域名或匹配条件。"
+			description := locales.RoutesNoMatchTryRules()
 			icon := kit.SymRoute
 			if w.sec == sectionDNS {
-				description, icon = "尝试其他规则名称、域名或解析器。", kit.SymGlobe2
+				description, icon = locales.RoutesNoMatchTryDns(), kit.SymGlobe2
 			}
-			kit.EmptyState(c, icon, "没有匹配的规则", description, func() {
-				kit.Button(c, "清除搜索", kit.ButtonOptions{}).OnClick(func() { w.search = "" })
+			kit.EmptyState(c, icon, locales.RoutesNoMatchingRules(), description, func() {
+				kit.Button(c, locales.CommonClearSearch(), kit.ButtonOptions{}).OnClick(func() { w.search = "" })
 			})
 		case w.sec == sectionDNS:
-			description := "为当前设备的域名、查询类型或规则集指定解析器与查询出口。"
+			description := locales.RoutesDnsEmptyDesc()
 			if w.owner == model.PreDeviceID {
-				description = "优先为匹配的查询指定解析器，其余查询继续后续设备规则。"
+				description = locales.RoutesDnsEmptyDescPre()
 			}
-			kit.EmptyState(c, kit.SymGlobe2, "添加 DNS 分流规则", description, func() {
-				kit.Button(c, "添加规则", kit.ButtonOptions{}).OnClick(func() { w.addDNSRule(doc) })
+			kit.EmptyState(c, kit.SymGlobe2, locales.RoutesAddDnsRoutingRule(), description, func() {
+				kit.Button(c, locales.CommonAddRule(), kit.ButtonOptions{}).OnClick(func() { w.addDNSRule(doc) })
 			})
 		default:
-			kit.EmptyState(c, kit.SymRoute, "添加路由分组", "将同一用途的规则放在分组中，按顺序匹配连接。", func() {
-				kit.Button(c, "添加分组", kit.ButtonOptions{}).OnClick(func() { w.addGroup() })
+			kit.EmptyState(c, kit.SymRoute, locales.RoutesAddRouteGroup(), locales.RoutesRouteGroupDesc(), func() {
+				kit.Button(c, locales.RoutesAddGroup(), kit.ButtonOptions{}).OnClick(func() { w.addGroup() })
 			})
 		}
 	})
@@ -461,16 +463,16 @@ func (w *Workspace) emptyRow(c *ui.Context, doc *model.Doc, t policyTable) {
 func (w *Workspace) pinnedRow(c *ui.Context, doc *model.Doc, r tableRow) {
 	k := kit.T(c)
 	dns := w.sec == sectionDNS
-	name, summary := "默认出口", "此设备的其余连接"
+	name, summary := locales.CommonDefaultOutbound(), locales.RoutesRestOfThisDevice()
 	if w.owner == model.OtherDeviceID {
-		summary = "其他设备的其余连接"
+		summary = locales.RoutesRestOfOtherDevices()
 	}
 	if dns {
-		name, summary = "兜底 DNS", "此设备的其余 DNS 查询"
+		name, summary = locales.CommonFallbackDns(), locales.RoutesRestDnsOfThisDevice()
 	}
 	selected := w.fallback != nil
 	b := ui.ButtonBase(c).Height(kit.RowHeight).PaddingX(kit.TableInset).FillWidth().FontSize(kit.FontTable).
-		TextColor(k.Label).Justify(ui.Start).Label("编辑 " + name).Transition(kit.HoverMotion)
+		TextColor(k.Label).Justify(ui.Start).Label(locales.CommonEditName(name)).Transition(kit.HoverMotion)
 	highlighted := false
 	if w.highlight == pinnedKey {
 		if left := time.Until(w.highlightUntil); left > 0 {
@@ -492,8 +494,8 @@ func (w *Workspace) pinnedRow(c *ui.Context, doc *model.Doc, r tableRow) {
 	exit := w.fallbackExit(doc, dns)
 	if view || w.hasExitTests(exit) {
 		b.PopoverMenu(func(m *ui.Menu) {
-			if view && m.Item("在连接中查看").Chosen() {
-				w.env.Navigate(env.PageConnections, env.ConnectionsView{Filter: map[string][]string{"rule": {finalRuleLabel}}})
+			if view && m.Item(locales.CommonViewInConnections()).Chosen() {
+				w.env.Navigate(env.PageConnections, env.ConnectionsView{Filter: map[string][]string{"rule": {finalRuleLabel()}}})
 			}
 			w.exitTests(m, exit, view)
 		})
@@ -603,7 +605,7 @@ func (w *Workspace) fallbackTarget(doc *model.Doc, dns bool) string {
 		if final, ok := ownFinal(doc, w.owner); ok {
 			value = final
 		} else {
-			options = append(options, kit.Option{Value: "", Label: "核心默认"})
+			options = append(options, kit.Option{Value: "", Label: locales.CommonCoreDefault()})
 		}
 		options = append(options, outputOptions(doc)...)
 		if chain := w.chain(doc, value); value != "" && chain != "" {
@@ -650,7 +652,7 @@ func (w *Workspace) fallbackDetour(doc *model.Doc) string {
 		if tag := refTag(doc, detour.ID()); tag != "" {
 			return tag
 		}
-		return "需修正引用"
+		return locales.CommonRefNeedsFix()
 	}
 	server := model.DNSFinalFor(doc, w.owner).ID()
 	if server == "" {
@@ -659,9 +661,9 @@ func (w *Workspace) fallbackDetour(doc *model.Doc) string {
 		}
 	}
 	if model.DNSTargetSupportsDetour(model.DNSServerByID(doc, server)) {
-		return "直连"
+		return locales.CommonDirect()
 	}
-	return "协议默认"
+	return locales.CommonProtocolDefault()
 }
 
 // optionLabel is the label of value among options, else value itself.
@@ -688,9 +690,9 @@ func (w *Workspace) fallbackEditorView(c *ui.Context, doc *model.Doc) {
 		return
 	}
 	dns := w.sec == sectionDNS
-	title := "默认出口"
+	title := locales.CommonDefaultOutbound()
 	if dns {
-		title = "兜底 DNS"
+		title = locales.CommonFallbackDns()
 	}
 	if !f.open {
 		w.fallback = nil
@@ -701,16 +703,16 @@ func (w *Workspace) fallbackEditorView(c *ui.Context, doc *model.Doc) {
 	kit.EditorSidebarKeeping(c.Key(editorKey), &f.open, w.rowHeld, title, nil, func() {
 		ui.Column(c.Key("editor-body:fallback")).Shrink(0).Dividers(1, kit.T(c).HairlineSoft).Children(func() {
 			if dns {
-				editorRow(c, "DNS 服务器", func() { w.fallbackDNSSelect(c, doc) })
-				editorRow(c, "查询出口", func() { w.fallbackDetourSelect(c, doc) })
+				editorRow(c, locales.CommonDnsServers(), func() { w.fallbackDNSSelect(c, doc) })
+				editorRow(c, locales.CommonQueryOutbound(), func() { w.fallbackDetourSelect(c, doc) })
 			} else {
-				editorRow(c, "出口", func() { w.defaultOutboundSelect(c, doc) })
+				editorRow(c, locales.CommonOutbound2(), func() { w.defaultOutboundSelect(c, doc) })
 			}
 		})
 		kit.FormError(c, w.err)
 	}, func() {
 		ui.Spacer(c)
-		kit.Button(c, "完成", kit.ButtonOptions{Variant: kit.Primary}).OnClick(func() { f.open = false })
+		kit.Button(c, locales.CommonDone(), kit.ButtonOptions{Variant: kit.Primary}).OnClick(func() { f.open = false })
 	})
 	if !f.open && w.fallback == f {
 		w.fallback = nil
@@ -728,7 +730,7 @@ func withUnknown(options []kit.Option, value string) []kit.Option {
 			return options
 		}
 	}
-	return append([]kit.Option{{Value: value, Label: value + " · 需修正引用"}}, options...)
+	return append([]kit.Option{{Value: value, Label: locales.RoutesValueNeedsFix(value)}}, options...)
 }
 
 // outputOptions are the outbounds and endpoints a rule may route to
@@ -749,9 +751,9 @@ func (w *Workspace) defaultOutboundSelect(c *ui.Context, doc *model.Doc) {
 	if final, ok := ownFinal(doc, w.owner); ok {
 		value = final
 	} else {
-		lead = append(lead, kit.Option{Value: "", Label: "核心默认"})
+		lead = append(lead, kit.Option{Value: "", Label: locales.CommonCoreDefault()})
 	}
-	if forms.OutboundSelect(c, "final", doc, &value, forms.OutboundSelectOptions{Label: "默认出口", Lead: lead}).Grow(1).Changed() {
+	if forms.OutboundSelect(c, "final", doc, &value, forms.OutboundSelectOptions{Label: locales.CommonDefaultOutbound(), Lead: lead}).Grow(1).Changed() {
 		owner := w.owner
 		w.save(func(doc *model.Doc) error {
 			next, err := model.SetRouteFinal(doc, owner, model.RefOf(value))
@@ -763,7 +765,7 @@ func (w *Workspace) defaultOutboundSelect(c *ui.Context, doc *model.Doc) {
 // dnsServerOptions are the servers a fallback may use: enabled, not
 // FakeIP.
 func dnsServerOptions(doc *model.Doc) []kit.Option {
-	options := []kit.Option{{Value: "", Label: "核心默认"}}
+	options := []kit.Option{{Value: "", Label: locales.CommonCoreDefault()}}
 	for _, s := range doc.DNS.Servers {
 		if s.Enabled && s.Type != "fakeip" {
 			options = append(options, kit.Option{Value: s.ID, Label: s.Tag})
@@ -777,7 +779,7 @@ func dnsServerOptions(doc *model.Doc) []kit.Option {
 func (w *Workspace) fallbackDNSSelect(c *ui.Context, doc *model.Doc) {
 	value := model.DNSFinalFor(doc, w.owner).ID()
 	options := withUnknown(dnsServerOptions(doc), value)
-	if kit.Select(c, "dns-final", &value, options, kit.SelectOptions{Label: "兜底 DNS"}).Grow(1).Changed() {
+	if kit.Select(c, "dns-final", &value, options, kit.SelectOptions{Label: locales.CommonFallbackDns()}).Grow(1).Changed() {
 		owner := w.owner
 		w.save(func(doc *model.Doc) error {
 			next, err := model.SetDNSFinal(doc, owner, model.RefOf(value))
@@ -808,7 +810,7 @@ func (w *Workspace) fallbackDetourSelect(c *ui.Context, doc *model.Doc) {
 		}
 	}
 	value := model.DNSFinalDetourFor(doc, w.owner).ID()
-	if detourSelect(c, "dns-final-detour", doc, server, &value, "兜底 DNS 查询出口") {
+	if detourSelect(c, "dns-final-detour", doc, server, &value, locales.RoutesFallbackDnsDetour()) {
 		owner := w.owner
 		w.save(func(doc *model.Doc) error {
 			next, err := model.SetDNSFinalDetour(doc, owner, model.RefOf(value))
@@ -823,9 +825,9 @@ func (w *Workspace) fallbackDetourSelect(c *ui.Context, doc *model.Doc) {
 // It is a searchable popover, and reports a change of *value.
 func detourSelect(c *ui.Context, key any, doc *model.Doc, server string, value *string, label string) bool {
 	supports := model.DNSTargetSupportsDetour(model.DNSServerByID(doc, server))
-	first := "协议默认"
+	first := locales.CommonProtocolDefault()
 	if supports {
-		first = "直连（服务器拨号）"
+		first = locales.CommonDirectServerDial()
 	}
 	return forms.OutboundSelect(c, key, doc, value, forms.OutboundSelectOptions{
 		Label: label, Lead: []kit.Option{{Value: "", Label: first}}, NoTargets: !supports, Disabled: !supports && *value == "",

@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strconv"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -11,7 +13,9 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
 )
 
-var wizardSteps = []string{"选择角色", "选择连接途径", "确认并创建"}
+var wizardSteps = locales.Lazy(func() []string {
+	return []string{locales.EndpointWizardChooseRole(), locales.EndpointWizardChooseMethod(), locales.EndpointWizardConfirmCreate()}
+})
 
 // wizard is the USB/IP connection wizard: role, path,
 // then a preview that creates the prefilled service.
@@ -40,28 +44,28 @@ func (w *wizard) view(c *ui.Context, doc *model.Doc) {
 	}
 	serverBlocked := !schema.ServiceAvailable("usbip-server", platform)
 	canNext := w.step == 0 && w.role != "" || w.step == 1 && w.path != "" || w.step > 1
-	kit.Dialog(c, &w.isOpen, "USB/IP 连接向导", 600, func() {
-		stepper(c, wizardSteps, w.step)
+	kit.Dialog(c, &w.isOpen, locales.EndpointUsbipWizard(), 600, func() {
+		stepper(c, wizardSteps(), w.step)
 		switch {
 		case w.step == 0:
-			ui.Text(c, "USB/IP 分成两端：Server 在插着 USB 设备的机器上，把设备共享到网络；Client 在要使用设备的机器上，把远程设备挂载成本机 USB 设备。两端是两台不同的机器，各自用 Kiko 配置。").
+			ui.Text(c, locales.EndpointWizardIntro()).
 				FontSize(kit.FontBody).TextColor(k.Label2).Wrap()
-			ui.Column(c).Gap(8).Role(ui.RoleRadioGroup).Label("角色").Children(func() {
+			ui.Column(c).Gap(8).Role(ui.RoleRadioGroup).Label(locales.EndpointRole()).Children(func() {
 				reason := ""
 				if serverBlocked {
-					reason = schema.PlatformLabel[platform] + "：" + schema.ServiceUnavailableReason("usbip-server", platform)
+					reason = locales.EndpointPlatformReason(schema.PlatformLabel[platform], schema.ServiceUnavailableReason("usbip-server", platform))
 				}
-				w.roleCard(c, "server", "共享本机的 USB 设备", "创建 USB/IP Server，让别的机器使用这台机器上的设备。", "在插着 USB 设备的机器上做", kit.SymUpload, serverBlocked, reason)
-				w.roleCard(c, "client", "使用远程的 USB 设备", "创建 USB/IP Client，连接到另一台机器上的 Server，把它的设备挂载到本机。", "在需要用设备的机器上做", kit.SymDownload, false, "")
+				w.roleCard(c, "server", locales.EndpointRoleServerTitle(), locales.EndpointRoleServerDesc(), locales.EndpointRoleServerWhere(), kit.SymUpload, serverBlocked, reason)
+				w.roleCard(c, "client", locales.EndpointRoleClientTitle(), locales.EndpointRoleClientDesc(), locales.EndpointRoleClientWhere(), kit.SymDownload, false, "")
 			})
 		case w.step == 1 && w.role != "":
-			question := "这台机器通过哪种网络连到 Server？"
+			question := locales.EndpointQuestionClient()
 			if w.role == "server" {
-				question = "Client 通过哪种网络连到这台机器？"
+				question = locales.EndpointQuestionServer()
 			}
-			ui.Text(c, question+"没有公网 IP 时选 Tailscale。").FontSize(kit.FontBody).TextColor(k.Label2).Wrap()
-			ui.Column(c).Gap(8).Role(ui.RoleRadioGroup).Label("连接途径").Children(func() {
-				for _, info := range usbIPPaths {
+			ui.Text(c, locales.EndpointQuestionTailscaleHint(question)).FontSize(kit.FontBody).TextColor(k.Label2).Wrap()
+			ui.Column(c).Gap(8).Role(ui.RoleRadioGroup).Label(locales.EndpointConnMethod()).Children(func() {
+				for _, info := range usbIPPaths() {
 					pathCard(c, info, w.path == info.ID, w.role, func() { w.path = info.ID })
 				}
 			})
@@ -70,14 +74,14 @@ func (w *wizard) view(c *ui.Context, doc *model.Doc) {
 		}
 	}, func() {
 		if w.step > 0 {
-			kit.Button(c, "上一步", kit.ButtonOptions{}).OnClick(func() { w.step-- })
+			kit.Button(c, locales.EndpointBack(), kit.ButtonOptions{}).OnClick(func() { w.step-- })
 		}
 		ui.Spacer(c)
 		if w.step < 2 {
-			kit.Button(c, "下一步", kit.ButtonOptions{Variant: kit.Primary, Disabled: !canNext}).OnClick(func() { w.step++ })
+			kit.Button(c, locales.EndpointNext(), kit.ButtonOptions{Variant: kit.Primary, Disabled: !canNext}).OnClick(func() { w.step++ })
 			return
 		}
-		kit.Button(c, "创建并继续编辑", kit.ButtonOptions{Variant: kit.Primary, Disabled: plan == nil}).OnClick(func() {
+		kit.Button(c, locales.EndpointCreateAndEdit(), kit.ButtonOptions{Variant: kit.Primary, Disabled: plan == nil}).OnClick(func() {
 			if plan != nil {
 				w.isOpen = false
 				w.s.editor.createFromPlan(*plan)
@@ -121,59 +125,59 @@ func (w *wizard) preview(c *ui.Context, plan usbIPPlan) {
 	}
 	f := plan.Service.Fields
 	ui.Column(c).Gap(8).Shrink(0).Children(func() {
-		subHeading(c, "将要创建", "", nil)
+		subHeading(c, locales.EndpointWillCreate(), "", nil)
 		ui.Column(c).Radius(14).Border(1, k.HairlineSoft).Background(k.Surface).Padding(12).Gap(4).Shrink(0).FontSize(14).Children(func() {
-			detail := fmt.Sprintf("，端口 %s", jsv.StringOr(f["server_port"], "3240"))
+			detail := fmt.Sprintf(locales.EndpointPortDetail(), jsv.StringOr(f["server_port"], "3240"))
 			if jsv.Truthy(f["detour"]) {
-				detail += "，通过 Tailscale 端点连接"
+				detail += locales.EndpointViaTailscaleDetail()
 			}
 			role := "Client"
 			if w.role == "server" {
 				role = "Server"
-				detail = "，监听 " + jsv.StringOr(f["listen"], "") + ":" + jsv.StringOr(f["listen_port"], strconv.Itoa(3240))
+				detail = locales.EndpointListenDetail(jsv.StringOr(f["listen"], ""), jsv.StringOr(f["listen_port"], strconv.Itoa(3240)))
 			}
 			ui.Row(c).Wrap().Children(func() {
-				ui.Text(c, "USB/IP "+role+"「"+plan.Service.Tag+"」")
+				ui.Text(c, locales.EndpointServicePreview(role, plan.Service.Tag))
 				ui.Text(c, detail).TextColor(k.Label3)
 			})
 			if plan.Endpoint != nil {
 				ui.Row(c).Wrap().Children(func() {
-					ui.Text(c, "Tailscale 端点")
-					ui.Text(c, "（新建）").TextColor(k.Label3)
+					ui.Text(c, locales.CommonTailscaleEndpoint())
+					ui.Text(c, locales.EndpointNewSuffix()).TextColor(k.Label3)
 				})
 			} else if w.path == pathTailscale {
-				ui.Text(c, "复用已有的 Tailscale 端点").TextColor(k.Label3)
+				ui.Text(c, locales.EndpointReuseTailscale()).TextColor(k.Label3)
 			}
-			ui.Text(c, "连接方式："+info.Title).TextColor(k.Label3)
+			ui.Text(c, locales.EndpointConnMethodLine(info.Title)).TextColor(k.Label3)
 		})
 	})
 	ui.Column(c).Gap(8).Shrink(0).Children(func() {
-		subHeading(c, "检查", "", nil)
+		subHeading(c, locales.EndpointChecks(), "", nil)
 		ui.Column(c).Radius(14).Border(1, k.HairlineSoft).Background(k.Surface).PaddingX(12).Shrink(0).Children(func() {
 			for _, item := range shown {
 				checkRow(c, item, nil)
 			}
 		})
-		message := "创建后在编辑页的「服务器地址」里填 Server 的地址。"
+		message := locales.EndpointAfterCreateServerAddress()
 		if w.role == "server" {
-			message = "创建后在编辑页的「设备匹配」里选择要共享的设备。"
+			message = locales.EndpointAfterCreateDeviceMatch()
 		}
 		note(c, kit.Neutral, message)
 		if len(blockers) > 0 {
-			note(c, kit.WarningTone, "上面标为「需要处理」的项目不会阻止创建，创建后可以在编辑页里继续调整。")
+			note(c, kit.WarningTone, locales.EndpointActionNeededNoBlock())
 		}
 	})
 	ui.Column(c).Gap(8).Shrink(0).Children(func() {
-		subHeading(c, "接下来", "", nil)
+		subHeading(c, locales.EndpointNextSteps(), "", nil)
 		ui.Column(c).Radius(14).Border(1, k.HairlineSoft).Background(k.Surface).Padding(12).Gap(4).Shrink(0).Children(func() {
 			for i, line := range nextSteps(w.role, w.path) {
 				ui.Text(c, strconv.Itoa(i+1)+". "+line).FontSize(kit.FontBody).TextColor(k.Label2).Wrap()
 			}
 		})
 		ui.Column(c).Radius(14).Border(1, k.HairlineSoft).Background(k.Surface).Padding(12).Gap(4).Shrink(0).Children(func() {
-			peer, steps := "对端（Server 那台机器）需要：", info.Server
+			peer, steps := locales.EndpointPeerServerNeeds(), info.Server
 			if w.role == "server" {
-				peer, steps = "对端（Client 那台机器）需要：", info.Client
+				peer, steps = locales.EndpointPeerClientNeeds(), info.Client
 			}
 			ui.Text(c, peer).FontSize(kit.FontTable).TextColor(k.Label3)
 			bulletList(c, steps, kit.Neutral)

@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/forms"
@@ -40,8 +42,10 @@ type subEditor struct {
 	prefix string
 	chain  []string
 
-	busy    bool
-	msg     string
+	busy bool
+	msg  string
+	// msgWarn shows msg as a problem: a failure, or no nodes found.
+	msgWarn bool
 	request int
 	cancel  context.CancelFunc
 	remove  kit.ConfirmState
@@ -51,7 +55,7 @@ func (e *subEditor) openAdd(doc *model.Doc) {
 	e.close()
 	e.reset()
 	e.open, e.add = true, true
-	e.draft = model.Subscription{ID: model.NewID("sub"), Tag: fmt.Sprintf("订阅 %d", len(doc.Subscriptions)+1), Enabled: true}
+	e.draft = model.Subscription{ID: model.NewID("sub"), Tag: fmt.Sprintf(locales.SubDefaultName(), len(doc.Subscriptions)+1), Enabled: true}
 	e.chain = nil
 	e.w.store.BeginEdit()
 }
@@ -130,15 +134,15 @@ func (e *subEditor) committed() {
 
 func (e *subEditor) save() {
 	if e.busy {
-		e.w.env.Toast("请等待订阅更新完成")
+		e.w.env.Toast(locales.SubWaitForUpdate())
 		return
 	}
 	if strings.TrimSpace(e.draft.Tag) == "" {
-		e.w.env.Toast("请填写订阅名称")
+		e.w.env.Toast(locales.SubEnterName())
 		return
 	}
 	if u, err := url.Parse(strings.TrimSpace(e.draft.URL)); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-		e.w.env.Toast("请输入有效的 HTTP(S) 订阅链接")
+		e.w.env.Toast(locales.SubEnterValidUrl())
 		return
 	}
 	doc := e.w.store.Doc()
@@ -147,7 +151,7 @@ func (e *subEditor) save() {
 		owners = append(owners, o.ID)
 	}
 	if issue, ok := model.ChainError(doc, owners, e.draft.Chain); !ok {
-		e.w.env.Toast("代理链：" + issue.Message)
+		e.w.env.Toast(locales.CommonProxyChainIssue(issue.Message))
 		return
 	}
 	if !e.w.update(e.write) {
@@ -162,11 +166,11 @@ func (e *subEditor) save() {
 func (e *subEditor) fetch() {
 	requested := strings.TrimSpace(e.draft.URL)
 	if requested == "" {
-		e.msg = "请先填写订阅链接"
+		e.msg, e.msgWarn = locales.SubEnterURLFirst(), false
 		return
 	}
 	if strings.TrimSpace(e.draft.Tag) == "" {
-		e.msg = "请先填写订阅名称"
+		e.msg, e.msgWarn = locales.SubEnterNameFirst(), false
 		return
 	}
 	e.cancelFetch()
@@ -174,7 +178,7 @@ func (e *subEditor) fetch() {
 	request := e.request
 	ctx, cancel := context.WithCancel(context.Background())
 	e.cancel = cancel
-	e.busy, e.msg = true, "拉取中…"
+	e.busy, e.msg, e.msgWarn = true, locales.SubFetching(), false
 	userAgent := e.draft.UserAgent
 	client := e.w.env.API
 	env.Go(e.w.env, func(context.Context) (fetchOutcome, error) {
@@ -187,7 +191,7 @@ func (e *subEditor) fetch() {
 		cancel()
 		if strings.TrimSpace(e.draft.URL) != requested {
 			if err == nil {
-				e.msg = "订阅链接已变化，请重新更新"
+				e.msg, e.msgWarn = locales.SubUrlChanged(), false
 			}
 			return
 		}
@@ -196,8 +200,8 @@ func (e *subEditor) fetch() {
 			e.draft.Raw, e.draft.Traffic = out.text, out.traffic
 		}
 		if err != nil {
-			failure := out.phase + "失败（" + err.Error() + "）"
-			e.draft.LastError, e.msg = failure, failure
+			failure := locales.SubPhaseFailed(out.phase, err.Error())
+			e.draft.LastError, e.msg, e.msgWarn = failure, failure, true
 			return
 		}
 		e.fetched = &out
@@ -209,6 +213,7 @@ func (e *subEditor) fetch() {
 		e.write(work)
 		e.msg = applyNodes(work, id, out.result, out.skipped, nil, e.draft.UpdatedAt)
 		e.nodes = len(subscriptionNodes(work, id))
+		e.msgWarn = len(out.result.Nodes) == 0
 	})
 }
 
@@ -244,53 +249,53 @@ func (e *subEditor) view(c *ui.Context) {
 	if e.fetched != nil {
 		nodeCount = e.nodes
 	}
-	title := "编辑订阅"
+	title := locales.SubEditSubscription()
 	if e.add {
-		title = "添加订阅"
+		title = locales.SubAddSubscription()
 	}
 	open := true
 	kit.Dialog(c, &open, title, 600, func() {
 		ui.Grid(c).Columns(2).Gap(12).FillWidth().Shrink(0).Children(func() {
 			ui.Column(c).Gap(5).MinWidth(0).Children(func() {
 				ui.Row(c).Gap(8).MinWidth(0).Children(func() {
-					fieldLabel(c, "订阅名称")
+					fieldLabel(c, locales.SubName())
 					if t := e.draft.Traffic; t != nil {
 						used := subscription.FormatTraffic(t.Upload + t.Download)
 						text := used + " / " + subscription.FormatTraffic(t.Total)
 						if d := subscription.FormatExpireDate(t.Expire); d != "" {
-							text += " · " + d + " 到期"
+							text += locales.SubExpiresOn(d)
 						}
 						ui.Text(c, text).FontSize(kit.FontTable).TextColor(k.Label2).FontFeatures("tnum").SingleLine().
 							Ellipsis("…").MinWidth(0)
 					}
 				})
-				kit.Input(c, "tag", &e.draft.Tag, "").Label("订阅名称")
+				kit.Input(c, "tag", &e.draft.Tag, "").Label(locales.SubName())
 			})
 			ui.Column(c).Gap(5).MinWidth(0).Children(func() {
-				fieldLabel(c, "统一前缀")
-				kit.Input(c, "prefix", &e.draft.NamePrefix, "例如 tass-").Label("统一前缀")
+				fieldLabel(c, locales.SubNamePrefix())
+				kit.Input(c, "prefix", &e.draft.NamePrefix, locales.SubNamePrefixPlaceholder()).Label(locales.SubNamePrefix())
 			})
 		})
 		owners := make([]string, len(nodes))
 		for i, o := range nodes {
 			owners[i] = o.ID
 		}
-		forms.ChainEditor(c, "chain", doc, &e.draft.Chain, owners, "各节点")
+		forms.ChainEditor(c, "chain", doc, &e.draft.Chain, owners, locales.SubEachNode())
 		ui.Column(c).Gap(5).Shrink(0).Children(func() {
-			fieldLabel(c, "订阅链接")
+			fieldLabel(c, locales.SubUrl())
 			ui.Row(c).Gap(8).Children(func() {
 				ui.Box(c).Grow(1).MinWidth(0).Children(func() {
-					kit.Input(c, "url", &e.draft.URL, "https://example.com/sub?token=...").Label("订阅链接")
+					kit.Input(c, "url", &e.draft.URL, "https://example.com/sub?token=...").Label(locales.SubUrl())
 				})
-				label := "更新订阅"
+				label := locales.SubUpdateSubscription()
 				if e.busy {
-					label = "更新中…"
+					label = locales.SubUpdating()
 				}
 				kit.Button(c, label, kit.ButtonOptions{Disabled: e.busy}).OnClick(e.fetch)
 			})
 			if e.msg != "" {
 				color := k.Success
-				if strings.Contains(e.msg, "失败") || strings.Contains(e.msg, "没有") {
+				if e.msgWarn {
 					color = k.AccentText
 				}
 				ui.Text(c, e.msg).FontSize(kit.FontTable).TextColor(color).Wrap().Margin(3, 0, 0)
@@ -302,26 +307,26 @@ func (e *subEditor) view(c *ui.Context) {
 		})
 		ui.Row(c).Gap(12).Padding(12, 0, 0).BorderWidth(1, 0, 0, 0).BorderColor(k.HairlineSoft).Shrink(0).Children(func() {
 			ui.Row(c).Gap(6).Grow(1).MinWidth(0).Children(func() {
-				kit.Badge(c, fmt.Sprintf("%d 个节点", nodeCount), kit.SuccessTone)
+				kit.Badge(c, fmt.Sprintf(locales.SubNodeCount(), nodeCount), kit.SuccessTone)
 				if e.draft.UpdatedAt > 0 {
-					ui.Text(c, "· 更新于 "+timefmt.FormatMilli(e.draft.UpdatedAt, "2006/1/2 15:04:05")).
+					ui.Text(c, locales.SubUpdatedAt(timefmt.FormatMilli(e.draft.UpdatedAt, "2006/1/2 15:04:05"))).
 						FontSize(kit.FontTable).TextColor(k.Label3).SingleLine()
 				}
 			})
 			if !e.add {
-				del := kit.Button(c, "删除订阅", kit.ButtonOptions{Variant: kit.Danger, Small: true})
+				del := kit.Button(c, locales.SubDeleteSubscription(), kit.ButtonOptions{Variant: kit.Danger, Small: true})
 				if del.Clicked() {
 					e.remove.Open = true
 				}
 				kit.ConfirmPopover(c, del, &e.remove, kit.ConfirmOptions{
-					Title: "删除「" + e.draft.Tag + "」？", Message: fmt.Sprintf("该订阅及其 %d 个节点都会被删除。", len(nodes)),
-					Confirm: "删除", Danger: true, Run: e.delete,
+					Title: locales.SubDeleteTagTitle(e.draft.Tag), Message: fmt.Sprintf(locales.SubDeleteWithNodesMsg(), len(nodes)),
+					Confirm: locales.CommonDelete(), Danger: true, Run: e.delete,
 				})
 			}
 		})
 	}, func() {
-		kit.Button(c, "取消", kit.ButtonOptions{}).OnClick(e.close)
-		kit.Button(c, "保存", kit.ButtonOptions{Variant: kit.Primary}).OnClick(e.save)
+		kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).OnClick(e.close)
+		kit.Button(c, locales.CommonSave(), kit.ButtonOptions{Variant: kit.Primary}).OnClick(e.save)
 	})
 	if !open {
 		e.close()

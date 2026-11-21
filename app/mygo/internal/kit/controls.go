@@ -3,6 +3,8 @@ package kit
 import (
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 )
 
@@ -328,7 +330,7 @@ func Search(c *ui.Context, key any, query *string, o SearchOptions) ui.Element {
 	}
 	placeholder := o.Placeholder
 	if placeholder == "" {
-		placeholder = "搜索"
+		placeholder = locales.CommonSearch()
 	}
 	box := ui.Row(c.Key(key)).Height(height).PaddingX(11).Gap(6).Radius(RadiusCapsule).Shrink(1).
 		Background(k.Fill).TextColor(k.Label3).Cursor(ui.CursorText)
@@ -352,7 +354,7 @@ func Search(c *ui.Context, key any, query *string, o SearchOptions) ui.Element {
 		}
 		if *query != "" {
 			clear := ui.ButtonBase(c).Size(18, 18).Radius(RadiusCapsule).Center().Background(k.Fill2).
-				TextColor(k.Surface).Label("清除搜索").Children(func() { Icon(c, SymX, 11) })
+				TextColor(k.Surface).Label(locales.CommonClearSearch()).Children(func() { Icon(c, SymX, 11) })
 			if clear.Clicked() {
 				*query = ""
 				input.SetChanged()
@@ -538,7 +540,7 @@ func Tag(c *ui.Context, text string, onRemove func()) ui.Element {
 	return ui.Row(c).Height(22).PaddingX(8).Gap(4).Radius(7).Background(k.Fill).Shrink(0).Children(func() {
 		ui.Text(c, text).FontSize(FontTable).SingleLine()
 		if onRemove != nil {
-			x := ui.ButtonBase(c).Size(14, 14).Radius(7).Center().Label("移除 " + text).TextColor(k.Label3).Transition(HoverMotion)
+			x := ui.ButtonBase(c).Size(14, 14).Radius(7).Center().Label(locales.KitRemoveText(text)).TextColor(k.Label3).Transition(HoverMotion)
 			if x.Hovered() {
 				x.Background(k.Fill2)
 			}

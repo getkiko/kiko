@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -45,7 +47,7 @@ func (s *subsSection) items(doc *model.Doc) []model.TopLevelItem {
 // heading is the section's heading and its count; the grid's ＋ card
 // adds.
 func (s *subsSection) heading(c *ui.Context, doc *model.Doc, count int) {
-	kit.SectionHeading(c, "订阅", fmt.Sprintf("%d 个", count), nil)
+	kit.SectionHeading(c, locales.SubSectionSubscriptions(), fmt.Sprintf(locales.CommonCountItems2(), count), nil)
 }
 
 // grid is the cards of items, reordered by dragging, then "+ Add subscription",
@@ -59,7 +61,7 @@ func (s *subsSection) grid(c *ui.Context, doc *model.Doc, items []model.TopLevel
 	reorderGrid(c, "subs", keys, s.w.reorderTopLevel, func(i int) {
 		s.subCard(c, doc, items[i], hits[items[i].Subscription.ID])
 	}, func() {
-		if kit.AddCard(c.Key("add-subscription"), "添加订阅").Clicked() {
+		if kit.AddCard(c.Key("add-subscription"), locales.SubAddSubscription()).Clicked() {
 			s.editor.openAdd(doc)
 		}
 	})
@@ -72,8 +74,8 @@ func (s *subsSection) overlays(c *ui.Context, doc *model.Doc) {
 	if at, ok := s.remove.anchor(); ok && findSubscription(doc, s.remove.id) != nil {
 		id, title := s.remove.id, s.remove.title
 		kit.ConfirmPopover(c, at, &s.remove.state, kit.ConfirmOptions{
-			Title: "删除「" + title + "」？", Message: fmt.Sprintf("该订阅及其 %d 个节点都会被删除。", len(subscriptionNodes(doc, id))),
-			Confirm: "删除", Danger: true,
+			Title: locales.CommonDeleteTitleConfirm(title), Message: fmt.Sprintf(locales.SubDeleteWithNodesMsg(), len(subscriptionNodes(doc, id))),
+			Confirm: locales.CommonDelete(), Danger: true,
 			Run: func(done func(error)) {
 				done(s.w.store.Update(func(d *model.Doc) { removeSubscription(d, id) }))
 			},
@@ -254,15 +256,15 @@ func (n *nodesSheet) view(c *ui.Context) {
 	testing := n.w.store.BatchTesting(batch)
 	kit.SideSheet(c, &n.sheet, sub.Tag, func() {
 		n.w.subs.refreshButton(c, sub, 32, 15)
-		kit.IconButton(c, kit.SymPencil, "编辑订阅", kit.IconButtonOptions{Size: 32, IconSize: 16}).OnClick(func() {
+		kit.IconButton(c, kit.SymPencil, locales.SubEditSubscription(), kit.IconButtonOptions{Size: 32, IconSize: 16}).OnClick(func() {
 			n.sheet.Open = false
 			n.w.subs.editor.openEdit(n.w.store.Doc(), id)
 		})
 	}, func() {
 		usage := usageOf(sub, c.Now())
-		count := fmt.Sprintf("%d 个节点", rows.total)
+		count := fmt.Sprintf(locales.SubNodeCount(), rows.total)
 		if query != "" {
-			count = fmt.Sprintf("%d / %d 个节点", rows.shown, rows.total)
+			count = fmt.Sprintf(locales.SubShownOfNodes(), rows.shown, rows.total)
 		}
 		for _, part := range []string{usage.traffic, usage.expiry} {
 			if part != "" {
@@ -280,17 +282,17 @@ func (n *nodesSheet) view(c *ui.Context) {
 			}
 		})
 		ui.Row(c).Gap(6).Padding(8, 12, 8, 14).AlignItems(ui.Center).Shrink(0).Children(func() {
-			kit.Search(c, "node-search", &n.query, kit.SearchOptions{Placeholder: "搜索节点", Width: kit.EditorWidth}).
-				Label("搜索节点")
-			kit.IconButton(c, kit.SymArrowDownUp, "按延迟排序", kit.IconButtonOptions{Active: n.sortLatency, Size: 32}).
+			kit.Search(c, "node-search", &n.query, kit.SearchOptions{Placeholder: locales.OverviewSearchNodes(), Width: kit.EditorWidth}).
+				Label(locales.OverviewSearchNodes())
+			kit.IconButton(c, kit.SymArrowDownUp, locales.SubSortByLatency(), kit.IconButtonOptions{Active: n.sortLatency, Size: 32}).
 				OnClick(func() { n.sortLatency = !n.sortLatency })
-			kit.IconButton(c, kit.SymGauge, "测速 "+sub.Tag, kit.IconButtonOptions{Size: 32, Busy: testing, BusyHint: "测速中"}).
+			kit.IconButton(c, kit.SymGauge, locales.SubTestLatencyTag(sub.Tag), kit.IconButtonOptions{Size: 32, Busy: testing, BusyHint: locales.CommonTesting()}).
 				OnClick(func() { n.w.measureBatch(batch, nodeIDs) })
 		})
 		if rows.shown == 0 {
-			text := "还没有节点"
+			text := locales.SubNoNodesYet()
 			if rows.total > 0 {
-				text = "没有匹配的节点"
+				text = locales.CommonNoMatchingNodes()
 			}
 			ui.Text(c, text).FontSize(kit.FontBody).TextColor(k.Label3).TextAlign(ui.Center).Padding(32, 16)
 			return
@@ -308,7 +310,7 @@ func (n *nodesSheet) view(c *ui.Context) {
 				}
 				n.list.Header = func(i int) bool { return rows.rows[i].head }
 				ui.List(c.Key("nodes-list"), &n.list, len(rows.rows), func(i int) { n.row(c, rows, i) }).
-					Grow(1).MinWidth(0).Padding(0, 8, 8).Label("节点")
+					Grow(1).MinWidth(0).Padding(0, 8, 8).Label(locales.CommonNodes())
 			})
 	})
 	if n.sheet.Refocus {
@@ -334,7 +336,7 @@ func (n *nodesSheet) rail(c *ui.Context, rows *nodeRows) {
 		current = n.railTop
 	}
 	ui.Scroll(c.Key("nodes-rail")).TrackScroll(&n.railScroll).Width(nodeRailW).Gap(4).Padding(8, 8).Shrink(0).
-		BorderWidth(0, 1, 0, 0).BorderColor(k.HairlineSoft).Label("地区").Children(func() {
+		BorderWidth(0, 1, 0, 0).BorderColor(k.HairlineSoft).Label(locales.CommonRegion()).Children(func() {
 		follow := current != n.railShown
 		n.railShown = current
 		if follow && current < 0 {
@@ -364,7 +366,7 @@ func (n *nodesSheet) rail(c *ui.Context, rows *nodeRows) {
 				ui.Text(c, glyph).FontSize(19).SingleLine()
 			})
 		}
-		if item("all", "", "全部", current < 0, kit.SymLayoutGrid).Clicked() {
+		if item("all", "", locales.CommonAll(), current < 0, kit.SymLayoutGrid).Clicked() {
 			n.railTop = -1
 			n.list.ScrollTo(0, ui.Start)
 		}
@@ -377,7 +379,7 @@ func (n *nodesSheet) rail(c *ui.Context, rows *nodeRows) {
 			if sec.ID == "" {
 				icon = kit.SymCircleDashed
 			}
-			if item("rail-"+sec.ID, glyph, "跳到 "+sec.Label, current == i, icon).Clicked() {
+			if item("rail-"+sec.ID, glyph, locales.OverviewJumpTo(sec.Label), current == i, icon).Clicked() {
 				n.railTop = -1
 				if i == 0 {
 					n.railTop = 0
@@ -411,16 +413,16 @@ func (n *nodesSheet) row(c *ui.Context, rows *nodeRows, i int) {
 	}
 	link, linked := subscription.FormatOutboundLink(o)
 	line.ContextMenu(func(m *ui.Menu) {
-		if m.Item("测速").Disabled(testing).Chosen() {
+		if m.Item(locales.CommonTestLatency()).Disabled(testing).Chosen() {
 			n.w.measureLatency([]string{o.ID})
 		}
-		if linked && m.Item("复制分享链接").Chosen() {
+		if linked && m.Item(locales.CommonCopyShareLink()).Chosen() {
 			c.WriteClipboard(link)
-			n.w.env.Toast("分享链接已复制")
+			n.w.env.Toast(locales.CommonShareLinkCopied())
 		}
-		if r.endpoint != "" && m.Item("复制地址").Chosen() {
+		if r.endpoint != "" && m.Item(locales.CommonCopyAddress()).Chosen() {
 			c.WriteClipboard(r.endpoint)
-			n.w.env.Toast("地址已复制")
+			n.w.env.Toast(locales.SubAddressCopied())
 		}
 		n.w.browserMenu(m, o)
 	})
@@ -439,7 +441,7 @@ func (n *nodesSheet) row(c *ui.Context, rows *nodeRows, i int) {
 		ui.Text(c, r.name).FontSize(14).FontWeight(500).TextColor(name).SingleLine().Ellipsis("…").Shrink(1).MinWidth(0)
 		kit.CapsuleTag(c, r.protocol, k.Label2, ui.Color{}, k.Hairline)
 		ui.Text(c, r.endpoint).FontSize(kit.FontTable).TextColor(k.Label3).SingleLine().Ellipsis("…").Grow(1).MinWidth(0)
-		if nodeview.LatencyTest(c, n.w.store.Latency[o.ID], "测速 "+o.Tag, testing).Clicked() {
+		if nodeview.LatencyTest(c, n.w.store.Latency[o.ID], locales.SubTestLatencyTag(o.Tag), testing).Clicked() {
 			n.w.measureLatency([]string{o.ID})
 		}
 	})

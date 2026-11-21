@@ -11,6 +11,8 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // Endpoint runtime: the live state of Tailscale, OpenConnect and OpenVPN
@@ -591,7 +593,7 @@ func UploadFile(path string) (TaildropUpload, error) {
 		return TaildropUpload{}, err
 	}
 	if info.IsDir() {
-		return TaildropUpload{}, fmt.Errorf("%s 是文件夹", filepath.Base(path))
+		return TaildropUpload{}, fmt.Errorf(locales.ApiErrIsFolder(), filepath.Base(path))
 	}
 	return TaildropUpload{Name: filepath.Base(path), Size: info.Size(), Open: func() (io.ReadCloser, error) {
 		return os.Open(path)

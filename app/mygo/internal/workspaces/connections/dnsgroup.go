@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -34,8 +36,8 @@ func (m *dnsMonitor) loadGrouping() {
 
 // groupingButton is the toolbar's grouping menu.
 func (m *dnsMonitor) groupingButton(c *ui.Context) {
-	kit.IconButton(c, kit.SymLayers, domainGroupingTitles[m.groups.Mode], kit.IconButtonOptions{Active: m.groups.grouped()}).PopoverMenuButton(func(menu *ui.Menu) {
-		groupingMenu(menu, "查询分组", &m.groups, m.setGrouping)
+	kit.IconButton(c, kit.SymLayers, domainGroupingTitles()[m.groups.Mode], kit.IconButtonOptions{Active: m.groups.grouped()}).PopoverMenuButton(func(menu *ui.Menu) {
+		groupingMenu(menu, locales.ConnDnsGroupQueries(), &m.groups, m.setGrouping)
 	})
 }
 
@@ -81,9 +83,9 @@ func (m *dnsMonitor) groupedList(c *ui.Context, d *dnsDerived) {
 			break
 		}
 	}
-	list := kit.Table(c, &m.table, dnsColumns, len(lines), kit.TableOptions{
+	list := kit.Table(c, &m.table, dnsColumns(), len(lines), kit.TableOptions{
 		Resizable: true, OnResize: func() { m.env.Prefs.Save(prefDNSColumnWidths, m.table.Widths) },
-		Label: "DNS 查询记录", Density: density, Striped: true, KeepOffset: true,
+		Label: locales.ConnDnsQueryRecords(), Density: density, Striped: true, KeepOffset: true,
 		Key: func(row int) any {
 			if g := lines[row].Group; g != nil {
 				return "group:" + g.Key
@@ -100,7 +102,7 @@ func (m *dnsMonitor) groupedList(c *ui.Context, d *dnsDerived) {
 		HasMenu: func(row int) bool { return lines[row].Group != nil || m.exitTest(lines[row].Row) != "" },
 	}, func(row, col int) {
 		line := lines[row]
-		id := dnsColumns[col].ID
+		id := dnsColumns()[col].ID
 		if line.Group != nil {
 			if id == "domain" {
 				groupTitle(c, &m.groups, line.Group)
@@ -151,10 +153,10 @@ func (m *dnsMonitor) groupMenu(c *ui.Context, menu *ui.Menu, g *rowGroup[*api.DN
 		return
 	}
 	menu.Separator()
-	if menu.Item("查看此域名的用量").Chosen() {
+	if menu.Item(locales.CommonShowDomainUsage()).Chosen() {
 		m.env.Navigate(env.PageUsage, domainUsageView(m.groups.Mode, g.Label))
 	}
-	copyItem(c, menu, "复制域名", g.Label)
+	copyItem(c, menu, locales.ConnDnsCopyDomain(), g.Label)
 }
 
 // dnsGroupSummary is what a group's inspector shows.
@@ -192,17 +194,17 @@ func dnsSummary(g *rowGroup[*api.DNSQuery]) dnsGroupSummary {
 // groupInspector shows a domain group's summary.
 func (m *dnsMonitor) groupInspector(c *ui.Context, g *rowGroup[*api.DNSQuery]) {
 	s := dnsSummary(g)
-	subtitle := fmt.Sprintf("%s 次查询", kit.Count(len(g.Rows)))
+	subtitle := fmt.Sprintf(locales.ConnDnsQueryCount(), kit.Count(len(g.Rows)))
 	icon := func() { domainGroupIcon(c, g.ip(), 40) }
 	kit.ScrollingInspector(c.Key("group:"+g.Key), g.Label, subtitle, icon, nil, m.closeInspector, func() {
-		kit.Section(c, "汇总", nil, func() {
+		kit.Section(c, locales.ConnDnsSummary(), nil, func() {
 			if m.groups.Mode == domainRoot || g.ip() {
-				property(c, "域名", kit.Count(s.names))
+				property(c, locales.CommonDomains(), kit.Count(s.names))
 			}
-			property(c, "异常", kit.Count(s.failed))
-			property(c, "缓存", kit.Count(s.cached))
-			property(c, "最早查询", dnsTime(s.first))
-			property(c, "最近查询", dnsTime(s.last))
+			property(c, locales.CommonIssues(), kit.Count(s.failed))
+			property(c, locales.CommonCache(), kit.Count(s.cached))
+			property(c, locales.ConnDnsFirstQuery(), dnsTime(s.first))
+			property(c, locales.ConnDnsLatestQuery(), dnsTime(s.last))
 		})
 	})
 }

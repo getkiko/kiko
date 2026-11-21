@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -69,7 +71,7 @@ type ruleSetDetail struct {
 func newRuleSetDetail(item *model.RuleSet, draft bool) *ruleSetDetail {
 	_, builtin := model.BuiltinRuleSetForEntry(item)
 	d := &ruleSetDetail{id: item.ID, isDraft: draft, builtin: builtin, original: basicSettings(item), value: basicSettings(item), kind: kindOf(item)}
-	d.add.field = model.RuleSetFields[0].Field
+	d.add.field = model.RuleSetFields()[0].Field
 	return d
 }
 
@@ -262,16 +264,16 @@ func (w *Workspace) ruleSetDetailView(c *ui.Context, doc *model.Doc, p *ruleSetP
 	title := d.value.Tag
 	switch {
 	case d.isDraft:
-		title = "新建规则集"
+		title = locales.RoutesNewRuleSet()
 	case current != nil:
 		title = current.Tag
 	}
 	kit.Workspace(c, func() {
 		kit.PreferencesForm(c, func() {
-			backButton(c, "规则集", "返回规则集列表", &p.focusBack, func() { p.detail = nil })
+			backButton(c, locales.CommonRuleSet(), locales.RoutesBackToRuleSets(), &p.focusBack, func() { p.detail = nil })
 			kit.PaneTitle(c, title, "", func() {
 				if current != nil && !d.builtin {
-					del := kit.Button(c, "删除规则集", kit.ButtonOptions{Variant: kit.Danger})
+					del := kit.Button(c, locales.RoutesDeleteRuleSet(), kit.ButtonOptions{Variant: kit.Danger})
 					if del.Clicked() {
 						p.confirmID, d.del.Open = current.ID, true
 					}
@@ -300,57 +302,57 @@ func (w *Workspace) ruleSetSettings(c *ui.Context, doc *model.Doc, p *ruleSetPag
 		intervalError = model.ValidateRuleSetUpdateInterval(cmpOr(r.UpdateInterval, "24h0m0s"))
 	}
 	kit.SettingsGroup(c, "", "", func() {
-		kit.SettingsRow(c, "名称", "", func() {
-			ui.Column(c).Width(controlWidth(c)).Children(func() { kit.Input(c, "tag", &r.Tag, "").Label("规则集名称") })
+		kit.SettingsRow(c, locales.CommonName(), "", func() {
+			ui.Column(c).Width(controlWidth(c)).Children(func() { kit.Input(c, "tag", &r.Tag, "").Label(locales.RoutesRuleSetName()) })
 		})
 		if !d.builtin {
-			kit.SettingsRow(c, "类型", "", func() {
+			kit.SettingsRow(c, locales.CommonType(), "", func() {
 				kind := d.kind
-				if kit.Select(c, "mode", &kind, []kit.Option{{Value: kindRemote, Label: "远程"}, {Value: kindInline, Label: "内联 JSON"}, {Value: kindCustom, Label: "自建"}},
-					kit.SelectOptions{Width: controlWidth(c), Label: "规则集类型"}).Changed() {
+				if kit.Select(c, "mode", &kind, []kit.Option{{Value: kindRemote, Label: locales.RoutesRemote()}, {Value: kindInline, Label: locales.RoutesInlineJson()}, {Value: kindCustom, Label: locales.CommonSelfBuilt()}},
+					kit.SelectOptions{Width: controlWidth(c), Label: locales.RoutesRuleSetType()}).Changed() {
 					d.kind = kind
 					r.Mode = map[string]string{kindRemote: "remote", kindInline: "inline", kindCustom: "inline"}[kind]
 				}
 			})
 		}
 		if d.kind != kindCustom {
-			kit.SettingsRow(c, "来源链接", urlError, func() {
+			kit.SettingsRow(c, locales.RoutesSourceUrl(), urlError, func() {
 				placeholder := "https://example.com/rules.json"
 				if d.kind == kindRemote {
 					placeholder = "https://example.com/rules.srs"
 				}
-				ui.Column(c).Width(controlWidth(c)).Children(func() { kit.Input(c, "url", &r.URL, placeholder).Label("规则集来源链接") })
+				ui.Column(c).Width(controlWidth(c)).Children(func() { kit.Input(c, "url", &r.URL, placeholder).Label(locales.RoutesRuleSetSourceUrl()) })
 			})
 		}
 		if d.kind == kindRemote {
-			kit.SettingsRow(c, "更新间隔", intervalError, func() {
+			kit.SettingsRow(c, locales.RoutesUpdateInterval(), intervalError, func() {
 				interval := cmpOr(r.UpdateInterval, "24h0m0s")
 				ui.Column(c).Width(controlWidth(c)).Children(func() {
-					if kit.Input(c, "interval", &interval, "24h0m0s").Label("规则集更新间隔").Changed() {
+					if kit.Input(c, "interval", &interval, "24h0m0s").Label(locales.RoutesRuleSetUpdateInterval()).Changed() {
 						r.UpdateInterval = interval
 					}
 				})
 			})
-			kit.SettingsRow(c, "下载出口", "", func() { w.ruleSetClientSelect(c, doc, d) })
+			kit.SettingsRow(c, locales.RoutesDownloadOutbound(), "", func() { w.ruleSetClientSelect(c, doc, d) })
 		}
 		if current != nil && ruleSetUpdateKind(current) != "" && !d.dirty() {
 			at := p.lastUpdated(current)
-			kit.SettingsRow(c, "上次更新", "", func() {
-				title := "尚无成功更新"
+			kit.SettingsRow(c, locales.RoutesLastUpdated(), "", func() {
+				title := locales.RoutesNoSuccessfulUpdate()
 				if at > 0 {
 					title = timefmt.FormatMilli(int64(at), "2006/1/2 15:04:05")
 				}
 				if err := p.updateError(current); err != "" && !p.updating[current.ID] {
-					kit.Hint(c, kit.Icon(c, kit.SymCircleX, 15).TextColor(k.Danger).Label("更新失败："+err), err)
+					kit.Hint(c, kit.Icon(c, kit.SymCircleX, 15).TextColor(k.Danger).Label(locales.CommonUpdateFailedErr(err)), err)
 				}
 				kit.Hint(c, ui.Text(c, formatRuleSetUpdate(at)).FontSize(kit.FontBody).TextColor(k.Label2).FontFeatures("tnum"), title)
 				blocker := p.updateBlocker(current)
-				label := "立即更新"
+				label := locales.RoutesUpdateNow()
 				if p.updating[current.ID] {
-					label = "正在更新…"
+					label = locales.CommonUpdating()
 				}
 				kit.Button(c, label, kit.ButtonOptions{Small: true, Icon: kit.SymRefreshCw, Disabled: blocker != "" || p.updating[current.ID], Hint: blocker}).
-					Label("更新规则集 " + current.Tag).OnClick(func() { w.updateRuleSet(current) })
+					Label(locales.RoutesUpdateRuleSetTag(current.Tag)).OnClick(func() { w.updateRuleSet(current) })
 			})
 		}
 	})
@@ -358,19 +360,19 @@ func (w *Workspace) ruleSetSettings(c *ui.Context, doc *model.Doc, p *ruleSetPag
 		ui.Row(c).Gap(8).Margin(-13, 0, 25).Shrink(0).Children(func() {
 			ui.Column(c).Grow(1).MinWidth(0).Children(func() { kit.FormError(c, d.validation) })
 			if !d.isDraft {
-				kit.Button(c, "还原", kit.ButtonOptions{}).OnClick(func() {
+				kit.Button(c, locales.RoutesRevert(), kit.ButtonOptions{}).OnClick(func() {
 					d.value, d.kind, d.clients, d.validation = d.original, kindOf(&d.original), nil, ""
 				})
 			}
-			label := "保存"
+			label := locales.CommonSave()
 			if d.isDraft {
-				label = "添加规则集"
+				label = locales.RoutesAddRuleSet()
 			}
 			kit.Button(c, label, kit.ButtonOptions{Variant: kit.Primary}).OnClick(func() { w.saveRuleSet(doc, d, urlError, intervalError) })
 		})
 	}
 	if d.isDraft {
-		kit.SettingsGroup(c, "快捷模板", "", func() {
+		kit.SettingsGroup(c, locales.RoutesQuickTemplates(), "", func() {
 			ui.Row(c).Wrap().Gap(8).PaddingY(12).Children(func() {
 				for _, t := range model.RuleSetTemplates {
 					kit.Button(c.Key(t.Tag), t.Tag, kit.ButtonOptions{Small: true}).OnClick(func() {
@@ -394,19 +396,19 @@ func cmpOr(a, b string) string {
 // to create one through an outbound.
 func (w *Workspace) ruleSetClientSelect(c *ui.Context, doc *model.Doc, d *ruleSetDetail) {
 	clients := append(slices.Clone(doc.HTTPClients), d.clients...)
-	options := []kit.Option{{Value: "", Label: "默认下载客户端"}}
+	options := []kit.Option{{Value: "", Label: locales.RoutesDefaultDownloadClient()}}
 	for _, cl := range clients {
 		if cl.Enabled {
-			options = append(options, kit.Option{Value: cl.ID, Label: fmt.Sprintf("%s（%s）", cl.Tag, clientDetourName(doc, cl))})
+			options = append(options, kit.Option{Value: cl.ID, Label: fmt.Sprintf(locales.CommonNameWithParen(), cl.Tag, clientDetourName(doc, cl))})
 		}
 	}
 	for _, t := range model.AllOutboundTargets(doc) {
 		if t.Enabled() && !slices.ContainsFunc(clients, func(cl *model.HTTPClient) bool { return cl.Enabled && cl.Detour.ID() == t.ID() }) {
-			options = append(options, kit.Option{Value: "outbound:" + t.ID(), Label: "新建客户端：" + t.Tag()})
+			options = append(options, kit.Option{Value: "outbound:" + t.ID(), Label: locales.RoutesNewClientTag(t.Tag())})
 		}
 	}
 	value := d.value.HTTPClient.ID()
-	if !kit.Select(c, "client", &value, withUnknown(options, value), kit.SelectOptions{Width: controlWidth(c), Label: "规则集下载出口"}).Changed() {
+	if !kit.Select(c, "client", &value, withUnknown(options, value), kit.SelectOptions{Width: controlWidth(c), Label: locales.RoutesRuleSetDownloadOutbound()}).Changed() {
 		return
 	}
 	if !strings.HasPrefix(value, "outbound:") {
@@ -424,7 +426,7 @@ func (w *Workspace) ruleSetClientSelect(c *ui.Context, doc *model.Doc, d *ruleSe
 	if !t.Valid() {
 		return
 	}
-	cl := &model.HTTPClient{ID: model.NewID("http"), Tag: uniqueClientTag(clients, "规则集下载-"+t.Tag()), Enabled: true, Detour: model.Some(outbound)}
+	cl := &model.HTTPClient{ID: model.NewID("http"), Tag: uniqueClientTag(clients, locales.RoutesRuleSetDownloadTag(t.Tag())), Enabled: true, Detour: model.Some(outbound)}
 	d.clients = append(d.clients, cl)
 	d.value.HTTPClient = model.Some(cl.ID)
 }
@@ -445,16 +447,16 @@ func (w *Workspace) saveRuleSet(doc *model.Doc, d *ruleSetDetail, urlError, inte
 	duplicate := slices.ContainsFunc(displayRuleSets(doc), func(r *model.RuleSet) bool { return r.ID != value.ID && strings.TrimSpace(r.Tag) == tag })
 	switch {
 	case tag == "":
-		d.validation = "请填写规则集名称"
+		d.validation = locales.RoutesErrNeedRuleSetName()
 		return
 	case duplicate:
-		d.validation = "规则集名称已存在"
+		d.validation = locales.RoutesErrRuleSetNameExists()
 		return
 	case urlError != "":
-		d.validation = "规则集链接：" + urlError
+		d.validation = locales.RoutesErrRuleSetUrl(urlError)
 		return
 	case intervalError != "":
-		d.validation = "更新间隔：" + intervalError
+		d.validation = locales.RoutesErrUpdateInterval(intervalError)
 		return
 	}
 	value.Tag = tag
@@ -522,20 +524,20 @@ func (w *Workspace) ruleSetContentGroup(c *ui.Context, d *ruleSetDetail, r *mode
 	ct := &d.content
 	custom := model.IsCustomRuleSet(r)
 	ui.Column(c).Margin(0, 0, 25).Shrink(0).Children(func() {
-		ui.Text(c, "规则").FontSize(kit.FontBody).FontWeight(600).Margin(0, 14, 9)
+		ui.Text(c, locales.CommonRules()).FontSize(kit.FontBody).FontWeight(600).Margin(0, 14, 9)
 		ui.Column(c).Radius(kit.RadiusGroup).Background(k.Surface).Border(1, k.Label.Alpha(0.04)).Clip().Children(func() {
 			ui.Row(c).Height(48).PaddingX(12).Gap(10).Shrink(0).BorderWidth(0, 0, 1, 0).BorderColor(k.HairlineSoft).Children(func() {
 				ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-					kit.Search(c, "content-search", &d.search, kit.SearchOptions{Placeholder: "搜索规则"}).Label("搜索规则")
+					kit.Search(c, "content-search", &d.search, kit.SearchOptions{Placeholder: locales.RoutesSearchRules()}).Label(locales.RoutesSearchRules())
 				})
 				if ct.ready {
 					count := kit.Count(len(ct.rows))
 					if ct.query != "" {
 						count += " / " + kit.Count(len(ct.view))
 					}
-					ui.Text(c, count+" 条").FontSize(kit.FontCaption).TextColor(k.Label3).FontFeatures("tnum").SingleLine().Shrink(0)
+					ui.Text(c, locales.CommonCountItems(count)).FontSize(kit.FontCaption).TextColor(k.Label3).FontFeatures("tnum").SingleLine().Shrink(0)
 				}
-				kit.Button(c, "添加规则", kit.ButtonOptions{Small: true, Icon: kit.SymPlus, Disabled: !ct.ready}).OnClick(func() {
+				kit.Button(c, locales.CommonAddRule(), kit.ButtonOptions{Small: true, Icon: kit.SymPlus, Disabled: !ct.ready}).OnClick(func() {
 					d.add.open, d.add.focus, d.add.err, d.editing = true, true, "", nil
 				})
 			})
@@ -551,11 +553,11 @@ func (w *Workspace) ruleSetContentGroup(c *ui.Context, d *ruleSetDetail, r *mode
 				case ct.loading && ct.source == nil:
 					ui.Column(c).Grow(1).Center().Gap(8).Children(func() {
 						kit.Spinner(c, 18)
-						ui.Text(c, "正在读取…").FontSize(kit.FontBody).TextColor(k.Label3)
+						ui.Text(c, locales.CommonLoading2()).FontSize(kit.FontBody).TextColor(k.Label3)
 					})
 				case ct.err != "":
-					kit.EmptyState(c, kit.SymTriangleAlert, "无法读取规则", ct.err, func() {
-						kit.Button(c, "重试", kit.ButtonOptions{}).OnClick(ct.reload)
+					kit.EmptyState(c, kit.SymTriangleAlert, locales.RoutesCannotReadRules(), ct.err, func() {
+						kit.Button(c, locales.CommonRetry(), kit.ButtonOptions{}).OnClick(ct.reload)
 					})
 				case ct.ready:
 					w.ruleSetTable(c, d, r, custom)
@@ -569,8 +571,8 @@ func (w *Workspace) ruleSetContentGroup(c *ui.Context, d *ruleSetDetail, r *mode
 // field, a value, and Enter to add the next.
 func (w *Workspace) ruleSetAddRow(c *ui.Context, d *ruleSetDetail, r *model.RuleSet, custom bool) {
 	k := kit.T(c)
-	options := make([]kit.Option, len(model.RuleSetFields))
-	for i, f := range model.RuleSetFields {
+	options := make([]kit.Option, len(model.RuleSetFields()))
+	for i, f := range model.RuleSetFields() {
 		options[i] = kit.Option{Value: f.Field, Label: f.Label}
 	}
 	width, _ := c.Size()
@@ -584,18 +586,18 @@ func (w *Workspace) ruleSetAddRow(c *ui.Context, d *ruleSetDetail, r *model.Rule
 		}
 		line.Children(func() {
 			fieldWidth := float32(130)
-			kit.Select(c, "add-field", &d.add.field, options, kit.SelectOptions{Width: fieldWidth, Label: "规则字段"})
+			kit.Select(c, "add-field", &d.add.field, options, kit.SelectOptions{Width: fieldWidth, Label: locales.RoutesRuleField()})
 			var input ui.Element
 			ui.Row(c).Gap(8).Grow(1).MinWidth(0).FillWidth().Children(func() {
 				ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-					input = kit.Input(c, "add-value", &d.add.value, "值").Label("规则值")
+					input = kit.Input(c, "add-value", &d.add.value, locales.CommonValue()).Label(locales.RoutesRuleValue())
 				})
-				label := "添加"
+				label := locales.CommonAdd()
 				if d.editing != nil {
-					label = "保存"
+					label = locales.CommonSave()
 				}
 				submit := kit.Button(c, label, kit.ButtonOptions{Variant: kit.Primary, Small: true})
-				closeButton := kit.IconButton(c, kit.SymX, "关闭添加规则", kit.IconButtonOptions{Size: 26, IconSize: 14})
+				closeButton := kit.IconButton(c, kit.SymX, locales.RoutesCloseAddRule(), kit.IconButtonOptions{Size: 26, IconSize: 14})
 				if submit.Clicked() || input.Submitted() {
 					w.submitEntry(d, r, custom)
 					d.add.focus = true
@@ -644,7 +646,7 @@ func (w *Workspace) submitEntry(d *ruleSetDetail, r *model.RuleSet, custom bool)
 	})
 	switch {
 	case exists:
-		d.add.err = "规则已存在"
+		d.add.err = locales.RoutesErrRuleExists()
 	case !saved:
 		d.add.err = w.err
 	default:
@@ -674,15 +676,15 @@ func (w *Workspace) entryAction(r *model.RuleSet, index model.RuleSetSourceIndex
 func entryActionLabel(item model.RuleSetViewItem, custom bool) (kit.Symbol, string) {
 	switch {
 	case item.State == model.EntryAdded:
-		return kit.SymRotateCcw, "撤销添加"
+		return kit.SymRotateCcw, locales.RoutesUndoAdd()
 	case item.State == model.EntryRemoved || item.State == model.EntryPartlyRemoved:
-		return kit.SymRotateCcw, "撤销移除"
+		return kit.SymRotateCcw, locales.RoutesUndoRemove()
 	case custom:
-		return kit.SymTrash2, "删除"
+		return kit.SymTrash2, locales.CommonDelete()
 	case item.Compound():
 		return "", ""
 	}
-	return kit.SymBan, "移除"
+	return kit.SymBan, locales.CommonRemove()
 }
 
 // entryActionHint is the hint of an item's action: an address range's
@@ -715,45 +717,45 @@ func (w *Workspace) ruleSetTable(c *ui.Context, d *ruleSetDetail, r *model.RuleS
 	if narrow {
 		fieldWidth, stateWidth = 76, 60
 	}
-	columns := []kit.Column{{ID: "field", Title: "字段", Width: fieldWidth}, {ID: "value", Title: "值", MinWidth: 140}}
+	columns := []kit.Column{{ID: "field", Title: locales.RoutesField(), Width: fieldWidth}, {ID: "value", Title: locales.CommonValue(), MinWidth: 140}}
 	// The marks show while there are overrides.
 	if !r.Overrides.Empty() {
-		columns = append(columns, kit.Column{ID: "state", Title: "状态", Width: stateWidth})
+		columns = append(columns, kit.Column{ID: "state", Title: locales.CommonStatus(), Width: stateWidth})
 	}
 	columns = append(columns, kit.Column{ID: "action", Title: "", Width: 40})
 	rows, view := ct.rows, ct.view
 	list := kit.Table(c, &d.table, columns, len(rows), kit.TableOptions{
 		// Flat: a chosen row is the light RowChosen fill, not the accent,
 		// so that its buttons keep their look and kit's hover.
-		Label: "规则集内容", Striped: true, Flat: true,
+		Label: locales.RoutesRuleSetContent(), Striped: true, Flat: true,
 		Menu: func(m *ui.Menu, row int) {
 			item := view[rows[row]]
-			if custom && item.State == model.EntrySource && !item.Compound() && m.Item("编辑").Chosen() {
+			if custom && item.State == model.EntrySource && !item.Compound() && m.Item(locales.CommonEdit()).Chosen() {
 				d.editEntry(item.RuleSetItem)
 			}
 			if _, label := entryActionLabel(item, custom); label != "" && m.Item(label).Chosen() {
 				w.entryAction(r, d.content.index, item, custom)
 			}
 			// A range partly removed can go whole.
-			if item.State == model.EntryPartlyRemoved && !custom && m.Item("移除").Chosen() {
+			if item.State == model.EntryPartlyRemoved && !custom && m.Item(locales.CommonRemove()).Chosen() {
 				w.patchRuleSet(r, func(stored *model.RuleSet) {
 					stored.Overrides, _ = model.RemoveOverride(stored.Overrides, d.content.index, item.Entry())
 				})
 			}
-			if m.Item("复制值").Chosen() {
+			if m.Item(locales.CommonCopyValue()).Chosen() {
 				c.WriteClipboard(item.Value)
 			}
 		},
 		Empty: func() {
-			title := "没有规则"
+			title := locales.RoutesNoRules()
 			if ct.query != "" {
-				title = "没有匹配的规则"
+				title = locales.RoutesNoMatchingRules()
 			}
 			kit.EmptyState(c, kit.SymFileSearch, title, "", func() {
 				if ct.query != "" {
-					kit.Button(c, "清除搜索", kit.ButtonOptions{}).OnClick(func() { d.search = "" })
+					kit.Button(c, locales.CommonClearSearch(), kit.ButtonOptions{}).OnClick(func() { d.search = "" })
 				} else {
-					kit.Button(c, "添加规则", kit.ButtonOptions{Icon: kit.SymPlus}).OnClick(func() { d.add.open, d.add.focus = true, true })
+					kit.Button(c, locales.CommonAddRule(), kit.ButtonOptions{Icon: kit.SymPlus}).OnClick(func() { d.add.open, d.add.focus = true, true })
 				}
 			})
 		},
@@ -774,11 +776,11 @@ func (w *Workspace) ruleSetTable(c *ui.Context, d *ruleSetDetail, r *model.RuleS
 		case "state":
 			switch item.State {
 			case model.EntryAdded:
-				kit.Badge(c, "已添加", kit.AccentTone)
+				kit.Badge(c, locales.CommonAdded(), kit.AccentTone)
 			case model.EntryRemoved:
-				kit.Badge(c, "已移除", kit.Neutral)
+				kit.Badge(c, locales.RoutesRemoved(), kit.Neutral)
 			case model.EntryPartlyRemoved:
-				kit.Badge(c, "部分移除", kit.Neutral)
+				kit.Badge(c, locales.RoutesPartlyRemoved(), kit.Neutral)
 			}
 		case "action":
 			if icon, label := entryActionLabel(item, custom); label != "" {

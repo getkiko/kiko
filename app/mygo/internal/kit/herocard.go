@@ -3,6 +3,8 @@ package kit
 import (
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 )
 
@@ -202,7 +204,7 @@ func HeroCard(c *ui.Context, key any, o HeroCardOptions) ui.Element {
 		// end (heroMoreInset).
 		holder := ui.Box(c).Absolute().Top(11).Right(11).Radius(RadiusCapsule)
 		holder.Children(func() {
-			more = IconButton(c, SymEllipsis, "更多操作", IconButtonOptions{Size: heroMoreSize, IconSize: 15})
+			more = IconButton(c, SymEllipsis, locales.CommonMoreActions(), IconButtonOptions{Size: heroMoreSize, IconSize: 15})
 		})
 		if o.FocusMore {
 			more.Focus()
@@ -267,7 +269,7 @@ func AddCardHeight(c *ui.Context, label string, h float32) ui.Element {
 		b.Background(k.Fill.Alpha(0.6))
 	}
 	b.Children(func() {
-		ui.Text(c, "＋ "+label).FontSize(FontBody).TextColor(k.Label3).SingleLine().Ellipsis("…").MinWidth(0)
+		ui.Text(c, locales.KitAddCardLabel(label)).FontSize(FontBody).TextColor(k.Label3).SingleLine().Ellipsis("…").MinWidth(0)
 	})
 	return b
 }
@@ -311,7 +313,7 @@ func HeroTag(c *ui.Context, text string) {
 func HeroTags(c *ui.Context, chained bool, protocol string) {
 	ui.Row(c).Gap(4).Shrink(0).Children(func() {
 		if chained {
-			HeroTag(c, "链")
+			HeroTag(c, locales.KitChainTag())
 		}
 		if protocol != "" {
 			HeroTag(c, protocol)

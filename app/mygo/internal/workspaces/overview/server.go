@@ -3,6 +3,8 @@ package overview
 import (
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 )
@@ -15,14 +17,14 @@ func (w *Workspace) serverStatus(c *ui.Context) {
 	target := w.env.Target
 	name := target.Name
 	if name == "" {
-		name = "本机"
+		name = locales.CommonThisDevice()
 	}
-	dot, state, healthy := k.Success, "已连接", false
+	dot, state, healthy := k.Success, locales.CommonConnected(), false
 	switch {
 	case w.env.Server.NeedsPairing():
-		dot, state = k.Danger, "需要重新配对"
+		dot, state = k.Danger, locales.OverviewRepairNeeded()
 	case !w.env.Server.Connected:
-		dot, state = k.Warning, "未连接"
+		dot, state = k.Warning, locales.OverviewNotConnected()
 	default:
 		healthy = true
 	}

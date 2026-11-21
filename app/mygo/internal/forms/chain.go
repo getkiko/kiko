@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -18,10 +20,9 @@ type chainDrag struct{ id string }
 // Chain editor metrics: a hop's chip, the widest its name shows, and the
 // add chip.
 const (
-	chainChipH     = 26
-	chainNameMaxW  = 180
-	chainAddChipW  = 66
-	chainAddPrompt = "＋ 添加"
+	chainChipH    = 26
+	chainNameMaxW = 180
+	chainAddChipW = 66
 )
 
 // ChainEditor edits *chain, the proxy chain of owners (the outbound or
@@ -35,7 +36,7 @@ func ChainEditor(c *ui.Context, key any, doc *model.Doc, chain *[]string, owners
 	k := kit.T(c)
 	changed := false
 	ui.Column(c.Key(key)).Gap(6).Shrink(0).Children(func() {
-		ui.Text(c, "代理链").FontSize(kit.FontTable).TextColor(k.Label2).SingleLine()
+		ui.Text(c, locales.FormsProxyChain()).FontSize(kit.FontTable).TextColor(k.Label2).SingleLine()
 		issue, ok := model.ChainError(doc, owners, *chain)
 		options := ChainCandidates(doc, owners, *chain)
 		ui.Row(c.Key("hops")).Wrap().GapX(4).GapY(6).AlignItems(ui.Center).Shrink(0).Children(func() {
@@ -45,7 +46,7 @@ func ChainEditor(c *ui.Context, key any, doc *model.Doc, chain *[]string, owners
 			arrow := func() {
 				ui.Text(c, "→").FontSize(kit.FontTable).TextColor(k.Label4).SingleLine().Shrink(0)
 			}
-			end("本机")
+			end(locales.CommonThisDevice())
 			for i, id := range *chain {
 				arrow()
 				if chainChip(c, doc, chain, i, id, !ok && issue.Hop == i, k) {
@@ -55,8 +56,8 @@ func ChainEditor(c *ui.Context, key any, doc *model.Doc, chain *[]string, owners
 			if len(options) > 0 {
 				arrow()
 				var add string
-				trigger := kit.SearchSelect(c, "chain-add", &add, options, kit.SearchSelectOptions{Label: "添加一跳", Empty: chainAddPrompt,
-					Placeholder: "搜索出站…", Width: chainAddChipW, NoChevron: true})
+				trigger := kit.SearchSelect(c, "chain-add", &add, options, kit.SearchSelectOptions{Label: locales.FormsAddHop(), Empty: chainAddPrompt(),
+					Placeholder: locales.FormsSearchOutbounds(), Width: chainAddChipW, NoChevron: true})
 				trigger.Height(chainChipH).PaddingX(10).Radius(kit.RadiusCapsule).FontSize(kit.FontTable).Shrink(0).
 					Border(1, k.Label4).BorderStyle(ui.BorderDashed).Transition(kit.HoverMotion)
 				switch {
@@ -79,7 +80,7 @@ func ChainEditor(c *ui.Context, key any, doc *model.Doc, chain *[]string, owners
 			kit.FormError(c, issue.Message)
 		}
 		if hops := model.ChainWithoutUDP(doc, *chain); len(hops) > 0 {
-			ui.Text(c, "经过「"+strings.Join(hops, "」「")+"」的链不转发 UDP").FontSize(kit.FontCaption).TextColor(k.Label3).Wrap()
+			ui.Text(c, locales.FormsChainNoUdp(strings.Join(hops, locales.FormsQuoteJoin()))).FontSize(kit.FontCaption).TextColor(k.Label3).Wrap()
 		}
 	})
 	return changed
@@ -91,15 +92,15 @@ func ChainEditor(c *ui.Context, key any, doc *model.Doc, chain *[]string, owners
 func chainChip(c *ui.Context, doc *model.Doc, chain *[]string, i int, id string, fault bool, k *kit.Tokens) bool {
 	changed := false
 	t := model.FindOutboundTarget(doc, id)
-	name, detail := id, "已删除"
+	name, detail := id, locales.FormsDeleted()
 	if t.Valid() {
 		name, detail = t.Tag(), nodeview.ProtocolTag(t.Type())
 		if model.IsGroup(t.Type()) {
-			detail = "策略组"
+			detail = locales.CommonGroup()
 		}
 	}
 	chip := ui.Row(c.Key("hop-" + id)).Height(chainChipH).Gap(5).PaddingStart(10).PaddingEnd(4).Radius(kit.RadiusCapsule).
-		Shrink(0).MinWidth(0).Transition(kit.HoverMotion).Label(fmt.Sprintf("第 %d 跳 %s", i+1, name))
+		Shrink(0).MinWidth(0).Transition(kit.HoverMotion).Label(fmt.Sprintf(locales.FormsHopLabel(), i+1, name))
 	chip.Drag(chainDrag{id})
 	if chip.Dragging() {
 		chip.Opacity(0.45)
@@ -125,7 +126,7 @@ func chainChip(c *ui.Context, doc *model.Doc, chain *[]string, i int, id string,
 			text.TextColor(k.Danger)
 		}
 		ui.Text(c, detail).FontSize(kit.FontCaption).TextColor(k.Label3).SingleLine().Shrink(0)
-		if kit.IconButton(c, kit.SymX, "移除 "+name, kit.IconButtonOptions{Size: 18, IconSize: 10}).Clicked() {
+		if kit.IconButton(c, kit.SymX, locales.CommonRemoveName(name), kit.IconButtonOptions{Size: 18, IconSize: 10}).Clicked() {
 			*chain = slices.DeleteFunc(slices.Clone(*chain), func(h string) bool { return h == id })
 			changed = true
 		}
@@ -156,7 +157,7 @@ func ChainCandidates(doc *model.Doc, owners []string, chain []string) []kit.Opti
 		}
 		if first && model.ChainFirstHop(t) || !first && model.ChainMiddleHop(t) {
 			if model.IsGroup(t.Type()) {
-				option.Detail = "策略组"
+				option.Detail = locales.CommonGroup()
 			}
 			out = append(out, option)
 		}
@@ -169,3 +170,6 @@ func ChainCandidates(doc *model.Doc, owners []string, chain []string) []kit.Opti
 func WithoutDetour(table []schema.Field) []schema.Field {
 	return slices.DeleteFunc(slices.Clone(table), func(f schema.Field) bool { return f.Key == "detour" })
 }
+
+// chainAddPrompt is said in the language the app shows.
+func chainAddPrompt() string { return locales.FormsChainAddPrompt() }

@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // secretFields are keys whose values are credentials, masked wherever they
@@ -68,7 +70,7 @@ func isServerPortField(field string, path []string) bool {
 func RedactConfigForCopy(config string) (string, error) {
 	parsed, err := decodeOrdered([]byte(config))
 	if err != nil {
-		return "", fmt.Errorf("配置不是有效 JSON：%w", err)
+		return "", fmt.Errorf(locales.ProfilesErrInvalidJSON(), err)
 	}
 	aliases := map[string]string{}
 	next := 1
@@ -76,7 +78,7 @@ func RedactConfigForCopy(config string) (string, error) {
 		alias, ok := aliases[value]
 		if !ok {
 			for {
-				alias = fmt.Sprintf("<已屏蔽 %d>", next)
+				alias = fmt.Sprintf(locales.ProfilesRedacted(), next)
 				next++
 				if !strings.Contains(config, alias) {
 					break

@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -228,17 +230,17 @@ func (w *Workspace) dashboard(c *ui.Context) {
 	series2 := k.Surface.Mix(k.Accent, 0.45)
 
 	ui.Column(c).Gap(10).Shrink(0).Children(func() {
-		ui.Grid(c.Key("metrics")).Columns(columns).Gap(12).Label("核心运行指标").Children(func() {
+		ui.Grid(c.Key("metrics")).Columns(columns).Gap(12).Label(locales.OverviewCoreMetrics()).Children(func() {
 			w.statusCard(c, span, runtime, known)
 			memoryNow := value(runtime.MemoryBytes, memory)
 			metricCard(c, metricView{
-				label: "内存", icon: kit.SymCpu, iconColor: k.Label2,
+				label: locales.CommonMemory(), icon: kit.SymCpu, iconColor: k.Label2,
 				value: number(memoryNow, false), peak: number(peak("memory", memoryNow, memory), false),
 				values: series(memory), color: series2, format: usageBytes, floor: memoryFloor, advance: w.metrics.advance, trend: &w.metrics.trends[0], live: available,
 			})
 			connectionsNow := value(runtime.ActiveConnections, connections)
 			metricCard(c, metricView{
-				label: "活动连接", icon: kit.SymNetwork, iconColor: k.Label2,
+				label: locales.OverviewActiveConnections(), icon: kit.SymNetwork, iconColor: k.Label2,
 				value: count(connectionsNow), peak: count(peak("connections", connectionsNow, connections)),
 				values: series(connections), color: k.Accent, floor: connectionsFloor, advance: w.metrics.advance, trend: &w.metrics.trends[1], live: available,
 				format: func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) },
@@ -256,20 +258,20 @@ func (w *Workspace) dashboard(c *ui.Context) {
 			uploadNow := value(runtime.UploadRate, upload)
 			downloadNow := value(runtime.DownloadRate, download)
 			metricCard(c, metricView{
-				label: "上传", icon: kit.SymArrowUp, iconColor: k.Label2,
+				label: locales.CommonUpload(), icon: kit.SymArrowUp, iconColor: k.Label2,
 				value: number(uploadNow, true), peak: number(peak("upload", uploadNow, upload), true),
-				detail: "累计 " + total(runtime.UploadTotal, uploadTotal),
+				detail: locales.OverviewTotal(total(runtime.UploadTotal, uploadTotal)),
 				values: series(upload), color: series2, format: rate, floor: rateFloor, advance: w.metrics.advance, trend: &w.metrics.trends[2], live: available,
 			})
 			metricCard(c, metricView{
-				label: "下载", icon: kit.SymArrowDown, iconColor: k.Accent,
+				label: locales.CommonDownload(), icon: kit.SymArrowDown, iconColor: k.Accent,
 				value: number(downloadNow, true), peak: number(peak("download", downloadNow, download), true),
-				detail: "累计 " + total(runtime.DownloadTotal, downloadTotal),
+				detail: locales.OverviewTotal(total(runtime.DownloadTotal, downloadTotal)),
 				values: series(download), color: k.Accent, format: rate, floor: rateFloor, advance: w.metrics.advance, trend: &w.metrics.trends[3], live: available,
 			})
 		})
 		if w.metrics.err != "" {
-			ui.Text(c, "趋势读取失败："+w.metrics.err).FontSize(kit.FontCaption).TextColor(k.Danger).PaddingX(4)
+			ui.Text(c, locales.OverviewTrendFailed(w.metrics.err)).FontSize(kit.FontCaption).TextColor(k.Danger).PaddingX(4)
 		}
 	})
 }
@@ -281,12 +283,12 @@ func (w *Workspace) dashboard(c *ui.Context) {
 func (w *Workspace) statusCard(c *ui.Context, span int, runtime api.Runtime, known bool) {
 	k := kit.T(c)
 	running := known && runtime.Running()
-	dashboardCard(c, "核心状态", span).Children(func() {
+	dashboardCard(c, locales.OverviewCoreStatus(), span).Children(func() {
 		ui.Row(c).Gap(16).Grow(1).AlignItems(ui.Center).Children(func() {
 			ui.Column(c).Grow(1).MinWidth(0).Gap(10).Children(func() {
 				ui.Row(c).Gap(8).MinHeight(26).AlignItems(ui.Center).Children(func() {
 					kit.Icon(c, kit.SymActivity, 16).TextColor(k.Label2)
-					ui.Text(c, "状态").FontSize(kit.FontBody).FontWeight(600).TextColor(k.Label).SingleLine()
+					ui.Text(c, locales.CommonStatus()).FontSize(kit.FontBody).FontWeight(600).TextColor(k.Label).SingleLine()
 					statusChip(c, runtime, known)
 				})
 				w.serverStatus(c)
@@ -299,7 +301,7 @@ func (w *Workspace) statusCard(c *ui.Context, span int, runtime api.Runtime, kno
 					if running {
 						uptime = kit.Uptime(runtime.UptimeSeconds)
 					}
-					statusField(c, "运行时长", uptime)
+					statusField(c, locales.OverviewUptime(), uptime)
 				})
 			})
 			w.powerControl(c, runtime, known)
@@ -383,7 +385,7 @@ func metricCard(c *ui.Context, m metricView) {
 	dashboardCard(c, m.label, 1).Padding(0).Clip().Children(func() {
 		ui.Column(c).Padding(16, 18, 0).Gap(6).MinWidth(0).Shrink(0).Children(func() {
 			cardHeader(c, m.icon, m.iconColor, m.label, func() {
-				ui.Text(c, "峰值 "+m.peak).FontSize(kit.FontCaption).TextColor(k.Label3).FontFeatures("tnum").SingleLine()
+				ui.Text(c, locales.OverviewPeak(m.peak)).FontSize(kit.FontCaption).TextColor(k.Label3).FontFeatures("tnum").SingleLine()
 			})
 			ui.Row(c).Gap(4).Margin(6, 0, 0).AlignItems(ui.Baseline).Label(m.label + " " + m.value).Children(func() {
 				ui.Text(c, number).FontSize(32).FontWeight(600).TextColor(k.Label).FontFeatures("tnum").SingleLine()
@@ -406,7 +408,7 @@ func metricCard(c *ui.Context, m metricView) {
 			return
 		}
 		kit.AreaChart(c, m.values, kit.AreaChartOptions{
-			Label: m.label + "趋势", Color: m.color, Height: 52, Fill: true, Format: m.format,
+			Label: locales.OverviewTrend(m.label), Color: m.color, Height: 52, Fill: true, Format: m.format,
 			Columns: metricColumnsShown, MinimumScale: m.floor,
 			Advance: m.advance, AdvanceDuration: trendGlide, State: m.trend,
 		}).Margin(8, 0, 0)

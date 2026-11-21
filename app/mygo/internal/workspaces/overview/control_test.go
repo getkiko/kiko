@@ -45,7 +45,7 @@ func TestRuntimePowerState(t *testing.T) {
 }
 
 func busy() error {
-	return &api.Error{Status: 409, Message: applyBusyMessage, Body: []byte(`{"error":"` + applyBusyMessage + `"}`)}
+	return &api.Error{Status: 409, Message: applyBusyMessage(), Body: []byte(`{"error":"` + applyBusyMessage() + `"}`)}
 }
 
 func TestRetryBusyApplyRetriesOnlyTheApplyLock(t *testing.T) {

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -45,8 +47,8 @@ func (w *Workspace) SidebarApply(c *ui.Context, folded bool) {
 	server := w.env.Server
 	running := server.HasRuntime && runtimePowerState(server.Runtime.State, server.Runtime.DesiredRunning).running
 	busy := w.store.Applying() || w.power.busy || w.power.reloading || server.Runtime.State == "reloading"
-	parts := strings.Join(changes.Parts, "、")
-	count := fmt.Sprintf("%d 处更改", changes.Count())
+	parts := strings.Join(changes.Parts, locales.CommonListSep())
+	count := fmt.Sprintf(locales.OverviewChangesCount(), changes.Count())
 	apply := func() {
 		if running {
 			w.applyLive()
@@ -54,9 +56,9 @@ func (w *Workspace) SidebarApply(c *ui.Context, folded bool) {
 			w.toggle()
 		}
 	}
-	label := "应用"
+	label := locales.OverviewApply()
 	if !running {
-		label = "应用并启动"
+		label = locales.OverviewApplyAndStart()
 	}
 	var anchor ui.Element
 	if folded {
@@ -64,7 +66,7 @@ func (w *Workspace) SidebarApply(c *ui.Context, folded bool) {
 		row.Children(func() { anchor = w.foldedApply(c, label, count, parts, busy || !server.HasRuntime, busy, apply) })
 	} else {
 		ui.Column(c.Key("sidebar-apply")).Padding(10).Gap(8).Radius(12).Background(k.Accent.Alpha(0.08)).
-			Shrink(0).Label("未应用的更改").Children(func() {
+			Shrink(0).Label(locales.OverviewUnappliedChanges()).Children(func() {
 			head := ui.Row(c).Gap(6).AlignItems(ui.Center).MinWidth(0)
 			head.Children(func() {
 				ui.Box(c).Size(7, 7).Radius(3.5).Background(k.Accent).Shrink(0)
@@ -77,12 +79,12 @@ func (w *Workspace) SidebarApply(c *ui.Context, folded bool) {
 				apply()
 			}
 			if running {
-				restart := ui.ButtonBase(c).Height(20).Center().Radius(6).Label("重启并应用").Disabled(busy).
+				restart := ui.ButtonBase(c).Height(20).Center().Radius(6).Label(locales.OverviewRestartAndApply()).Disabled(busy).
 					Transition(kit.HoverMotion)
 				restart.Children(func() {
-					ui.Text(c, "重启并应用").FontSize(kit.FontCaption).TextColor(k.Label2).SingleLine()
+					ui.Text(c, locales.OverviewRestartAndApply()).FontSize(kit.FontCaption).TextColor(k.Label2).SingleLine()
 				})
-				kit.Hint(c, restart, "重启核心服务以应用全部更改")
+				kit.Hint(c, restart, locales.OverviewRestartHint())
 				if restart.Clicked() {
 					w.reload()
 				}
@@ -90,7 +92,7 @@ func (w *Workspace) SidebarApply(c *ui.Context, folded bool) {
 		})
 	}
 	kit.ConfirmPopover(c, anchor, &w.apply.restart, kit.ConfirmOptions{
-		Title: "需要重启核心", Message: w.apply.reason, Confirm: "重启并应用",
+		Title: locales.OverviewRestartRequired(), Message: w.apply.reason, Confirm: locales.OverviewRestartAndApply(),
 		Run: func(done func(error)) { w.reloadThen(done) },
 	})
 }
@@ -122,11 +124,11 @@ func (w *Workspace) applyLive() {
 func liveAppliedMessage(outcome store.InterruptResult) string {
 	switch {
 	case outcome.Error != "":
-		return "已应用，中断连接失败：" + outcome.Error
+		return locales.OverviewAppliedCloseFailed(outcome.Error)
 	case outcome.Closed > 0:
-		return fmt.Sprintf("已应用，已中断 %d 条连接", outcome.Closed)
+		return fmt.Sprintf(locales.OverviewAppliedClosed(), outcome.Closed)
 	}
-	return "已应用"
+	return locales.OverviewApplied()
 }
 
 // foldedApply is the folded sidebar's apply entry: an Apply button
@@ -152,7 +154,7 @@ func (w *Workspace) foldedApply(c *ui.Context, label, count, parts string, disab
 				FontFeatures("tnum").SingleLine()
 		})
 	})
-	kit.Hint(c, b, label+"："+parts)
+	kit.Hint(c, b, locales.OverviewLabelParts(label, parts))
 	if b.Clicked() {
 		apply()
 	}

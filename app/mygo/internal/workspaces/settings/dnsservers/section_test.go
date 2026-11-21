@@ -298,7 +298,7 @@ func TestAddPresetsOnLoad(t *testing.T) {
 	servers := f.stored().DNS.Servers
 	// dns-cn is AliDNS's DoH on 223.5.5.5 and dns-cf-udp Cloudflare's UDP
 	// on 1.1.1.1: both presets are listed already.
-	if len(servers) != 3+len(model.DNSPresets)-2 {
+	if len(servers) != 3+len(model.DNSPresets())-2 {
 		t.Fatalf("%d servers", len(servers))
 	}
 	for _, s := range servers[3:] {

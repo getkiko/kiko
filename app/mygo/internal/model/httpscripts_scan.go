@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // The scanner below is a faithful copy of the core's script/complexity.go
@@ -17,7 +19,7 @@ func scanError(parts ...any) error {
 	for _, p := range parts {
 		b.WriteString(fmt.Sprint(p))
 	}
-	return fmt.Errorf("脚本：%s", b.String())
+	return fmt.Errorf(locales.ModelScriptScanError(), b.String())
 }
 
 // scriptLimits bound the shape of script source before it is parsed. The parser and compiler

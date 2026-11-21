@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -18,15 +20,17 @@ import (
 const udpPathPeersKey = "udp_path.peers"
 
 // udpPathOptions are the paths a rule chooses.
-var udpPathOptions = []kit.Option{
-	{Value: "detour", Label: "经代理"},
-	{Value: "direct", Label: "直连"},
-	{Value: "relay", Label: "中继"},
-}
+var udpPathOptions = locales.Lazy(func() []kit.Option {
+	return []kit.Option{
+		{Value: "detour", Label: locales.SchemaUdpPathViaProxy()},
+		{Value: "direct", Label: locales.CommonDirect()},
+		{Value: "relay", Label: locales.SchemaUdpPathRelay()},
+	}
+})
 
 // udpPathLabel names a path as the status and the rules show it.
 func udpPathLabel(value string) string {
-	for _, o := range udpPathOptions {
+	for _, o := range udpPathOptions() {
 		if o.Value == value {
 			return o.Label
 		}
@@ -99,7 +103,7 @@ func udpPathPattern(text string) (string, string) {
 		return "", ""
 	}
 	if _, err := path.Match(strings.ToLower(pattern), ""); err != nil {
-		return "", "通配格式无效：" + pattern
+		return "", locales.EndpointInvalidWildcard(pattern)
 	}
 	return pattern, ""
 }
@@ -145,22 +149,22 @@ func udpPathIssues(doc *model.Doc, fields model.Fields, chain []string) (problem
 	usesDetour := defaultPath == "detour" || slices.ContainsFunc(rules, func(r udpPathRule) bool { return r.path == "detour" })
 	switch {
 	case usesDetour && len(chain) == 0:
-		problem = "UDP 路径「经代理」需要先设置代理链"
+		problem = locales.EndpointUdpPathNeedsChain()
 	case usesDetour:
 		seen := map[string]bool{}
 		for _, hop := range chain {
 			for _, tag := range destinationBoundUDP(doc, hop, seen) {
-				notes = append(notes, "「"+tag+"」按目的地绑定 UDP，需 xudp 或 packetaddr 封包编码")
+				notes = append(notes, locales.EndpointUdpPerDestination(tag))
 			}
 		}
 		if hops := model.ChainWithoutUDP(doc, chain); len(hops) > 0 {
-			problem = "UDP 路径「经代理」需要转发 UDP 的代理链，「" + strings.Join(hops, "」「") + "」不转发 UDP"
+			problem = locales.EndpointUdpChainNoUdp(strings.Join(hops, locales.FormsQuoteJoin()))
 		}
 	default:
-		notes = append(notes, "未使用「经代理」，UDP 路径不生效")
+		notes = append(notes, locales.EndpointUdpPathInactive())
 	}
 	if jsv.Truthy(fields["disable_udp_direct"]) {
-		notes = append(notes, "「禁用 UDP 直连」已启用，对端只走 DERP")
+		notes = append(notes, locales.EndpointUdpDirectDisabled())
 	}
 	return problem, notes
 }
@@ -229,9 +233,9 @@ func (u *udpPathField) view(c *ui.Context, s *Section, doc *model.Doc, endpoint 
 	status := s.rt.tailscaleStatus(endpoint.Tag)
 	ui.Column(c.Key("udp-path")).Gap(8).Shrink(0).Children(func() {
 		ui.Row(c).Gap(8).Children(func() {
-			ui.Text(c, "对端 UDP 路径").FontSize(kit.FontBody).FontWeight(500)
+			ui.Text(c, locales.EndpointPeerUdpPath()).FontSize(kit.FontBody).FontWeight(500)
 			ui.Spacer(c)
-			kit.Button(c, "添加规则", kit.ButtonOptions{Small: true, Icon: kit.SymPlus}).OnClick(func() {
+			kit.Button(c, locales.CommonAddRule(), kit.ButtonOptions{Small: true, Icon: kit.SymPlus}).OnClick(func() {
 				set(append(rules, udpPathRule{path: "direct"}))
 				u.sync(len(rules) + 1)
 			})
@@ -257,7 +261,7 @@ func (u *udpPathField) view(c *ui.Context, s *Section, doc *model.Doc, endpoint 
 						return true
 					}
 					input := kit.TokenInput(c, "match", &query, kit.TokenInputOptions{
-						Label: "第 " + strconv.Itoa(i+1) + " 条对端", Placeholder: "对端名或通配", Error: u.errors[id], Tokens: tokens,
+						Label: locales.EndpointPeerN(strconv.Itoa(i + 1)), Placeholder: locales.EndpointPeerNameOrWildcard(), Error: u.errors[id], Tokens: tokens,
 						Suggestions: udpPathPeerSuggestions(status, query, rule.match),
 						Commit: func(suggestion string) bool {
 							next := udpPathRules(endpoint.Fields[udpPathPeersKey])
@@ -288,12 +292,12 @@ func (u *udpPathField) view(c *ui.Context, s *Section, doc *model.Doc, endpoint 
 					u.queries[id] = query
 				})
 				value := rule.path
-				if kit.Select(c, "path", &value, udpPathOptions, kit.SelectOptions{Width: 104, Label: "第 " + strconv.Itoa(i+1) + " 条路径"}).Changed() {
+				if kit.Select(c, "path", &value, udpPathOptions(), kit.SelectOptions{Width: 104, Label: locales.EndpointPathN(strconv.Itoa(i + 1))}).Changed() {
 					next := udpPathRules(endpoint.Fields[udpPathPeersKey])
 					next[i].path = value
 					set(next)
 				}
-				kit.IconButton(c, kit.SymTrash2, "删除规则", kit.IconButtonOptions{Danger: true}).OnClick(func() {
+				kit.IconButton(c, kit.SymTrash2, locales.RoutesDeleteRule(), kit.IconButtonOptions{Danger: true}).OnClick(func() {
 					next := udpPathRules(endpoint.Fields[udpPathPeersKey])
 					set(slices.Delete(next, i, i+1))
 					u.ids = slices.Delete(u.ids, i, i+1)

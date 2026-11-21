@@ -3,6 +3,8 @@ package connections
 import (
 	"strconv"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -57,7 +59,7 @@ func moduleOfHit(doc *model.Doc, h api.HTTPRewriteHit) (hitModule, bool) {
 	if m == nil {
 		return hitModule{}, false
 	}
-	item := "第 " + strconv.Itoa(n) + " 条"
+	item := locales.ConnHttpModuleItem(strconv.Itoa(n))
 	if rw := model.ModuleRewrites(model.ActiveModule{Module: m, Contents: m.Contents}); rw != nil {
 		if pattern := moduleRulePattern(rw, h.Rule); pattern != "" {
 			item = pattern
@@ -93,6 +95,6 @@ func moduleRulePattern(rw *model.HTTPRewrites, id string) string {
 
 // moduleButton goes to the module a hit belongs to, in the Rewrites workspace.
 func moduleButton(c *ui.Context, e *env.Env, o hitModule) {
-	kit.Button(c, "前往模块", kit.ButtonOptions{Small: true, Variant: kit.TextButton, Icon: kit.SymArrowRight}).
+	kit.Button(c, locales.CommonGoToModule(), kit.ButtonOptions{Small: true, Variant: kit.TextButton, Icon: kit.SymArrowRight}).
 		OnClick(func() { e.Navigate(env.PageRewrites, "module:"+o.id) })
 }

@@ -6,6 +6,8 @@ import (
 	"errors"
 	"net/http"
 	"time"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // ServerInfo is GET /info.
@@ -491,7 +493,7 @@ func (i ServerInfo) Outdated() bool { return !i.Capabilities[CapabilityKikoRunti
 type OutdatedServerError struct{ Err error }
 
 func (e *OutdatedServerError) Error() string {
-	return "服务端版本过旧，请升级：" + e.Err.Error()
+	return locales.ApiErrServerOutdated(e.Err.Error())
 }
 func (e *OutdatedServerError) Unwrap() error { return e.Err }
 

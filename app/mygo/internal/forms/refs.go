@@ -5,6 +5,8 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -93,7 +95,7 @@ func OutboundOptions(doc *model.Doc, exclude ...string) []kit.Option {
 		}
 		detail := targetAddress(t)
 		if disabled {
-			detail = strings.TrimPrefix(detail+" · 已关闭", " · ")
+			detail = strings.TrimPrefix(detail+" · "+locales.CommonClosedDisabled(), " · ")
 		}
 		out = append(out, kit.Option{Value: t.ID(), Label: t.Tag(), Tag: nodeview.ProtocolTag(t.Type()), Detail: detail})
 	}
@@ -122,9 +124,9 @@ func DNSDetourSelect(c *ui.Context, key any, doc *model.Doc, server string, valu
 		target = model.DNSServerByID(doc, server)
 	}
 	supports := target != nil && target.Type != "local" && containsString(dialerDNSTypes, target.Type)
-	first := "协议默认"
+	first := locales.CommonProtocolDefault()
 	if supports {
-		first = "直连（服务器拨号）"
+		first = locales.CommonDirectServerDial()
 	}
 	return OutboundSelect(c, key, doc, value, OutboundSelectOptions{
 		Label: label, Lead: []kit.Option{{Value: "", Label: first}}, Only: refSet(refs),
@@ -144,18 +146,19 @@ func refSet(refs []RefOption) func(string) bool {
 // refField chooses an outbound, an inbound or a DNS server by id.
 func (f *form) refField(field schema.Field) {
 	c := f.c
+	field = field.Localized()
 	k := kit.T(c)
 	refs := f.fc.RefOptions
 	if refs == nil {
 		refs = DocRefOptions(f.fc.Doc)
 	}
 	value := stringify(f.shown[field.Key])
-	empty := "（无）"
+	empty := locales.FormsNoneParen()
 	var options []kit.Option
 	available := 0
 	switch field.Type {
 	case schema.RefDNS:
-		empty = "无"
+		empty = locales.CommonNone()
 		if f.fc.Doc != nil {
 			for _, s := range f.fc.Doc.DNS.Servers {
 				if s.Enabled && s.ID != f.fc.ExcludeDNSRef {
@@ -167,7 +170,7 @@ func (f *form) refField(field schema.Field) {
 	case schema.RefIn:
 		for _, o := range f.fc.InOptions {
 			if o.ID != f.fc.ExcludeRef {
-				options = append(options, kit.Option{Value: o.ID, Label: o.Tag + "（" + o.Type + "）"})
+				options = append(options, kit.Option{Value: o.ID, Label: locales.FormsTagType(o.Tag, o.Type)})
 			}
 		}
 		available = len(options)
@@ -198,7 +201,7 @@ func (f *form) refField(field schema.Field) {
 		// the entity itself) stays visible, marked, instead of reading as
 		// none. OutboundSelect does so for outbounds.
 		if value != "" && !slices.ContainsFunc(options, func(o kit.Option) bool { return o.Value == value }) {
-			options = append(options, kit.Option{Value: value, Label: f.staleRefLabel(field.Type, value), Detail: "需修正引用"})
+			options = append(options, kit.Option{Value: value, Label: f.staleRefLabel(field.Type, value), Detail: locales.CommonRefNeedsFix()})
 		}
 		if kit.Select(c, "ref", &value, options, kit.SelectOptions{Label: field.Label}).Changed() {
 			if value == "" {
@@ -209,12 +212,12 @@ func (f *form) refField(field schema.Field) {
 		}
 	}
 	if available == 0 {
-		text := "还没有其他出站可选"
+		text := locales.FormsNoOtherOutbounds()
 		switch field.Type {
 		case schema.RefDNS:
-			text = "还没有其他 DNS 服务器可选"
+			text = locales.FormsNoOtherDns()
 		case schema.RefIn:
-			text = "还没有其他入站可选"
+			text = locales.FormsNoOtherInbounds()
 		}
 		ui.Text(c, text).FontSize(kit.FontCaption).TextColor(k.Label3)
 	}
@@ -222,8 +225,8 @@ func (f *form) refField(field schema.Field) {
 		detourKey := DNSResolverDetourKey(field.Key)
 		detour := stringify(f.shown[detourKey])
 		ui.Column(c).Gap(5).Margin(4, 0, 0).Children(func() {
-			ui.Text(c, field.Label+"出口").FontSize(kit.FontTable).TextColor(k.Label2)
-			if DNSDetourSelect(c, "detour", f.fc.Doc, value, &detour, field.Label+"查询出口", refs).Changed() {
+			ui.Text(c, locales.FormsLabelOutbound(field.Label)).FontSize(kit.FontTable).TextColor(k.Label2)
+			if DNSDetourSelect(c, "detour", f.fc.Doc, value, &detour, locales.FormsLabelQueryOutbound(field.Label), refs).Changed() {
 				if detour == "" {
 					f.set(detourKey, nil)
 				} else {
@@ -265,5 +268,5 @@ func (f *form) staleRefLabel(typ schema.FieldType, id string) string {
 			}
 		}
 	}
-	return id + "（已删除）"
+	return locales.FormsIdDeleted(id)
 }

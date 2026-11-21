@@ -9,6 +9,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/schema"
 	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
 )
@@ -232,13 +234,13 @@ func NetworkSlots(fields []schema.Field) []string {
 func NetworkSlotLabel(slot string) string {
 	switch slot {
 	case "default":
-		return "通用网络配置"
+		return locales.CommonNetSlotGeneral()
 	case "control_dialer":
-		return "控制连接配置"
+		return locales.ModelNetSlotControl()
 	case "tunnel_dialer":
-		return "隧道连接配置"
+		return locales.ModelNetSlotTunnel()
 	case "tls":
-		return "高级 TLS 配置"
+		return locales.CommonNetSlotTLS()
 	}
 	return slot
 }
@@ -260,7 +262,7 @@ var reSecretKey = regexp.MustCompile(`certificate|(?:^|[._])key(?:[._]|$)|privat
 // NetworkValueSummary shows a config value, hiding secrets.
 func NetworkValueSummary(key string, value any) string {
 	if reSecretKey.MatchString(key) {
-		return "已配置"
+		return locales.CommonConfigured()
 	}
 	if list, ok := jsv.Array(value); ok {
 		parts := make([]string, len(list))
@@ -273,9 +275,9 @@ func NetworkValueSummary(key string, value any) string {
 	}
 	switch value {
 	case true:
-		return "开启"
+		return locales.CommonOn()
 	case false:
-		return "关闭"
+		return locales.CommonOffValue()
 	}
 	return jsv.String(value)
 }
@@ -283,7 +285,7 @@ func NetworkValueSummary(key string, value any) string {
 // NetworkSummary describes a config's values.
 func NetworkSummary(cfg *NetworkConfig) string {
 	if cfg == nil {
-		return "核心默认"
+		return locales.CommonCoreDefault()
 	}
 	var parts []string
 	for _, k := range sortedKeys(cfg.Fields) {
@@ -294,7 +296,7 @@ func NetworkSummary(cfg *NetworkConfig) string {
 		parts = append(parts, NetworkLabel(k)+" "+NetworkValueSummary(k, v))
 	}
 	if len(parts) == 0 {
-		return "核心默认"
+		return locales.CommonCoreDefault()
 	}
 	return strings.Join(parts, " · ")
 }
@@ -305,42 +307,42 @@ var reDuration = regexp.MustCompile(`^(?:\d+(?:\.\d+)?(?:ns|us|µs|ms|s|m|h))+$`
 // it is valid.
 func ValidateNetworkConfig(cfg *NetworkConfig) string {
 	if cfg == nil || cfg.ID == "" || cfg.Fields == nil {
-		return "配置格式无效"
+		return locales.ModelNetConfigFormat()
 	}
 	if strings.TrimSpace(cfg.Name) == "" {
-		return "请填写配置名称"
+		return locales.CommonEnterConfigName()
 	}
 	if cfg.Kind != "" && !slices.Contains([]string{NetworkConfigNetwork, NetworkConfigTLSClient, NetworkConfigTLSServer}, cfg.Kind) {
-		return "配置类型无效"
+		return locales.ModelNetConfigType()
 	}
 	table := NetworkSchemaForKind(ConfigKind(cfg))
 	for _, key := range sortedKeys(cfg.Fields) {
 		value := cfg.Fields[key]
 		i := slices.IndexFunc(table, func(f schema.Field) bool { return f.Key == key })
 		if i < 0 {
-			return "字段 " + key + " 属于项目独立配置"
+			return locales.ModelNetFieldOwned(key)
 		}
 		f := table[i]
 		if value == nil || value == "" {
 			continue
 		}
-		if (key == "inet4_bind_address" || key == "inet6_bind_address") && schema.ItemSpecs[schema.ItemIP].Validate(jsv.String(value)) != "" {
-			return f.Label + "请填写有效 IP 地址"
+		if (key == "inet4_bind_address" || key == "inet6_bind_address") && schema.ItemSpecs()[schema.ItemIP].Validate(jsv.String(value)) != "" {
+			return locales.ModelNetFieldIP(f.Label)
 		}
 		_, isString := value.(string)
 		_, isBool := value.(bool)
 		switch f.Type {
 		case schema.Text, schema.TextArea:
 			if !isString {
-				return f.Label + "请填写文本"
+				return locales.ModelNetFieldText(f.Label)
 			}
 		case schema.Bool:
 			if !isBool {
-				return f.Label + "需要布尔值"
+				return locales.ModelNetFieldBool(f.Label)
 			}
 		case schema.Duration:
 			if !isString || !reDuration.MatchString(value.(string)) {
-				return f.Label + "请填写有效时长，例如 5s"
+				return locales.ModelNetFieldDuration(f.Label)
 			}
 		case schema.MultiSelect:
 			list, ok := jsv.Array(value)
@@ -348,21 +350,21 @@ func ValidateNetworkConfig(cfg *NetworkConfig) string {
 				s, isStr := v.(string)
 				return !isStr || !f.AllowCustom && !slices.Contains(f.Options, s)
 			}) {
-				return f.Label + "请使用有效选项"
+				return locales.ModelNetFieldOption(f.Label)
 			}
 		case schema.Select:
 			if !slices.Contains(f.Options, jsv.String(value)) {
-				return f.Label + "请使用有效选项"
+				return locales.ModelNetFieldOption(f.Label)
 			}
 		case schema.List:
 			list, ok := jsv.Array(value)
 			if !ok || slices.ContainsFunc(list, func(v any) bool { _, s := v.(string); return !s }) {
-				return f.Label + "请填写文本列表"
+				return locales.ModelNetFieldTextList(f.Label)
 			}
 		case schema.Number:
 			n, ok := jsv.Float(value)
 			if !ok || !jsv.IsFinite(n) || f.Min != nil && n < *f.Min || f.Max != nil && n > *f.Max {
-				return f.Label + "数值超出范围"
+				return locales.ModelNetFieldRange(f.Label)
 			}
 		}
 	}
@@ -374,7 +376,7 @@ func ValidateNetworkConfig(cfg *NetworkConfig) string {
 			value := cfg.Fields[f.Key]
 			list, isList := jsv.Array(value)
 			if f.Required && (value == nil || value == "" || isList && len(list) == 0) {
-				return "请填写" + f.Label
+				return locales.ModelNetFieldRequired(f.Label)
 			}
 			if f.Validate != nil {
 				if problem := f.Validate(jsv.StringOr(value, ""), cfg.Fields); problem != "" {
@@ -384,7 +386,7 @@ func ValidateNetworkConfig(cfg *NetworkConfig) string {
 		}
 		minVersion, maxVersion := cfg.Fields["tls.min_version"], cfg.Fields["tls.max_version"]
 		if jsv.Truthy(minVersion) && jsv.Truthy(maxVersion) && jsv.Number(minVersion) > jsv.Number(maxVersion) {
-			return "最低 TLS 版本应小于或等于最高版本"
+			return locales.ModelNetTLSVersionOrder()
 		}
 	}
 	return ""
@@ -446,12 +448,12 @@ func NetworkReferenceErrors(table []schema.Field, refs NetworkConfigRefs, librar
 		cfg := findConfig(library, id)
 		switch {
 		case cfg == nil:
-			out = append(out, label+"的"+NetworkSlotLabel(slot)+"已缺失，请重新选择")
+			out = append(out, locales.ModelNetRefMissing(label, NetworkSlotLabel(slot)))
 		case ConfigKind(cfg) != NetworkSlotKind(table, slot):
-			out = append(out, label+"的"+NetworkSlotLabel(slot)+"类型不匹配，请重新选择")
+			out = append(out, locales.ModelNetRefTypeMismatch(label, NetworkSlotLabel(slot)))
 		default:
 			if problem := ValidateNetworkConfig(cfg); problem != "" {
-				out = append(out, label+"引用的「"+cfg.Name+"」："+problem)
+				out = append(out, locales.ModelNetRefProblem(label, cfg.Name, problem))
 			}
 		}
 	}
@@ -476,16 +478,16 @@ func entityOf(e *Entity, fields *Fields, table []schema.Field, kind string) netw
 func networkEntities(doc *Doc) []networkEntity {
 	var out []networkEntity
 	for _, in := range doc.Inbounds {
-		out = append(out, entityOf(&in.Entity, &in.Fields, schema.InboundSchema[in.Type], "入站"))
+		out = append(out, entityOf(&in.Entity, &in.Fields, schema.InboundSchema[in.Type], locales.CommonInbound()))
 	}
 	for _, o := range doc.Outbounds {
-		out = append(out, entityOf(&o.Entity, &o.Fields, schema.OutboundSchema[o.Type], "出站"))
+		out = append(out, entityOf(&o.Entity, &o.Fields, schema.OutboundSchema[o.Type], locales.CommonOutbound()))
 	}
 	for _, e := range doc.Endpoints {
-		out = append(out, entityOf(&e.Entity, &e.Fields, schema.EndpointSchema[e.Type], "端点"))
+		out = append(out, entityOf(&e.Entity, &e.Fields, schema.EndpointSchema[e.Type], locales.CommonEndpoint()))
 	}
 	for _, s := range doc.Services {
-		out = append(out, entityOf(&s.Entity, &s.Fields, schema.ServiceSchema[s.Type], "服务"))
+		out = append(out, entityOf(&s.Entity, &s.Fields, schema.ServiceSchema[s.Type], locales.ModelEntityService()))
 	}
 	for _, s := range doc.DNS.Servers {
 		if slices.Contains([]string{"hosts", "fakeip", "tailscale"}, s.Type) {
@@ -515,7 +517,7 @@ func uniqueNetworkName(base string, library []*NetworkConfig) string {
 }
 
 // DefaultNetworkProfileName names configs migrated from the document.
-const DefaultNetworkProfileName = "当前配置"
+func DefaultNetworkProfileName() string { return locales.CommonCurrentConfig() }
 
 // MigrateNetworkDoc moves inline network and TLS fields of a document into
 // the library, reusing identical configs, and leaves references in their
@@ -616,7 +618,7 @@ func MigrateNetworkStore(doc *Doc, profiles []*Profile, initial []*NetworkConfig
 	if current != nil {
 		return current, migrated, stripEntityTLS(library)
 	}
-	next, lib := MigrateNetworkDoc(doc, library, DefaultNetworkProfileName)
+	next, lib := MigrateNetworkDoc(doc, library, DefaultNetworkProfileName())
 	return next, migrated, stripEntityTLS(lib)
 }
 
@@ -815,7 +817,7 @@ func ExpandNetworkDoc(input *Doc, library []*NetworkConfig) (*Doc, []string) {
 		}
 		enabled := entity.enabled && (outbound == nil || outbound.SubID == "" || enabledSubscriptions[outbound.SubID])
 		if enabled {
-			errs = append(errs, NetworkReferenceErrors(entity.schema, *entity.refs, library, entity.kind+"「"+entity.tag+"」")...)
+			errs = append(errs, NetworkReferenceErrors(entity.schema, *entity.refs, library, locales.ModelEntityLabel(entity.kind, entity.tag))...)
 		}
 		var source Fields
 		if entity.present {

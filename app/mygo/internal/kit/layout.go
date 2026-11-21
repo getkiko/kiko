@@ -3,6 +3,8 @@ package kit
 import (
 	"fmt"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 )
 
@@ -94,13 +96,13 @@ func SizedFilterPane(c *ui.Context, variant FilterVariant, width float32, filter
 		width = FilterPaneWidth(c, variant)
 	}
 	return ui.Column(c).Width(width).Shrink(0).Background(k.Surface2).BorderWidth(0, 1, 0, 0).
-		BorderColor(k.HairlineSoft).Label("筛选").Children(func() {
+		BorderColor(k.HairlineSoft).Label(locales.KitFilter()).Children(func() {
 		ui.Row(c).Height(36).PaddingX(14).Shrink(0).Children(func() {
-			ui.Text(c, "筛选").FontSize(FontCaption).FontWeight(700).TextColor(k.Label3)
+			ui.Text(c, locales.KitFilter()).FontSize(FontCaption).FontWeight(700).TextColor(k.Label3)
 			ui.Spacer(c)
 			if filtered && onClear != nil {
-				clear := ui.ButtonBase(c).Label("清除筛选").TextColor(k.AccentText).FontSize(FontCaption)
-				clear.Children(func() { ui.Text(c, "清除") }).OnClick(onClear)
+				clear := ui.ButtonBase(c).Label(locales.CommonClearFilters()).TextColor(k.AccentText).FontSize(FontCaption)
+				clear.Children(func() { ui.Text(c, locales.CommonClear()) }).OnClick(onClear)
 			}
 		})
 		ui.Scroll(c).Grow(1).Padding(0, 11, 20).Gap(18).Children(fn)
@@ -217,12 +219,12 @@ func inspector(c *ui.Context, scrolling bool, title, subtitle string, icon func(
 				actions()
 			}
 			if onClose != nil {
-				IconButton(c, SymX, "关闭详情", IconButtonOptions{Size: 26, IconSize: 14}).OnClick(onClose)
+				IconButton(c, SymX, locales.KitCloseDetails(), IconButtonOptions{Size: 26, IconSize: 14}).OnClick(onClose)
 			}
 		})
 	}
 	return ui.Column(c).Width(InspectorWidth).Shrink(0).Background(k.Surface).BorderWidth(0, 0, 0, 1).
-		BorderColor(k.HairlineSoft).Label("详情").Children(func() {
+		BorderColor(k.HairlineSoft).Label(locales.CommonDetails()).Children(func() {
 		if !scrolling {
 			header()
 			ui.Scroll(c).Grow(1).Padding(8, 16, 20).Gap(14).Children(fn)
@@ -379,11 +381,11 @@ func Pagination(c *ui.Context, page *int, pages int) {
 	}
 	*page = min(max(*page, 0), pages-1)
 	ui.Row(c).Gap(4).Children(func() {
-		IconButton(c, SymChevronLeft, "上一页", IconButtonOptions{Size: 22, IconSize: 13, Disabled: *page == 0}).OnClick(func() {
+		IconButton(c, SymChevronLeft, locales.KitPrevPage(), IconButtonOptions{Size: 22, IconSize: 13, Disabled: *page == 0}).OnClick(func() {
 			*page = max(*page-1, 0)
 		})
 		ui.Text(c, fmt.Sprintf("%d / %d", *page+1, pages)).FontFeatures("tnum").TextColor(k.Label2)
-		IconButton(c, SymChevronRight, "下一页", IconButtonOptions{Size: 22, IconSize: 13, Disabled: *page >= pages-1}).OnClick(func() {
+		IconButton(c, SymChevronRight, locales.KitNextPage(), IconButtonOptions{Size: 22, IconSize: 13, Disabled: *page >= pages-1}).OnClick(func() {
 			*page = min(*page+1, pages-1)
 		})
 	})

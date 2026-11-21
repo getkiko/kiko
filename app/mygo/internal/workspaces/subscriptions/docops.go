@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -187,9 +189,9 @@ func applyNodes(doc *model.Doc, subID string, result subscription.Result, conver
 	skipped := conversionSkipped + result.Skipped
 	if len(result.Nodes) == 0 {
 		if skipped > 0 {
-			return fmt.Sprintf("没有解析到支持的节点（跳过 %d 个）", skipped)
+			return fmt.Sprintf(locales.SubNoSupportedNodes(), skipped)
 		}
-		return "没有解析到任何节点"
+		return locales.SubNoNodes()
 	}
 	sub := findSubscription(doc, subID)
 	if sub != nil {
@@ -246,9 +248,9 @@ func applyNodes(doc *model.Doc, subID string, result subscription.Result, conver
 		}
 		sub.UpdatedAt, sub.LastError = now, ""
 	}
-	msg := fmt.Sprintf("解析到 %d 个节点", len(result.Nodes))
+	msg := fmt.Sprintf(locales.SubParsedNodes(), len(result.Nodes))
 	if skipped > 0 {
-		msg += fmt.Sprintf("，跳过 %d 个不支持的协议", skipped)
+		msg += fmt.Sprintf(locales.SubSkippedUnsupported(), skipped)
 	}
 	return msg
 }
@@ -274,18 +276,18 @@ func fetchSubscription(ctx context.Context, client *api.Client, link, userAgent 
 		}
 	}
 	if err != nil {
-		out.phase = "拉取"
+		out.phase = locales.SubPhaseFetch()
 		return out, err
 	}
 	out.fetched, out.text, out.traffic = true, res.Body, subscription.ParseInfo(res.SubscriptionUserinfo)
-	out.phase = "转换"
+	out.phase = locales.SubPhaseConvert()
 	conv, err := subscription.Convert(res.Body)
 	if err != nil {
 		return out, err
 	}
 	parsed, ok := subscription.ParseSingBoxConfig(conv.Config)
 	if !ok {
-		return out, errors.New("转换结果缺少有效的 sing-box outbounds")
+		return out, errors.New(locales.SubErrNoOutbounds())
 	}
 	out.result, out.skipped = parsed, conv.Skipped
 	return out, nil
@@ -303,7 +305,7 @@ func refreshSubscription(w *Workspace, id string) {
 	}
 	requested := strings.TrimSpace(sub.URL)
 	if requested == "" {
-		w.env.Toast("请先填写订阅链接")
+		w.env.Toast(locales.SubEnterURLFirst())
 		return
 	}
 	if w.subs.refreshing == nil {
@@ -328,7 +330,7 @@ func refreshSubscription(w *Workspace, id string) {
 				x.Raw, x.Traffic = out.text, out.traffic
 			}
 			if err != nil {
-				x.LastError = out.phase + "失败（" + err.Error() + "）"
+				x.LastError = locales.SubPhaseFailed(out.phase, err.Error())
 				return
 			}
 			msg = applyNodes(d, id, out.result, out.skipped, nil, time.Now().UnixMilli())

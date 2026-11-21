@@ -6,6 +6,8 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/schema"
 	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
 )
@@ -131,7 +133,7 @@ func EmptyDoc(platform string) *Doc {
 	if platform == "" {
 		platform = PlatformLinux
 	}
-	direct := MakeOutbound("direct", "直连")
+	direct := MakeOutbound("direct", locales.CommonDirect())
 	mixed := MakeInbound("mixed", "mixed-in", PlatformLinux, false)
 	mixed.Fields["listen"] = "0.0.0.0"
 	mixed.Fields["listen_port"] = float64(7890)
@@ -148,9 +150,9 @@ func EmptyDoc(platform string) *Doc {
 		Subscriptions: []*Subscription{},
 		Route: Route{
 			Groups: []*RouteGroup{
-				{ID: NewID("rg"), Name: "默认分组", DeviceID: PreDeviceID},
-				{ID: NewID("rg"), Name: "默认分组"},
-				{ID: NewID("rg"), Name: "默认分组", DeviceID: OtherDeviceID},
+				{ID: NewID("rg"), Name: locales.CommonDefaultGroup(), DeviceID: PreDeviceID},
+				{ID: NewID("rg"), Name: locales.CommonDefaultGroup()},
+				{ID: NewID("rg"), Name: locales.CommonDefaultGroup(), DeviceID: OtherDeviceID},
 			},
 			Rules:                 []*RouteRule{},
 			RuleSets:              []*RuleSet{},
@@ -166,9 +168,9 @@ func EmptyDoc(platform string) *Doc {
 			DevicePolicyVersion: 1,
 			RoutingVersion:      1,
 			Groups: []*RouteGroup{
-				{ID: NewID("dg"), Name: "默认分组", DeviceID: PreDeviceID},
-				{ID: NewID("dg"), Name: "默认分组", DeviceID: LocalDeviceID},
-				{ID: NewID("dg"), Name: "默认分组", DeviceID: OtherDeviceID},
+				{ID: NewID("dg"), Name: locales.CommonDefaultGroup(), DeviceID: PreDeviceID},
+				{ID: NewID("dg"), Name: locales.CommonDefaultGroup(), DeviceID: LocalDeviceID},
+				{ID: NewID("dg"), Name: locales.CommonDefaultGroup(), DeviceID: OtherDeviceID},
 			},
 			DeviceFinals:  map[string]Ref{LocalDeviceID: Some(cn.ID)},
 			Servers:       []*DNSServer{local, cn},

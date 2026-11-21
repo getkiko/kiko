@@ -1,6 +1,10 @@
 package model
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
+)
 
 // MaxCronLength is the longest cron expression the core accepts.
 const MaxCronLength = 128
@@ -22,7 +26,9 @@ var (
 		{min: 1, max: 12, names: cronMonthNames, offset: 1},
 		{min: 0, max: 7, names: cronDayNames, offset: 0},
 	}
-	cronFieldNames = [5]string{"分钟", "小时", "日", "月", "星期"}
+	cronFieldNames = locales.Lazy(func() [5]string {
+		return [5]string{locales.ModelCronMinute(), locales.ModelCronHour(), locales.ModelCronDay(), locales.ModelCronMonth(), locales.ModelCronWeekday()}
+	})
 
 	cronMacros = map[string]bool{
 		"@hourly": true, "@daily": true, "@midnight": true, "@weekly": true,
@@ -35,29 +41,29 @@ var (
 // (minute hour day-of-month month day-of-week) or a macro such as @daily.
 func CronIssue(expr string) string {
 	if len(expr) > MaxCronLength {
-		return "定时表达式过长"
+		return locales.ModelCronTooLong()
 	}
 	for i := 0; i < len(expr); i++ {
 		if c := expr[i]; c >= 0x80 || (c < 0x20 && c != '\t') || c == 0x7f {
-			return "定时表达式含有无效字符"
+			return locales.ModelCronChars()
 		}
 	}
 	fields := strings.FieldsFunc(expr, func(r rune) bool { return r == ' ' || r == '\t' })
 	if len(fields) == 0 {
-		return "请填写定时表达式"
+		return locales.ModelCronRequired()
 	}
 	if strings.HasPrefix(fields[0], "@") {
 		if len(fields) == 1 && cronMacros[strings.ToLower(fields[0])] {
 			return ""
 		}
-		return "不支持的定时宏"
+		return locales.ModelCronMacroUnsupported()
 	}
 	if len(fields) != 5 {
-		return "定时表达式须为 5 段：分 时 日 月 星期"
+		return locales.ModelCronFieldCount()
 	}
 	for i, f := range fields {
 		if !cronFieldValid(f, cronFields[i]) {
-			return cronFieldNames[i] + "段无效"
+			return locales.ModelCronFieldInvalid(cronFieldNames()[i])
 		}
 	}
 	return ""

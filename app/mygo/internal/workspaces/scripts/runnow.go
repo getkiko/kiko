@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -72,18 +74,18 @@ func (w *Workspace) stopRuns() {
 func (w *Workspace) runBlock(r scriptRow) string {
 	switch {
 	case !r.IsRun():
-		return "仅通用和定时脚本可运行"
+		return locales.ScriptsOnlyGeneralScheduledRun()
 	case w.unsupported():
-		return "核心不支持脚本"
+		return locales.ScriptsCoreNoScripts()
 	case !MITMEnabled(w.doc.Doc()):
-		return "未开启 HTTPS 解密"
+		return locales.CommonHttpsDecryptOff()
 	case r.Disabled:
-		return "脚本已停用"
+		return locales.ScriptsDisabled()
 	case !w.statsOK:
-		return "核心未运行"
+		return locales.CommonCoreNotRunning()
 	}
 	if _, ok := w.stats[r.EffectiveTag()]; !ok {
-		return "脚本尚未生效"
+		return locales.ScriptsNotActiveYet()
 	}
 	return ""
 }
@@ -137,11 +139,11 @@ func (w *Workspace) runButton(c *ui.Context, r scriptRow, o kit.IconButtonOption
 	o.Disabled = o.Disabled || reason != "" || st.running
 	switch {
 	case st.running:
-		o.Hint = "运行中…"
+		o.Hint = locales.ScriptsRunning()
 	case reason != "":
 		o.Hint = reason
 	}
-	btn := kit.IconButton(c, kit.SymPlay, "立即运行 "+title, o)
+	btn := kit.IconButton(c, kit.SymPlay, locales.ScriptsRunNowTitle(title), o)
 	if btn.Clicked() {
 		w.startRun(r, false)
 	}
@@ -160,13 +162,13 @@ func (w *Workspace) runPopover(c *ui.Context, anchor ui.Element, r scriptRow) {
 	outside := false
 	panel := ui.PopoverBase(c, anchor, &st.open, func(panel ui.Element) {
 		outside = panel.PressedOutside()
-		kit.Popup(c, panel).Margin(6, 0, 0, 0).Width(360).MaxHeight(kit.PopoverRoom(c, anchor, 6)).Padding(14).Gap(8).Label("运行结果 " + title)
+		kit.Popup(c, panel).Margin(6, 0, 0, 0).Width(360).MaxHeight(kit.PopoverRoom(c, anchor, 6)).Padding(14).Gap(8).Label(locales.ScriptsRunResultTitle(title))
 		ui.Text(c, title).FontSize(kit.FontBody).FontWeight(600).SingleLine().Ellipsis("…").MinWidth(0)
 		switch {
 		case st.running:
 			ui.Row(c).Gap(8).Children(func() {
 				ui.Spinner(c).FontSize(14)
-				ui.Text(c, "运行中…").FontSize(kit.FontTable).TextColor(k.Label2)
+				ui.Text(c, locales.ScriptsRunning()).FontSize(kit.FontTable).TextColor(k.Label2)
 			})
 		case st.err != "":
 			ui.Text(c, st.err).FontSize(kit.FontTable).TextColor(k.Danger).Wrap().Selectable()
@@ -177,9 +179,9 @@ func (w *Workspace) runPopover(c *ui.Context, anchor ui.Element, r scriptRow) {
 		}
 		ui.Row(c).Gap(8).Justify(ui.End).Margin(4, 0, 0).Shrink(0).Children(func() {
 			if st.failed() {
-				kit.Button(c, "重试", kit.ButtonOptions{Small: true, Variant: kit.Primary}).OnClick(func() { w.startRun(r, st.more) })
+				kit.Button(c, locales.CommonRetry(), kit.ButtonOptions{Small: true, Variant: kit.Primary}).OnClick(func() { w.startRun(r, st.more) })
 			}
-			if kit.Button(c, "关闭", kit.ButtonOptions{Small: true}).AutoFocus().Clicked() {
+			if kit.Button(c, locales.CommonClose(), kit.ButtonOptions{Small: true}).AutoFocus().Clicked() {
 				st.open, st.refocus = false, true
 			}
 		})
@@ -208,9 +210,9 @@ func runResult(c *ui.Context, res *api.ScriptRunResult) {
 	}
 	if res.Output != "" {
 		ui.Row(c).Gap(8).AlignItems(ui.Start).Children(func() {
-			ui.Text(c, "输出").FontSize(kit.FontCaption).TextColor(k.Label3).Width(32).Shrink(0).Margin(2, 0, 0)
+			ui.Text(c, locales.ScriptsOutput()).FontSize(kit.FontCaption).TextColor(k.Label3).Width(32).Shrink(0).Margin(2, 0, 0)
 			ui.Text(c, res.Output).FontSize(kit.FontTable).Font(kit.MonoFont).Selectable().Wrap().Grow(1).MinWidth(0)
-			kit.IconButton(c, kit.SymCopy, "复制输出", kit.IconButtonOptions{Size: 24, IconSize: 14}).OnClick(func() { c.WriteClipboard(res.Output) })
+			kit.IconButton(c, kit.SymCopy, locales.ScriptsCopyOutput(), kit.IconButtonOptions{Size: 24, IconSize: 14}).OnClick(func() { c.WriteClipboard(res.Output) })
 		})
 	}
 }

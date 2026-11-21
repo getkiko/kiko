@@ -8,6 +8,8 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -111,7 +113,7 @@ func groupProcesses(snap *api.ProcessSnapshot, search string) []processGroup {
 		if !ok {
 			name := p.AppName
 			if name == "" {
-				name = "其他进程"
+				name = locales.RoutesOtherProcesses()
 			}
 			g = &processGroup{key: key, name: name}
 			groups[key] = g
@@ -169,7 +171,7 @@ func (w *Workspace) processField(c *ui.Context, e *ruleEditor, group *model.Cond
 		source = model.EmptyProcessCondition()
 	}
 	tags := model.ProcessTags(source)
-	fieldHead(c, "进程", value != nil, value != nil && value.Invert, false, func() {
+	fieldHead(c, locales.CommonProcess(), value != nil, value != nil && value.Invert, false, func() {
 		if value != nil {
 			next := model.CloneCondition(value)
 			next.Invert = !next.Invert
@@ -178,14 +180,14 @@ func (w *Workspace) processField(c *ui.Context, e *ruleEditor, group *model.Cond
 	}, func() { commit(nil) })
 	w.processTokens(c, e, value, tags, path, commit)
 	ui.Row(c).Children(func() {
-		kit.Button(c, "选择应用或进程", kit.ButtonOptions{Variant: kit.TextButton, Small: true, Icon: kit.SymPlus}).Label("添加进程条件").OnClick(func() {
+		kit.Button(c, locales.RoutesPickAppOrProcess(), kit.ButtonOptions{Variant: kit.TextButton, Small: true, Icon: kit.SymPlus}).Label(locales.RoutesAddProcessCondition()).OnClick(func() {
 			e.cond.process = newProcessPicker(path, nil)
 		})
 	})
 	if value != nil && len(tags) > 1 {
-		hint := "沿用既有条件组合；同一列表内匹配任意一个值"
+		hint := locales.RoutesProcessHintKeepCombo()
 		if value.Mode == "or" {
-			hint = "匹配任意一个应用或进程"
+			hint = locales.RoutesProcessHintMatchAny()
 		}
 		ui.Text(c, hint).FontSize(kit.FontCaption).TextColor(k.Label3)
 	}
@@ -265,9 +267,9 @@ func (w *Workspace) processPickerView(c *ui.Context, p *processPicker, tags []mo
 		}
 		return false
 	}
-	title := "选择应用或进程"
+	title := locales.RoutesPickAppOrProcess()
 	if p.editing != nil {
-		title = "修改进程条件"
+		title = locales.RoutesEditProcessCondition()
 	}
 	changeTab := func(tab int) {
 		p.tab, p.query, p.invalid = tab, "", ""
@@ -279,9 +281,9 @@ func (w *Workspace) processPickerView(c *ui.Context, p *processPicker, tags []mo
 		if name == "" {
 			name = item.Value
 		}
-		state := "选择 "
+		state := locales.RoutesSelectPrefix()
 		if added {
-			state = "已添加 "
+			state = locales.RoutesAddedPrefix()
 		}
 		row := ui.ButtonBase(c.Key(model.ProcessSelectionKey(item))).MinHeight(40).PaddingX(10).Gap(10).Radius(8).FillWidth().
 			Justify(ui.Start).Label(state + name).Transition(kit.HoverMotion)
@@ -296,7 +298,7 @@ func (w *Workspace) processPickerView(c *ui.Context, p *processPicker, tags []mo
 				ui.Text(c, detail).FontSize(kit.FontCaption).TextColor(k.Label3).SingleLine().Ellipsis("…")
 			})
 			if added {
-				kit.Icon(c, kit.SymCircleCheck, 15).TextColor(k.AccentText).Label("已添加")
+				kit.Icon(c, kit.SymCircleCheck, 15).TextColor(k.AccentText).Label(locales.CommonAdded())
 			} else if trailing != "" {
 				ui.Text(c, trailing).FontSize(kit.FontCaption).TextColor(k.Label3).Shrink(0)
 			} else {
@@ -313,7 +315,7 @@ func (w *Workspace) processPickerView(c *ui.Context, p *processPicker, tags []mo
 			cur := model.PlainProcessSelection(p.editing.ProcessSelection)
 			ui.Column(c).Gap(3).Padding(8, 10).Radius(9).Background(k.Fill).Shrink(0).Children(func() {
 				ui.Row(c).Gap(6).Children(func() {
-					ui.Text(c, "当前条件").FontSize(kit.FontCaption).TextColor(k.Label3)
+					ui.Text(c, locales.RoutesCurrentConditions()).FontSize(kit.FontCaption).TextColor(k.Label3)
 					kit.Badge(c, model.ProcessSelectionType(cur), kit.Neutral)
 					if cur.Label != "" {
 						ui.Text(c, cur.Label).FontSize(kit.FontCaption).TextColor(k.Label2).SingleLine().Ellipsis("…").MinWidth(0)
@@ -324,21 +326,21 @@ func (w *Workspace) processPickerView(c *ui.Context, p *processPicker, tags []mo
 		}
 		ui.Row(c).Gap(8).Shrink(0).Children(func() {
 			tab := p.tab
-			if kit.Segmented(c, "source", &tab, kit.Segment{Label: "已安装应用"}, kit.Segment{Label: "运行中进程"}, kit.Segment{Label: "自定义"}).Label("进程条件来源").Changed() {
+			if kit.Segmented(c, "source", &tab, kit.Segment{Label: locales.RoutesInstalledApps()}, kit.Segment{Label: locales.RoutesRunningProcesses()}, kit.Segment{Label: locales.CommonCustom()}).Label(locales.RoutesProcessSource()).Changed() {
 				changeTab(tab)
 			}
 			ui.Spacer(c)
 			if p.tab != pickCustom {
-				kit.IconButton(c, kit.SymRotateCcw, "刷新选择列表", kit.IconButtonOptions{Disabled: p.loading}).OnClick(func() { w.loadPicker(p, true) })
+				kit.IconButton(c, kit.SymRotateCcw, locales.RoutesRefreshPickList(), kit.IconButtonOptions{Disabled: p.loading}).OnClick(func() { w.loadPicker(p, true) })
 			}
 		})
 		if p.tab == pickCustom {
 			w.customProcess(c, p, selected, add)
 			return
 		}
-		placeholder, label := "搜索应用名称或目录", "搜索已安装应用"
+		placeholder, label := locales.RoutesSearchAppNameOrFolder(), locales.RoutesSearchInstalledApps()
 		if p.tab == pickProcesses {
-			placeholder, label = "搜索进程名称、应用或路径", "搜索运行中进程"
+			placeholder, label = locales.RoutesSearchProcess(), locales.RoutesSearchRunningProcesses()
 		}
 		kit.Search(c, "search", &p.query, kit.SearchOptions{Placeholder: placeholder}).Label(label)
 		os := ""
@@ -348,23 +350,23 @@ func (w *Workspace) processPickerView(c *ui.Context, p *processPicker, tags []mo
 			os = p.snap.OS
 		}
 		host := map[string]string{"darwin": " macOS", "windows": " Windows", "linux": " Linux"}[os]
-		caption := "选择具体进程，按完整路径匹配"
+		caption := locales.RoutesPickProcessCaption()
 		if p.tab == pickApplications {
-			caption = "按应用目录的路径正则匹配，包含其中的全部进程"
+			caption = locales.RoutesPickAppCaption()
 		}
-		ui.Text(c, "来自运行 Kiko 的"+host+" 主机 · "+caption).FontSize(kit.FontCaption).TextColor(k.Label3)
+		ui.Text(c, locales.RoutesFromHostCaption(host, caption)).FontSize(kit.FontCaption).TextColor(k.Label3)
 		search := strings.ToLower(strings.TrimSpace(p.query))
 		ui.Column(c).MinHeight(240).Gap(2).Children(func() {
 			switch {
 			case p.loading:
-				kit.EmptyState(c, "", "正在读取…", "", nil)
+				kit.EmptyState(c, "", locales.CommonLoading2(), "", nil)
 			case p.err != "":
-				kit.EmptyState(c, kit.SymTriangleAlert, "读取失败", p.err, func() {
-					kit.Button(c, "重试", kit.ButtonOptions{}).OnClick(func() { w.loadPicker(p, true) })
+				kit.EmptyState(c, kit.SymTriangleAlert, locales.CommonLoadFailed(), p.err, func() {
+					kit.Button(c, locales.CommonRetry(), kit.ButtonOptions{}).OnClick(func() { w.loadPicker(p, true) })
 				})
 			case p.tab == pickApplications && p.apps != nil && !p.apps.Supported:
-				kit.EmptyState(c, kit.SymLaptop, "当前系统提供进程与自定义选择", "已安装应用选择优先支持 macOS。", func() {
-					kit.Button(c, "选择运行中进程", kit.ButtonOptions{}).OnClick(func() { changeTab(pickProcesses) })
+				kit.EmptyState(c, kit.SymLaptop, locales.RoutesSystemProvidesProcesses(), locales.RoutesInstalledAppsMacFirst(), func() {
+					kit.Button(c, locales.RoutesPickRunningProcess(), kit.ButtonOptions{}).OnClick(func() { changeTab(pickProcesses) })
 				})
 			case p.tab == pickApplications:
 				shown := 0
@@ -379,12 +381,12 @@ func (w *Workspace) processPickerView(c *ui.Context, p *processPicker, tags []mo
 					}
 				}
 				if shown == 0 {
-					kit.EmptyState(c, "", "没有匹配的应用", "", func() {
-						kit.Button(c, "自定义条件", kit.ButtonOptions{}).OnClick(func() { changeTab(pickCustom) })
+					kit.EmptyState(c, "", locales.RoutesNoMatchingApps(), "", func() {
+						kit.Button(c, locales.RoutesCustomCondition(), kit.ButtonOptions{}).OnClick(func() { changeTab(pickCustom) })
 					})
 				}
 				if p.apps != nil && len(p.apps.Warnings) > 0 {
-					kit.Notice(c, kit.Neutral, "", strings.Join(p.apps.Warnings, "；"), nil)
+					kit.Notice(c, kit.Neutral, "", strings.Join(p.apps.Warnings, locales.CommonSemicolonSep()), nil)
 				}
 			default:
 				groups := groupProcesses(p.snap, search)
@@ -409,7 +411,7 @@ func (w *Workspace) processPickerView(c *ui.Context, p *processPicker, tags []mo
 						for _, it := range g.items {
 							trailing := fmt.Sprintf("PID %d", it.process.PID)
 							if it.count > 1 {
-								trailing = fmt.Sprintf("%d 个实例", it.count)
+								trailing = fmt.Sprintf(locales.RoutesInstanceCount(), it.count)
 							}
 							pr := it.process
 							resultRow(model.ProcessSelection{Source: model.ProcessSourceProcess, Type: model.ProcessTypePath, Value: pr.Path, Label: pr.Name},
@@ -418,15 +420,15 @@ func (w *Workspace) processPickerView(c *ui.Context, p *processPicker, tags []mo
 					})
 				}
 				if len(groups) == 0 {
-					kit.EmptyState(c, "", "没有匹配的进程", "", func() {
-						kit.Button(c, "自定义条件", kit.ButtonOptions{}).OnClick(func() { changeTab(pickCustom) })
+					kit.EmptyState(c, "", locales.ProcsNoMatches(), "", func() {
+						kit.Button(c, locales.RoutesCustomCondition(), kit.ButtonOptions{}).OnClick(func() { changeTab(pickCustom) })
 					})
 				}
 			}
 		})
 	}, func() {
-		ui.Text(c, fmt.Sprintf("已添加 %d 项", len(tags))).FontSize(kit.FontTable).TextColor(k.Label3).Grow(1)
-		kit.Button(c, "完成", kit.ButtonOptions{Variant: kit.Primary}).OnClick(func() { p.open = false })
+		ui.Text(c, fmt.Sprintf(locales.RoutesAddedCount(), len(tags))).FontSize(kit.FontTable).TextColor(k.Label3).Grow(1)
+		kit.Button(c, locales.CommonDone(), kit.ButtonOptions{Variant: kit.Primary}).OnClick(func() { p.open = false })
 	})
 }
 
@@ -434,25 +436,25 @@ func (w *Workspace) processPickerView(c *ui.Context, p *processPicker, tags []mo
 func (w *Workspace) customProcess(c *ui.Context, p *processPicker, selected func(model.ProcessSelection) bool, add func(model.ProcessSelection)) {
 	k := kit.T(c)
 	types := []string{model.ProcessTypeName, model.ProcessTypePath, model.ProcessTypeRegex}
-	labels := []string{"进程名称", "可执行文件路径", "进程路径正则"}
-	placeholders := []string{"例如 curl 或 msedge.exe", "例如 /usr/bin/curl", `例如 ^/Applications/.*\.app/`}
-	hints := []string{"匹配同名进程，适合命令行工具。", "精确匹配这个可执行文件，进程重新启动后继续生效。", "使用 Go / RE2 正则表达式匹配可执行文件路径。"}
-	if kit.Segmented(c, "custom-type", &p.custom, kit.Segment{Label: "名称"}, kit.Segment{Label: "路径"}, kit.Segment{Label: "正则"}).Label("自定义进程类型").Changed() {
+	labels := []string{locales.RoutesProcessName(), locales.SchemaExecutablePath(), locales.CommonProcessPathRegex()}
+	placeholders := []string{locales.RoutesProcessNamePlaceholder(), locales.RoutesProcessPathPlaceholder(), locales.RoutesProcessRegexPlaceholder()}
+	hints := []string{locales.RoutesProcessNameHint(), locales.RoutesProcessPathHint(), locales.RoutesProcessRegexHint()}
+	if kit.Segmented(c, "custom-type", &p.custom, kit.Segment{Label: locales.CommonName()}, kit.Segment{Label: locales.CommonPath()}, kit.Segment{Label: locales.CommonRegex()}).Label(locales.RoutesCustomProcessType()).Changed() {
 		p.invalid = ""
 	}
 	submit := func() {
 		value := strings.TrimSpace(p.drafts[p.custom])
 		switch {
 		case value == "":
-			p.invalid = "请填写" + []string{"进程名称", "完整路径", "路径正则"}[p.custom]
+			p.invalid = locales.RoutesPleaseFill([]string{locales.RoutesProcessName(), locales.RoutesFullPath(), locales.RoutesPathRegex()}[p.custom])
 			return
 		case types[p.custom] == model.ProcessTypePath && !reAbsolutePath.MatchString(value):
-			p.invalid = "请填写完整的可执行文件路径"
+			p.invalid = locales.RoutesErrNeedFullExePath()
 			return
 		}
 		item := model.ProcessSelection{Source: model.ProcessSourceCustom, Type: types[p.custom], Value: value}
 		if selected(item) {
-			p.invalid = "这个条件已添加"
+			p.invalid = locales.RoutesErrConditionExists()
 			return
 		}
 		add(item)
@@ -470,9 +472,9 @@ func (w *Workspace) customProcess(c *ui.Context, p *processPicker, selected func
 		if in.Submitted() {
 			submit()
 		}
-		label := "添加"
+		label := locales.CommonAdd()
 		if p.editing != nil {
-			label = "更新"
+			label = locales.CommonUpdate()
 		}
 		kit.Button(c, label, kit.ButtonOptions{Variant: kit.Primary}).OnClick(submit)
 	})

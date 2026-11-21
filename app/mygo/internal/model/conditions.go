@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
 )
 
@@ -128,13 +130,13 @@ func ProcessSelectionLabel(item ProcessSelection) string {
 func ProcessSelectionType(item ProcessSelection) string {
 	switch {
 	case item.Source == ProcessSourceApplication:
-		return "整个应用"
+		return locales.ModelProcWholeApp()
 	case item.Type == ProcessTypeName:
-		return "名称"
+		return locales.CommonName()
 	case item.Type == ProcessTypePath:
-		return "路径"
+		return locales.CommonPath()
 	}
-	return "正则"
+	return locales.CommonRegex()
 }
 
 // AppSelection is an application chosen as a process condition: a path

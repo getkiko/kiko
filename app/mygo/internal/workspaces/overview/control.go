@@ -8,6 +8,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 )
 
@@ -21,13 +23,13 @@ type deadline struct {
 // toggleDeadline is the deadline of stopping or of starting the core.
 func toggleDeadline(running bool) deadline {
 	if running {
-		return deadline{5 * time.Second, "停止请求超时（5 秒）"}
+		return deadline{5 * time.Second, locales.OverviewStopTimeout()}
 	}
-	return deadline{20 * time.Second, "启动超时（20 秒）"}
+	return deadline{20 * time.Second, locales.OverviewStartTimeout()}
 }
 
 // reloadDeadline covers validation, API readiness and a bounded rollback.
-func reloadDeadline() deadline { return deadline{45 * time.Second, "配置重载超时（45 秒）"} }
+func reloadDeadline() deadline { return deadline{45 * time.Second, locales.OverviewReloadTimeout()} }
 
 // errorMessage is what a failed runtime request shows: the server's
 // "error" field, also when the message itself is such JSON.
@@ -59,10 +61,10 @@ func messageFor(err error, d deadline) string {
 }
 
 // applyBusyMessage is the server's answer while another apply runs.
-const applyBusyMessage = "配置正在应用，请稍后重试"
+func applyBusyMessage() string { return locales.OverviewApplyBusy() }
 
 func isApplyInProgress(err error) bool {
-	return api.IsStatus(err, http.StatusConflict) && errorMessage(err) == applyBusyMessage
+	return api.IsStatus(err, http.StatusConflict) && errorMessage(err) == applyBusyMessage()
 }
 
 // applyRetryDelays are the waits between tries of an apply the server is
@@ -115,12 +117,12 @@ type powerState struct {
 func runtimePowerState(state string, desiredRunning bool) powerState {
 	stopping := state == "stopping"
 	running := desiredRunning || slices.Contains([]string{"starting", "running", "reloading", "restarting", "degraded"}, state)
-	label := "启动"
+	label := locales.OverviewStart()
 	switch {
 	case stopping:
-		label = "正在停止"
+		label = locales.OverviewStopping()
 	case running:
-		label = "停止"
+		label = locales.OverviewStop()
 	}
 	return powerState{running: running, stopping: stopping, label: label}
 }

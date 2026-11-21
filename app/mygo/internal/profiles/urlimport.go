@@ -7,6 +7,8 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // MaxConfigImportBytes bounds a configuration downloaded for import.
@@ -26,17 +28,17 @@ var blockedHeaders = map[string]bool{
 func NormalizeConfigURL(value string) (string, error) {
 	u, err := url.Parse(strings.TrimSpace(value))
 	if err != nil || u.Scheme == "" || (u.Host == "" && u.Opaque == "") {
-		return "", errors.New("请输入完整的 HTTP 或 HTTPS URL")
+		return "", errors.New(locales.ProfilesErrEnterFullUrl())
 	}
 	if u.Scheme != "http" && u.Scheme != "https" {
-		return "", errors.New("URL 仅支持 HTTP 或 HTTPS")
+		return "", errors.New(locales.ProfilesErrUrlHttpOnly())
 	}
 	// An opaque URL ("https:example.com") has no host to request.
 	if u.Host == "" {
-		return "", errors.New("请输入完整的 HTTP 或 HTTPS URL")
+		return "", errors.New(locales.ProfilesErrEnterFullUrl())
 	}
 	if u.User != nil {
-		return "", errors.New("请将认证信息填写在自定义 Header 中")
+		return "", errors.New(locales.ProfilesErrAuthInHeader())
 	}
 	if u.Path == "" {
 		u.Path = "/"
@@ -56,28 +58,28 @@ func ParseCustomHeaders(value string) (map[string]string, error) {
 		}
 		separator := strings.Index(line, ":")
 		if separator < 1 {
-			return nil, fmt.Errorf("第 %d 行 Header 格式应为“名称: 值”", index+1)
+			return nil, fmt.Errorf(locales.ProfilesErrHeaderFormat(), index+1)
 		}
 		name := strings.TrimSpace(line[:separator])
 		headerValue := strings.TrimSpace(line[separator+1:])
 		lower := strings.ToLower(name)
 		if !headerName.MatchString(name) {
-			return nil, fmt.Errorf("第 %d 行 Header 名称无效", index+1)
+			return nil, fmt.Errorf(locales.ProfilesErrHeaderName(), index+1)
 		}
 		if blockedHeaders[lower] {
-			return nil, fmt.Errorf("第 %d 行 Header 由网络层管理，无法自定义", index+1)
+			return nil, fmt.Errorf(locales.ProfilesErrHeaderManaged(), index+1)
 		}
 		if strings.ContainsAny(headerValue, "\r\n\x00") {
-			return nil, fmt.Errorf("第 %d 行 Header 值无效", index+1)
+			return nil, fmt.Errorf(locales.ProfilesErrHeaderValue(), index+1)
 		}
 		for existing := range headers {
 			if strings.ToLower(existing) == lower {
-				return nil, fmt.Errorf("Header「%s」重复", name)
+				return nil, fmt.Errorf(locales.ProfilesErrHeaderDuplicate(), name)
 			}
 		}
 		total += len(name) + len(headerValue)
 		if len(headers) >= 50 || total > 32*1024 {
-			return nil, errors.New("自定义 Header 数量或总长度超出限制")
+			return nil, errors.New(locales.ProfilesErrHeadersTooLarge())
 		}
 		headers[name] = headerValue
 	}
@@ -111,15 +113,15 @@ func FetchConfigText(ctx context.Context, rawURL string, headers map[string]stri
 			detail = string(r[:300])
 		}
 		if detail == "" {
-			detail = fmt.Sprintf("下载失败（HTTP %d）", result.Status)
+			detail = fmt.Sprintf(locales.ProfilesErrDownloadHttp(), result.Status)
 		}
 		return "", errors.New(detail)
 	}
 	if len(result.Body) == 0 {
-		return "", errors.New("下载内容为空")
+		return "", errors.New(locales.ProfilesErrDownloadEmpty())
 	}
 	if len(result.Body) > MaxConfigImportBytes {
-		return "", errors.New("配置文件超过 5 MiB 限制")
+		return "", errors.New(locales.ProfilesErrConfigTooLarge())
 	}
 	return result.Body, nil
 }

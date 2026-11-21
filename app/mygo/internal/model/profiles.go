@@ -1,10 +1,11 @@
 package model
 
 import (
-	"errors"
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // Device profiles: a device keeps several rule sets and one is in effect.
@@ -20,21 +21,20 @@ import (
 
 // The implicit profile of a device without Profiles.
 const (
-	MainProfileID   = "main"
-	MainProfileName = "默认"
+	MainProfileID = "main"
 )
 
 // Errors of the profile operations.
 var (
-	ErrProfileDevice    = errors.New("设备不存在")
-	ErrProfileGone      = errors.New("配置不存在")
-	ErrProfileName      = errors.New("请填写配置名称")
-	ErrProfileNameTaken = errors.New("配置名称已存在")
-	ErrProfileLast      = errors.New("至少保留一个配置")
+	ErrProfileDevice    = locales.Err("设备不存在")
+	ErrProfileGone      = locales.Err("配置不存在")
+	ErrProfileName      = locales.Err("请填写配置名称")
+	ErrProfileNameTaken = locales.Err("配置名称已存在")
+	ErrProfileLast      = locales.Err("至少保留一个配置")
 )
 
 // LocalDeviceName names the local scope.
-const LocalDeviceName = "本机 / 网关"
+func LocalDeviceName() string { return locales.ModelLocalDeviceName() }
 
 // IsLocalScope reports a scope of the local scope's profiles.
 func IsLocalScope(scope string) bool {
@@ -43,7 +43,7 @@ func IsLocalScope(scope string) bool {
 
 // localDeviceOf presents the local scope of a route section as a device.
 func localDeviceOf(route *Route) *RouteDevice {
-	return &RouteDevice{ID: LocalDeviceID, Name: LocalDeviceName, Icon: "router", Addresses: route.LocalAddresses,
+	return &RouteDevice{ID: LocalDeviceID, Name: LocalDeviceName(), Icon: "router", Addresses: route.LocalAddresses,
 		Final: route.LocalFinal.Or(route.Final).ID(), Profiles: route.LocalProfiles, ActiveProfile: route.LocalActiveProfile}
 }
 
@@ -81,7 +81,7 @@ func ProfileScope(deviceID, profileID string) string { return deviceID + "@" + p
 // outbounds; a device without Profiles has the one implicit profile.
 func DeviceProfiles(d *RouteDevice) []DeviceProfile {
 	if len(d.Profiles) == 0 {
-		return []DeviceProfile{{ID: MainProfileID, Name: MainProfileName, Scope: d.ID, Final: d.Final}}
+		return []DeviceProfile{{ID: MainProfileID, Name: MainProfileName(), Scope: d.ID, Final: d.Final}}
 	}
 	out := slices.Clone(d.Profiles)
 	for i := range out {
@@ -182,9 +182,9 @@ func ProfileFinal(d *RouteDevice, scope string) string {
 func ScopeName(doc *Doc, scope string) string {
 	switch scope {
 	case PreDeviceID:
-		return "前置规则"
+		return locales.CommonPreRules()
 	case OtherDeviceID:
-		return "其他设备"
+		return locales.CommonOtherDevice()
 	}
 	if d, p, ok := ScopeDevice(doc, scope); ok && d.Name != "" {
 		if len(DeviceProfiles(d)) > 1 {
@@ -193,9 +193,9 @@ func ScopeName(doc *Doc, scope string) string {
 		return d.Name
 	}
 	if scope == LocalDeviceID {
-		return LocalDeviceName
+		return LocalDeviceName()
 	}
-	return "已删除设备"
+	return locales.ModelScopeDeletedDevice()
 }
 
 // UniqueProfileName returns name, or name with a number appended while the
@@ -226,18 +226,18 @@ func validateProfiles(d *RouteDevice) string {
 	for _, p := range d.Profiles {
 		name := strings.TrimSpace(p.Name)
 		if p.ID == "" || ids[p.ID] || p.Scope != d.ID && p.Scope != ProfileScope(d.ID, p.ID) {
-			return "配置标识无效"
+			return locales.ModelProfileIDInvalid()
 		}
 		ids[p.ID] = true
 		if name == "" {
-			return "请填写配置名称"
+			return locales.CommonEnterConfigName()
 		}
 		if names[name] {
-			return "配置名称重复"
+			return locales.ModelProfileNameDup()
 		}
 		names[name] = true
 		if p.Scope != d.ID && p.Final == "" {
-			return "请选择配置「" + p.Name + "」的默认出口"
+			return locales.ModelProfileNoDefaultOut(p.Name)
 		}
 	}
 	return ""
@@ -288,7 +288,7 @@ func storedProfiles(d *RouteDevice) []DeviceProfile {
 	if len(d.Profiles) > 0 {
 		return slices.Clone(d.Profiles)
 	}
-	return []DeviceProfile{{ID: MainProfileID, Name: MainProfileName, Scope: d.ID}}
+	return []DeviceProfile{{ID: MainProfileID, Name: MainProfileName(), Scope: d.ID}}
 }
 
 // profileDevice finds a profile owner by id: a LAN device, or the local
@@ -433,10 +433,10 @@ func AddProfile(doc *Doc, deviceID, name, copyFromScope string) (*Doc, error) {
 // default DNS server, on a document the caller owns.
 func ensureScopeDefaults(doc *Doc, scope string) {
 	if !slices.ContainsFunc(doc.Route.Groups, func(g *RouteGroup) bool { return DeviceOwner(g.DeviceID) == scope }) {
-		doc.Route.Groups = append(slices.Clone(doc.Route.Groups), &RouteGroup{ID: NewID("rg"), Name: "默认分组", DeviceID: scope})
+		doc.Route.Groups = append(slices.Clone(doc.Route.Groups), &RouteGroup{ID: NewID("rg"), Name: locales.CommonDefaultGroup(), DeviceID: scope})
 	}
 	if !slices.ContainsFunc(doc.DNS.Groups, func(g *RouteGroup) bool { return DeviceOwner(g.DeviceID) == scope }) {
-		doc.DNS.Groups = append(slices.Clone(doc.DNS.Groups), &RouteGroup{ID: stable("dg", scope, "default"), Name: "默认分组", DeviceID: scope})
+		doc.DNS.Groups = append(slices.Clone(doc.DNS.Groups), &RouteGroup{ID: stable("dg", scope, "default"), Name: locales.CommonDefaultGroup(), DeviceID: scope})
 	}
 	if _, ok := doc.DNS.DeviceFinals[scope]; !ok {
 		doc.DNS.DeviceFinals = copyRefs(doc.DNS.DeviceFinals)
@@ -530,3 +530,6 @@ func SetActiveProfile(doc *Doc, deviceID, profileID string) (*Doc, error) {
 	}
 	return next, nil
 }
+
+// MainProfileName is said in the language the app shows.
+func MainProfileName() string { return locales.CommonDefault() }

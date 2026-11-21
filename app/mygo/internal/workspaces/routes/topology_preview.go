@@ -4,6 +4,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -63,13 +65,13 @@ func (w *Workspace) topologyPreview(c *ui.Context, doc *model.Doc, g *topoGraph)
 			Children(func() { kit.Icon(c, icon, 15) })
 	}, func() {
 		if fromModule {
-			kit.Button(c, "前往模块", kit.ButtonOptions{Small: true, Icon: kit.SymArrowRight}).OnClick(func() {
+			kit.Button(c, locales.CommonGoToModule(), kit.ButtonOptions{Small: true, Icon: kit.SymArrowRight}).OnClick(func() {
 				w.topoPreview = ""
 				w.openModule(moduleID)
 			})
 		}
 		if editable {
-			kit.Button(c, "编辑", kit.ButtonOptions{Small: true, Icon: kit.SymPencil}).OnClick(func() {
+			kit.Button(c, locales.CommonEdit(), kit.ButtonOptions{Small: true, Icon: kit.SymPencil}).OnClick(func() {
 				w.topoPreview = ""
 				if node.final {
 					w.fallback = &fallbackEditor{open: true}
@@ -79,45 +81,45 @@ func (w *Workspace) topologyPreview(c *ui.Context, doc *model.Doc, g *topoGraph)
 			})
 		}
 	}, func() { w.topoPreview = "" }, func() {
-		kit.Section(c, "匹配条件", nil, func() {
+		kit.Section(c, locales.CommonMatchConditions(), nil, func() {
 			if rule == nil {
-				kit.Property(c, "连接", node.summary)
+				kit.Property(c, locales.CommonConnections(), node.summary)
 				return
 			}
 			root := model.RuleCondition(rule.Match, rule.ConditionTree, rule.Logic)
 			if len(root.Rules) == 0 {
-				kit.Property(c, "连接", "任意连接")
+				kit.Property(c, locales.CommonConnections(), locales.RoutesAnyConnection())
 				return
 			}
 			previewCondition(c, root, true)
 		})
-		kit.Section(c, "动作", nil, func() {
+		kit.Section(c, locales.CommonAction(), nil, func() {
 			if !node.final {
-				kit.Property(c, "动作", label)
+				kit.Property(c, locales.CommonAction(), label)
 			}
 			if e := g.exit(node.exit); e != nil {
 				exit := e.label
 				if e.detail != "" {
 					exit += " → " + e.detail
 				}
-				kit.Property(c, "出口", exit)
+				kit.Property(c, locales.CommonOutbound2(), exit)
 			}
 			if rule != nil && rule.Action == model.ActionSniff && rule.OverrideDestination {
-				kit.Property(c, "覆盖目标地址", "是")
+				kit.Property(c, locales.SchemaOverrideAddress(), locales.CommonYes())
 			}
 		})
 		if rule != nil && (!rule.Enabled || node.invalid) {
-			kit.Section(c, "状态", nil, func() {
+			kit.Section(c, locales.CommonStatus(), nil, func() {
 				if !rule.Enabled {
-					kit.Property(c, "规则", "已停用")
+					kit.Property(c, locales.CommonRule(), locales.CommonDisabled())
 				}
 				if node.invalid {
-					kit.Property(c, "配置", "请修正配置")
+					kit.Property(c, locales.CommonProfile(), locales.CommonFixConfig())
 				}
 			})
 		}
 		if t, ok := w.ruleConnTargetOf(node); ok {
-			label := finalRuleLabel
+			label := finalRuleLabel()
 			if !node.final {
 				ordinal, _ := strconv.Atoi(strings.TrimPrefix(node.number, "P"))
 				label = ruleLabel(ordinal, node.name)
@@ -150,14 +152,14 @@ func previewCondition(c *ui.Context, node *model.Condition, root bool) {
 			if len(values) == 0 {
 				continue
 			}
-			label := model.ConditionLabels[key]
+			label := model.ConditionLabels()[key]
 			if label == "" {
 				label = key
 			}
 			if node.Invert {
-				label = "排除 " + label
+				label = locales.RoutesExcludeLabel(label)
 			}
-			kit.Property(c, label, strings.Join(values, "、"))
+			kit.Property(c, label, strings.Join(values, locales.CommonListSep()))
 		}
 		return
 	}
@@ -170,12 +172,12 @@ func previewCondition(c *ui.Context, node *model.Condition, root bool) {
 		children()
 		return
 	}
-	title := "全部满足"
+	title := locales.RoutesMatchAll()
 	if node.Mode == "or" {
-		title = "任一满足"
+		title = locales.RoutesMatchAny()
 	}
 	if node.Invert {
-		title = "排除 · " + title
+		title = locales.RoutesExcludeTitle(title)
 	}
 	ui.Column(c).Gap(2).PaddingY(2).Children(func() {
 		ui.Text(c, title).FontSize(kit.FontCaption).FontWeight(600).TextColor(k.Label3)
@@ -195,9 +197,9 @@ func previewValues(value any) []string {
 		case nil:
 		case bool:
 			if v {
-				out = append(out, "是")
+				out = append(out, locales.CommonYes())
 			} else {
-				out = append(out, "否")
+				out = append(out, locales.CommonNo())
 			}
 		default:
 			if s := strings.TrimSpace(jsv.String(v)); s != "" {

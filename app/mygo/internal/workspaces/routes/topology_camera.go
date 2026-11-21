@@ -4,6 +4,8 @@ import (
 	"math"
 	"strconv"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 )
@@ -248,14 +250,14 @@ func (w *Workspace) topologyZoomControls(c *ui.Context) {
 		Radius(kit.RadiusCapsule)
 	cam.controls = group.Bounds()
 	kit.Glass(c, group).Children(func() {
-		kit.IconButton(c, kit.SymMinus, "缩小", kit.IconButtonOptions{Disabled: z <= cam.minZoom()+0.001, Hint: "缩小 " + kit.ShortcutLabel("−")}).
+		kit.IconButton(c, kit.SymMinus, locales.RoutesZoomOut(), kit.IconButtonOptions{Disabled: z <= cam.minZoom()+0.001, Hint: locales.RoutesZoomOutShortcut(kit.ShortcutLabel("−"))}).
 			OnClick(func() { cam.step(false) })
 		percent := strconv.Itoa(int(math.Round(float64(z*100)))) + "%"
 		ui.Text(c, percent).FontSize(kit.FontCaption).FontFeatures("tnum").
-			TextColor(k.Label2).Width(40).TextAlign(ui.Center).Label("缩放比例 " + percent)
-		kit.IconButton(c, kit.SymPlus, "放大", kit.IconButtonOptions{Disabled: z >= topoZoomMax, Hint: "放大 " + kit.ShortcutLabel("=")}).
+			TextColor(k.Label2).Width(40).TextAlign(ui.Center).Label(locales.RoutesZoomPercent(percent))
+		kit.IconButton(c, kit.SymPlus, locales.RoutesZoomIn(), kit.IconButtonOptions{Disabled: z >= topoZoomMax, Hint: locales.RoutesZoomInShortcut(kit.ShortcutLabel("="))}).
 			OnClick(func() { cam.step(true) })
-		kit.IconButton(c, kit.SymRotateCcw, "恢复原始大小", kit.IconButtonOptions{Hint: "恢复原始大小 " + kit.ShortcutLabel("0")}).
+		kit.IconButton(c, kit.SymRotateCcw, locales.RoutesActualSize(), kit.IconButtonOptions{Hint: locales.RoutesActualSizeShortcut(kit.ShortcutLabel("0"))}).
 			OnClick(func() { cam.reset() })
 	})
 }

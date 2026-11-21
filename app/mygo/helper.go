@@ -9,6 +9,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo"
 )
 
@@ -67,7 +69,7 @@ func newHelperManager(paths *Paths) *helperManager {
 func (m *helperManager) status() (helperStatus, error) {
 	versions, err := readHelperVersions(m.paths.helperVersionsPath())
 	if err != nil {
-		return helperStatus{}, fmt.Errorf("读取特权组件版本: %w", err)
+		return helperStatus{}, fmt.Errorf(locales.AppErrReadHelperVersion(), err)
 	}
 	status, err := inspectHelperInstallation(m.cfg, versions)
 	if err != nil {
@@ -82,7 +84,7 @@ func (m *helperManager) ensure(force bool) (bool, error) {
 	m.mu.Lock()
 	if m.installing {
 		m.mu.Unlock()
-		return false, errors.New("特权助手正在安装")
+		return false, errors.New(locales.AppHelperInstalling())
 	}
 	m.installing = true
 	m.mu.Unlock()
@@ -109,8 +111,8 @@ func (m *helperManager) install(status helperStatus) (bool, error) {
 		Type:          mygo.MessageInfo,
 		Title:         prompt.title,
 		Message:       prompt.message,
-		Detail:        "系统将请求管理员授权，用于安装 TUN 特权组件。完成后请重新应用配置。",
-		Buttons:       []string{prompt.action, "稍后"},
+		Detail:        locales.AppHelperInstallDetail(),
+		Buttons:       []string{prompt.action, locales.AppLater()},
 		DefaultButton: 0,
 		CancelButton:  1,
 	})
@@ -130,7 +132,7 @@ func (m *helperManager) install(status helperStatus) (bool, error) {
 	}
 	for _, file := range []string{helper, installer, core, versions} {
 		if !fileExists(file) {
-			return false, fmt.Errorf("缺少特权助手资源: %s", file)
+			return false, fmt.Errorf(locales.AppErrHelperResourceMissing(), file)
 		}
 	}
 	args := []string{
@@ -144,7 +146,7 @@ func (m *helperManager) install(status helperStatus) (bool, error) {
 	}
 	// The socket appears once the launch daemon starts.
 	if err := waitForSocket(m.cfg.Socket); err != nil {
-		return false, fmt.Errorf("特权助手安装完成后未能启动，请查看 %s", m.cfg.HelperLog)
+		return false, fmt.Errorf(locales.AppErrHelperNotStarted(), m.cfg.HelperLog)
 	}
 	return true, nil
 }
@@ -153,14 +155,14 @@ func (m *helperManager) install(status helperStatus) (bool, error) {
 func helperInstallationPrompt(status helperStatus) struct{ title, action, message string } {
 	if !status.Installed {
 		return struct{ title, action, message string }{
-			title: "安装 TUN 特权助手", action: "安装助手",
-			message: "Kiko 需要安装一个 macOS 特权助手来创建 TUN 网络接口。",
+			title: locales.AppInstallHelperTitle(), action: locales.AppInstallHelper(),
+			message: locales.AppInstallHelperMessage(),
 		}
 	}
 	if len(status.Changes) == 0 {
 		return struct{ title, action, message string }{
-			title: "重新安装 TUN 特权助手", action: "重新安装",
-			message: "系统中的特权助手和核心已是当前版本，将重新安装。",
+			title: locales.AppReinstallHelperTitle(), action: locales.AppReinstall(),
+			message: locales.AppReinstallHelperMessage(),
 		}
 	}
 	repairs := false
@@ -172,17 +174,17 @@ func helperInstallationPrompt(status helperStatus) struct{ title, action, messag
 		}
 		names = append(names, change.Name)
 	}
-	joined := strings.Join(names, "、")
+	joined := strings.Join(names, locales.CommonListSep())
 	switch {
 	case repairs:
 		return struct{ title, action, message string }{
-			title: "修复 TUN 特权组件", action: "修复组件",
-			message: joined + " 需要修复，将同步应用内的版本。",
+			title: locales.AppRepairHelperTitle(), action: locales.AppRepairComponent(),
+			message: locales.AppRepairHelperMessage(joined),
 		}
 	default:
 		return struct{ title, action, message string }{
-			title: "更新 TUN 特权组件", action: "同步更新",
-			message: joined + " 已更新，请安装对应的 TUN 特权组件。",
+			title: locales.AppUpdateHelperTitle(), action: locales.AppSyncUpdate(),
+			message: locales.AppUpdateHelperMessage(joined),
 		}
 	}
 }
@@ -196,5 +198,5 @@ func waitForSocket(path string) error {
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
-	return errors.New("socket 未出现")
+	return errors.New(locales.AppErrSocketMissing())
 }

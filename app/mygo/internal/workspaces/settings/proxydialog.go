@@ -4,6 +4,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -37,7 +39,7 @@ func (d *proxyDialog) open(status api.SystemProxyStatus) {
 func (d *proxyDialog) settings() (api.SystemProxySettings, string) {
 	interval, err := strconv.Atoi(strings.TrimSpace(d.interval))
 	if err != nil || interval < 1 || interval > 3600 {
-		return api.SystemProxySettings{}, "代理守卫间隔需为 1–3600 秒"
+		return api.SystemProxySettings{}, locales.SettingsErrGuardInterval()
 	}
 	return api.SystemProxySettings{
 		Enabled: d.status.Enabled, Host: strings.TrimSpace(d.host), PAC: d.pac, Guard: d.guard,
@@ -59,7 +61,7 @@ func (d *proxyDialog) save() {
 	d.w.saveProxy(settings, func(err error) {
 		d.saving = false
 		if err != nil {
-			d.w.env.Toast(errorText(err, "保存失败"))
+			d.w.env.Toast(errorText(err, locales.SettingsSaveFailed()))
 			return
 		}
 		d.shown = false
@@ -95,46 +97,46 @@ func (d *proxyDialog) view(c *ui.Context, doc *model.Doc) {
 	if auto, ok := proxyEndpointOf(doc, ""); ok {
 		autoHost = auto.Host
 	}
-	kit.Dialog(c, &d.shown, "系统代理设置", 0, func() {
+	kit.Dialog(c, &d.shown, locales.SettingsSystemProxySettings(), 0, func() {
 		ui.Column(c).Padding(4, 12).Radius(12).Border(1, k.HairlineSoft).Shrink(0).Children(func() {
-			ui.Text(c, "当前系统代理").FontSize(kit.FontCaption).TextColor(k.Label3).Margin(6, 0, 0)
-			state := "未启用"
+			ui.Text(c, locales.SettingsCurrentSystemProxy()).FontSize(kit.FontCaption).TextColor(k.Label3).Margin(6, 0, 0)
+			state := locales.SettingsNotEnabled()
 			if d.status.Enabled {
-				state = "已启用"
+				state = locales.CommonEnabled()
 			}
-			proxyRow(c, "开启状态", "", func() { ui.Text(c, state).FontSize(kit.FontBody) })
-			proxyRow(c, "服务地址", "", func() { ui.Text(c, address).FontSize(kit.FontBody).FontFeatures("tnum") })
+			proxyRow(c, locales.SettingsProxyState(), "", func() { ui.Text(c, state).FontSize(kit.FontBody) })
+			proxyRow(c, locales.SettingsServiceAddress(), "", func() { ui.Text(c, address).FontSize(kit.FontBody).FontFeatures("tnum") })
 		})
-		proxyRow(c, "代理主机", "", func() {
+		proxyRow(c, locales.SettingsProxyHost(), "", func() {
 			ui.Column(c).Width(160).Children(func() {
-				kit.Input(c, "host", &d.host, "自动 · "+autoHost).Label("代理主机")
+				kit.Input(c, "host", &d.host, locales.SettingsAutoHost(autoHost)).Label(locales.SettingsProxyHost())
 			})
 		})
-		ui.Text(c, "留空即自动：Mixed 入站监听某个具体 IP 时用该 IP，监听全部地址（0.0.0.0 / ::）时用 127.0.0.1。一般不用改。").
+		ui.Text(c, locales.SettingsProxyHostHint()).
 			FontSize(kit.FontCaption).TextColor(k.Label3).Wrap()
-		proxyRow(c, "使用 PAC 模式", "", func() { kit.Switch(c, &d.pac, "使用 PAC 模式") })
-		proxyRow(c, "系统代理守卫", "开启后会定时检查，防止其他代理软件修改系统代理", func() { kit.Switch(c, &d.guard, "系统代理守卫") })
-		proxyRow(c, "代理守卫间隔", "", func() {
+		proxyRow(c, locales.SettingsUsePAC(), "", func() { kit.Switch(c, &d.pac, locales.SettingsUsePAC()) })
+		proxyRow(c, locales.SettingsProxyGuard(), locales.SettingsProxyGuardHint(), func() { kit.Switch(c, &d.guard, locales.SettingsProxyGuard()) })
+		proxyRow(c, locales.SettingsProxyGuardInterval(), "", func() {
 			ui.Column(c).Width(96).Children(func() {
-				in := kit.Input(c, "interval", &d.interval, "").Label("代理守卫间隔")
+				in := kit.Input(c, "interval", &d.interval, "").Label(locales.SettingsProxyGuardInterval())
 				if !d.guard {
 					in.Disabled(true).Opacity(0.5)
 				}
 			})
 			ui.Text(c, "s").FontSize(kit.FontBody).TextColor(k.Label3)
 		})
-		proxyRow(c, "始终使用默认绕过", "", func() { kit.Switch(c, &d.defaultBypass, "始终使用默认绕过") })
-		proxyRow(c, "验证代理绕过格式", "", func() { kit.Switch(c, &d.validateBypass, "验证代理绕过格式") })
+		proxyRow(c, locales.SettingsAlwaysDefaultBypass(), "", func() { kit.Switch(c, &d.defaultBypass, locales.SettingsAlwaysDefaultBypass()) })
+		proxyRow(c, locales.SettingsValidateBypass(), "", func() { kit.Switch(c, &d.validateBypass, locales.SettingsValidateBypass()) })
 		ui.Column(c).Gap(5).Shrink(0).Children(func() {
-			ui.Text(c, "自定义绕过（每行一项）").FontSize(kit.FontTable).TextColor(k.Label3)
-			kit.TextArea(c, "bypass", &d.custom, "例如：*.example.com", false).Label("自定义绕过").MinHeight(72)
+			ui.Text(c, locales.SettingsCustomBypassLines()).FontSize(kit.FontTable).TextColor(k.Label3)
+			kit.TextArea(c, "bypass", &d.custom, locales.SettingsBypassExample(), false).Label(locales.SettingsCustomBypass()).MinHeight(72)
 		})
 		ui.Column(c).Gap(6).Shrink(0).Children(func() {
-			ui.Text(c, "当前绕过：").FontSize(kit.FontTable).TextColor(k.Label3)
+			ui.Text(c, locales.SettingsCurrentBypass()).FontSize(kit.FontTable).TextColor(k.Label3)
 			chips := effectiveBypass(d.defaultBypass, splitBypass(d.custom))
 			ui.Row(c).Wrap().Gap(6).Children(func() {
 				if len(chips) == 0 {
-					ui.Text(c, "无").FontSize(kit.FontTable).TextColor(k.Label3)
+					ui.Text(c, locales.CommonNone()).FontSize(kit.FontTable).TextColor(k.Label3)
 				}
 				for _, entry := range chips {
 					ui.Row(c.Key(entry)).Children(func() { kit.Tag(c, entry, nil) })
@@ -142,7 +144,7 @@ func (d *proxyDialog) view(c *ui.Context, doc *model.Doc) {
 			})
 		})
 	}, func() {
-		kit.Button(c, "取消", kit.ButtonOptions{}).OnClick(func() { d.shown = false })
-		kit.Button(c, "保存", kit.ButtonOptions{Variant: kit.Primary, Disabled: d.saving}).OnClick(d.save)
+		kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).OnClick(func() { d.shown = false })
+		kit.Button(c, locales.CommonSave(), kit.ButtonOptions{Variant: kit.Primary, Disabled: d.saving}).OnClick(d.save)
 	})
 }

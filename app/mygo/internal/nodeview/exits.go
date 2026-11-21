@@ -3,6 +3,8 @@ package nodeview
 import (
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/emit"
@@ -140,18 +142,18 @@ func ExitTests(m *ui.Menu, s *store.Store, x Exits, name, batch string, separate
 	}
 	none := func() {
 		if toast != nil {
-			toast("没有可测速的节点")
+			toast(locales.CommonNoTestableNodes())
 		}
 	}
 	if separate {
 		m.Separator()
 	}
-	if final != "" && m.Item("测速出口").Disabled(s.Testing(final)).Chosen() {
+	if final != "" && m.Item(locales.NodeviewTestOutbound()).Disabled(s.Testing(final)).Chosen() {
 		if !s.MeasureLatencyOf([]string{final}) {
 			none()
 		}
 	}
-	if len(all) > 0 && m.Item("测速出口全部成员").Disabled(s.BatchTesting(batch)).Chosen() {
+	if len(all) > 0 && m.Item(locales.NodeviewTestOutboundMembers()).Disabled(s.BatchTesting(batch)).Chosen() {
 		if !s.MeasureBatch(batch, all) {
 			none()
 		}

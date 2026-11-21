@@ -8,12 +8,14 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/timefmt"
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 var logLevels = []string{"trace", "debug", "info", "warn", "error", "fatal", "panic"}
@@ -62,7 +64,7 @@ func (w *Workspace) mainView(c *ui.Context) {
 	doc := w.store.Doc()
 	kit.Workspace(c, func() {
 		kit.Preferences(c, func() {
-			kit.PaneTitle(c, "设置", "", func() {
+			kit.PaneTitle(c, locales.CommonSettings(), "", func() {
 				if w.info != nil {
 					ui.Text(c, "v"+w.info.Version).FontSize(10).TextColor(kit.T(c).Label3).FontFeatures("tnum")
 				}
@@ -86,50 +88,50 @@ func (w *Workspace) mainView(c *ui.Context) {
 }
 
 func (w *Workspace) networkGroup(c *ui.Context, doc *model.Doc) {
-	kit.SettingsGroup(c, "网络", "", func() {
-		w.pageRow(navRow(c, kit.SymSlidersHorizontal, "通用网络配置", "", false), pageNetwork)
-		w.pageRow(navRow(c, kit.SymSlidersHorizontal, "高级 TLS 配置", "", false), pageTLS)
+	kit.SettingsGroup(c, locales.CommonNetwork(), "", func() {
+		w.pageRow(navRow(c, kit.SymSlidersHorizontal, locales.CommonNetSlotGeneral(), "", false), pageNetwork)
+		w.pageRow(navRow(c, kit.SymSlidersHorizontal, locales.CommonNetSlotTLS(), "", false), pageTLS)
 		if w.RuleSets != nil {
-			w.pageRow(navRow(c, kit.SymFileSearch, "规则集", ruleSetsSummary(doc), false), pageRuleSets)
+			w.pageRow(navRow(c, kit.SymFileSearch, locales.CommonRuleSet(), ruleSetsSummary(doc), false), pageRuleSets)
 		}
-		kit.SettingsRow(c, "启用 IPv6", "", func() {
+		kit.SettingsRow(c, locales.SettingsEnableIPv6(), "", func() {
 			on := doc.IPv6Enabled
-			if kit.Switch(c, &on, "启用 IPv6").Changed() {
+			if kit.Switch(c, &on, locales.SettingsEnableIPv6()).Changed() {
 				w.update(func(d *model.Doc) { setGlobalIPv6(d, on) })
 			}
 		})
-		w.pageRow(navRow(c, kit.SymGlobe2, "DNS 服务器", dnsSummary(doc), dnsNeedsFix(doc, w.store.NetworkConfigs())), pageDNS)
-		w.pageRow(navRow(c, kit.SymShieldCheck, "HTTPS 解密", httpsSummary(doc), false), pageHTTPS)
-		w.pageRow(navRow(c, kit.SymGlobe, "地区识别", regionsSummary(doc), false), pageRegions)
-		kit.SettingsRow(c, "测速 204 地址", "通过代理服务器 CONNECT 请求此地址", func() {
+		w.pageRow(navRow(c, kit.SymGlobe2, locales.CommonDnsServers(), dnsSummary(doc), dnsNeedsFix(doc, w.store.NetworkConfigs())), pageDNS)
+		w.pageRow(navRow(c, kit.SymShieldCheck, locales.CommonHttpsDecrypt(), httpsSummary(doc), false), pageHTTPS)
+		w.pageRow(navRow(c, kit.SymGlobe, locales.SettingsRegionDetection(), regionsSummary(doc), false), pageRegions)
+		kit.SettingsRow(c, locales.SettingsLatencyTestURL(), locales.SettingsLatencyTestURLHint(), func() {
 			value := doc.LatencyTestURL
 			ui.Column(c).Width(300).Children(func() {
-				if kit.Input(c, "latency-url", &value, "https://www.gstatic.com/generate_204").Label("测速 204 地址").Changed() {
+				if kit.Input(c, "latency-url", &value, "https://www.gstatic.com/generate_204").Label(locales.SettingsLatencyTestURL()).Changed() {
 					w.update(func(d *model.Doc) { d.LatencyTestURL = value })
 				}
 			})
 		})
-		kit.SettingsRow(c, "浏览器默认页面", "", func() {
+		kit.SettingsRow(c, locales.SettingsBrowserHomePage(), "", func() {
 			value := doc.BrowserHomeURL
 			ui.Column(c).Width(300).Gap(4).Children(func() {
-				if kit.Input(c, "browser-home", &value, model.DefaultBrowserHomeURL).Label("浏览器默认页面").Changed() {
+				if kit.Input(c, "browser-home", &value, model.DefaultBrowserHomeURL).Label(locales.SettingsBrowserHomePage()).Changed() {
 					w.update(func(d *model.Doc) { d.BrowserHomeURL = strings.TrimSpace(value) })
 				}
 				if !model.ValidBrowserHomeURL(value) {
-					kit.FormError(c, "请输入 HTTP 或 HTTPS 网页地址")
+					kit.FormError(c, locales.SettingsErrHTTPURL())
 				}
 			})
 		})
-		kit.SettingsRow(c, "浏览器允许 WebRTC", "", func() {
+		kit.SettingsRow(c, locales.SettingsBrowserWebRTC(), "", func() {
 			on := doc.BrowserWebRTC
-			if kit.Switch(c, &on, "浏览器允许 WebRTC").Changed() {
+			if kit.Switch(c, &on, locales.SettingsBrowserWebRTC()).Changed() {
 				w.update(func(d *model.Doc) { d.BrowserWebRTC = on })
 			}
 		})
 		w.faviconRows(c, doc)
-		kit.SettingsRow(c, "统一延迟", "", func() {
+		kit.SettingsRow(c, locales.SettingsUnifiedLatency(), "", func() {
 			on := !doc.LatencyPlain
-			if kit.Switch(c, &on, "统一延迟").Changed() {
+			if kit.Switch(c, &on, locales.SettingsUnifiedLatency()).Changed() {
 				err := w.store.Update(func(d *model.Doc) { d.LatencyPlain = !on })
 				w.env.ToastError(err)
 				if err == nil {
@@ -150,7 +152,7 @@ func dnsSummary(doc *model.Doc) string {
 			enabled++
 		}
 	}
-	return fmt.Sprintf("查询策略、默认解析器与缓存 · %d 个服务器，%d 个已启用", len(doc.DNS.Servers), enabled)
+	return fmt.Sprintf(locales.SettingsDNSSummary(), len(doc.DNS.Servers), enabled)
 }
 
 // httpsSummary is Settings › HTTPS Decryption on its row: the switch and the
@@ -158,9 +160,9 @@ func dnsSummary(doc *model.Doc) string {
 func httpsSummary(doc *model.Doc) string {
 	m := mitmSettingsOf(doc)
 	if !m.Enabled {
-		return "已关闭"
+		return locales.CommonOff()
 	}
-	return fmt.Sprintf("已开启 · %d 个主机", len(hostList(m, false)))
+	return fmt.Sprintf(locales.SettingsHTTPSSummary(), len(hostList(m, false)))
 }
 
 // dnsNeedsFix reports a DNS server or the default domain resolver holding
@@ -171,21 +173,22 @@ func dnsNeedsFix(doc *model.Doc, library []*model.NetworkConfig) bool {
 
 func (w *Workspace) generalGroup(c *ui.Context) {
 	doc := w.store.Doc()
-	kit.SettingsGroup(c, "通用", "", func() {
-		kit.SettingsRow(c, "日志等级", "", func() {
+	kit.SettingsGroup(c, locales.CommonGeneral(), "", func() {
+		w.languageRow(c)
+		kit.SettingsRow(c, locales.SettingsLogLevel(), "", func() {
 			options := make([]kit.Option, len(logLevels))
 			for i, level := range logLevels {
 				options[i] = kit.Option{Value: level, Label: strings.ToUpper(level)}
 			}
 			value := doc.Log.Level
-			if kit.Select(c, "log-level", &value, options, kit.SelectOptions{Width: 170, Label: "日志等级"}).Changed() {
+			if kit.Select(c, "log-level", &value, options, kit.SelectOptions{Width: 170, Label: locales.SettingsLogLevel()}).Changed() {
 				w.update(func(d *model.Doc) { d.Log.Level = value })
 			}
 		})
-		kit.SettingsRow(c, "时区", "", func() {
+		kit.SettingsRow(c, locales.SettingsTimeZone(), "", func() {
 			value := timefmt.ZoneName()
 			if kit.SearchSelect(c, "display-time-zone", &value, w.zones.options(), kit.SearchSelectOptions{
-				Width: 220, PopoverWidth: 300, Label: "时区", Placeholder: "搜索城市或时区",
+				Width: 220, PopoverWidth: 300, Label: locales.SettingsTimeZone(), Placeholder: locales.SettingsSearchCityTZ(),
 			}).Changed() {
 				w.env.AppPrefs.Save(timefmt.PrefZone, value)
 				timefmt.SetZone(value)
@@ -195,18 +198,38 @@ func (w *Workspace) generalGroup(c *ui.Context) {
 			}
 		})
 		if w.info != nil && w.info.OS == "windows" {
-			status := "普通用户 · 使用 TUN 和 USB/IP 时，请以管理员身份启动 Kiko 或 kiko-server"
+			status := locales.SettingsStandardUserHint()
 			if w.info.Elevated {
-				status = "管理员"
+				status = locales.SettingsAdministrator()
 			}
-			kit.SettingsRow(c, "运行权限", status, nil)
+			kit.SettingsRow(c, locales.SettingsRunPrivileges(), status, nil)
 		}
 		// The helper belongs to this computer: a remote server has its own.
 		if w.env.Shell != nil && w.env.Shell.Platform() == "darwin" && !w.env.Target.Remote {
-			kit.SettingsRow(c, "TUN 特权助手", w.helperText()+"\n用于创建 TUN 网络接口；安装后重新应用配置", func() {
+			kit.SettingsRow(c, locales.SettingsTUNHelper(), locales.SettingsTUNHelperHint(w.helperText()), func() {
 				kit.Button(c, w.helperAction(), kit.ButtonOptions{Variant: kit.TextButton, Disabled: w.helperBusy}).
-					Label("安装特权助手").OnClick(w.installHelper)
+					Label(locales.SettingsInstallHelper()).OnClick(w.installHelper)
 			})
+		}
+	})
+}
+
+// languageRow chooses the language the app shows: the system's, or one of
+// the languages it is written in, each named in itself. Shown where the
+// shell can choose it (the desktop app).
+func (w *Workspace) languageRow(c *ui.Context) {
+	langs, ok := w.env.Shell.(env.Languages)
+	if !ok {
+		return
+	}
+	kit.SettingsRow(c, locales.SettingsLanguage(), "", func() {
+		options := []kit.Option{{Value: "", Label: locales.SettingsLanguageSystem()}}
+		for _, tag := range langs.Languages() {
+			options = append(options, kit.Option{Value: tag, Label: i18n.Autonym(tag)})
+		}
+		value := langs.ChosenLocale()
+		if kit.Select(c, "language", &value, options, kit.SelectOptions{Width: 170, Label: locales.SettingsLanguage()}).Changed() {
+			langs.SetLocale(value)
 		}
 	})
 }
@@ -226,7 +249,7 @@ func (z *zoneOptions) options() []kit.Option {
 		return z.list
 	}
 	list := make([]kit.Option, 0, len(zones)+1)
-	list = append(list, kit.Option{Value: "", Label: "跟随系统", Detail: system})
+	list = append(list, kit.Option{Value: "", Label: locales.SettingsLanguageSystem(), Detail: system})
 	for _, zone := range zones {
 		list = append(list, kit.Option{Value: zone.Name, Label: zone.City, Detail: zone.Offset})
 	}
@@ -250,14 +273,14 @@ func (w *Workspace) connectionsGroup(c *ui.Context) {
 	if limit > 0 {
 		w.connectionsLast = limit
 	}
-	kit.SettingsGroup(c, "连接记录", "", func() {
-		description := "关闭后保留全部已关闭连接，记录会持续占用服务端内存"
+	kit.SettingsGroup(c, locales.SettingsConnHistory(), "", func() {
+		description := locales.SettingsConnHistoryKeepAll()
 		if limit > 0 {
-			description = fmt.Sprintf("只保留最近关闭的 %s 条连接", kit.Count(limit))
+			description = fmt.Sprintf(locales.SettingsConnHistoryKeepRecent(), kit.Count(limit))
 		}
-		kit.SettingsRow(c, "自动清理已关闭连接", description, func() {
+		kit.SettingsRow(c, locales.SettingsAutoClearClosed(), description, func() {
 			on := limit > 0
-			if kit.Switch(c, &on, "自动清理已关闭连接").Disabled(w.connectionsBusy).Changed() {
+			if kit.Switch(c, &on, locales.SettingsAutoClearClosed()).Disabled(w.connectionsBusy).Changed() {
 				next := 0
 				if on {
 					next = w.connectionsLast
@@ -268,7 +291,7 @@ func (w *Workspace) connectionsGroup(c *ui.Context) {
 		if limit <= 0 {
 			return
 		}
-		kit.SettingsRow(c, "保留数量", "", func() {
+		kit.SettingsRow(c, locales.SettingsKeepCount(), "", func() {
 			values := closedLimits
 			if !slices.Contains(values, limit) {
 				values = append(slices.Clone(values), limit)
@@ -276,14 +299,14 @@ func (w *Workspace) connectionsGroup(c *ui.Context) {
 			}
 			options := make([]kit.Option, len(values))
 			for i, n := range values {
-				label := kit.Count(n) + " 条"
+				label := locales.CommonCountItems(kit.Count(n))
 				if n == defaultClosedLimit {
-					label += "（默认）"
+					label += locales.SettingsDefaultSuffix()
 				}
 				options[i] = kit.Option{Value: strconv.Itoa(n), Label: label}
 			}
 			value := strconv.Itoa(limit)
-			if kit.Select(c, "closed-limit", &value, options, kit.SelectOptions{Width: 170, Label: "保留数量"}).Changed() {
+			if kit.Select(c, "closed-limit", &value, options, kit.SelectOptions{Width: 170, Label: locales.SettingsKeepCount()}).Changed() {
 				if n, err := strconv.Atoi(value); err == nil {
 					w.saveConnections(n)
 				}
@@ -313,16 +336,16 @@ func (w *Workspace) saveConnections(limit int) {
 
 // serversGroup opens the server list and this server's remote access.
 func (w *Workspace) serversGroup(c *ui.Context) {
-	kit.SettingsGroup(c, "服务器", "", func() {
+	kit.SettingsGroup(c, locales.CommonServer(), "", func() {
 		if dir, ok := w.env.Directory(); ok {
-			description := fmt.Sprintf("本机和 %d 台远程服务器，每台在独立窗口中打开", len(dir.Servers())-1)
-			w.pageRow(navRow(c, kit.SymServer, "服务器", description, false), pageServers)
+			description := fmt.Sprintf(locales.SettingsServersSummary(), len(dir.Servers())-1)
+			w.pageRow(navRow(c, kit.SymServer, locales.CommonServers(), description, false), pageServers)
 		}
-		description := "允许其他设备连接「" + targetName(w.env.Target) + "」"
+		description := locales.SettingsRemoteAccessSummary(targetName(w.env.Target))
 		if status := w.remote.status; status != nil {
 			description = remoteState(status)
 		}
-		w.pageRow(navRow(c, kit.SymGlobe, "远程访问", description, false), pageRemote)
+		w.pageRow(navRow(c, kit.SymGlobe, locales.SettingsRemoteAccess(), description, false), pageRemote)
 	})
 }
 
@@ -351,14 +374,14 @@ func (w *Workspace) loadLogSize() {
 }
 
 func (w *Workspace) logsGroup(c *ui.Context) {
-	kit.SettingsGroup(c, "日志管理", "", func() {
-		label := "清理历史日志"
+	kit.SettingsGroup(c, locales.SettingsLogManagement(), "", func() {
+		label := locales.SettingsClearOldLogs()
 		if w.logBusy {
-			label = "正在处理…"
+			label = locales.SettingsProcessing()
 		}
-		description := "清理历史轮转文件，保留当前日志"
+		description := locales.SettingsClearOldLogsHint()
 		if w.logSize != nil {
-			description = "日志共 " + formatLogSize(w.logSize.Total)
+			description = locales.SettingsLogsTotal(formatLogSize(w.logSize.Total))
 		}
 		row := navRow(c, kit.SymTrash2, label, description, false).Disabled(w.logBusy)
 		if row.Clicked() {
@@ -366,19 +389,19 @@ func (w *Workspace) logsGroup(c *ui.Context) {
 		}
 		message := ""
 		if w.logCleanup != nil {
-			message = fmt.Sprintf("将删除 %d 个历史日志文件，释放约 %s。当前日志会保留。", w.logCleanup.Files, formatLogSize(w.logCleanup.Bytes))
+			message = fmt.Sprintf(locales.SettingsClearOldLogsConfirm(), w.logCleanup.Files, formatLogSize(w.logCleanup.Bytes))
 			if w.logCleanup.SystemBytes > 0 {
-				message = fmt.Sprintf("将清理 %d 个日志文件并清空 TUN 核心日志，释放约 %s。", w.logCleanup.Files, formatLogSize(w.logCleanup.Bytes))
+				message = fmt.Sprintf(locales.SettingsClearLogsCoreConfirm(), w.logCleanup.Files, formatLogSize(w.logCleanup.Bytes))
 			}
 		}
-		kit.ConfirmPopover(c, row, &w.logConfirm, kit.ConfirmOptions{Title: "清理历史日志", Message: message, Confirm: "清理", Danger: true,
+		kit.ConfirmPopover(c, row, &w.logConfirm, kit.ConfirmOptions{Title: locales.SettingsClearOldLogs(), Message: message, Confirm: locales.SettingsClear(), Danger: true,
 			Run: w.cleanupLogs})
 		if !w.logConfirm.Open && !w.logConfirm.Busy {
 			w.logCleanup = nil
 		}
 		w.coreLogRow(c)
 		// A remote server's logs are on its host; the logs page exports them.
-		if w.env.Shell != nil && !w.env.Target.Remote && navRow(c, kit.SymFolderOpen, "打开日志目录", "", false).Clicked() {
+		if w.env.Shell != nil && !w.env.Target.Remote && navRow(c, kit.SymFolderOpen, locales.SettingsOpenLogFolder(), "", false).Clicked() {
 			w.env.Run(func(context.Context) error { return w.env.Shell.OpenLogsDirectory() }, func(err error) {
 				w.env.ToastError(err)
 			})
@@ -398,23 +421,23 @@ func (w *Workspace) coreLogRow(c *ui.Context) {
 		return
 	}
 	local := w.env.Shell != nil && !w.env.Target.Remote && w.env.Shell.Platform() == "darwin"
-	kit.SettingsRow(c, "核心日志", path+" · "+formatLogSize(size), func() {
+	kit.SettingsRow(c, locales.SettingsCoreLog(), path+" · "+formatLogSize(size), func() {
 		if local {
 			small := kit.IconButtonOptions{Size: kit.SmallControl, IconSize: 15}
-			if kit.IconButton(c, kit.SymFolderOpen, "在 Finder 中显示", small).Clicked() {
+			if kit.IconButton(c, kit.SymFolderOpen, locales.SettingsShowInFinder(), small).Clicked() {
 				w.env.Run(func(context.Context) error { return w.env.Shell.RevealPath(path) }, w.env.ToastError)
 			}
-			if kit.IconButton(c, kit.SymFileText, "用控制台打开", small).Clicked() {
+			if kit.IconButton(c, kit.SymFileText, locales.SettingsOpenInConsole(), small).Clicked() {
 				w.env.Run(func(context.Context) error { return w.env.Shell.OpenInConsole(path) }, w.env.ToastError)
 			}
 		}
-		clearButton := kit.Button(c, "清空", kit.ButtonOptions{Small: true, Disabled: size == 0 || w.coreConfirm.Busy})
+		clearButton := kit.Button(c, locales.KitClearAll(), kit.ButtonOptions{Small: true, Disabled: size == 0 || w.coreConfirm.Busy})
 		if clearButton.Clicked() {
 			w.coreConfirm.Open = true
 		}
-		kit.ConfirmPopover(c, clearButton, &w.coreConfirm, kit.ConfirmOptions{Title: "清空核心日志",
-			Message: fmt.Sprintf("将清空 TUN 核心日志与特权助手日志，释放约 %s。", formatLogSize(size)),
-			Confirm: "清空", Danger: true, Run: w.clearCoreLog})
+		kit.ConfirmPopover(c, clearButton, &w.coreConfirm, kit.ConfirmOptions{Title: locales.SettingsClearCoreLog(),
+			Message: fmt.Sprintf(locales.SettingsClearCoreLogConfirm(), formatLogSize(size)),
+			Confirm: locales.KitClearAll(), Danger: true, Run: w.clearCoreLog})
 	})
 }
 
@@ -424,10 +447,10 @@ func (w *Workspace) clearCoreLog(done func(error)) {
 	}, func(result api.LogHistory, err error) {
 		w.loadLogSize()
 		if err != nil {
-			done(fmt.Errorf("%s", errorText(err, "操作失败")))
+			done(fmt.Errorf("%s", errorText(err, locales.CommonActionFailed())))
 			return
 		}
-		w.env.Toast("已清空核心日志，释放 " + formatLogSize(result.Bytes))
+		w.env.Toast(locales.SettingsCoreLogCleared(formatLogSize(result.Bytes)))
 		done(nil)
 	})
 }
@@ -443,9 +466,9 @@ func (w *Workspace) prepareLogCleanup() {
 		w.logBusy = false
 		switch {
 		case err != nil:
-			w.env.Toast(errorText(err, "操作失败"))
+			w.env.Toast(errorText(err, locales.CommonActionFailed()))
 		case history.Files == 0:
-			w.env.Toast("历史日志已清理完毕")
+			w.env.Toast(locales.SettingsOldLogsCleared())
 		default:
 			w.logCleanup = &history
 			w.logConfirm.Open = true
@@ -465,12 +488,12 @@ func (w *Workspace) cleanupLogs(done func(error)) {
 	}, func(result api.LogHistory, err error) {
 		w.logBusy = false
 		if err != nil {
-			done(fmt.Errorf("%s", errorText(err, "操作失败")))
+			done(fmt.Errorf("%s", errorText(err, locales.CommonActionFailed())))
 			return
 		}
-		toast := fmt.Sprintf("已清理 %d 个日志文件，释放 %s", result.Files, formatLogSize(result.Bytes))
+		toast := fmt.Sprintf(locales.SettingsLogsCleared(), result.Files, formatLogSize(result.Bytes))
 		if result.Warning != "" {
-			toast += "；" + result.Warning
+			toast += locales.SettingsWarningSuffix(result.Warning)
 		}
 		w.env.Toast(toast)
 		w.logCleanup = nil
@@ -491,21 +514,21 @@ func (w *Workspace) proxyGroup(c *ui.Context, doc *model.Doc) {
 	if hasEndpoint {
 		address = formatHostPort(endpoint)
 	}
-	hint := "需要启用一个 Mixed 入站"
+	hint := locales.SettingsNeedMixedInbound()
 	switch {
 	case tun:
-		hint = "已启用 TUN 入站，系统代理不可用"
+		hint = locales.SettingsTUNBlocksSystemProxy()
 	case hasEndpoint:
 		hint = address
 	}
-	kit.SettingsGroup(c, "系统代理", "", func() {
+	kit.SettingsGroup(c, locales.SettingsSystemProxy(), "", func() {
 		if w.proxy != nil && w.proxy.Supported {
-			kit.SettingsRow(c, "系统代理", hint, func() {
-				kit.IconButton(c, kit.SymSettings2, "系统代理设置", kit.IconButtonOptions{}).OnClick(func() {
+			kit.SettingsRow(c, locales.SettingsSystemProxy(), hint, func() {
+				kit.IconButton(c, kit.SymSettings2, locales.SettingsSystemProxySettings(), kit.IconButtonOptions{}).OnClick(func() {
 					w.proxyDialog.open(*w.proxy)
 				})
 				on := w.proxy.Enabled && available
-				sw := kit.Switch(c, &on, "系统代理")
+				sw := kit.Switch(c, &on, locales.SettingsSystemProxy())
 				if !available {
 					sw.Disabled(true).Opacity(0.5)
 				} else if sw.Changed() {
@@ -513,16 +536,16 @@ func (w *Workspace) proxyGroup(c *ui.Context, doc *model.Doc) {
 				}
 			})
 		}
-		row := navRow(c, kit.SymClipboardCopy, "复制系统代理", "", false).Disabled(!hasEndpoint)
+		row := navRow(c, kit.SymClipboardCopy, locales.SettingsCopySystemProxy(), "", false).Disabled(!hasEndpoint)
 		if !hasEndpoint {
 			row.Opacity(0.4)
 			return
 		}
 		row.PopoverMenuButton(func(m *ui.Menu) {
 			for _, shell := range proxyShells {
-				if m.Item("复制为 " + shell.Label).Chosen() {
+				if m.Item(locales.SettingsCopyAs(shell.Label)).Chosen() {
 					c.WriteClipboard(shellCommand(shell.Value, endpoint))
-					w.env.Toast("已复制 " + shell.Label + " 命令")
+					w.env.Toast(locales.SettingsCommandCopied(shell.Label))
 				}
 			}
 		})
@@ -540,15 +563,15 @@ func (w *Workspace) toggleSystemProxy(enabled bool) {
 	}
 	w.saveProxy(settings, func(err error) {
 		if err != nil {
-			w.env.Toast(errorText(err, "操作失败"))
+			w.env.Toast(errorText(err, locales.CommonActionFailed()))
 		}
 	})
 }
 
 func (w *Workspace) backupGroup(c *ui.Context) {
 	text, tone := syncSummary(w.sync, time.Now())
-	kit.SettingsGroup(c, "备份与分享", "", func() {
-		if navRow(c, kit.SymCloudUpload, "加密备份与同步", text, tone == syncError).Clicked() {
+	kit.SettingsGroup(c, locales.SettingsBackupShare(), "", func() {
+		if navRow(c, kit.SymCloudUpload, locales.SettingsEncryptedBackupSync(), text, tone == syncError).Clicked() {
 			w.backup.open()
 		}
 		w.shareOriginRow(c)
@@ -559,16 +582,16 @@ func (w *Workspace) aboutGroup(c *ui.Context) {
 	if w.info == nil {
 		return
 	}
-	kit.SettingsGroup(c, "关于", "", func() {
+	kit.SettingsGroup(c, locales.SettingsAbout(), "", func() {
 		kit.SettingsRow(c, "kiko-server", w.info.OS+" / "+w.info.Arch, func() {
 			if w.info.Outdated() {
-				ui.Text(c, "服务端版本过旧，请升级").FontSize(kit.FontCaption).TextColor(kit.T(c).Warning).Shrink(0)
+				ui.Text(c, locales.SettingsServerTooOld()).FontSize(kit.FontCaption).TextColor(kit.T(c).Warning).Shrink(0)
 			}
 			ui.Text(c, w.info.Version).FontSize(kit.FontBody).TextColor(kit.T(c).Label2).Selectable()
 		})
 		core := w.info.SingBox.Version
 		if core == "" {
-			core = "未安装"
+			core = locales.SettingsNotInstalled()
 		}
 		kit.SettingsRow(c, "kiko-core", w.info.SingBox.Path, func() {
 			ui.Text(c, coreVersion(core)).FontSize(kit.FontBody).TextColor(kit.T(c).Label2).Selectable().MaxWidth(320)

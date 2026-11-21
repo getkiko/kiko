@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -16,22 +18,27 @@ import (
 const logsKeep = 5000
 
 // Level filters of the page, in the segmented control's order.
-var logsLevels = []struct{ label, level string }{
-	{"全部", ""}, {"错误", api.ScriptLogLevelError}, {"警告", api.ScriptLogLevelWarn},
-	{"信息", api.ScriptLogLevelInfo}, {"日志", api.ScriptLogLevelLog},
-}
+var logsLevels = locales.Lazy(func() []struct {
+	label string
+	level string
+} {
+	return []struct{ label, level string }{
+		{locales.CommonAll(), ""}, {locales.CommonError(), api.ScriptLogLevelError}, {locales.ScriptsLevelWarning(), api.ScriptLogLevelWarn},
+		{locales.ScriptsLevelInfo(), api.ScriptLogLevelInfo}, {locales.CommonLogLevel(), api.ScriptLogLevelLog},
+	}
+})
 
 // logsLevelName is a level as the page shows it.
 func logsLevelName(level string) string {
 	switch level {
 	case api.ScriptLogLevelError:
-		return "错误"
+		return locales.CommonError()
 	case api.ScriptLogLevelWarn:
-		return "警告"
+		return locales.ScriptsLevelWarning()
 	case api.ScriptLogLevelInfo:
-		return "信息"
+		return locales.ScriptsLevelInfo()
 	case api.ScriptLogLevelLog:
-		return "日志"
+		return locales.CommonLogLevel()
 	}
 	return level
 }
@@ -54,15 +61,15 @@ func logsPhaseName(phase string) string {
 	case "":
 		return "—"
 	case "http-request", "request":
-		return "请求"
+		return locales.CommonRequest()
 	case "http-response", "response":
-		return "响应"
+		return locales.CommonResponse()
 	case "generic":
-		return "通用"
+		return locales.CommonGeneral()
 	case "cron":
-		return "定时"
+		return locales.CommonScheduled()
 	case "rule":
-		return "规则"
+		return locales.CommonRule()
 	case "dns":
 		return "DNS"
 	}
@@ -189,7 +196,7 @@ func (p *LogsPage) derive() *logsDerived {
 		return p.derived
 	}
 	d := &logsDerived{}
-	level := logsLevels[p.level].level
+	level := logsLevels()[p.level].level
 	query := strings.ToLower(strings.TrimSpace(p.search))
 	for _, r := range p.entries {
 		if p.paused && r.id >= p.pauseID {
@@ -211,13 +218,15 @@ func (p *LogsPage) derive() *logsDerived {
 	return d
 }
 
-var logsColumns = []kit.Column{
-	{ID: "time", Title: "时间", Width: 110},
-	{ID: "script", Title: "脚本", Width: 150},
-	{ID: "phase", Title: "阶段", Width: 70},
-	{ID: "level", Title: "级别", Width: 84},
-	{ID: "message", Title: "消息", MinWidth: 260, Grow: 1},
-}
+var logsColumns = locales.Lazy(func() []kit.Column {
+	return []kit.Column{
+		{ID: "time", Title: locales.CommonTime(), Width: 110},
+		{ID: "script", Title: locales.CommonScript(), Width: 150},
+		{ID: "phase", Title: locales.ScriptsPhase(), Width: 70},
+		{ID: "level", Title: locales.ScriptsLevel(), Width: 84},
+		{ID: "message", Title: locales.ScriptsMessage(), MinWidth: 260, Grow: 1},
+	}
+})
 
 // View builds the page, filling the area it is given.
 func (p *LogsPage) View(c *ui.Context) {
@@ -249,33 +258,33 @@ func (p *LogsPage) View(c *ui.Context) {
 }
 
 func (p *LogsPage) toolbar(c *ui.Context, width float32, hasRows bool) {
-	segments := make([]kit.Segment, len(logsLevels))
-	for i, l := range logsLevels {
+	segments := make([]kit.Segment, len(logsLevels()))
+	for i, l := range logsLevels() {
 		segments[i] = kit.Segment{Label: l.label}
 	}
 	levels := func() {
-		kit.Segmented(c, "logs-level", &p.level, segments...).Label("日志级别")
+		kit.Segmented(c, "logs-level", &p.level, segments...).Label(locales.ScriptsLogLevel())
 	}
 	controls := func() {
 		kit.ToolbarGroup(c, func() {
-			options := []kit.Option{{Value: "", Label: "全部脚本"}}
+			options := []kit.Option{{Value: "", Label: locales.ScriptsAllScripts()}}
 			for _, tag := range p.tags {
 				options = append(options, kit.Option{Value: tag, Label: tag})
 			}
-			kit.Select(c, "logs-tag", &p.tag, options, kit.SelectOptions{Toolbar: true, Width: 150, Label: "脚本"})
+			kit.Select(c, "logs-tag", &p.tag, options, kit.SelectOptions{Toolbar: true, Width: 150, Label: locales.CommonScript()})
 			if hasRows && !p.table.List.AtEnd() {
-				kit.IconButton(c, kit.SymArrowDown, "回到底部", kit.IconButtonOptions{}).OnClick(p.table.List.ScrollToEnd)
+				kit.IconButton(c, kit.SymArrowDown, locales.CommonScrollToBottom(), kit.IconButtonOptions{}).OnClick(p.table.List.ScrollToEnd)
 			}
-			pause, label := kit.SymPause, "暂停滚动"
+			pause, label := kit.SymPause, locales.CommonPauseScrolling()
 			if p.paused {
-				pause, label = kit.SymPlay, "继续"
+				pause, label = kit.SymPlay, locales.CommonResume()
 			}
 			kit.IconButton(c, pause, label, kit.IconButtonOptions{Active: p.paused}).OnClick(p.togglePause)
-			kit.IconButton(c, kit.SymTrash2, "清空日志", kit.IconButtonOptions{Disabled: len(p.entries) == 0}).OnClick(p.clear)
+			kit.IconButton(c, kit.SymTrash2, locales.LogsClear(), kit.IconButtonOptions{Disabled: len(p.entries) == 0}).OnClick(p.clear)
 		})
 	}
 	search := func() {
-		kit.Search(c, "logs-search", &p.search, kit.SearchOptions{Placeholder: "搜索消息、脚本", Toolbar: true, Width: 260})
+		kit.Search(c, "logs-search", &p.search, kit.SearchOptions{Placeholder: locales.ScriptsSearchLogs(), Toolbar: true, Width: 260})
 	}
 	if width < 900 {
 		ui.Column(c).PaddingX(16).PaddingY(8).Gap(8).Shrink(0).Children(func() {
@@ -299,28 +308,28 @@ func (p *LogsPage) toolbar(c *ui.Context, width float32, hasRows bool) {
 func (p *LogsPage) list(c *ui.Context, d *logsDerived, selected int, filtered bool) {
 	switch {
 	case len(p.entries) == 0:
-		kit.EmptyState(c, kit.SymTerminal, "暂无日志", "", nil)
+		kit.EmptyState(c, kit.SymTerminal, locales.ScriptsNoLogs(), "", nil)
 		return
 	case len(d.rows) == 0:
-		title := "没有匹配的日志"
+		title := locales.LogsNoMatches()
 		if !filtered {
-			title = "暂无日志"
+			title = locales.ScriptsNoLogs()
 		}
 		var action func()
 		if filtered {
-			action = func() { kit.Button(c, "清除筛选", kit.ButtonOptions{Small: true}).OnClick(p.reset) }
+			action = func() { kit.Button(c, locales.CommonClearFilters(), kit.ButtonOptions{Small: true}).OnClick(p.reset) }
 		}
 		kit.EmptyState(c, kit.SymFileSearch, title, "", action)
 		return
 	}
 	rows := d.rows
 	p.table.Selected = selected
-	list := kit.Table(c, &p.table, logsColumns, len(rows), kit.TableOptions{
-		Label: "脚本日志", Striped: true, KeepOffset: true,
+	list := kit.Table(c, &p.table, logsColumns(), len(rows), kit.TableOptions{
+		Label: locales.ScriptsLogs(), Striped: true, KeepOffset: true,
 		Key: func(i int) any { return rows[i].id },
 	}, func(i, col int) {
 		r := rows[i]
-		switch logsColumns[col].ID {
+		switch logsColumns()[col].ID {
 		case "time":
 			ui.Text(c, slTime(r.entry.TimeMS)).Font(kit.MonoFont).SingleLine().FontFeatures("tnum")
 		case "script":
@@ -349,34 +358,34 @@ func (p *LogsPage) inspector(c *ui.Context, r *logRow) {
 	height := slViewerHeight(text)
 	kit.ScrollingInspector(c.Key(r.id), e.Script, slTime(e.TimeMS), nil, nil, func() { p.selID = 0 }, func() {
 		kit.Section(c, "", nil, func() {
-			kit.Property(c, "时间", slTime(e.TimeMS))
-			kit.Property(c, "脚本", e.Script)
-			kit.Property(c, "阶段", logsPhaseName(e.Phase))
-			kit.PropertyWith(c, "级别", func() { kit.Status(c, logsLevelName(e.Level), logsTone(e.Level)) })
+			kit.Property(c, locales.CommonTime(), slTime(e.TimeMS))
+			kit.Property(c, locales.CommonScript(), e.Script)
+			kit.Property(c, locales.ScriptsPhase(), logsPhaseName(e.Phase))
+			kit.PropertyWith(c, locales.ScriptsLevel(), func() { kit.Status(c, logsLevelName(e.Level), logsTone(e.Level)) })
 		})
-		kit.Section(c, "消息", func() {
-			kit.IconButton(c, kit.SymCopy, "复制消息", kit.IconButtonOptions{Size: 24, IconSize: 14}).OnClick(func() { c.WriteClipboard(text) })
+		kit.Section(c, locales.ScriptsMessage(), func() {
+			kit.IconButton(c, kit.SymCopy, locales.ScriptsCopyMessage(), kit.IconButtonOptions{Size: 24, IconSize: 14}).OnClick(func() { c.WriteClipboard(text) })
 		}, func() {
-			p.viewer.show(c, fmt.Sprint(r.id), text, kit.LangText, "消息", height)
+			p.viewer.show(c, fmt.Sprint(r.id), text, kit.LangText, locales.ScriptsMessage(), height)
 		})
 	})
 }
 
 func (p *LogsPage) statusBar(c *ui.Context, d *logsDerived) {
 	k := kit.T(c)
-	left := fmt.Sprintf("%s 条", kit.Count(len(d.rows)))
+	left := fmt.Sprintf(locales.CommonCountRows(), kit.Count(len(d.rows)))
 	if len(d.rows) != d.total {
-		left = fmt.Sprintf("%s / %s 条", kit.Count(len(d.rows)), kit.Count(d.total))
+		left = fmt.Sprintf(locales.CommonCountRowsOfTotal(), kit.Count(len(d.rows)), kit.Count(d.total))
 	}
 	center := ""
 	if p.paused {
-		center = "已暂停"
+		center = locales.CommonPaused()
 	}
 	kit.StatusBar(c, left, center, func() {
 		if p.disconnected {
 			ui.Row(c).Gap(4).Children(func() {
 				kit.Icon(c, kit.SymUnplug, 13).TextColor(k.Warning)
-				ui.Text(c, "已断开").SingleLine()
+				ui.Text(c, locales.CommonDisconnected()).SingleLine()
 			})
 		}
 	})

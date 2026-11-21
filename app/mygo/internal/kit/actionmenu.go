@@ -3,6 +3,8 @@ package kit
 import (
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 )
 
@@ -56,7 +58,7 @@ func ActionMenu(c *ui.Context, anchor ui.Element, open *bool, groups []ActionGro
 	}
 	label := o.Label
 	if label == "" {
-		label = "操作"
+		label = locales.CommonActions()
 	}
 	return ui.PopoverBase(c, anchor, open, func(panel ui.Element) {
 		w, h := c.Size()
@@ -66,7 +68,7 @@ func ActionMenu(c *ui.Context, anchor ui.Element, open *bool, groups []ActionGro
 		if o.Searchable {
 			placeholder := o.Placeholder
 			if placeholder == "" {
-				placeholder = "搜索…"
+				placeholder = locales.KitSearchPlaceholder()
 			}
 			ui.Row(c).Height(32).PaddingX(10).Gap(6).Radius(10).Background(k.Fill).TextColor(k.Label3).
 				Margin(0, 0, 4).Shrink(0).Children(func() {
@@ -158,7 +160,7 @@ func ActionMenu(c *ui.Context, anchor ui.Element, open *bool, groups []ActionGro
 				})
 			}
 			if o.Searchable && shown == 0 {
-				ui.Text(c, "没有匹配项目").FontSize(FontBody).TextColor(k.Label3).Padding(10)
+				ui.Text(c, locales.CommonNoMatches()).FontSize(FontBody).TextColor(k.Label3).Padding(10)
 			}
 		})
 	})

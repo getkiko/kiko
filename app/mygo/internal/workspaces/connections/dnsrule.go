@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -174,11 +176,11 @@ func (m *dnsMonitor) ruleProperty(c *ui.Context, q *api.DNSQuery) {
 	if !ok || !ref.Final && ref.ID == "" {
 		return
 	}
-	label, hint := "兜底 DNS", "在路由中查看兜底 DNS"
+	label, hint := locales.CommonFallbackDns(), locales.ConnDnsShowFallbackInRoutes()
 	if !ref.Final {
 		label = fmt.Sprintf("%d · %s", ref.Ordinal, ref.Name)
-		hint = "在路由中查看规则 " + label
+		hint = locales.ConnDnsShowRuleInRoutes(label)
 	}
 	target := env.RouteRule{ID: ref.ID, Owner: ref.Owner, Section: "dns", Final: ref.Final}
-	kit.LinkProperty(c, "规则", label, hint, func() { m.env.Navigate(env.PageRoute, target) })
+	kit.LinkProperty(c, locales.CommonRule(), label, hint, func() { m.env.Navigate(env.PageRoute, target) })
 }

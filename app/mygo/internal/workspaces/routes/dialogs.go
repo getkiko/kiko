@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -99,7 +101,7 @@ func (w *Workspace) editDevice(doc *model.Doc, id string) {
 	w.err = ""
 	if model.IsLocalScope(id) {
 		// The default exit is the local profile's in effect.
-		draft := model.RouteDevice{ID: model.LocalDeviceID, Name: model.LocalDeviceName, Icon: "router",
+		draft := model.RouteDevice{ID: model.LocalDeviceID, Name: model.LocalDeviceName(), Icon: "router",
 			Addresses: slices.Clone(doc.Route.LocalAddresses), Final: model.RouteFinalFor(doc, model.LocalActiveScope(doc)).ID()}
 		w.device = &deviceDialog{open: true, draft: draft, addresses: strings.Join(draft.Addresses, "\n")}
 		return
@@ -125,7 +127,7 @@ func (w *Workspace) saveDevice(doc *model.Doc, d *deviceDialog) {
 	problem := ""
 	if local {
 		if slices.ContainsFunc(device.Addresses, func(a string) bool { return !model.ValidNetwork(a) }) {
-			problem = "请填写有效的补充 IP / CIDR"
+			problem = locales.RoutesErrExtraIp()
 		}
 	} else {
 		others := slices.Clone(doc.Route.Devices)
@@ -142,7 +144,7 @@ func (w *Workspace) saveDevice(doc *model.Doc, d *deviceDialog) {
 	}
 	ownExit := !local || model.LocalActiveScope(doc) != model.LocalDeviceID
 	if problem == "" && (ownExit || device.Final != "") && !model.IsOutboundUsable(doc, device.Final) {
-		problem = "请选择有效的默认出口"
+		problem = locales.RoutesErrDefaultOutbound()
 	}
 	if problem != "" {
 		d.validation = problem
@@ -189,70 +191,70 @@ func (w *Workspace) deviceDialogView(c *ui.Context, doc *model.Doc) {
 	d := w.device
 	k := kit.T(c)
 	local := d.draft.ID == model.LocalDeviceID
-	title := "设备设置"
+	title := locales.RoutesDeviceSettings()
 	if d.isNew {
-		title = "添加设备"
+		title = locales.CommonAddDevice()
 	}
 	var deleteButton ui.Element
 	kit.Dialog(c, &d.open, title, 0, func() {
 		if !local {
-			dialogRow(c, "名称", func() {
-				kit.Input(c, "name", &d.draft.Name, "iPhone").Label("设备名称")
+			dialogRow(c, locales.CommonName(), func() {
+				kit.Input(c, "name", &d.draft.Name, "iPhone").Label(locales.RoutesDeviceName())
 			})
-			dialogRow(c, "设备图标", func() {
-				kit.Select(c, "icon", &d.draft.Icon, []kit.Option{{Value: "phone", Label: "手机"}, {Value: "computer", Label: "电脑"},
-					{Value: "server", Label: "服务器"}, {Value: "router", Label: "路由器"}}, kit.SelectOptions{Label: "设备图标"})
+			dialogRow(c, locales.RoutesDeviceIcon(), func() {
+				kit.Select(c, "icon", &d.draft.Icon, []kit.Option{{Value: "phone", Label: locales.RoutesIconPhone()}, {Value: "computer", Label: locales.RoutesIconComputer()},
+					{Value: "server", Label: locales.CommonServer()}, {Value: "router", Label: locales.RoutesIconRouter()}}, kit.SelectOptions{Label: locales.RoutesDeviceIcon()})
 			})
 			w.imageRow(c, d)
 			if d.draft.MAC != "" {
 				dialogRow(c, "MAC", func() {
 					text := d.draft.MAC
 					if model.IsRandomMAC(text) {
-						text += "（随机）"
+						text += locales.RoutesRandomSuffix()
 					}
 					ui.Text(c, text).FontSize(kit.FontTable).TextColor(k.Label2).FontFeatures("tnum").Selectable()
 				})
 			}
 		} else {
-			dialogRow(c, "自动识别的来源 IP", func() {
+			dialogRow(c, locales.RoutesAutoSourceIp(), func() {
 				plain := *doc
 				plain.Route.LocalAddresses = nil
 				automatic := model.LocalSourceAddresses(&plain, w.store.LocalAddresses)
 				ui.Text(c, strings.Join(automatic, ", ")).FontSize(kit.FontTable).TextColor(k.Label2).Selectable().Wrap()
-				kit.Button(c, "刷新本机地址", kit.ButtonOptions{Variant: kit.TextButton, Small: true}).AlignSelf(ui.Start).
+				kit.Button(c, locales.RoutesRefreshLocalAddr(), kit.ButtonOptions{Variant: kit.TextButton, Small: true}).AlignSelf(ui.Start).
 					OnClick(func() { w.store.RefreshLocalAddresses() })
 			})
 		}
-		label := "来源 IP / CIDR"
+		label := locales.RoutesSourceIpCidr()
 		if local {
-			label = "补充 IP / CIDR"
+			label = locales.RoutesExtraIpCidr()
 		}
 		dialogRow(c, label, func() {
-			kit.TextArea(c, "addresses", &d.addresses, "192.168.1.20\n2001:db8::20", false).MinHeight(72).Label("设备来源 IP")
+			kit.TextArea(c, "addresses", &d.addresses, "192.168.1.20\n2001:db8::20", false).MinHeight(72).Label(locales.RoutesDeviceSourceIp())
 			if !local {
 				w.lanDevices(c, doc, d)
 			}
 		})
-		dialogRow(c, "默认出口", func() {
-			first := "请选择"
+		dialogRow(c, locales.CommonDefaultOutbound(), func() {
+			first := locales.CommonPleaseSelect()
 			if local && model.LocalActiveScope(doc) == model.LocalDeviceID {
-				first = "核心默认"
+				first = locales.CommonCoreDefault()
 			}
-			forms.OutboundSelect(c, "final", doc, &d.draft.Final, forms.OutboundSelectOptions{Label: "设备默认出口", Lead: []kit.Option{{Value: "", Label: first}}})
+			forms.OutboundSelect(c, "final", doc, &d.draft.Final, forms.OutboundSelectOptions{Label: locales.RoutesDeviceDefaultOutbound(), Lead: []kit.Option{{Value: "", Label: first}}})
 		})
 		if local {
-			help(c, "自动地址包含本机网卡、回环与 TUN 地址，应用配置时刷新。补充地址随配置保存；本机范围优先于设备网段。")
+			help(c, locales.RoutesAutoAddrHelp())
 		} else {
-			help(c, "来源范围作为所有内部规则的必备条件，本机地址优先归入本机。独立默认出口承接此设备的其余连接。")
+			help(c, locales.RoutesSourceRangeHelp())
 		}
 		if !d.isNew {
-			deleteButton = kit.Button(c, "删除设备及规则", kit.ButtonOptions{Variant: kit.Danger}).AlignSelf(ui.Start)
+			deleteButton = kit.Button(c, locales.RoutesDeleteDeviceRules(), kit.ButtonOptions{Variant: kit.Danger}).AlignSelf(ui.Start)
 			if deleteButton.Clicked() {
 				d.del.Open = true
 			}
-			kit.ConfirmPopover(c, deleteButton, &d.del, kit.ConfirmOptions{Title: "删除设备",
-				Message: "删除「" + d.draft.Name + "」及其流量、DNS 规则和分组，后续连接与查询归入其他设备。",
-				Confirm: "删除设备及规则", Danger: true, Run: func(done func(error)) {
+			kit.ConfirmPopover(c, deleteButton, &d.del, kit.ConfirmOptions{Title: locales.RoutesDeleteDevice(),
+				Message: locales.RoutesDeleteDeviceMsg(d.draft.Name),
+				Confirm: locales.RoutesDeleteDeviceRules(), Danger: true, Run: func(done func(error)) {
 					id := d.draft.ID
 					if w.save(func(doc *model.Doc) error {
 						next, err := model.RemovePolicyDevice(doc, id)
@@ -275,8 +277,8 @@ func (w *Workspace) deviceDialogView(c *ui.Context, doc *model.Doc) {
 		}
 		kit.FormError(c, msg)
 	}, func() {
-		kit.Button(c, "取消", kit.ButtonOptions{}).OnClick(func() { d.open = false })
-		kit.Button(c, "保存设备", kit.ButtonOptions{Variant: kit.Primary}).OnClick(func() { w.saveDevice(doc, d) })
+		kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).OnClick(func() { d.open = false })
+		kit.Button(c, locales.RoutesSaveDevice(), kit.ButtonOptions{Variant: kit.Primary}).OnClick(func() { w.saveDevice(doc, d) })
 	})
 	if !d.open && w.device == d {
 		w.device = nil
@@ -288,7 +290,7 @@ func (w *Workspace) deviceDialogView(c *ui.Context, doc *model.Doc) {
 func (w *Workspace) lanDevices(c *ui.Context, doc *model.Doc, d *deviceDialog) {
 	k := kit.T(c)
 	p := &d.lan
-	trigger := kit.Button(c, "从局域网设备选择", kit.ButtonOptions{Variant: kit.TextButton, Small: true, Icon: kit.SymRouter}).AlignSelf(ui.Start)
+	trigger := kit.Button(c, locales.RoutesPickLanDevice(), kit.ButtonOptions{Variant: kit.TextButton, Small: true, Icon: kit.SymRouter}).AlignSelf(ui.Start)
 	if trigger.Clicked() {
 		p.open = !p.open
 		if p.open {
@@ -296,17 +298,17 @@ func (w *Workspace) lanDevices(c *ui.Context, doc *model.Doc, d *deviceDialog) {
 		}
 	}
 	ui.PopoverBase(c, trigger, &p.open, func(panel ui.Element) {
-		kit.Popup(c, panel).Margin(4, 0, 0, 0).Width(320).Padding(8).Gap(6).MaxHeight(min(400, kit.PopoverRoom(c, trigger, 4))).Label("局域网设备")
+		kit.Popup(c, panel).Margin(4, 0, 0, 0).Width(320).Padding(8).Gap(6).MaxHeight(min(400, kit.PopoverRoom(c, trigger, 4))).Label(locales.RoutesLanDevices())
 		ui.Row(c).Gap(6).Children(func() {
-			ui.Text(c, "局域网设备").FontSize(kit.FontBody).FontWeight(600).Grow(1)
-			kit.IconButton(c, kit.SymRefreshCw, "刷新设备", kit.IconButtonOptions{Size: 26, IconSize: 14, Disabled: p.loading}).OnClick(func() { w.loadLAN(doc, p) })
+			ui.Text(c, locales.RoutesLanDevices()).FontSize(kit.FontBody).FontWeight(600).Grow(1)
+			kit.IconButton(c, kit.SymRefreshCw, locales.RoutesRefreshDevices(), kit.IconButtonOptions{Size: 26, IconSize: 14, Disabled: p.loading}).OnClick(func() { w.loadLAN(doc, p) })
 		})
-		kit.Search(c, "lan-search", &p.query, kit.SearchOptions{Placeholder: "搜索名称、IP、MAC"})
+		kit.Search(c, "lan-search", &p.query, kit.SearchOptions{Placeholder: locales.RoutesSearchNameIpMac()})
 		for _, m := range p.messages {
 			ui.Text(c, m).FontSize(kit.FontCaption).TextColor(k.Label3).Wrap()
 		}
 		if p.loading {
-			ui.Text(c, "正在读取设备…").FontSize(kit.FontCaption).TextColor(k.Label3)
+			ui.Text(c, locales.RoutesReadingDevices()).FontSize(kit.FontCaption).TextColor(k.Label3)
 		}
 		query := strings.ToLower(strings.TrimSpace(p.query))
 		ui.Scroll(c).Grow(1).Shrink(1).MinHeight(0).Gap(1).Children(func() {
@@ -321,20 +323,20 @@ func (w *Workspace) lanDevices(c *ui.Context, doc *model.Doc, d *deviceDialog) {
 					continue
 				}
 				shown++
-				row := ui.ButtonBase(c.Key(i)).MinHeight(44).PaddingX(8).Gap(8).Radius(8).FillWidth().Justify(ui.Start).Label("选择 " + name).Transition(kit.HoverMotion)
+				row := ui.ButtonBase(c.Key(i)).MinHeight(44).PaddingX(8).Gap(8).Radius(8).FillWidth().Justify(ui.Start).Label(locales.OverviewSelectName(name)).Transition(kit.HoverMotion)
 				if row.Hovered() {
 					row.Background(k.Fill)
 				}
 				row.Children(func() {
 					ui.Column(c).Grow(1).MinWidth(0).Gap(1).Children(func() {
 						ui.Text(c, name).FontSize(kit.FontBody).FontWeight(500).SingleLine().Ellipsis("…")
-						ui.Text(c, strings.Join(device.Addresses, "、")).FontSize(kit.FontCaption).TextColor(k.Label3).SingleLine().Ellipsis("…")
+						ui.Text(c, strings.Join(device.Addresses, locales.CommonListSep())).FontSize(kit.FontCaption).TextColor(k.Label3).SingleLine().Ellipsis("…")
 						var sources []string
 						for _, s := range device.Sources {
 							if s == "neighbor" {
-								sources = append(sources, "邻居记录")
+								sources = append(sources, locales.RoutesNeighborTable())
 							} else {
-								sources = append(sources, "DHCP 租约")
+								sources = append(sources, locales.RoutesDhcpLeases())
 							}
 						}
 						detail := strings.Join(sources, " · ")
@@ -363,9 +365,9 @@ func (w *Workspace) lanDevices(c *ui.Context, doc *model.Doc, d *deviceDialog) {
 				}
 			}
 			if !p.loading && shown == 0 {
-				text := "当前设备列表为空，可手动填写来源 IP。"
+				text := locales.RoutesNoDevices()
 				if query != "" {
-					text = "当前搜索结果为空，可手动填写来源 IP。"
+					text = locales.RoutesNoSearchResults()
 				}
 				ui.Text(c, text).FontSize(kit.FontCaption).TextColor(k.Label3).Padding(6)
 			}
@@ -396,9 +398,9 @@ func (w *Workspace) loadLAN(doc *model.Doc, p *lanPicker) {
 		p.loading = false
 		switch {
 		case err != nil:
-			p.messages = []string{"读取设备失败：" + err.Error()}
+			p.messages = []string{locales.RoutesReadDevicesFailed(err.Error())}
 		case !r.supported:
-			p.messages = []string{"当前 server 支持手动输入设备标识；自动发现适用于 Linux server。"}
+			p.messages = []string{locales.RoutesManualDeviceHint()}
 		default:
 			p.devices, p.messages = r.devices, r.warnings
 		}
@@ -425,9 +427,9 @@ func (w *Workspace) groupDialogView(c *ui.Context, doc *model.Doc) {
 	} else {
 		groups = model.RouteGroupsOf(doc, w.owner)
 	}
-	title := "分组设置"
+	title := locales.RoutesGroupSettings()
 	if g.isNew {
-		title = "创建分组"
+		title = locales.RoutesCreateGroup()
 	}
 	policyGroups := func(doc *model.Doc) *[]*model.RouteGroup {
 		if sec == sectionDNS {
@@ -436,8 +438,8 @@ func (w *Workspace) groupDialogView(c *ui.Context, doc *model.Doc) {
 		return &doc.Route.Groups
 	}
 	kit.Dialog(c, &g.open, title, 0, func() {
-		dialogRow(c, "分组名称", func() {
-			kit.Input(c, "name", &g.draft.Name, "").Label("分组名称").AutoFocus()
+		dialogRow(c, locales.RoutesGroupName(), func() {
+			kit.Input(c, "name", &g.draft.Name, "").Label(locales.RoutesGroupName()).AutoFocus()
 		})
 		if !g.isNew && len(groups) > 1 {
 			var replacement *model.RouteGroup
@@ -447,7 +449,7 @@ func (w *Workspace) groupDialogView(c *ui.Context, doc *model.Doc) {
 					break
 				}
 			}
-			kit.Button(c, "删除分组，规则移至「"+replacement.Name+"」", kit.ButtonOptions{Variant: kit.Danger}).AlignSelf(ui.Start).OnClick(func() {
+			kit.Button(c, locales.RoutesDeleteGroupMove(replacement.Name), kit.ButtonOptions{Variant: kit.Danger}).AlignSelf(ui.Start).OnClick(func() {
 				id, to := g.draft.ID, replacement.ID
 				if w.save(func(doc *model.Doc) error {
 					list := policyGroups(doc)
@@ -477,11 +479,11 @@ func (w *Workspace) groupDialogView(c *ui.Context, doc *model.Doc) {
 		}
 		kit.FormError(c, msg)
 	}, func() {
-		kit.Button(c, "取消", kit.ButtonOptions{}).OnClick(func() { g.open = false })
-		kit.Button(c, "保存分组", kit.ButtonOptions{Variant: kit.Primary}).OnClick(func() {
+		kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).OnClick(func() { g.open = false })
+		kit.Button(c, locales.RoutesSaveGroup(), kit.ButtonOptions{Variant: kit.Primary}).OnClick(func() {
 			name := strings.TrimSpace(g.draft.Name)
 			if name == "" {
-				g.validation = "请填写分组名称"
+				g.validation = locales.RoutesErrGroupName()
 				return
 			}
 			draft := g.draft
@@ -528,19 +530,19 @@ func newSettingsDialog(doc *model.Doc) *settingsDialog {
 // settingsDialogView is the "Routing settings" dialog.
 func (w *Workspace) settingsDialogView(c *ui.Context, doc *model.Doc) {
 	s := w.settings
-	kit.Dialog(c, &s.open, "路由设置", 0, func() {
-		dialogRow(c, "自动检测网络接口", func() {
-			ui.Row(c).Children(func() { kit.Switch(c, &s.route.AutoDetectInterface, "自动检测网络接口") })
+	kit.Dialog(c, &s.open, locales.RoutesRouteSettings(), 0, func() {
+		dialogRow(c, locales.RoutesAutoDetectIface(), func() {
+			ui.Row(c).Children(func() { kit.Switch(c, &s.route.AutoDetectInterface, locales.RoutesAutoDetectIface()) })
 		})
 		if !s.route.AutoDetectInterface {
-			dialogRow(c, "默认网络接口", func() {
-				kit.Input(c, "interface", &s.route.DefaultInterface, "en0").Label("默认网络接口")
+			dialogRow(c, locales.RoutesDefaultIface(), func() {
+				kit.Input(c, "interface", &s.route.DefaultInterface, "en0").Label(locales.RoutesDefaultIface())
 			})
 		}
-		dialogRow(c, "默认域名解析器", func() {
+		dialogRow(c, locales.CommonDefaultResolver(), func() {
 			value := s.route.DefaultDomainResolver.ID()
 			options := withUnknown(dnsServerOptions(doc), value)
-			if kit.Select(c, "resolver", &value, options, kit.SelectOptions{Label: "默认域名解析器"}).Changed() {
+			if kit.Select(c, "resolver", &value, options, kit.SelectOptions{Label: locales.CommonDefaultResolver()}).Changed() {
 				s.route.DefaultDomainResolver = model.RefOf(value)
 				if !model.DNSTargetSupportsDetour(model.DNSServerByID(doc, value)) {
 					s.route.DefaultDomainResolverDetour = model.Null()
@@ -548,26 +550,26 @@ func (w *Workspace) settingsDialogView(c *ui.Context, doc *model.Doc) {
 			}
 		})
 		if s.route.DefaultDomainResolver.Valid() {
-			dialogRow(c, "解析器查询出口", func() {
+			dialogRow(c, locales.RoutesResolverDetour(), func() {
 				value := s.route.DefaultDomainResolverDetour.ID()
-				if detourSelect(c, "resolver-detour", doc, s.route.DefaultDomainResolver.ID(), &value, "默认域名解析器查询出口") {
+				if detourSelect(c, "resolver-detour", doc, s.route.DefaultDomainResolver.ID(), &value, locales.RoutesDefaultResolverDetour()) {
 					s.route.DefaultDomainResolverDetour = model.RefOf(value)
 				}
 			})
 		}
-		dialogRow(c, "查找连接进程", func() {
+		dialogRow(c, locales.RoutesFindProcess(), func() {
 			on := true
-			kit.Checkbox(c, &on, "始终开启").Disabled(true).Opacity(0.6)
+			kit.Checkbox(c, &on, locales.RoutesAlwaysOn()).Disabled(true).Opacity(0.6)
 		})
-		kit.Disclosure(c, "高级选项", &s.advancedShown, func() {
-			dialogRow(c, "DHCP 租约文件", func() {
-				kit.TextArea(c, "lease", &s.leaseFiles, "", false).MinHeight(60).Label("DHCP 租约文件")
+		kit.Disclosure(c, locales.RoutesAdvancedOptions(), &s.advancedShown, func() {
+			dialogRow(c, locales.RoutesDhcpLeaseFile(), func() {
+				kit.TextArea(c, "lease", &s.leaseFiles, "", false).MinHeight(60).Label(locales.RoutesDhcpLeaseFile())
 			})
 		})
 		kit.FormError(c, w.err)
 	}, func() {
-		kit.Button(c, "取消", kit.ButtonOptions{}).OnClick(func() { s.open = false })
-		kit.Button(c, "保存设置", kit.ButtonOptions{Variant: kit.Primary}).OnClick(func() {
+		kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).OnClick(func() { s.open = false })
+		kit.Button(c, locales.RoutesSaveSettings(), kit.ButtonOptions{Variant: kit.Primary}).OnClick(func() {
 			r := s.route
 			var files []string
 			for _, f := range strings.Split(s.leaseFiles, "\n") {

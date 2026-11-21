@@ -111,7 +111,7 @@ func TestItemSpecs(t *testing.T) {
 		{schema.ItemRuleSet, "geoip-cn", true}, {schema.ItemRuleSet, "geo ip", false}, {schema.ItemUID, "1000", true},
 	}
 	for _, c := range cases {
-		if got := schema.ItemSpecs[c.kind].Validate(c.value) == ""; got != c.ok {
+		if got := schema.ItemSpecs()[c.kind].Validate(c.value) == ""; got != c.ok {
 			t.Errorf("%s %q: valid %v", c.kind, c.value, got)
 		}
 	}
@@ -167,7 +167,7 @@ func TestIPChecks(t *testing.T) {
 	if !schema.IsIPv4("0.0.0.0") || !schema.IsCIDR("10.0.0.0/8") || schema.IsCIDR("abc:def/64") || schema.IsCIDR("010.0.0.0/8") {
 		t.Error("IPv4 / CIDR")
 	}
-	if spec := schema.ItemSpecs[schema.ItemIP]; spec.Validate("abc:def") == "" {
+	if spec := schema.ItemSpecs()[schema.ItemIP]; spec.Validate("abc:def") == "" {
 		t.Error("IP item accepts abc:def")
 	}
 }

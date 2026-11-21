@@ -33,6 +33,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 )
 
@@ -94,7 +96,7 @@ type SecretStore interface {
 var ErrSecretNotFound = errors.New("secret not found")
 
 // ErrNoToken is a remote server without a stored token: pair it again.
-var ErrNoToken = errors.New("没有找到此服务器的令牌，请重新配对")
+var ErrNoToken = locales.Err("没有找到此服务器的令牌，请重新配对")
 
 // file is servers.json.
 type file struct {
@@ -127,7 +129,7 @@ type Directory struct {
 func Open(dir string, local Server, secrets SecretStore, deviceName string) (*Directory, error) {
 	local.ID = LocalID
 	if local.Name == "" {
-		local.Name = "本机"
+		local.Name = locales.CommonThisDevice()
 	}
 	d := &Directory{
 		path:      filepath.Join(dir, "servers.json"),
@@ -144,7 +146,7 @@ func Open(dir string, local Server, secrets SecretStore, deviceName string) (*Di
 		return nil, err
 	default:
 		if err := json.Unmarshal(data, &d.file); err != nil {
-			return nil, fmt.Errorf("读取服务器列表失败: %w", err)
+			return nil, fmt.Errorf(locales.ServersErrReadList(), err)
 		}
 	}
 	d.file.Servers = slices.DeleteFunc(d.file.Servers, func(s Server) bool { return s.ID == "" || s.ID == LocalID })
@@ -215,7 +217,7 @@ func (d *Directory) Token(id string) (string, error) {
 func (d *Directory) Client(id string) (*api.Client, error) {
 	s, ok := d.Get(id)
 	if !ok {
-		return nil, fmt.Errorf("服务器 %s 不存在", id)
+		return nil, fmt.Errorf(locales.ServersErrNotFound(), id)
 	}
 	if !s.Remote() {
 		return api.New(s.URL), nil
@@ -268,16 +270,16 @@ func IsPairURI(input string) bool {
 func ParsePairURI(text string) (PairURI, error) {
 	u, err := url.Parse(strings.TrimSpace(text))
 	if err != nil || (u.Scheme != PairScheme && u.Scheme != legacyPairScheme) || u.Host == "" {
-		return PairURI{}, errors.New("配对字符串无效：应以 kiko-pair:// 开头")
+		return PairURI{}, errors.New(locales.ServersErrPairPrefix())
 	}
 	q := u.Query()
 	fp, err := api.ParseFingerprint(q.Get("fp"))
 	if err != nil {
-		return PairURI{}, errors.New("配对字符串缺少有效的证书指纹")
+		return PairURI{}, errors.New(locales.ServersErrPairFingerprint())
 	}
 	code := q.Get("code")
 	if code == "" {
-		return PairURI{}, errors.New("配对字符串缺少配对码")
+		return PairURI{}, errors.New(locales.ServersErrPairCode())
 	}
 	host := u.Host
 	if u.Port() == "" {
@@ -293,16 +295,16 @@ func HostPort(addr string) (string, error) {
 	if strings.Contains(addr, "://") {
 		u, err := url.Parse(addr)
 		if err != nil || u.Host == "" {
-			return "", errors.New("服务器地址无效")
+			return "", errors.New(locales.ServersErrBadAddress())
 		}
 		if u.Scheme != "https" {
-			return "", errors.New("远程服务器只支持 https")
+			return "", errors.New(locales.ServersErrHttpsOnly())
 		}
 		addr = u.Host
 	}
 	addr = strings.TrimRight(addr, "/")
 	if addr == "" {
-		return "", errors.New("请填写服务器地址")
+		return "", errors.New(locales.CommonEnterServerAddress())
 	}
 	host, port, err := net.SplitHostPort(addr)
 	if err != nil {
@@ -310,10 +312,10 @@ func HostPort(addr string) (string, error) {
 		host, port = strings.Trim(addr, "[]"), strconv.Itoa(DefaultPort)
 	}
 	if host == "" || strings.ContainsAny(host, " /?#") {
-		return "", errors.New("服务器地址无效")
+		return "", errors.New(locales.ServersErrBadAddress())
 	}
 	if n, err := strconv.Atoi(port); err != nil || n < 1 || n > 65535 {
-		return "", errors.New("端口无效")
+		return "", errors.New(locales.ServersErrBadPort())
 	}
 	return net.JoinHostPort(host, port), nil
 }
@@ -346,14 +348,14 @@ func (d *Directory) manual(ctx context.Context, addr, code string, confirm func(
 		return PairURI{}, err
 	}
 	if strings.TrimSpace(code) == "" {
-		return PairURI{}, errors.New("请填写配对码")
+		return PairURI{}, errors.New(locales.ServersErrNoPairCode())
 	}
 	fp, err := api.FetchFingerprint(ctx, host)
 	if err != nil {
-		return PairURI{}, fmt.Errorf("无法连接到 %s：%w", host, err)
+		return PairURI{}, fmt.Errorf(locales.ServersErrConnect(), host, err)
 	}
 	if confirm == nil || !confirm(fp) {
-		return PairURI{}, errors.New("证书指纹未确认")
+		return PairURI{}, errors.New(locales.ServersErrFingerprintUnconfirmed())
 	}
 	return PairURI{Host: host, Fingerprint: fp, Code: strings.TrimSpace(code)}, nil
 }
@@ -365,7 +367,7 @@ func (d *Directory) manual(ctx context.Context, addr, code string, confirm func(
 func (d *Directory) Repair(ctx context.Context, id, input string, confirm func(fp []byte) bool) (Server, error) {
 	s, ok := d.Get(id)
 	if !ok || !s.Remote() {
-		return Server{}, errors.New("只有远程服务器需要配对")
+		return Server{}, errors.New(locales.ServersErrPairRemoteOnly())
 	}
 	input = strings.TrimSpace(input)
 	var p PairURI
@@ -417,7 +419,7 @@ func (d *Directory) pair(ctx context.Context, id string, p PairURI) (Server, err
 	}
 	d.mu.Unlock()
 	if err := d.setSecret(secretKey(s.ID), []byte(result.Token)); err != nil {
-		return Server{}, fmt.Errorf("保存令牌失败: %w", err)
+		return Server{}, fmt.Errorf(locales.ServersErrSaveToken(), err)
 	}
 	d.mu.Lock()
 	if i >= 0 && i < len(d.file.Servers) && d.file.Servers[i].ID == s.ID {
@@ -435,7 +437,7 @@ func (d *Directory) pair(ctx context.Context, id string, p PairURI) (Server, err
 func (d *Directory) Rename(id, name string) error {
 	name = strings.TrimSpace(name)
 	if name == "" {
-		return errors.New("请填写名称")
+		return errors.New(locales.CommonEnterName())
 	}
 	err := d.edit(id, func(s *Server) { s.Name = name })
 	if err == nil {
@@ -464,7 +466,7 @@ func (d *Directory) edit(id string, fn func(s *Server)) error {
 	defer d.mu.Unlock()
 	i := d.index(id)
 	if i < 0 {
-		return fmt.Errorf("服务器 %s 不存在", id)
+		return fmt.Errorf(locales.ServersErrNotFound(), id)
 	}
 	fn(&d.file.Servers[i])
 	return d.saveLocked()
@@ -476,7 +478,7 @@ func (d *Directory) edit(id string, fn func(s *Server)) error {
 func (d *Directory) Remove(ctx context.Context, id string) error {
 	s, ok := d.Get(id)
 	if !ok || !s.Remote() {
-		return errors.New("本机服务器不能移除")
+		return errors.New(locales.ServersErrRemoveLocal())
 	}
 	if s.DeviceID != "" {
 		if client, err := d.Client(id); err == nil {

@@ -125,7 +125,7 @@ func TestDNSQueryScripts(t *testing.T) {
 	if len(q.Scripts) != 1 || q.Scripts[0].Tag != "geo" || !q.Scripts[0].Cached || q.Scripts[0].DurationMS != 0.4 {
 		t.Fatalf("%+v", q.Scripts)
 	}
-	if lookup(dnsScriptOutcome, "maybe") != "可能" || dnsScriptTone("error") != kit.DangerTone {
+	if lookup(dnsScriptOutcome(), "maybe") != "可能" || dnsScriptTone("error") != kit.DangerTone {
 		t.Fatal("labels")
 	}
 }

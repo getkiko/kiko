@@ -1,11 +1,12 @@
 package settings
 
 import (
-	"errors"
 	"fmt"
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/getkiko/kiko/app/mygo/internal/emit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -21,13 +22,15 @@ type librarySection struct {
 	keys []string
 }
 
-var networkSections = []librarySection{
-	{"套接字", []string{"bind_interface", "inet4_bind_address", "inet6_bind_address", "bind_address_no_port", "routing_mark", "reuse_addr", "netns", "protect_path"}},
-	{"连接", []string{"connect_timeout"}},
-	{"TCP", []string{"tcp_fast_open", "tcp_multi_path", "disable_tcp_keep_alive", "tcp_keep_alive", "tcp_keep_alive_interval"}},
-	{"UDP", []string{"udp_fragment", "udp_timeout"}},
-	{"网络选择", []string{"network_strategy", "network_type", "fallback_network_type", "fallback_delay"}},
-}
+var networkSections = locales.Lazy(func() []librarySection {
+	return []librarySection{
+		{locales.SettingsSectionSocket(), []string{"bind_interface", "inet4_bind_address", "inet6_bind_address", "bind_address_no_port", "routing_mark", "reuse_addr", "netns", "protect_path"}},
+		{locales.CommonConnection(), []string{"connect_timeout"}},
+		{"TCP", []string{"tcp_fast_open", "tcp_multi_path", "disable_tcp_keep_alive", "tcp_keep_alive", "tcp_keep_alive_interval"}},
+		{"UDP", []string{"udp_fragment", "udp_timeout"}},
+		{locales.SettingsSectionNetworkSelection(), []string{"network_strategy", "network_type", "fallback_network_type", "fallback_delay"}},
+	}
+})
 
 // tlsSections sorts TLS fields into the editor's sections, the rest last.
 func tlsSections(fields []schema.Field) []librarySection {
@@ -35,9 +38,9 @@ func tlsSections(fields []schema.Field) []librarySection {
 		name string
 		re   *regexp.Regexp
 	}{
-		{"连接安全", regexp.MustCompile(`^tls\.(insecure|disable_sni|alpn|min_version|max_version|cipher_suites|curve_preferences)$`)},
-		{"握手与伪装", regexp.MustCompile(`^tls\.(engine|handshake_timeout|spoof|spoof_method)$`)},
-		{"证书与认证", regexp.MustCompile(`^tls\.(certificate|key|client_)`)},
+		{locales.SettingsSectionConnSecurity(), regexp.MustCompile(`^tls\.(insecure|disable_sni|alpn|min_version|max_version|cipher_suites|curve_preferences)$`)},
+		{locales.SettingsSectionHandshake(), regexp.MustCompile(`^tls\.(engine|handshake_timeout|spoof|spoof_method)$`)},
+		{locales.SettingsSectionCertAuth(), regexp.MustCompile(`^tls\.(certificate|key|client_)`)},
 		{"ECH", regexp.MustCompile(`^tls\.ech\.`)},
 	}
 	classified := map[string]bool{}
@@ -52,7 +55,7 @@ func tlsSections(fields []schema.Field) []librarySection {
 		}
 		sections = append(sections, s)
 	}
-	rest := librarySection{name: "分片与内核 TLS"}
+	rest := librarySection{name: locales.SettingsSectionFragmentKTLS()}
 	for _, f := range fields {
 		if !classified[f.Key] {
 			rest.keys = append(rest.keys, f.Key)
@@ -70,10 +73,11 @@ func editorFields(all []schema.Field, keys []string) []schema.Field {
 		if !slices.Contains(keys, f.Key) {
 			continue
 		}
+		f = f.Localized()
 		parts := strings.Split(f.Key, ".")
 		last := parts[len(parts)-1]
 		if strings.HasSuffix(f.Key, ".short_id") {
-			f.Label = strings.ReplaceAll(f.Label, "short_id", "短 ID")
+			f.Label = strings.ReplaceAll(f.Label, "short_id", locales.SettingsShortID())
 		} else {
 			f.Label = strings.TrimSpace(strings.ReplaceAll(strings.ReplaceAll(f.Label, f.Key, ""), last, ""))
 		}
@@ -86,7 +90,7 @@ func editorFields(all []schema.Field, keys []string) []schema.Field {
 			for i, p := range f.Platforms {
 				labels[i] = schema.PlatformLabel[p]
 			}
-			hints = append(hints, "适用 "+strings.Join(labels, "、"))
+			hints = append(hints, locales.SettingsAppliesTo(strings.Join(labels, locales.CommonListSep())))
 		}
 		f.Hint = strings.Join(hints, " · ")
 		f.HintByPlatform = nil
@@ -116,13 +120,13 @@ func usageProfiles(profiles []*model.Profile, activeID string, doc *model.Doc) [
 		if id == "" {
 			id = "current"
 		}
-		out = append(out, &model.Profile{ID: id, Name: "当前配置", Doc: doc})
+		out = append(out, &model.Profile{ID: id, Name: locales.CommonCurrentConfig(), Doc: doc})
 	}
 	return out
 }
 
 // errLibrary is a library change refused by checkLibrary.
-var errLibrary = errors.New("保存失败，编辑内容已保留，请重试")
+var errLibrary = locales.Err("保存失败，编辑内容已保留，请重试")
 
 // checkLibrary checks a new library before it replaces old, as
 // saveNetworkConfigs does: every config valid, none removed while in use,
@@ -140,7 +144,7 @@ func checkLibrary(library, old []*model.NetworkConfig, profiles []*model.Profile
 	}
 	for _, p := range profiles {
 		if problems := emit.Emit(p.Doc, emit.Options{NetworkConfigs: library}).DependencyErrors; len(problems) > 0 {
-			return fmt.Errorf("配置引用不完整：%s", problems[0])
+			return fmt.Errorf(locales.SettingsErrIncompleteRefs(), problems[0])
 		}
 	}
 	return nil

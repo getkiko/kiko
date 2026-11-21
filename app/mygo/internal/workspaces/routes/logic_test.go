@@ -148,7 +148,7 @@ func TestTokenInputs(t *testing.T) {
 	if problem != "" || !reflect.DeepEqual(values, []model.MatchValue{{Field: "port", Value: "80"}, {Field: "port_range", Value: "30:500"}}) {
 		t.Errorf("ports %v %q", values, problem)
 	}
-	if _, problem := tokenAdditions(doc, model.TypedSourcePort, "70000", ""); problem != errPortFormat {
+	if _, problem := tokenAdditions(doc, model.TypedSourcePort, "70000", ""); problem != errPortFormat() {
 		t.Errorf("invalid port %q", problem)
 	}
 	values, _ = tokenAdditions(doc, model.TypedSourcePort, "443", "")

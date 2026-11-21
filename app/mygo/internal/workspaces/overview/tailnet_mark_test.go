@@ -15,7 +15,7 @@ import (
 // sits at the card's left padding, centered vertically.
 func logoPixel(t *testing.T, f *fixture) color.RGBA {
 	t.Helper()
-	card, ok := f.tt.Find(tailscaleLabel)
+	card, ok := f.tt.Find(tailscaleLabel())
 	if !ok {
 		t.Fatalf("no card: %q", f.tt.Texts())
 	}
@@ -32,7 +32,7 @@ func (f *fixture) tailscaleState(status map[string]any) {
 // in light and dark, and no dot sits left of the state's words.
 func TestTailscaleLogoColorsFollowTheState(t *testing.T) {
 	f := newFixtureWith(t, tailscaleDoc())
-	testkit.Until(t, f.tt, func() bool { _, ok := f.tt.Find(tailscaleLabel); return ok })
+	testkit.Until(t, f.tt, func() bool { _, ok := f.tt.Find(tailscaleLabel()); return ok })
 	f.emitRuntime(api.Runtime{State: "running", DesiredRunning: true})
 	self := map[string]any{"hostName": "me", "dnsName": "me.tail.ts.net.", "tailscaleIPs": []string{"100.64.0.1"}, "online": true}
 	cases := []struct {
@@ -104,7 +104,7 @@ func absDiff(a, b uint8) uint8 {
 // and hold still with less motion.
 func TestTailscaleLogoMovesOnlyWhileOnline(t *testing.T) {
 	f := newFixtureWith(t, tailscaleDoc())
-	testkit.Until(t, f.tt, func() bool { _, ok := f.tt.Find(tailscaleLabel); return ok })
+	testkit.Until(t, f.tt, func() bool { _, ok := f.tt.Find(tailscaleLabel()); return ok })
 	f.emitRuntime(api.Runtime{State: "running", DesiredRunning: true})
 	f.tailscaleState(map[string]any{"backendState": "Running",
 		"self": map[string]any{"hostName": "me", "dnsName": "me.tail.ts.net.", "tailscaleIPs": []string{"100.64.0.1"}, "online": true}})

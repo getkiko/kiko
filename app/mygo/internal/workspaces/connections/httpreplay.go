@@ -2,11 +2,14 @@ package connections
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/url"
 	"slices"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
@@ -74,13 +77,13 @@ func replayBodyPlan(r *httpRow) (read bool, note string) {
 	case r.RequestBytes == 0:
 		return false, ""
 	case r.BodyDropped:
-		return false, "原请求正文已丢弃，将以空正文发送"
+		return false, locales.ConnReplayBodyDiscarded()
 	case !r.RequestBodySaved:
-		return false, "原请求正文未保存，将以空正文发送"
+		return false, locales.ConnReplayBodyNotSaved()
 	case r.RequestBodyTruncated:
-		return false, "原请求正文已截断，将以空正文发送"
+		return false, locales.ConnReplayBodyTruncated()
 	case r.RequestBytes > replayBodyLimit:
-		return false, "原请求正文超过 1.0 MB，将以空正文发送"
+		return false, locales.ConnReplayBodyTooLarge()
 	}
 	return true, ""
 }
@@ -90,13 +93,13 @@ func replayBodyPlan(r *httpRow) (read bool, note string) {
 func replayBodyText(body api.HTTPBody, err error) (text, note string) {
 	switch {
 	case err != nil:
-		return "", "读取原请求正文失败：" + err.Error() + "，将以空正文发送"
+		return "", locales.ConnReplayBodyReadFailed(err.Error())
 	case body.Truncated || !body.Complete || len(body.Data) > replayBodyLimit:
-		return "", "原请求正文已截断，将以空正文发送"
+		return "", locales.ConnReplayBodyTruncated()
 	case body.DecodeError != "":
-		return "", "原请求正文解码失败，将以空正文发送"
+		return "", locales.ConnReplayBodyDecodeFailed()
 	case !utf8.Valid(body.Data) || len(body.Data) > 0 && !looksText(body.Data):
-		return "", "原请求正文不是文本，将以空正文发送"
+		return "", locales.ConnReplayBodyNotText()
 	}
 	return string(body.Data), ""
 }
@@ -165,15 +168,15 @@ func (f *replayForm) request() (api.ReplayRequest, error) {
 	req := api.ReplayRequest{SourceID: f.sourceID, Outbound: f.outbound, VerifyTLS: f.verify}
 	req.Method = strings.ToUpper(trim(f.method))
 	if req.Method == "" || !headerToken(req.Method) {
-		return req, fmt.Errorf("方法无效")
+		return req, errors.New(locales.ConnReplayErrMethod())
 	}
 	raw := trim(f.url)
 	u, err := url.Parse(raw)
 	if err != nil || u.Host == "" || u.Scheme != "http" && u.Scheme != "https" {
-		return req, fmt.Errorf("URL 需为 http:// 或 https:// 开头的完整地址")
+		return req, errors.New(locales.ConnReplayErrUrl())
 	}
 	if u.User != nil {
-		return req, fmt.Errorf("URL 不能包含账号和密码")
+		return req, errors.New(locales.ConnReplayErrUrlCredentials())
 	}
 	req.URL = raw
 	for _, h := range f.headers {
@@ -182,10 +185,10 @@ func (f *replayForm) request() (api.ReplayRequest, error) {
 			continue
 		}
 		if !headerToken(name) {
-			return req, fmt.Errorf("请求头名称无效：%q", name)
+			return req, fmt.Errorf(locales.ConnReplayErrHeaderName(), name)
 		}
 		if strings.ContainsAny(h.value, "\r\n") {
-			return req, fmt.Errorf("请求头 %s 的值不能包含换行", name)
+			return req, fmt.Errorf(locales.ConnReplayErrHeaderNewline(), name)
 		}
 		req.Headers = append(req.Headers, api.HTTPHeader{Name: name, Value: h.value})
 	}
@@ -299,8 +302,8 @@ func (m *httpMonitor) replayDialog(c *ui.Context) {
 	}
 	f := rp.form
 	k := kit.T(c)
-	kit.Dialog(c, &rp.open, "重放请求", 620, func() {
-		kit.FormRow(c, "方法", "", func() {
+	kit.Dialog(c, &rp.open, locales.ConnReplayTitle(), 620, func() {
+		kit.FormRow(c, locales.CommonMethod(), "", func() {
 			options := make([]kit.Option, 0, len(replayMethods)+1)
 			methods := replayMethods
 			if f.method != "" && !slices.Contains(methods, f.method) {
@@ -309,43 +312,43 @@ func (m *httpMonitor) replayDialog(c *ui.Context) {
 			for _, name := range methods {
 				options = append(options, kit.Option{Value: name, Label: name})
 			}
-			kit.Select(c, "replay-method", &f.method, options, kit.SelectOptions{Width: 130, Label: "方法"})
+			kit.Select(c, "replay-method", &f.method, options, kit.SelectOptions{Width: 130, Label: locales.CommonMethod()})
 		})
 		kit.FormRow(c, "URL", "", func() {
 			kit.Input(c, "replay-url", &f.url, "https://").AutoFocus()
 		})
-		kit.FormRow(c, "请求头", "", func() { m.replayHeaderRows(c, f) })
-		kit.FormRow(c, "请求正文", "", func() {
+		kit.FormRow(c, locales.CommonRequestHeaders(), "", func() { m.replayHeaderRows(c, f) })
+		kit.FormRow(c, locales.CommonRequestBody(), "", func() {
 			switch f.bodyMode {
 			case replayBodyLoading:
-				ui.Text(c, "读取中…").FontSize(kit.FontTable).TextColor(k.Label3)
+				ui.Text(c, locales.CommonReading()).FontSize(kit.FontTable).TextColor(k.Label3)
 			case replayBodyBlocked:
 				ui.Text(c, f.bodyNote).FontSize(kit.FontTable).TextColor(k.Label3).Wrap()
 			default:
-				kit.TextArea(c, "replay-body", &f.body, "", true).MinHeight(110).Label("请求正文")
+				kit.TextArea(c, "replay-body", &f.body, "", true).MinHeight(110).Label(locales.CommonRequestBody())
 			}
 		})
-		kit.FormRow(c, "出站", "", func() {
+		kit.FormRow(c, locales.CommonOutbound(), "", func() {
 			doc := m.docOf()
 			var tags map[string]string
 			if doc != nil {
 				tags = emit.EmittedTags(doc).Outbounds
 			}
-			forms.OutboundSelect(c, "replay-outbound", doc, &f.outbound, forms.OutboundSelectOptions{Width: 240, Label: "出站",
-				Lead: []kit.Option{{Value: "", Label: "按路由规则"}}, Tags: tags})
+			forms.OutboundSelect(c, "replay-outbound", doc, &f.outbound, forms.OutboundSelectOptions{Width: 240, Label: locales.CommonOutbound(),
+				Lead: []kit.Option{{Value: "", Label: locales.ConnReplayFollowRoutes()}}, Tags: tags})
 		})
-		kit.FormRow(c, "校验证书", "", func() { kit.Switch(c, &f.verify, "校验证书开关") })
+		kit.FormRow(c, locales.ConnReplayVerifyCert(), "", func() { kit.Switch(c, &f.verify, locales.ConnReplayVerifyCertSwitch()) })
 		if rp.err != "" {
 			kit.Notice(c, kit.DangerTone, "", rp.err, nil)
 		}
 	}, func() {
-		kit.Button(c, "取消", kit.ButtonOptions{}).OnClick(func() { rp.open = false })
-		label := "发送"
+		kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).OnClick(func() { rp.open = false })
+		label := locales.ConnReplaySend()
 		switch {
 		case rp.busy:
-			label = "发送中…"
+			label = locales.ConnReplaySending()
 		case rp.err != "":
-			label = "重试"
+			label = locales.CommonRetry()
 		}
 		kit.Button(c, label, kit.ButtonOptions{Variant: kit.Primary, Disabled: rp.busy || f.bodyMode == replayBodyLoading}).OnClick(m.sendReplay)
 	})
@@ -359,9 +362,9 @@ func (m *httpMonitor) replayHeaderRows(c *ui.Context, f *replayForm) {
 		for _, h := range f.headers {
 			h := h
 			ui.Row(c.Key(h.key)).Gap(6).Shrink(0).Children(func() {
-				ui.Row(c).Width(170).Shrink(0).Children(func() { kit.Input(c, fmt.Sprint("n", h.key), &h.name, "名称") })
-				ui.Row(c).Grow(1).MinWidth(0).Children(func() { kit.Input(c, fmt.Sprint("v", h.key), &h.value, "值") })
-				if kit.IconButton(c, kit.SymX, "移除请求头 "+h.name, kit.IconButtonOptions{Size: 26, IconSize: 14}).Clicked() {
+				ui.Row(c).Width(170).Shrink(0).Children(func() { kit.Input(c, fmt.Sprint("n", h.key), &h.name, locales.CommonName()) })
+				ui.Row(c).Grow(1).MinWidth(0).Children(func() { kit.Input(c, fmt.Sprint("v", h.key), &h.value, locales.CommonValue()) })
+				if kit.IconButton(c, kit.SymX, locales.ConnReplayRemoveHeader(h.name), kit.IconButtonOptions{Size: 26, IconSize: 14}).Clicked() {
 					remove = h.key
 				}
 			})
@@ -372,7 +375,7 @@ func (m *httpMonitor) replayHeaderRows(c *ui.Context, f *replayForm) {
 			ui.Scroll(c).MaxHeight(210).Children(func() { ui.Column(c).Gap(6).Children(body) })
 		}
 		ui.Row(c).Children(func() {
-			kit.Button(c, "添加请求头", kit.ButtonOptions{Small: true, Icon: kit.SymPlus}).OnClick(func() { f.addHeader("", "") })
+			kit.Button(c, locales.FormsAddHeader(), kit.ButtonOptions{Small: true, Icon: kit.SymPlus}).OnClick(func() { f.addHeader("", "") })
 		})
 	})
 	if remove != 0 {

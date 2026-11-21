@@ -3,6 +3,8 @@ package usage
 import (
 	"slices"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -48,13 +50,13 @@ func (w *Workspace) View(c *ui.Context) {
 		if !valid || w.err != "" {
 			message := w.err
 			if !valid {
-				message = "请选择结束晚于开始的有效时间范围"
+				message = locales.UsageInvalidRange()
 			}
 			ui.Box(c).Padding(8, 16, 0).Shrink(0).Children(func() { kit.Notice(c, kit.DangerTone, "", message, nil) })
 		}
 		if w.exportErr != "" {
 			ui.Box(c).Padding(8, 16, 0).Shrink(0).Children(func() {
-				kit.Notice(c, kit.DangerTone, "", w.exportErr+" · 请通过导出菜单重试", nil)
+				kit.Notice(c, kit.DangerTone, "", locales.UsageExportRetry(w.exportErr), nil)
 			})
 		}
 		ui.Row(c).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() {
@@ -67,7 +69,7 @@ func (w *Workspace) View(c *ui.Context) {
 			if w.selected != nil {
 				w.inspector(c)
 			}
-			if w.sidebar && len(filters) > 0 && kit.ResizeHandle(c, &w.filterWidth, width, lo, hi, kit.FilterResizeLabel) {
+			if w.sidebar && len(filters) > 0 && kit.ResizeHandle(c, &w.filterWidth, width, lo, hi, kit.FilterResizeLabel()) {
 				w.env.Prefs.Save(prefFilterWidth, w.filterWidth.Width)
 			}
 		})
@@ -76,69 +78,69 @@ func (w *Workspace) View(c *ui.Context) {
 }
 
 func (w *Workspace) toolbar(c *ui.Context) {
-	kit.Toolbar(c, "用量", "", func() {
-		if kit.Search(c, "search", &w.search, kit.SearchOptions{Placeholder: "搜索域名、进程、地址、出口…", Toolbar: true, Width: 280}).Changed() {
+	kit.Toolbar(c, locales.CommonUsage(), "", func() {
+		if kit.Search(c, "search", &w.search, kit.SearchOptions{Placeholder: locales.ConnDnsSearchPlaceholder(), Toolbar: true, Width: 280}).Changed() {
 			w.resetPage()
 		}
 		kit.ToolbarGroup(c, func() {
-			groups := make([]kit.Option, len(Dimensions))
-			for i, d := range Dimensions {
+			groups := make([]kit.Option, len(Dimensions()))
+			for i, d := range Dimensions() {
 				groups[i] = kit.Option{Value: d.Value, Label: d.Plural}
 			}
 			group := w.group
-			if kit.Select(c, "group", &group, groups, kit.SelectOptions{Label: "分组方式", Width: 104, Toolbar: true}).Changed() {
+			if kit.Select(c, "group", &group, groups, kit.SelectOptions{Label: locales.ProcsGrouping(), Width: 104, Toolbar: true}).Changed() {
 				w.changeGroup(group)
 			}
-			seconds := []kit.Option{{Value: "", Label: "单维度"}}
-			for _, d := range Dimensions {
+			seconds := []kit.Option{{Value: "", Label: locales.UsageSingleDimension()}}
+			for _, d := range Dimensions() {
 				if d.Value != w.group {
-					seconds = append(seconds, kit.Option{Value: d.Value, Label: "＋ " + d.Label})
+					seconds = append(seconds, kit.Option{Value: d.Value, Label: locales.KitAddCardLabel(d.Label)})
 				}
 			}
-			if kit.Select(c, "secondary", &w.secondary, seconds, kit.SelectOptions{Label: "第二分组", Width: 112, Toolbar: true}).Changed() {
+			if kit.Select(c, "secondary", &w.secondary, seconds, kit.SelectOptions{Label: locales.UsageSecondaryGroup(), Width: 112, Toolbar: true}).Changed() {
 				w.resetPage()
 			}
 		})
 		kit.ToolbarGroup(c, func() {
-			ranges := make([]kit.Option, len(Ranges))
-			for i, r := range Ranges {
+			ranges := make([]kit.Option, len(Ranges()))
+			for i, r := range Ranges() {
 				ranges[i] = kit.Option{Value: r.Value, Label: r.Label}
 			}
-			if kit.Select(c, "range", &w.rng, ranges, kit.SelectOptions{Label: "时间范围", Width: 124, Toolbar: true}).Changed() {
+			if kit.Select(c, "range", &w.rng, ranges, kit.SelectOptions{Label: locales.UsageTimeRange(), Width: 124, Toolbar: true}).Changed() {
 				w.resetPage()
 			}
 			available := len(w.availableFilters()) > 0
-			if kit.IconButton(c, kit.SymSlidersHorizontal, "切换用量筛选", kit.IconButtonOptions{Active: w.sidebar && available, Disabled: !available}).Clicked() {
+			if kit.IconButton(c, kit.SymSlidersHorizontal, locales.UsageToggleFilters(), kit.IconButtonOptions{Active: w.sidebar && available, Disabled: !available}).Clicked() {
 				w.sidebar = !w.sidebar
 			}
-			if kit.IconButton(c, kit.SymRotateCcw, "刷新用量", kit.IconButtonOptions{}).Clicked() {
+			if kit.IconButton(c, kit.SymRotateCcw, locales.UsageRefresh(), kit.IconButtonOptions{}).Clicked() {
 				w.refresh()
 			}
 			q := w.query()
 			summaryDisabled := w.working || w.data == nil || w.data.Groups == 0 || !ValidRange(q.From, q.To) || w.changingGroup()
-			exportButton := kit.IconButton(c, kit.SymDownload, "导出用量 CSV", kit.IconButtonOptions{Disabled: w.working,
-				Hint: "导出用量 CSV：全部保留明细包含所有时间和维度；当前分组汇总沿用当前筛选"})
+			exportButton := kit.IconButton(c, kit.SymDownload, locales.UsageExportCsv(), kit.IconButtonOptions{Disabled: w.working,
+				Hint: locales.UsageExportCsvHint()})
 			exportButton.PopoverMenuButton(func(m *ui.Menu) {
-				if m.Item("全部保留明细 CSV").Disabled(w.working).Chosen() {
+				if m.Item(locales.UsageExportAllDetails()).Disabled(w.working).Chosen() {
 					w.exportCSV(true)
 				}
-				if m.Item("当前分组汇总 CSV").Disabled(summaryDisabled).Chosen() {
+				if m.Item(locales.UsageExportGroupSummary()).Disabled(summaryDisabled).Chosen() {
 					w.exportCSV(false)
 				}
 			})
 			if w.exportCancel != nil {
-				if kit.IconButton(c, kit.SymX, "取消导出", kit.IconButtonOptions{}).Clicked() {
+				if kit.IconButton(c, kit.SymX, locales.ConnHttpCancelExport(), kit.IconButtonOptions{}).Clicked() {
 					w.exportCancel()
 				}
 			}
-			clear := kit.IconButton(c, kit.SymTrash2, "清空用量历史", kit.IconButtonOptions{Disabled: w.working || w.data == nil})
+			clear := kit.IconButton(c, kit.SymTrash2, locales.UsageClearHistory(), kit.IconButtonOptions{Disabled: w.working || w.data == nil})
 			if clear.Clicked() {
 				w.confirm.Open = true
 			}
 			kit.ConfirmPopover(c, clear, &w.confirm, kit.ConfirmOptions{
-				Title:   "清空用量历史？",
-				Message: "当前服务器保存的用量将被清空。已有连接从当前累计值继续记录，新流量会持续累计。",
-				Confirm: "清空历史", Danger: true, Run: w.clearHistory,
+				Title:   locales.UsageClearHistoryTitle(),
+				Message: locales.UsageClearHistoryMsg(),
+				Confirm: locales.ConnDnsClearHistoryConfirm(), Danger: true, Run: w.clearHistory,
 			})
 		})
 	})
@@ -170,8 +172,8 @@ func (w *Workspace) customRange(c *ui.Context) {
 				})
 			})
 		}
-		field("开始", "start", &w.start, &w.startMS, "用量开始时间")
-		field("结束", "end", &w.end, &w.endMS, "用量结束时间")
+		field(locales.SettingsStart(), "start", &w.start, &w.startMS, locales.UsageStartTime())
+		field(locales.UsageEnd(), "end", &w.end, &w.endMS, locales.UsageEndTime())
 	})
 }
 
@@ -252,12 +254,12 @@ func (w *Workspace) summary(c *ui.Context) {
 		return fn(*t)
 	}
 	stats := [][2]string{
-		{"总用量", value(func(t api.UsageCounters) string { return Bytes(t.Total()) })},
-		{"下载", value(func(t api.UsageCounters) string { return Bytes(t.Download) })},
-		{"上传", value(func(t api.UsageCounters) string { return Bytes(t.Upload) })},
-		{"新建连接", value(func(t api.UsageCounters) string { return Number(t.Connections) })},
+		{locales.UsageTotal(), value(func(t api.UsageCounters) string { return Bytes(t.Total()) })},
+		{locales.CommonDownload(), value(func(t api.UsageCounters) string { return Bytes(t.Download) })},
+		{locales.CommonUpload(), value(func(t api.UsageCounters) string { return Bytes(t.Upload) })},
+		{locales.CommonNewConnections(), value(func(t api.UsageCounters) string { return Number(t.Connections) })},
 	}
-	ui.Row(c).Padding(16, 20, 12).Gap(16).Shrink(0).Label("所选范围汇总").Children(func() {
+	ui.Row(c).Padding(16, 20, 12).Gap(16).Shrink(0).Label(locales.UsageRangeSummary()).Children(func() {
 		for _, s := range stats {
 			ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(4).Children(func() {
 				ui.Text(c, s[0]).FontSize(kit.FontCaption).TextColor(k.Label3)
@@ -279,9 +281,9 @@ func (w *Workspace) trends(c *ui.Context) {
 		kit.DotChart(c, values, kit.DotChartOptions{Label: label, Value: Bytes(total), Tone: tone,
 			Columns: max(1, len(d.Trend)), SampleLabels: labels}).Grow(1).Basis(0)
 	}
-	ui.Row(c).Padding(0, 20, 16).Gap(12).Shrink(0).Label("所选用量趋势").Children(func() {
-		chart("下载用量", kit.ChartBlue, d.Totals.Download, func(u api.UsageCounters) uint64 { return u.Download })
-		chart("上传用量", kit.ChartGreen, d.Totals.Upload, func(u api.UsageCounters) uint64 { return u.Upload })
+	ui.Row(c).Padding(0, 20, 16).Gap(12).Shrink(0).Label(locales.UsageTrends()).Children(func() {
+		chart(locales.UsageDownload(), kit.ChartBlue, d.Totals.Download, func(u api.UsageCounters) uint64 { return u.Download })
+		chart(locales.UsageUpload(), kit.ChartGreen, d.Totals.Upload, func(u api.UsageCounters) uint64 { return u.Upload })
 	})
 }
 
@@ -303,11 +305,11 @@ func (w *Workspace) list(c *ui.Context) {
 		columns = append(columns, kit.Column{ID: "secondary", Title: DimensionLabel(secondary), MinWidth: 200})
 	}
 	columns = append(columns,
-		kit.Column{ID: "download", Title: "下载", Width: 105, Sortable: true},
-		kit.Column{ID: "upload", Title: "上传", Width: 105, Sortable: true},
-		kit.Column{ID: "total", Title: "总用量", Width: 105, Sortable: true},
-		kit.Column{ID: "connections", Title: "新建连接", Width: 105, Sortable: true},
-		kit.Column{ID: "share", Title: "用量占比", Width: 120},
+		kit.Column{ID: "download", Title: locales.CommonDownload(), Width: 105, Sortable: true},
+		kit.Column{ID: "upload", Title: locales.CommonUpload(), Width: 105, Sortable: true},
+		kit.Column{ID: "total", Title: locales.UsageTotal(), Width: 105, Sortable: true},
+		kit.Column{ID: "connections", Title: locales.CommonNewConnections(), Width: 105, Sortable: true},
+		kit.Column{ID: "share", Title: locales.UsageShare(), Width: 120},
 	)
 	// The selection is ours: show it, and read the list's choice back.
 	w.table.Selected = -1
@@ -339,7 +341,7 @@ func (w *Workspace) list(c *ui.Context) {
 		kit.Cell(c, Label(value, dimension), "")
 	}
 	list := kit.Table(c, &w.table, columns, len(rows), kit.TableOptions{
-		Label: "用量分组列表", Density: kit.Compact, Striped: true,
+		Label: locales.UsageGroupList(), Density: kit.Compact, Striped: true,
 		Key:  func(row int) any { return rows[row].Key },
 		Menu: w.freeze.Menu(func(menu *ui.Menu, row int) { w.rowMenu(c, menu, rows[row]) }),
 		Empty: func() {
@@ -347,14 +349,14 @@ func (w *Workspace) list(c *ui.Context) {
 				return
 			}
 			if w.filtered() {
-				kit.EmptyState(c, kit.SymActivity, "没有符合筛选条件的用量", "调整时间范围或筛选查看记录。", func() {
-					if kit.Button(c, "清除筛选", kit.ButtonOptions{Small: true}).Clicked() {
+				kit.EmptyState(c, kit.SymActivity, locales.UsageNoMatching(), locales.UsageAdjustFiltersHint(), func() {
+					if kit.Button(c, locales.CommonClearFilters(), kit.ButtonOptions{Small: true}).Clicked() {
 						w.clearFilters()
 					}
 				})
 				return
 			}
-			kit.EmptyState(c, kit.SymActivity, "尚无用量记录", "核心运行期间会持续记录新的流量。", nil)
+			kit.EmptyState(c, kit.SymActivity, locales.UsageNoRecords(), locales.UsageRecordsWhileRunning(), nil)
 		},
 	}, func(row, col int) {
 		r := rows[row]
@@ -445,19 +447,19 @@ func (w *Workspace) inspector(c *ui.Context) {
 				if w.secondary != "" {
 					w.dimensionProperty(c, w.secondary, sel.Label(1))
 				}
-				kit.Property(c, "下载", Bytes(sel.Download))
-				kit.Property(c, "上传", Bytes(sel.Upload))
-				kit.Property(c, "新建连接", Number(sel.Connections))
+				kit.Property(c, locales.CommonDownload(), Bytes(sel.Download))
+				kit.Property(c, locales.CommonUpload(), Bytes(sel.Upload))
+				kit.Property(c, locales.CommonNewConnections(), Number(sel.Connections))
 			})
 			ui.Row(c).Gap(8).Margin(6, 0, 0).Children(func() {
-				ui.Text(c, "交叉明细").FontSize(kit.FontTable).FontWeight(600).Grow(1)
+				ui.Text(c, locales.UsageCrossDetails()).FontSize(kit.FontTable).FontWeight(600).Grow(1)
 				var options []kit.Option
-				for _, d := range Dimensions {
+				for _, d := range Dimensions() {
 					if d.Value != w.group && d.Value != w.secondary {
 						options = append(options, kit.Option{Value: d.Value, Label: d.Plural})
 					}
 				}
-				if kit.Select(c, "detail", &w.detailGroup, options, kit.SelectOptions{Label: "明细分组", Width: 120}).Changed() {
+				if kit.Select(c, "detail", &w.detailGroup, options, kit.SelectOptions{Label: locales.UsageDetailGroup(), Width: 120}).Changed() {
 					w.detail = nil
 				}
 			})
@@ -474,7 +476,7 @@ func (w *Workspace) inspector(c *ui.Context) {
 							name = names.Name(row.Label(0))
 						}
 						b := ui.ButtonBase(c.Key(row.Key)).PaddingY(8).Gap(8).FontSize(kit.FontTable).
-							BorderWidth(0, 0, 1, 0).BorderColor(k.HairlineSoft).Label("筛选 " + row.Label(0)).Transition(kit.HoverMotion)
+							BorderWidth(0, 0, 1, 0).BorderColor(k.HairlineSoft).Label(locales.UsageFilterLabel(row.Label(0))).Transition(kit.HoverMotion)
 						if b.Hovered() {
 							b.Background(k.Fill)
 						}
@@ -493,11 +495,11 @@ func (w *Workspace) inspector(c *ui.Context) {
 							w.drill(row)
 						}
 					}
-					ui.Text(c, Number(uint64(w.detail.Groups))+" 个分组 · 显示前 50 项").FontSize(kit.FontCaption).
+					ui.Text(c, locales.UsageGroupsTop50(Number(uint64(w.detail.Groups)))).FontSize(kit.FontCaption).
 						TextColor(k.Label3).Margin(12, 0, 0)
 				})
 			}
-			if kit.Button(c, "筛选此项并查看明细", kit.ButtonOptions{}).FillWidth().Margin(8, 0, 0).Clicked() {
+			if kit.Button(c, locales.UsageFilterAndView(), kit.ButtonOptions{}).FillWidth().Margin(8, 0, 0).Clicked() {
 				w.filters, w.sidebar = w.selectedFilters(), true
 				w.changeGroup(w.detailGroup)
 				w.secondary = ""
@@ -506,10 +508,10 @@ func (w *Workspace) inspector(c *ui.Context) {
 			_, mapped := connectionsView(values)
 			target := ruleTarget(w.withFilters(values))
 			ui.Row(c).Gap(8).Children(func() {
-				if kit.Button(c, "在连接中查看", kit.ButtonOptions{Small: true, Icon: kit.SymCable, Disabled: !mapped}).Grow(1).Clicked() {
+				if kit.Button(c, locales.CommonViewInConnections(), kit.ButtonOptions{Small: true, Icon: kit.SymCable, Disabled: !mapped}).Grow(1).Clicked() {
 					w.showConnections(values)
 				}
-				kit.Button(c, "添加到规则…", kit.ButtonOptions{Small: true, Icon: kit.SymRoute, Disabled: !ruleactions.Available(w.store, target)}).
+				kit.Button(c, locales.CommonAddToRule(), kit.ButtonOptions{Small: true, Icon: kit.SymRoute, Disabled: !ruleactions.Available(w.store, target)}).
 					Grow(1).PopoverMenuButton(func(menu *ui.Menu) { ruleactions.Items(menu, w.env, w.store, target) })
 			})
 		})
@@ -521,7 +523,7 @@ func (w *Workspace) dimensionProperty(c *ui.Context, dimension, value string) {
 	if dimension == "rule" && w.data != nil {
 		if link, ok := w.data.RuleLinks[value]; ok && link.ID != "" {
 			target := env.RouteRule{ID: link.ID, Owner: link.Owner, Section: link.Section}
-			kit.LinkProperty(c, DimensionLabel(dimension), value, "在路由中查看规则 "+value, func() { w.env.Navigate(env.PageRoute, target) })
+			kit.LinkProperty(c, DimensionLabel(dimension), value, locales.UsageViewRuleInRoutes(value), func() { w.env.Navigate(env.PageRoute, target) })
 			return
 		}
 	}

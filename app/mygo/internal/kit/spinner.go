@@ -4,6 +4,8 @@ import (
 	"math"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,9 +32,9 @@ func Spinner(c *ui.Context, size float32) ui.Element {
 // instead (see nodeview.TestingMark).
 func SpinnerIn(c *ui.Context, size float32, color ui.Color) ui.Element {
 	if c.Preferences().ReduceMotion {
-		return Icon(c, SymEllipsis, size).TextColor(color).Role(ui.RoleProgress).Label("进行中")
+		return Icon(c, SymEllipsis, size).TextColor(color).Role(ui.RoleProgress).Label(locales.CommonInProgress())
 	}
-	box := ui.Box(c).Size(size, size).Shrink(0).Role(ui.RoleProgress).Label("进行中")
+	box := ui.Box(c).Size(size, size).Shrink(0).Role(ui.RoleProgress).Label(locales.CommonInProgress())
 	return box.Draw(func(p *ui.Painter, r ui.Rect) {
 		drawSpokes(p, r, color)
 	})

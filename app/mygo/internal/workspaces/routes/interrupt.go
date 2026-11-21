@@ -4,6 +4,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // routesTraffic reports whether the rule sends its connections to an
@@ -92,13 +93,13 @@ func (w *Workspace) interruptPopover(c *ui.Context, anchor ui.Element, e *ruleEd
 		return
 	}
 	kit.ConfirmPopover(c, anchor, &e.ask, kit.ConfirmOptions{
-		Title:   "中断已有连接",
-		Message: "「" + displayName(e.route.Name) + "」的出口已更改。",
-		Confirm: "确定",
+		Title:   locales.RoutesInterruptExisting(),
+		Message: locales.RoutesOutboundChanged(displayName(e.route.Name)),
+		Confirm: locales.CommonOK(),
 		Body: func() {
-			kit.ChoiceList(c, "已有连接", &e.askChoice,
-				kit.Choice{Label: "保持现有连接"},
-				kit.Choice{Label: "中断该规则下的连接"})
+			kit.ChoiceList(c, locales.RoutesExistingConns(), &e.askChoice,
+				kit.Choice{Label: locales.RoutesKeepConns()},
+				kit.Choice{Label: locales.RoutesInterruptRuleConns()})
 		},
 		Run: func(done func(error)) {
 			if w.commitRoute(e, e.askRule, e.askChoice == interruptConnections) {

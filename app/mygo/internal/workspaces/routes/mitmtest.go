@@ -4,6 +4,8 @@ import (
 	"context"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -64,7 +66,7 @@ func mitmText(o mitmpolicy.Outcome) string {
 // muted when the connection is left alone.
 func mitmProperty(c *ui.Context, o mitmpolicy.Outcome) {
 	k := kit.T(c)
-	kit.PropertyWith(c, "HTTPS 解密", func() {
+	kit.PropertyWith(c, locales.CommonHttpsDecrypt(), func() {
 		tone := k.Success
 		if o.Decision != mitmpolicy.Decrypted {
 			tone = k.Label3

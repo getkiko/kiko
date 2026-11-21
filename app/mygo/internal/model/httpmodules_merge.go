@@ -3,6 +3,8 @@ package model
 import (
 	"strconv"
 	"strings"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // The merge of module contents into the document's own entries. The emitter
@@ -10,6 +12,11 @@ import (
 
 // ModuleRuleGroupPrefix starts the name of a module's routing rules.
 const ModuleRuleGroupPrefix = "模块 · "
+
+// UnknownProcess is how the server names the process of a connection it
+// could not find: a value of its data, which the pages say in their
+// language.
+const UnknownProcess = "未知进程"
 
 // ModuleItemID returns the id of the n-th (1-based) rewrite rule or routing
 // rule of a module: "mod:<module id>:<n>".
@@ -156,7 +163,7 @@ func ModuleRewrites(a ActiveModule) *HTTPRewrites {
 	n := 0
 	label := func() (string, string) {
 		n++
-		return ModuleItemID(a.Module.ID, n), "模块「" + a.Module.Name + "」第 " + strconv.Itoa(n) + " 条"
+		return ModuleItemID(a.Module.ID, n), locales.ModelModItemLabel(a.Module.Name, strconv.Itoa(n))
 	}
 	for _, r := range rw.URL {
 		if r == nil {

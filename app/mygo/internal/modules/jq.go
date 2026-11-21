@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
 
@@ -19,14 +21,14 @@ func jqEdits(expr string) ([]*model.BodyEdit, string) {
 			continue
 		}
 		if strings.Contains(step, "|=") {
-			return nil, "jq 的更新赋值（|=）不支持"
+			return nil, locales.ModulesJqUpdateAssign()
 		}
 		if inner, ok := strings.CutPrefix(step, "del("); ok && strings.HasSuffix(step, ")") {
 			inner = strings.TrimSuffix(inner, ")")
 			for _, part := range splitTop(inner, ',') {
 				path, ok := jqPath(part)
 				if !ok {
-					return nil, "jq 路径「" + strings.TrimSpace(part) + "」不支持"
+					return nil, locales.ModulesJqPathUnsupported(strings.TrimSpace(part))
 				}
 				edits = append(edits, &model.BodyEdit{Action: model.BodyActionJSONDelete, Path: path})
 			}
@@ -34,17 +36,17 @@ func jqEdits(expr string) ([]*model.BodyEdit, string) {
 		}
 		idx := assignIndex(step)
 		if idx < 0 {
-			return nil, "jq 表达式「" + shorten(step) + "」不支持"
+			return nil, locales.ModulesJqExprUnsupported(shorten(step))
 		}
 		path, ok := jqPath(step[:idx])
 		value := strings.TrimSpace(step[idx+1:])
 		if !ok || !json.Valid([]byte(value)) {
-			return nil, "jq 表达式「" + shorten(step) + "」不支持"
+			return nil, locales.ModulesJqExprUnsupported(shorten(step))
 		}
 		edits = append(edits, &model.BodyEdit{Action: model.BodyActionJSONSet, Path: path, Value: value})
 	}
 	if len(edits) == 0 {
-		return nil, "jq 表达式为空"
+		return nil, locales.ModulesJqEmpty()
 	}
 	return edits, ""
 }

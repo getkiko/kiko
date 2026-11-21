@@ -3,6 +3,7 @@ package connections
 import (
 	"context"
 	"fmt"
+	"github.com/getkiko/kiko/app/mygo/locales"
 	"slices"
 	"time"
 
@@ -35,10 +36,12 @@ const (
 
 var facets = []facet{facetSource, facetProcess, facetApp, facetPID, facetInbound, facetRule, facetOutbound, facetNetwork, facetProtocol}
 
-var facetLabels = map[facet]string{
-	facetSource: "源地址", facetProcess: "进程", facetApp: "App", facetPID: "PID", facetInbound: "入站", facetRule: "规则", facetOutbound: "出站",
-	facetNetwork: "网络", facetProtocol: "应用协议",
-}
+var facetLabels = locales.Lazy(func() map[facet]string {
+	return map[facet]string{
+		facetSource: locales.CommonSourceAddress(), facetProcess: locales.CommonProcess(), facetApp: "App", facetPID: "PID", facetInbound: locales.CommonInbound(), facetRule: locales.CommonRule(), facetOutbound: locales.CommonOutbound(),
+		facetNetwork: locales.CommonNetwork(), facetProtocol: locales.CommonAppProtocol(),
+	}
+})
 
 // iconFacets are the facets whose options show their process's icon.
 var iconFacets = map[facet]bool{facetProcess: true, facetApp: true, facetPID: true}

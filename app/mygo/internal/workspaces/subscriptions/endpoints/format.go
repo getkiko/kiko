@@ -2,12 +2,13 @@ package endpoints
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"regexp"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 )
@@ -45,13 +46,15 @@ func toneOf(state, err string) stateTone {
 	return toneIdle
 }
 
-var tailscaleStateLabels = map[string]string{
-	"running": "运行中", "started": "已启动", "starting": "启动中", "stopping": "停止中", "stopped": "已停止",
-	"connected": "已连接", "connecting": "连接中", "online": "在线", "offline": "离线", "ready": "就绪",
-	"needslogin": "需要登录", "needsauth": "需要认证", "auth": "认证中", "authenticating": "认证中",
-	"challenge": "等待认证", "pending": "等待中", "reconnecting": "重新连接中", "degraded": "连接降级",
-	"error": "错误", "failed": "失败", "fatal": "严重错误",
-}
+var tailscaleStateLabels = locales.Lazy(func() map[string]string {
+	return map[string]string{
+		"running": locales.OverviewRunning(), "started": locales.EndpointsStarted(), "starting": locales.EndpointsStarting(), "stopping": locales.EndpointsStopping(), "stopped": locales.CommonStopped(),
+		"connected": locales.CommonConnected(), "connecting": locales.CommonConnecting(), "online": locales.EndpointsOnline(), "offline": locales.EndpointsOffline(), "ready": locales.EndpointsReady(),
+		"needslogin": locales.EndpointsNeedsLogin(), "needsauth": locales.EndpointsNeedsAuth(), "auth": locales.EndpointsAuthenticating(), "authenticating": locales.EndpointsAuthenticating(),
+		"challenge": locales.EndpointsAwaitingAuth(), "pending": locales.SettingsWaiting(), "reconnecting": locales.EndpointsReconnecting(), "degraded": locales.EndpointsDegraded(),
+		"error": locales.CommonError(), "failed": locales.CommonFailed(), "fatal": locales.EndpointsFatal(),
+	}
+})
 
 var reStateSeparators = regexp.MustCompile(`[\s_-]+`)
 
@@ -63,9 +66,9 @@ func tailscaleStateLabel(stateText, backendState string) string {
 	}
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
-		return "未知"
+		return locales.CommonUnknown()
 	}
-	if label, ok := tailscaleStateLabels[reStateSeparators.ReplaceAllString(strings.ToLower(raw), "")]; ok {
+	if label, ok := tailscaleStateLabels()[reStateSeparators.ReplaceAllString(strings.ToLower(raw), "")]; ok {
 		return label
 	}
 	return raw
@@ -81,10 +84,10 @@ var reSSHACL = regexp.MustCompile(`(?i)tailscale ssh enabled, but access control
 
 func tailscaleHealthDiagnostic(message string) healthDiagnostic {
 	if reSSHACL.MatchString(message) {
-		return healthDiagnostic{label: "SSH 访问策略",
-			text: "Tailscale SSH 已开启，当前 tailnet ACL 尚未授权用户访问此设备。请在 Tailscale 管理后台配置 SSH 访问规则。"}
+		return healthDiagnostic{label: locales.EndpointsSSHPolicy(),
+			text: locales.EndpointsSSHPolicyText()}
 	}
-	return healthDiagnostic{label: "运行提示", text: message}
+	return healthDiagnostic{label: locales.EndpointsRuntimeNote(), text: message}
 }
 
 // stateLine is a state's text and tone.
@@ -101,20 +104,20 @@ const staleAfter = 20 * time.Second
 func tailscaleConnectionState(s *api.TailscaleStatus, now time.Time) stateLine {
 	if s.ObservedAt != "" {
 		if ms, err := strconv.ParseFloat(s.ObservedAt, 64); err == nil && float64(now.UnixMilli())-ms > float64(staleAfter.Milliseconds()) {
-			return stateLine{"状态已过期", toneWarn}
+			return stateLine{locales.EndpointsStateStale(), toneWarn}
 		}
 	}
 	online := s.Self != nil && s.Self.Online
 	if s.BackendState == "Running" && s.Self != nil && !online {
-		return stateLine{lostControl, toneWarn}
+		return stateLine{lostControl(), toneWarn}
 	}
 	for _, message := range s.Health {
 		if tailscaleHealthDiagnostic(message).connectionIssue {
-			return stateLine{"连接异常", toneWarn}
+			return stateLine{locales.EndpointsConnProblem(), toneWarn}
 		}
 	}
 	if s.BackendState == "Running" && online {
-		return stateLine{"控制连接在线", toneOK}
+		return stateLine{locales.EndpointsControlOnline(), toneOK}
 	}
 	return stateLine{tailscaleStateLabel(s.StateText, s.BackendState), toneOf(s.BackendState, "")}
 }
@@ -229,9 +232,9 @@ func tailnetHostname(hostname string) string {
 
 // errPingTimeout and the others are pingOnce's failures.
 var (
-	errPingTimeout  = errors.New("Ping 超时，请重试")
-	errPingNoResult = errors.New("Ping 未返回结果")
-	errPingCanceled = errors.New("Ping 已取消")
+	errPingTimeout  = locales.Err("Ping 超时，请重试")
+	errPingNoResult = locales.Err("Ping 未返回结果")
+	errPingCanceled = locales.Err("Ping 已取消")
 )
 
 // pingOnce runs a ping stream until its first result, bounding the whole
@@ -330,12 +333,12 @@ func taildropOutcome(task api.TaildropSendTask) string {
 	for i, f := range task.Files {
 		names[i] = f.Name
 	}
-	joined := strings.Join(names, "、")
+	joined := strings.Join(names, locales.CommonListSep())
 	if task.State == "completed" {
-		return "文件已发送：" + joined
+		return locales.EndpointsFilesSent(joined)
 	}
 	if task.Error != "" {
-		return "文件发送失败：" + task.Error
+		return locales.EndpointsFileSendFailed(task.Error)
 	}
-	return "文件发送失败：" + joined
+	return locales.EndpointsFilesSendFailed(joined)
 }

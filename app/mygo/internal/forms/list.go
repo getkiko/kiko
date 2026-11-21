@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/schema"
@@ -37,9 +39,9 @@ func checkItem(spec schema.ItemSpec, text string, exists []string) string {
 	v := trimmed(text)
 	switch {
 	case v == "":
-		return "不能为空"
+		return locales.FormsRequired()
 	case slices.Contains(exists, v):
-		return "该条目已存在"
+		return locales.FormsItemExists()
 	case spec.Validate != nil:
 		return spec.Validate(v)
 	}
@@ -72,12 +74,12 @@ func submitItems(spec schema.ItemSpec, text string, exists []string, adding bool
 	if len(bad) > 0 {
 		more := ""
 		if len(bad) > 3 {
-			more = " 等"
+			more = locales.FormsAndMore()
 		}
-		return nil, fmt.Sprintf("%d 条格式不正确：%s%s", len(bad), strings.Join(bad[:min(3, len(bad))], "、"), more)
+		return nil, fmt.Sprintf(locales.FormsInvalidEntries(), len(bad), strings.Join(bad[:min(3, len(bad))], locales.CommonListSep()), more)
 	}
 	if len(good) == 0 {
-		return nil, "没有可保存的新条目"
+		return nil, locales.FormsNothingToSave()
 	}
 	return good, ""
 }
@@ -121,9 +123,9 @@ func (f *form) listField(field schema.Field) {
 	}
 	ui.Column(c).Radius(kit.RadiusInput).Border(1, border).Background(k.Surface).Clip().Shrink(0).Children(func() {
 		if len(items) == 0 {
-			text := "未设置"
+			text := locales.FormsNotSet()
 			if spec.Placeholder != "" {
-				text = "未设置，例如 " + spec.Placeholder
+				text = locales.FormsNotSetExample(spec.Placeholder)
 			}
 			ui.Text(c, text).FontSize(kit.FontBody).TextColor(k.Label3).Padding(8, 12)
 		}
@@ -131,19 +133,19 @@ func (f *form) listField(field schema.Field) {
 			for i, item := range items {
 				ui.Row(c.Key(fmt.Sprint(i, item))).MinHeight(kit.ControlHeight).PaddingStart(12).PaddingEnd(4).Gap(2).Children(func() {
 					ui.Text(c, item).Font(kit.MonoFont).FontSize(kit.FontTable).SingleLine().Ellipsis("…").Grow(1).MinWidth(0)
-					kit.IconButton(c, kit.SymPencil, "编辑 "+item, kit.IconButtonOptions{Size: 26, IconSize: 14}).OnClick(func() { open(i) })
-					kit.IconButton(c, kit.SymTrash2, "删除 "+item, kit.IconButtonOptions{Size: 26, IconSize: 14}).OnClick(func() {
+					kit.IconButton(c, kit.SymPencil, locales.FormsEditItem(item), kit.IconButtonOptions{Size: 26, IconSize: 14}).OnClick(func() { open(i) })
+					kit.IconButton(c, kit.SymTrash2, locales.FormsDeleteItem(item), kit.IconButtonOptions{Size: 26, IconSize: 14}).OnClick(func() {
 						store(append(append([]string(nil), items[:i]...), items[i+1:]...))
 					})
 				})
 			}
 		})
 		add := ui.ButtonBase(c).MinHeight(kit.ControlHeight).Center().BorderWidth(1, 0, 0, 0).BorderColor(k.HairlineSoft).
-			FontSize(kit.FontBody).TextColor(k.AccentText).Label("添加" + spec.Label).Transition(kit.HoverMotion)
+			FontSize(kit.FontBody).TextColor(k.AccentText).Label(locales.CommonAddLabel(spec.Label)).Transition(kit.HoverMotion)
 		if add.Hovered() {
 			add.Background(k.Fill)
 		}
-		add.Children(func() { ui.Text(c, "+ 添加"+spec.Label) })
+		add.Children(func() { ui.Text(c, locales.FormsAddLabelPlus(spec.Label)) })
 		if add.Clicked() {
 			open(-1)
 		}
@@ -162,9 +164,9 @@ func (f *form) itemEditor(field schema.Field, spec schema.ItemSpec, s *listState
 	if !adding {
 		exists = append(append([]string(nil), items[:s.index]...), items[s.index+1:]...)
 	}
-	title := "编辑" + spec.Label
+	title := locales.FormsEditLabel(spec.Label)
 	if adding {
-		title = "添加" + spec.Label
+		title = locales.CommonAddLabel(spec.Label)
 	}
 	submit := func() {
 		values, problem := submitItems(spec, s.text, exists, adding)
@@ -196,10 +198,10 @@ func (f *form) itemEditor(field schema.Field, spec schema.ItemSpec, s *listState
 			ui.Text(c, spec.Hint).FontSize(kit.FontCaption).TextColor(k.Label3).Wrap()
 		}
 		if multi := splitItems(s.text); adding && len(multi) > 1 {
-			ui.Text(c, fmt.Sprintf("检测到多条内容，将一次性添加 %d 条", len(multi))).FontSize(kit.FontCaption).TextColor(k.AccentText)
+			ui.Text(c, fmt.Sprintf(locales.FormsMultiDetected(), len(multi))).FontSize(kit.FontCaption).TextColor(k.AccentText)
 		}
 		if len(spec.Examples) > 0 {
-			ui.Text(c, "点击填入示例：").FontSize(kit.FontCaption).TextColor(k.Label3)
+			ui.Text(c, locales.FormsClickExample()).FontSize(kit.FontCaption).TextColor(k.Label3)
 			ui.Row(c).Wrap().Gap(6).Children(func() {
 				for _, example := range spec.Examples {
 					chip := ui.ButtonBase(c.Key(example)).Height(24).PaddingX(10).Radius(kit.RadiusCapsule).Background(k.Fill).
@@ -212,9 +214,9 @@ func (f *form) itemEditor(field schema.Field, spec schema.ItemSpec, s *listState
 			})
 		}
 		ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-			kit.Button(c, "取消", kit.ButtonOptions{Small: true}).OnClick(func() { s.open = false })
-			kit.Button(c, "确定", kit.ButtonOptions{Small: true, Variant: kit.Primary, Disabled: s.text == "" && adding}).
-				Label(title + "确定").OnClick(submit)
+			kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{Small: true}).OnClick(func() { s.open = false })
+			kit.Button(c, locales.CommonOK(), kit.ButtonOptions{Small: true, Variant: kit.Primary, Disabled: s.text == "" && adding}).
+				Label(locales.FormsTitleConfirm(title)).OnClick(submit)
 		})
 	})
 }

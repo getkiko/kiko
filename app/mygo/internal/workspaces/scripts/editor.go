@@ -4,6 +4,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -255,14 +257,14 @@ func (x *Editors) compute(e *editor) issues {
 		mine := e.effectiveTag()
 		for _, o := range scriptsOf(x.doc.Doc()) {
 			if o != nil && o.ID != e.id && o.EffectiveTag() == mine {
-				s.tag.msg = "标识已被其他脚本使用"
+				s.tag.msg = locales.ScriptsErrTagInUse()
 			}
 		}
 	}
 	if e.http() {
 		s.pattern = issue{model.PatternIssue(e.pattern), strings.TrimSpace(e.pattern) == ""}
 		if s.pattern.msg == "" && len(e.pattern) > model.MaxScriptPattern {
-			s.pattern.msg = "匹配模式过长"
+			s.pattern.msg = locales.CommonPatternTooLong()
 		}
 	}
 	if e.isCron() {
@@ -272,12 +274,12 @@ func (x *Editors) compute(e *editor) issues {
 	if t := strings.TrimSpace(e.timeout); t != "" {
 		n, err := strconv.Atoi(t)
 		if err != nil {
-			s.timeout.msg = "超时须为整数秒"
+			s.timeout.msg = locales.ScriptsErrTimeoutSeconds()
 			if e.decision() {
-				s.timeout.msg = "超时须为整数毫秒"
+				s.timeout.msg = locales.ScriptsErrTimeoutMs()
 			}
 		} else if n == 0 {
-			s.timeout.msg = "超时须大于 0"
+			s.timeout.msg = locales.ScriptsErrTimeoutPositive()
 		} else {
 			s.timeout.msg = model.ScriptTimeoutIssue(e.typeName(), n)
 		}
@@ -313,7 +315,7 @@ func (x *Editors) save(e *editor) bool {
 		return false
 	}
 	if x.doc == nil {
-		e.saveErr = "无法保存"
+		e.saveErr = locales.RewritesCannotSave()
 		return false
 	}
 	script := e.script()
@@ -322,7 +324,7 @@ func (x *Editors) save(e *editor) bool {
 		return false
 	}
 	if e.isNew && len(scriptsOf(x.doc.Doc())) >= model.MaxScripts {
-		e.saveErr = "脚本数量已达上限"
+		e.saveErr = locales.ScriptsErrLimitReached()
 		return false
 	}
 	gone := false
@@ -343,7 +345,7 @@ func (x *Editors) save(e *editor) bool {
 		return false
 	}
 	if gone {
-		e.saveErr = "脚本已被删除"
+		e.saveErr = locales.ScriptsErrDeleted()
 		return false
 	}
 	// The draft is the saved script now, whichever way the dialog closes.
@@ -393,25 +395,25 @@ func (x *Editors) View(c *ui.Context) {
 	if e == nil {
 		return
 	}
-	title := "添加脚本"
+	title := locales.ScriptsAddScript()
 	if !e.isNew {
-		title = "编辑脚本"
+		title = locales.ConnHttpEditScript()
 	}
 	saved := false
 	open := e.open
 	kit.Dialog(c, &open, title, dialogWidth, func() { x.form(c, e) }, func() {
-		cancel := kit.Button(c, "取消", kit.ButtonOptions{})
+		cancel := kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{})
 		if cancel.Clicked() {
 			open = false
 		}
 		kit.ConfirmPopover(c, cancel, &e.discard, kit.ConfirmOptions{
-			Title: "放弃未保存的更改？", Confirm: "放弃", Danger: true,
+			Title: locales.ScriptsDiscardChangesTitle(), Confirm: locales.ScriptsDiscard(), Danger: true,
 			Run: func(done func(error)) {
 				e.open = false
 				done(nil)
 			},
 		})
-		save := kit.Button(c, "保存", kit.ButtonOptions{Variant: kit.Primary})
+		save := kit.Button(c, locales.CommonSave(), kit.ButtonOptions{Variant: kit.Primary})
 		if save.Clicked() {
 			if saved = x.save(e); !saved {
 				x.reveal(e)
@@ -474,10 +476,10 @@ func (x *Editors) form(c *ui.Context, e *editor) {
 		x.fields(c, e, s, narrow)
 	}
 	ui.Row(c).Shrink(0).Margin(4, 0, 0).Children(func() {
-		kit.Segmented(c, "sc-tab", &e.tab, kit.Segment{Label: "源码"}, kit.Segment{Label: "测试"}).Label("源码与测试")
+		kit.Segmented(c, "sc-tab", &e.tab, kit.Segment{Label: locales.ScriptsTabSource()}, kit.Segment{Label: locales.ScriptsTabTest()}).Label(locales.ScriptsTabsLabel())
 	})
 	if e.tab == 1 {
-		kit.Disclosure(c, "设置", &e.fieldsOpen, func() {
+		kit.Disclosure(c, locales.CommonSettings(), &e.fieldsOpen, func() {
 			ui.Column(c).Gap(12).Shrink(0).Margin(4, 0, 0).Children(func() { x.fields(c, e, s, narrow) })
 		})
 		if e.seedRec != nil {
@@ -509,16 +511,16 @@ func switchRow(c *ui.Context, on *bool, label string, disabled bool) (changed bo
 
 // fields are the rows of the script's settings.
 func (x *Editors) fields(c *ui.Context, e *editor, s issues, narrow bool) {
-	pair(c, narrow, half(c, narrow, "名称", func() {
-		in := kit.Input(c, "sc-name", &e.name, "可选").Label("名称")
+	pair(c, narrow, half(c, narrow, locales.CommonName(), func() {
+		in := kit.Input(c, "sc-name", &e.name, locales.RewritesOptional()).Label(locales.CommonName())
 		if e.isNew {
 			in.AutoFocus()
 		}
-	}), half(c, narrow, "标识", func() {
-		kit.Input(c, "sc-tag", &e.tag, e.id).Label("标识").Font(kit.MonoFont)
+	}), half(c, narrow, locales.ScriptsIdentifier(), func() {
+		kit.Input(c, "sc-tag", &e.tag, e.id).Label(locales.ScriptsIdentifier()).Font(kit.MonoFont)
 		kit.FormError(c, s.tag.shown(e.submitted))
 	}))
-	pair(c, narrow, half(c, narrow, "类型", func() {
+	pair(c, narrow, half(c, narrow, locales.CommonType(), func() {
 		sel := e.typ
 		if narrow {
 			// Six segments do not fit a phone-width dialog.
@@ -527,47 +529,47 @@ func (x *Editors) fields(c *ui.Context, e *editor, s issues, narrow bool) {
 			for i, typ := range types {
 				options[i] = kit.Option{Value: strconv.Itoa(i), Label: TypeLabel(typ)}
 			}
-			kit.Select(c, "sc-type-narrow", &value, options, kit.SelectOptions{Label: "脚本类型"})
+			kit.Select(c, "sc-type-narrow", &value, options, kit.SelectOptions{Label: locales.ScriptsType()})
 			sel, _ = strconv.Atoi(value)
 		} else {
-			kit.Segmented(c, "sc-type", &sel, kit.Segment{Label: "请求"}, kit.Segment{Label: "响应"}, kit.Segment{Label: "通用"}, kit.Segment{Label: "定时"}, kit.Segment{Label: "规则"}, kit.Segment{Label: "DNS"}).Label("脚本类型")
+			kit.Segmented(c, "sc-type", &sel, kit.Segment{Label: locales.CommonRequest()}, kit.Segment{Label: locales.CommonResponse()}, kit.Segment{Label: locales.CommonGeneral()}, kit.Segment{Label: locales.CommonScheduled()}, kit.Segment{Label: locales.CommonRule()}, kit.Segment{Label: "DNS"}).Label(locales.ScriptsType())
 		}
 		if sel != e.typ {
 			e.setType(sel)
 		}
-	}), half(c, narrow, "启用", func() {
-		ui.Row(c).Height(kit.ControlHeight).Children(func() { kit.Switch(c, &e.enabled, "启用") })
+	}), half(c, narrow, locales.CommonEnable(), func() {
+		ui.Row(c).Height(kit.ControlHeight).Children(func() { kit.Switch(c, &e.enabled, locales.CommonEnable()) })
 	}))
 	if e.http() {
-		kit.FormRow(c, "匹配模式", "", func() {
-			kit.Input(c, "sc-pattern", &e.pattern, "^https://example\\.com/").Label("匹配模式（RE2）").Font(kit.MonoFont)
+		kit.FormRow(c, locales.CommonPattern(), "", func() {
+			kit.Input(c, "sc-pattern", &e.pattern, "^https://example\\.com/").Label(locales.RewritesPatternRe2()).Font(kit.MonoFont)
 			kit.FormError(c, s.pattern.shown(e.submitted))
 		})
-		kit.FormRow(c, "测试 URL", "", func() {
-			kit.Input(c, "sc-test-url-field", &e.test, "https://example.com/path").Label("测试地址")
+		kit.FormRow(c, locales.RewritesTestUrl(), "", func() {
+			kit.Input(c, "sc-test-url-field", &e.test, "https://example.com/path").Label(locales.RewritesTestAddress())
 			t := TestPattern(e.pattern, e.test)
 			switch {
 			case t.Err != "":
 			case t.Tried && t.Hit:
-				kit.Status(c, "命中", kit.SuccessTone)
+				kit.Status(c, locales.CommonHit(), kit.SuccessTone)
 			case t.Tried:
-				kit.Status(c, "未命中", kit.Neutral)
+				kit.Status(c, locales.RewritesNoMatch(), kit.Neutral)
 			}
 		})
 	}
 	if e.isCron() {
-		kit.FormRow(c, "定时表达式", "", func() {
-			kit.Input(c, "sc-cron", &e.cron, "*/5 * * * *").Label("定时表达式").Font(kit.MonoFont)
+		kit.FormRow(c, locales.ScriptsCronExpression(), "", func() {
+			kit.Input(c, "sc-cron", &e.cron, "*/5 * * * *").Label(locales.ScriptsCronExpression()).Font(kit.MonoFont)
 			kit.FormError(c, s.cron.shown(e.submitted))
 		})
 	}
-	kit.FormRow(c, "选项", "", func() {
+	kit.FormRow(c, locales.CommonOptions(), "", func() {
 		build := func() {
 			if e.http() {
-				if switchRow(c, &e.requires, "读取正文", false) && !e.requires {
+				if switchRow(c, &e.requires, locales.ScriptsRequiresBody(), false) && !e.requires {
 					e.binary = false
 				}
-				switchRow(c, &e.binary, "二进制正文", !e.requires)
+				switchRow(c, &e.binary, locales.ScriptsBinaryBody(), !e.requires)
 				ui.Row(c).Gap(8).Height(kit.ControlHeight).Shrink(0).Children(func() {
 					x.sizeSelect(c, e)
 				})
@@ -583,8 +585,8 @@ func (x *Editors) fields(c *ui.Context, e *editor, s issues, narrow bool) {
 		}
 		kit.FormError(c, s.timeout.msg)
 	})
-	kit.FormRow(c, "参数", "", func() {
-		kit.Input(c, "sc-argument", &e.argument, "").Label("脚本参数").Font(kit.MonoFont)
+	kit.FormRow(c, locales.ModulesParams(), "", func() {
+		kit.Input(c, "sc-argument", &e.argument, "").Label(locales.ScriptsArgument()).Font(kit.MonoFont)
 		kit.FormError(c, s.argument.msg)
 	})
 }
@@ -613,20 +615,20 @@ func (e *editor) setType(typ int) {
 
 func (x *Editors) timeoutInput(c *ui.Context, e *editor) {
 	k := kit.T(c)
-	def, unit := model.DefaultScriptTimeoutHTTP, "秒"
+	def, unit := model.DefaultScriptTimeoutHTTP, locales.ScriptsUnitSeconds()
 	if e.decision() {
-		def, unit = model.DefaultScriptTimeoutDecision, "毫秒"
+		def, unit = model.DefaultScriptTimeoutDecision, locales.ScriptsUnitMs()
 	} else if !e.http() {
 		def = model.DefaultScriptTimeoutRun
 	}
-	ui.Text(c, "超时（"+unit+"）").FontSize(kit.FontBody).TextColor(k.Label2).SingleLine()
+	ui.Text(c, locales.ScriptsTimeoutUnit(unit)).FontSize(kit.FontBody).TextColor(k.Label2).SingleLine()
 	ui.Row(c).Width(96).Children(func() {
-		kit.Input(c, "sc-timeout", &e.timeout, "默认 "+strconv.Itoa(def)).Label("超时").FontFeatures("tnum")
+		kit.Input(c, "sc-timeout", &e.timeout, locales.ScriptsDefaultValue(strconv.Itoa(def))).Label(locales.CommonTimeout()).FontFeatures("tnum")
 	})
 }
 
 func (x *Editors) sizeSelect(c *ui.Context, e *editor) {
-	options := []kit.Option{{Value: "", Label: "默认"}}
+	options := []kit.Option{{Value: "", Label: locales.CommonDefault()}}
 	known := e.maxSize == ""
 	for _, kib := range bodySizes {
 		known = known || strconv.Itoa(kib) == e.maxSize
@@ -636,15 +638,15 @@ func (x *Editors) sizeSelect(c *ui.Context, e *editor) {
 		n, _ := strconv.Atoi(e.maxSize)
 		options = append(options, kit.Option{Value: e.maxSize, Label: kit.Bytes(float64(n * 1024))})
 	}
-	ui.Text(c, "最大正文").FontSize(kit.FontBody).TextColor(kit.T(c).Label2).SingleLine()
-	kit.Select(c, "sc-maxsize", &e.maxSize, options, kit.SelectOptions{Width: 128, Label: "最大正文"})
+	ui.Text(c, locales.ScriptsMaxBody()).FontSize(kit.FontBody).TextColor(kit.T(c).Label2).SingleLine()
+	kit.Select(c, "sc-maxsize", &e.maxSize, options, kit.SelectOptions{Width: 128, Label: locales.ScriptsMaxBody()})
 }
 
 // sourceView is the code editor with the problem of the source under it.
 func (x *Editors) sourceView(c *ui.Context, e *editor, s issues, windowHeight float32) {
 	k := kit.T(c)
 	h := min(max(windowHeight-32-560, 180), 520)
-	ed := kit.CodeEditor(c.Key("sc-code"), &e.code, kit.CodeOptions{Language: kit.LangJavaScript, Label: "脚本源码", MinHeight: 200}).Height(h)
+	ed := kit.CodeEditor(c.Key("sc-code"), &e.code, kit.CodeOptions{Language: kit.LangJavaScript, Label: locales.ScriptsSourceCode(), MinHeight: 200}).Height(h)
 	_ = ed
 	if msg := s.source.shown(e.submitted); msg != "" {
 		ui.Text(c, msg).FontSize(kit.FontTable).Font(kit.MonoFont).TextColor(k.Danger).Wrap().Selectable()

@@ -9,6 +9,8 @@ package mitmpolicy
 import (
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
 
@@ -58,37 +60,37 @@ type Outcome struct {
 func (o Outcome) Label() string {
 	switch o.Decision {
 	case Decrypted:
-		return "解密"
+		return locales.MitmOutcomeDecrypt()
 	case BlockedQUIC:
-		return "阻止 QUIC"
+		return locales.MitmOutcomeBlockQuic()
 	case Skipped:
 		switch o.Reason {
 		case ReasonFeatureOff:
-			return "未开启"
+			return locales.MitmOutcomeOff()
 		case ReasonNotTrusted:
-			return "证书未信任"
+			return locales.MitmOutcomeCertUntrusted()
 		case ReasonExcluded:
-			return "已排除"
+			return locales.MitmOutcomeExcluded()
 		case ReasonNotIncluded:
-			return "不在包含列表"
+			return locales.MitmOutcomeNotIncluded()
 		case ReasonBuiltin:
-			return "内置排除"
+			return locales.MitmOutcomeBuiltinExclude()
 		case ReasonPinning:
-			return "证书固定"
+			return locales.MitmOutcomeCertPinned()
 		case ReasonAuthorityPending:
-			return "证书未就绪"
+			return locales.MitmOutcomeCertNotReady()
 		case ReasonScope:
-			return "设备未启用"
+			return locales.MitmOutcomeDeviceDisabled()
 		case ReasonOverrideSkip:
-			return "规则跳过"
+			return locales.MitmOutcomeRuleSkip()
 		case ReasonNotTLS:
-			return "非 TLS"
+			return locales.MitmOutcomeNotTls()
 		case ReasonOutboundHandler:
-			return "出站直接处理"
+			return locales.MitmOutcomeOutboundHandles()
 		}
-		return "跳过"
+		return locales.MitmOutcomeSkip()
 	}
-	return "不解密"
+	return locales.MitmOutcomeNoDecrypt()
 }
 
 // MatchHost reports whether host matches one pattern of the document's
@@ -233,24 +235,26 @@ func FromCore(value string) Outcome {
 
 // reasonTexts are the user copy of the reason codes the core reports for
 // a skipped or failed decryption.
-var reasonTexts = map[string]string{
-	"authority_pending": "证书未就绪",
-	"pinned":            "证书固定",
-	"pinning":           "证书固定",
-	"builtin":           "内置排除",
-	"builtin_exclude":   "内置排除",
-	"excluded":          "已排除",
-	"not_included":      "不在包含列表",
-	"scope":             "设备未启用",
-	"override_skip":     "规则跳过",
-	"not_tls":           "非 TLS",
-	"outbound_handler":  "出站直接处理",
-}
+var reasonTexts = locales.Lazy(func() map[string]string {
+	return map[string]string{
+		"authority_pending": locales.MitmOutcomeCertNotReady(),
+		"pinned":            locales.MitmOutcomeCertPinned(),
+		"pinning":           locales.MitmOutcomeCertPinned(),
+		"builtin":           locales.MitmOutcomeBuiltinExclude(),
+		"builtin_exclude":   locales.MitmOutcomeBuiltinExclude(),
+		"excluded":          locales.MitmOutcomeExcluded(),
+		"not_included":      locales.MitmOutcomeNotIncluded(),
+		"scope":             locales.MitmOutcomeDeviceDisabled(),
+		"override_skip":     locales.MitmOutcomeRuleSkip(),
+		"not_tls":           locales.MitmOutcomeNotTls(),
+		"outbound_handler":  locales.MitmOutcomeOutboundHandles(),
+	}
+})
 
 // ReasonText maps a core reason code to its label; unknown ones show as
 // they are.
 func ReasonText(reason string) string {
-	if text, ok := reasonTexts[strings.ToLower(strings.TrimSpace(reason))]; ok {
+	if text, ok := reasonTexts()[strings.ToLower(strings.TrimSpace(reason))]; ok {
 		return text
 	}
 	return reason

@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/schema"
 )
@@ -103,13 +105,13 @@ func flattenFields(source jsonObject, excluded []string) model.Fields {
 func requiredArray(config jsonObject, key string) ([]jsonObject, error) {
 	list, ok := config[key].([]any)
 	if !ok {
-		return nil, fmt.Errorf("配置缺少有效的 %s 数组", key)
+		return nil, fmt.Errorf(locales.ProfilesErrMissingArray(), key)
 	}
 	out := make([]jsonObject, 0, len(list))
 	for _, item := range list {
 		o, ok := item.(jsonObject)
 		if !ok {
-			return nil, fmt.Errorf("%s 数组包含无效项目", key)
+			return nil, fmt.Errorf(locales.ProfilesErrArrayInvalid(), key)
 		}
 		out = append(out, o)
 	}
@@ -151,7 +153,7 @@ func typeOf(raw jsonObject) string {
 
 func orUnnamed(s string) string {
 	if s == "" {
-		return "未命名"
+		return locales.CommonUnnamed()
 	}
 	return s
 }
@@ -196,11 +198,11 @@ func requiredReference(value any, tags map[string]string, context string) (strin
 	}
 	s, ok := value.(string)
 	if !ok {
-		return "", fmt.Errorf("%s引用格式无效", context)
+		return "", fmt.Errorf(locales.ProfilesErrRefFormat(), context)
 	}
 	id, ok := tags[s]
 	if !ok {
-		return "", fmt.Errorf("%s引用的「%s」不存在", context, s)
+		return "", fmt.Errorf(locales.ProfilesErrRefMissing(), context, s)
 	}
 	return id, nil
 }
@@ -269,7 +271,7 @@ func mergeTags(sets ...map[string]string) map[string]string {
 
 // makeImportDoc is the document an import starts from.
 func makeImportDoc(platform string) *model.Doc {
-	direct := model.MakeOutbound("direct", "直连")
+	direct := model.MakeOutbound("direct", locales.CommonDirect())
 	mixed := model.MakeInbound("mixed", "mixed-in", platform, false)
 	mixed.Fields["listen"] = "0.0.0.0"
 	mixed.Fields["listen_port"] = float64(7890)
@@ -279,7 +281,7 @@ func makeImportDoc(platform string) *model.Doc {
 	findProcess := true
 	var dnsGroups []*model.RouteGroup
 	for _, device := range []string{"pre", "local", "other"} {
-		dnsGroups = append(dnsGroups, &model.RouteGroup{ID: model.NewID("dg"), Name: "默认分组", DeviceID: device})
+		dnsGroups = append(dnsGroups, &model.RouteGroup{ID: model.NewID("dg"), Name: locales.CommonDefaultGroup(), DeviceID: device})
 	}
 	return &model.Doc{
 		Version: 1, Platform: platform,
@@ -288,9 +290,9 @@ func makeImportDoc(platform string) *model.Doc {
 		Endpoints: []*model.Endpoint{}, Services: []*model.Service{}, Subscriptions: []*model.Subscription{},
 		Route: model.Route{
 			Groups: []*model.RouteGroup{
-				{ID: model.NewID("rg"), Name: "默认分组", DeviceID: "pre"},
-				{ID: model.NewID("rg"), Name: "默认分组"},
-				{ID: model.NewID("rg"), Name: "默认分组", DeviceID: "other"},
+				{ID: model.NewID("rg"), Name: locales.CommonDefaultGroup(), DeviceID: "pre"},
+				{ID: model.NewID("rg"), Name: locales.CommonDefaultGroup()},
+				{ID: model.NewID("rg"), Name: locales.CommonDefaultGroup(), DeviceID: "other"},
 			},
 			Rules: []*model.RouteRule{}, RuleSets: []*model.RuleSet{},
 			Final: model.RefOf(direct.ID), LocalFinal: model.RefOf(direct.ID),
@@ -319,18 +321,18 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 	}
 	var parsed any
 	if err := json.Unmarshal(text, &parsed); err != nil {
-		return nil, errors.New("下载内容不是有效 JSON")
+		return nil, errors.New(locales.ProfilesErrDownloadNotJSON())
 	}
 	config, ok := parsed.(jsonObject)
 	if !ok {
-		return nil, errors.New("下载内容必须是 JSON 对象")
+		return nil, errors.New(locales.ProfilesErrDownloadNotObject())
 	}
 	rawOutbounds, err := requiredArray(config, "outbounds")
 	if err != nil {
 		return nil, err
 	}
 	if len(rawOutbounds) == 0 {
-		return nil, errors.New("配置没有有效的出站")
+		return nil, errors.New(locales.ProfilesErrNoOutbounds())
 	}
 	doc := makeImportDoc(platform)
 	// The document's IPv6 switch follows the configuration: with it off,
@@ -350,7 +352,7 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 		typ := typeOf(raw)
 		fieldsOf, known := schema.OutboundSchema[typ]
 		if !known {
-			return nil, fmt.Errorf("配置包含暂不支持的出站类型「%s」", orUnnamed(typ))
+			return nil, fmt.Errorf(locales.ProfilesErrOutboundType(), orUnnamed(typ))
 		}
 		fallback := fmt.Sprintf("%s-%d", typ, index+1)
 		if typ == "" {
@@ -377,7 +379,7 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 		if outbound.Members != nil {
 			members := []string{}
 			for _, member := range outbound.Members {
-				id, err := requiredReference(member, outboundTags, fmt.Sprintf("出站「%s」成员", outbound.Tag))
+				id, err := requiredReference(member, outboundTags, fmt.Sprintf(locales.ProfilesOutboundMember(), outbound.Tag))
 				if err != nil {
 					return nil, err
 				}
@@ -388,7 +390,7 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 			outbound.Members = members
 		}
 		if value, ok := defaults[outbound.ID]; ok {
-			id, err := requiredReference(value, outboundTags, fmt.Sprintf("出站「%s」默认成员", outbound.Tag))
+			id, err := requiredReference(value, outboundTags, fmt.Sprintf(locales.ProfilesOutboundDefault(), outbound.Tag))
 			if err != nil {
 				return nil, err
 			}
@@ -401,7 +403,7 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 		typ := typeOf(raw)
 		fieldsOf, known := schema.InboundSchema[typ]
 		if !known {
-			return nil, fmt.Errorf("配置包含暂不支持的入站类型「%s」", orUnnamed(typ))
+			return nil, fmt.Errorf(locales.ProfilesErrInboundType(), orUnnamed(typ))
 		}
 		item := model.MakeInbound(typ, uniqueTag(raw["tag"], fallbackTag(typ, "inbound", index), usedInbounds), platform, doc.IPv6Enabled)
 		item.Fields = fieldsFromSchema(raw, fieldsOf)
@@ -413,10 +415,10 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 		typ := typeOf(raw)
 		fieldsOf, known := schema.EndpointSchema[typ]
 		if !known {
-			return nil, fmt.Errorf("配置包含暂不支持的端点类型「%s」", orUnnamed(typ))
+			return nil, fmt.Errorf(locales.ProfilesErrEndpointType(), orUnnamed(typ))
 		}
 		if model.CanAddEndpoint(doc, typ) != "" {
-			return nil, fmt.Errorf("配置包含多个 Tailscale 端点，只能导入一个")
+			return nil, errors.New(locales.ProfilesErrMultiTailscale())
 		}
 		item := model.MakeEndpoint(typ, uniqueTag(raw["tag"], fallbackTag(typ, "endpoint", index), usedEndpoints), doc.IPv6Enabled)
 		item.Fields = fieldsFromSchema(raw, fieldsOf)
@@ -428,7 +430,7 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 		typ := typeOf(raw)
 		fieldsOf, known := schema.ServiceSchema[typ]
 		if !known {
-			return nil, fmt.Errorf("配置包含暂不支持的服务类型「%s」", orUnnamed(typ))
+			return nil, fmt.Errorf(locales.ProfilesErrServiceType(), orUnnamed(typ))
 		}
 		item := model.MakeService(typ, uniqueTag(raw["tag"], fallbackTag(typ, "service", index), usedServices))
 		item.Fields = fieldsFromSchema(raw, fieldsOf)
@@ -446,22 +448,22 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 		return err
 	}
 	for _, o := range doc.Outbounds {
-		if err := remapDetour(o.Fields, allTags, fmt.Sprintf("出站「%s」前置代理", o.Tag)); err != nil {
+		if err := remapDetour(o.Fields, allTags, fmt.Sprintf(locales.ProfilesOutboundDetour(), o.Tag)); err != nil {
 			return nil, err
 		}
 	}
 	for _, in := range doc.Inbounds {
-		if err := remapDetour(in.Fields, inboundTags, fmt.Sprintf("入站「%s」转发目标", in.Tag)); err != nil {
+		if err := remapDetour(in.Fields, inboundTags, fmt.Sprintf(locales.ProfilesInboundDetourRef(), in.Tag)); err != nil {
 			return nil, err
 		}
 	}
 	for _, e := range doc.Endpoints {
-		if err := remapDetour(e.Fields, allTags, fmt.Sprintf("端点「%s」前置代理", e.Tag)); err != nil {
+		if err := remapDetour(e.Fields, allTags, fmt.Sprintf(locales.ProfilesEndpointDetourRef(), e.Tag)); err != nil {
 			return nil, err
 		}
 	}
 	for _, s := range doc.Services {
-		if err := remapDetour(s.Fields, allTags, fmt.Sprintf("服务「%s」前置代理", s.Tag)); err != nil {
+		if err := remapDetour(s.Fields, allTags, fmt.Sprintf(locales.ProfilesServiceDetourRef(), s.Tag)); err != nil {
 			return nil, err
 		}
 	}
@@ -470,7 +472,7 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 	inboundLike := mergeTags(inboundTags, endpointTags)
 	rules := []*model.RouteRule{}
 	for index, raw := range objects(route["rules"]) {
-		context := fmt.Sprintf("路由规则 %d", index+1)
+		context := fmt.Sprintf(locales.ProfilesRouteRuleN(), index+1)
 		match := maps.Clone(raw)
 		action, _ := match["action"].(string)
 		outbound, _ := match["outbound"].(string)
@@ -478,7 +480,7 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 		delete(match, "outbound")
 		tree := conditionTree(match)
 		if action != "" && !slices.Contains(routeActions, action) {
-			return nil, fmt.Errorf("%s 使用暂不支持的动作「%s」", context, action)
+			return nil, fmt.Errorf(locales.ProfilesErrUnsupportedAction(), context, action)
 		}
 		if action == "" {
 			action = model.ActionRoute
@@ -488,7 +490,7 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 			return nil, err
 		}
 		rule := &model.RouteRule{ID: model.NewID("route"), DeviceID: "other", Enabled: true, Action: action,
-			Name: fmt.Sprintf("导入规则 %d", index+1)}
+			Name: fmt.Sprintf(locales.ProfilesImportedRuleN(), index+1)}
 		if tree != nil {
 			if rule.ConditionTree, err = remapTree(tree, allTags, inboundLike, context); err != nil {
 				return nil, err
@@ -499,7 +501,7 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 			rule.CatchAll = len(remapped) == 0
 		}
 		if outbound != "" {
-			if rule.Outbound, err = refOf(requiredReference(outbound, allTags, context+" 出站")); err != nil {
+			if rule.Outbound, err = refOf(requiredReference(outbound, allTags, locales.ProfilesContextOutbound(context))); err != nil {
 				return nil, err
 			}
 		}
@@ -507,7 +509,7 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 	}
 	doc.Route.Rules = rules
 	if value, ok := route["final"]; ok {
-		if _, err := requiredReference(value, allTags, "路由兜底出口"); err != nil {
+		if _, err := requiredReference(value, allTags, locales.ProfilesRouteFinalOutbound()); err != nil {
 			return nil, err
 		}
 	}
@@ -525,7 +527,7 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 	for index, raw := range rawServers {
 		typ := typeOf(raw)
 		if !slices.Contains(model.DNSServerTypes, typ) {
-			return nil, fmt.Errorf("配置包含暂不支持的 DNS 类型「%s」", orUnnamed(typ))
+			return nil, fmt.Errorf(locales.ProfilesErrUnsupportedDnsType(), orUnnamed(typ))
 		}
 		server := &model.DNSServer{ID: model.NewID("dns"), Tag: uniqueTag(raw["tag"], fmt.Sprintf("%s-%d", typ, index+1), usedDNS),
 			Type: typ, Enabled: true,
@@ -552,22 +554,22 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 		return err
 	}
 	for _, o := range doc.Outbounds {
-		if err := remapResolver(o.Fields, fmt.Sprintf("出站「%s」域名解析器", o.Tag)); err != nil {
+		if err := remapResolver(o.Fields, fmt.Sprintf(locales.ProfilesOutboundDomainResolver(), o.Tag)); err != nil {
 			return nil, err
 		}
 	}
 	for _, e := range doc.Endpoints {
-		if err := remapResolver(e.Fields, fmt.Sprintf("端点「%s」域名解析器", e.Tag)); err != nil {
+		if err := remapResolver(e.Fields, fmt.Sprintf(locales.ProfilesEndpointDomainResolver(), e.Tag)); err != nil {
 			return nil, err
 		}
 	}
 	for _, in := range doc.Inbounds {
-		if err := remapResolver(in.Fields, fmt.Sprintf("入站「%s」域名解析器", in.Tag)); err != nil {
+		if err := remapResolver(in.Fields, fmt.Sprintf(locales.ProfilesInboundDomainResolver(), in.Tag)); err != nil {
 			return nil, err
 		}
 	}
 	for _, sv := range doc.Services {
-		if err := remapResolver(sv.Fields, fmt.Sprintf("服务「%s」域名解析器", sv.Tag)); err != nil {
+		if err := remapResolver(sv.Fields, fmt.Sprintf(locales.ProfilesServiceDomainResolver(), sv.Tag)); err != nil {
 			return nil, err
 		}
 	}
@@ -580,7 +582,7 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 	}
 	dnsRules := []*model.DNSRule{}
 	for index, raw := range objects(rawDNS["rules"]) {
-		context := fmt.Sprintf("DNS 规则 %d", index+1)
+		context := fmt.Sprintf(locales.ProfilesDnsRuleN(), index+1)
 		match := maps.Clone(raw)
 		action, _ := match["action"].(string)
 		server, _ := match["server"].(string)
@@ -591,14 +593,14 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 		}
 		tree := conditionTree(match)
 		if action != "" && action != "route" && action != "reject" {
-			return nil, fmt.Errorf("%s 使用暂不支持的动作「%s」", context, action)
+			return nil, fmt.Errorf(locales.ProfilesErrUnsupportedAction(), context, action)
 		}
 		remapped, err := remapMatch(match, dnsTags, map[string]string{}, context)
 		if err != nil {
 			return nil, err
 		}
 		rule := &model.DNSRule{ID: model.NewID("dns"), DeviceID: "other", Enabled: true, GroupID: otherGroup,
-			Action: action, Name: fmt.Sprintf("导入 DNS 规则 %d", index+1)}
+			Action: action, Name: fmt.Sprintf(locales.ProfilesImportedDnsRuleN(), index+1)}
 		if tree != nil {
 			if rule.ConditionTree, err = remapTree(tree, dnsTags, map[string]string{}, context); err != nil {
 				return nil, err
@@ -608,10 +610,10 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 			rule.Match = remapped
 			rule.CatchAll = len(remapped) == 0
 		}
-		if rule.Server, err = refOf(requiredReference(server, dnsTags, context+" 服务器")); err != nil {
+		if rule.Server, err = refOf(requiredReference(server, dnsTags, locales.ProfilesContextServer(context))); err != nil {
 			return nil, err
 		}
-		if rule.Detour, err = refOf(requiredReference(detour, allTags, context+" 查询出口")); err != nil {
+		if rule.Detour, err = refOf(requiredReference(detour, allTags, locales.ProfilesContextQueryDetour(context))); err != nil {
 			return nil, err
 		}
 		// servers: queried concurrently; the migration gives each the detour
@@ -623,7 +625,7 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 			}
 			var targets []model.DNSTarget
 			for _, value := range list {
-				id, err := requiredReference(value, dnsTags, context+" 服务器")
+				id, err := requiredReference(value, dnsTags, locales.ProfilesContextServer(context))
 				if err != nil {
 					return nil, err
 				}
@@ -637,7 +639,7 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 		raw := rawServers[index]
 		var err error
 		if server.Type == "tailscale" {
-			id, err := requiredReference(server.Fields["endpoint"], endpointTags, fmt.Sprintf("DNS「%s」Tailscale 端点", server.Tag))
+			id, err := requiredReference(server.Fields["endpoint"], endpointTags, fmt.Sprintf(locales.ProfilesDnsTailscaleEndpoint(), server.Tag))
 			if err != nil {
 				return nil, err
 			}
@@ -646,7 +648,7 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 			}
 			server.Fields["endpoint"] = nullable(id)
 		}
-		if server.Detour, err = refOf(requiredReference(raw["detour"], allTags, fmt.Sprintf("DNS「%s」查询出口", server.Tag))); err != nil {
+		if server.Detour, err = refOf(requiredReference(raw["detour"], allTags, fmt.Sprintf(locales.ProfilesDnsQueryDetour(), server.Tag))); err != nil {
 			return nil, err
 		}
 		// The resolver may be an object: its server, strategy and query
@@ -664,16 +666,16 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 				}
 			}
 		}
-		if server.DomainResolver, err = refOf(requiredReference(resolver, dnsTags, fmt.Sprintf("DNS「%s」域名解析器", server.Tag))); err != nil {
+		if server.DomainResolver, err = refOf(requiredReference(resolver, dnsTags, fmt.Sprintf(locales.ProfilesDnsDomainResolver(), server.Tag))); err != nil {
 			return nil, err
 		}
-		if server.DomainResolverDetour, err = refOf(requiredReference(raw["domain_resolver_detour"], allTags, fmt.Sprintf("DNS「%s」域名解析出口", server.Tag))); err != nil {
+		if server.DomainResolverDetour, err = refOf(requiredReference(raw["domain_resolver_detour"], allTags, fmt.Sprintf(locales.ProfilesDnsDomainResolverDetour(), server.Tag))); err != nil {
 			return nil, err
 		}
 	}
 	doc.DNS.Rules = dnsRules
 	if value, ok := rawDNS["final"]; ok {
-		id, err := requiredReference(value, dnsTags, "DNS 兜底服务器")
+		id, err := requiredReference(value, dnsTags, locales.ProfilesDnsFinalServer())
 		if err != nil {
 			return nil, err
 		}
@@ -722,9 +724,9 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 				ruleSet.SourceVersion = int(v)
 			}
 		case "local":
-			return nil, fmt.Errorf("本地规则集「%s」需要先在本机准备对应文件，暂不支持 URL 导入", tag)
+			return nil, fmt.Errorf(locales.ProfilesErrLocalRuleSetFile(), tag)
 		default:
-			return nil, fmt.Errorf("规则集「%s」使用暂不支持的类型「%s」", tag, orUnnamed(typ))
+			return nil, fmt.Errorf(locales.ProfilesErrRuleSetUnsupportedType(), tag, orUnnamed(typ))
 		}
 		doc.Route.RuleSets = append(doc.Route.RuleSets, ruleSet)
 	}
@@ -738,7 +740,7 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 		}
 		client := &model.HTTPClient{ID: model.NewID("http"), Tag: uniqueTag(raw["tag"], fmt.Sprintf("http-client-%d", index+1), usedHTTPClients), Enabled: true}
 		var err error
-		if client.Detour, err = refOf(requiredReference(raw["detour"], allTags, fmt.Sprintf("HTTP 客户端「%s」前置代理", name))); err != nil {
+		if client.Detour, err = refOf(requiredReference(raw["detour"], allTags, fmt.Sprintf(locales.ProfilesHttpClientDetour(), name))); err != nil {
 			return nil, err
 		}
 		httpClientTags[tagKey(raw, client.Tag)] = client.ID
@@ -746,7 +748,7 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 	}
 	for index, ruleSet := range doc.Route.RuleSets {
 		if tag, ok := rawRuleSets[index]["http_client"].(string); ok {
-			id, err := requiredReference(tag, httpClientTags, fmt.Sprintf("规则集「%s」HTTP 客户端", ruleSet.Tag))
+			id, err := requiredReference(tag, httpClientTags, fmt.Sprintf(locales.ProfilesRuleSetHttpClient(), ruleSet.Tag))
 			if err != nil {
 				return nil, err
 			}
@@ -756,7 +758,7 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 		}
 	}
 	if tag, ok := route["default_http_client"].(string); ok {
-		id, err := requiredReference(tag, httpClientTags, "默认 HTTP 客户端")
+		id, err := requiredReference(tag, httpClientTags, locales.ProfilesDefaultHttpClient())
 		if err != nil {
 			return nil, err
 		}
@@ -769,14 +771,14 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 		resolver = o["server"]
 		doc.Route.DefaultDomainStrategy, _ = o["strategy"].(string)
 	}
-	if doc.Route.DefaultDomainResolver, err = refOf(requiredReference(resolver, dnsTags, "路由默认域名解析器")); err != nil {
+	if doc.Route.DefaultDomainResolver, err = refOf(requiredReference(resolver, dnsTags, locales.ProfilesRouteDefaultResolver())); err != nil {
 		return nil, err
 	}
 	if !doc.Route.DefaultDomainResolver.Valid() {
 		doc.Route.DefaultDomainResolver = doc.DNS.Final
 	}
 	if value, ok := route["final"]; ok {
-		if doc.Route.Final, err = refOf(requiredReference(value, allTags, "路由兜底出口")); err != nil {
+		if doc.Route.Final, err = refOf(requiredReference(value, allTags, locales.ProfilesRouteFinalOutbound())); err != nil {
 			return nil, err
 		}
 	} else {

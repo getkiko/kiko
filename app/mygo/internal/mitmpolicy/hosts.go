@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
 
@@ -41,26 +43,26 @@ var echPublicNames = []string{"cloudflare-ech.com"}
 func NormalizeHost(raw string) (string, error) {
 	host := strings.TrimSuffix(strings.TrimSpace(raw), ".")
 	if strings.TrimSpace(host) == "" {
-		return "", errors.New("请输入主机名")
+		return "", errors.New(locales.MitmErrEnterHost())
 	}
 	if strings.TrimSpace(host) == "*" {
-		return "", errors.New("不接受 *")
+		return "", errors.New(locales.MitmErrNoStar())
 	}
 	cleaned := host
 	host, ok := model.NormalizeMITMHostname(cleaned)
 	if !ok {
 		if rest, wild := strings.CutPrefix(strings.ToLower(strings.TrimSpace(cleaned)), "*."); wild && !strings.Contains(rest, ".") {
-			return "", errors.New("通配符至少覆盖两级域名")
+			return "", errors.New(locales.MitmErrWildcardLevels())
 		}
 		if strings.Contains(raw, "*") {
-			return "", errors.New("通配符只能写在开头，如 *.example.com")
+			return "", errors.New(locales.MitmErrWildcardPrefix())
 		}
-		return "", errors.New("只填写主机名")
+		return "", errors.New(locales.MitmErrHostOnly())
 	}
 	name := strings.TrimPrefix(host, "*.")
 	for _, ech := range echPublicNames {
 		if name == ech || strings.HasSuffix(name, "."+ech) {
-			return "", errors.New("加密 ClientHello 公共名无法解密")
+			return "", errors.New(locales.MitmErrEchPublicName())
 		}
 	}
 	return host, nil
@@ -83,10 +85,10 @@ func AddHost(list, other []string, raw string) ([]string, error) {
 		return list, err
 	}
 	if HasHost(list, host) {
-		return list, errors.New("已在列表中")
+		return list, errors.New(locales.MitmErrAlreadyInList())
 	}
 	if HasHost(other, host) {
-		return list, errors.New("已在另一个列表中")
+		return list, errors.New(locales.MitmErrInOtherList())
 	}
 	return append(slices.Clone(list), host), nil
 }

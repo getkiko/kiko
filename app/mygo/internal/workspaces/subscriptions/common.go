@@ -4,6 +4,8 @@ import (
 	"math"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -22,7 +24,7 @@ func protocolLabel(t string) string {
 
 // typeLabel is the display name of a protocol type.
 func typeLabel(t string) string {
-	if label := schema.TypeLabel[t]; label != "" {
+	if label := locales.T(schema.TypeLabel[t]); label != "" {
 		return label
 	}
 	return t
@@ -33,7 +35,7 @@ func typeLabel(t string) string {
 func outboundEndpoint(o *model.Outbound) string {
 	switch o.Type {
 	case "direct", "block":
-		return "基础出站"
+		return locales.SubBaseOutbounds()
 	case "burrow":
 		return jsv.StringOr(o.Fields["signal_address"], "")
 	}
@@ -80,7 +82,7 @@ func nodeEndpoint(o *model.Outbound) string {
 }
 
 // invalidBadge is the "Needs fix" chip of a card needing a fix.
-func invalidBadge(c *ui.Context) { kit.Badge(c, "需修正", kit.DangerTone) }
+func invalidBadge(c *ui.Context) { kit.Badge(c, locales.CommonNeedsFix(), kit.DangerTone) }
 
 // cardHeight is the least height of the outbound and group cards: a
 // title and a line of detail.
@@ -141,7 +143,7 @@ func latencyValue(results map[string]api.LatencyResult, id string) float64 {
 // other results, and tells when none of them has a server to test.
 func (w *Workspace) measureLatency(ids []string) {
 	if !w.store.MeasureLatencyOf(ids) {
-		w.env.Toast("没有可测速的节点")
+		w.env.Toast(locales.CommonNoTestableNodes())
 	}
 }
 
@@ -149,7 +151,7 @@ func (w *Workspace) measureLatency(ids []string) {
 // busy while Store.BatchTesting(key).
 func (w *Workspace) measureBatch(key string, ids []string) {
 	if !w.store.MeasureBatch(key, ids) {
-		w.env.Toast("没有可测速的节点")
+		w.env.Toast(locales.CommonNoTestableNodes())
 	}
 }
 

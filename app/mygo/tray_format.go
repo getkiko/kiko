@@ -5,6 +5,8 @@ import (
 	"math"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 )
 
@@ -76,7 +78,7 @@ func (d trayDelay) badge() (text, color string) {
 	case d.Testing:
 		return "…", ""
 	case d.Failed:
-		return "超时", delayBad
+		return locales.CommonTimeout(), delayBad
 	case d.Ms <= 0:
 		return "", ""
 	case d.Ms < 300:

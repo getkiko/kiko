@@ -10,6 +10,8 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/servers"
@@ -39,7 +41,19 @@ var (
 	_ env.ServerDirectory = desktopServices{}
 	_ env.Shell           = remoteServices{}
 	_ env.ServerDirectory = remoteServices{}
+	_ env.Languages       = baseServices{}
 )
+
+// Languages are the languages the app is written in.
+func (baseServices) Languages() []string { return mygo.App.Languages() }
+
+// ChosenLocale is the language chosen in Settings, "" to follow the
+// system's.
+func (baseServices) ChosenLocale() string { return mygo.App.ChosenLocale() }
+
+// SetLocale shows tag, kept for the next launches; "" follows the
+// system's languages again.
+func (baseServices) SetLocale(tag string) { mygo.RunOnMain(func() { mygo.App.SetLocale(tag) }) }
 
 // RestartServer replaces kiko-server, or leaves its crash loop, off the
 // UI thread: stopping the old process can take a while.
@@ -48,15 +62,15 @@ func (d desktopServices) RestartServer() { go d.shell.server.restart() }
 func (d desktopServices) OpenLogsDirectory() error { return d.shell.OpenLogsDirectory() }
 
 func (remoteServices) OpenLogsDirectory() error {
-	return errors.New("远程服务器的日志目录不在本机，请在日志页导出")
+	return errors.New(locales.AppErrRemoteLogsDir())
 }
 
 func (remoteServices) HelperStatus() (env.HelperStatus, error) {
-	return env.HelperStatus{}, errors.New("特权助手只适用于本机")
+	return env.HelperStatus{}, errors.New(locales.AppErrHelperLocalOnly())
 }
 
 func (remoteServices) InstallHelper() (bool, error) {
-	return false, errors.New("特权助手只适用于本机")
+	return false, errors.New(locales.AppErrHelperLocalOnly())
 }
 
 // AppIcon finds nothing for a remote server: its paths are on another
@@ -113,7 +127,7 @@ func (d baseServices) OpenFile(filters ...env.FileFilter) ([]byte, string, bool,
 		return nil, "", false, err
 	}
 	if info.Size() > maxOpenFile {
-		return nil, "", false, errors.New("文件过大")
+		return nil, "", false, errors.New(locales.CommonErrFileTooLarge())
 	}
 	data, err := os.ReadFile(paths[0])
 	if err != nil {
@@ -134,10 +148,10 @@ func (d baseServices) RevealPath(path string) error {
 
 func (d baseServices) OpenInConsole(path string) error {
 	if runtime.GOOS != "darwin" {
-		return errors.New("控制台只适用于 macOS")
+		return errors.New(locales.AppErrConsoleMacOnly())
 	}
 	if output, err := exec.Command("/usr/bin/open", "-a", "Console", path).CombinedOutput(); err != nil {
-		return fmt.Errorf("打开控制台失败: %s", strings.TrimSpace(string(output)))
+		return fmt.Errorf(locales.AppErrOpenConsole(), strings.TrimSpace(string(output)))
 	}
 	return nil
 }

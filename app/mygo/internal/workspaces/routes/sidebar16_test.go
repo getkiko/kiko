@@ -188,8 +188,8 @@ func TestSidebarProfileRowsShowNamesOnly(t *testing.T) {
 	f.waitSaved(func(doc *model.Doc) bool { return len(doc.Route.LocalProfiles) == 2 })
 	f.w.showActiveProfile(model.LocalDeviceID)
 	testkit.UntilText(t, f.tt, "旅行")
-	local := sidebarSlice(t, f.tt.Texts(), model.LocalDeviceName, "iPhone")
-	if hasDigits(local) || !slices.Contains(local, "更多："+model.LocalDeviceName) || !slices.Contains(local, "旅行") {
+	local := sidebarSlice(t, f.tt.Texts(), model.LocalDeviceName(), "iPhone")
+	if hasDigits(local) || !slices.Contains(local, "更多："+model.LocalDeviceName()) || !slices.Contains(local, "旅行") {
 		t.Fatalf("local rows %q", local)
 	}
 }

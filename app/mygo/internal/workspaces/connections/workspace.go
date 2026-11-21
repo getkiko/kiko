@@ -7,6 +7,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -70,8 +72,8 @@ func (w *Workspace) header(c *ui.Context, subtitle string, filters, actions func
 	narrow := width < toolbarWrapWidth
 	head.Children(func() {
 		ui.Row(c).Gap(10).DragWindow().Children(func() {
-			tabs := kit.Segmented(c, "monitor-view", &w.view, kit.Segment{Label: "网络连接"}, kit.Segment{Label: "HTTP 请求"}, kit.Segment{Label: "DNS 查询"})
-			tabs.Label("监控视图")
+			tabs := kit.Segmented(c, "monitor-view", &w.view, kit.Segment{Label: locales.ConnViewConnections()}, kit.Segment{Label: locales.ConnHttpRequests()}, kit.Segment{Label: locales.ConnViewDnsQueries()})
+			tabs.Label(locales.ConnMonitorView())
 			if tabs.Changed() {
 				w.SetActive(w.active)
 			}

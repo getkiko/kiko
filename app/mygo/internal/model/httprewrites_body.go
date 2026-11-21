@@ -6,6 +6,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // Body rewrite edit actions.
@@ -76,7 +78,7 @@ func MaxBodySizeIssue(n int) string {
 		return ""
 	}
 	if n < MinBodySize || n > MaxBodySizeLimit || n%1024 != 0 {
-		return "缓冲上限须在 1 KiB 到 32 MiB 之间"
+		return locales.ModelBufferLimitRange()
 	}
 	return ""
 }
@@ -92,13 +94,13 @@ func (r *HTTPRewrites) MaxBodySizeOrDefault() int {
 // RegexIssue explains why expr is not a usable RE2 expression.
 func RegexIssue(expr string) string {
 	if expr == "" {
-		return "请填写正则表达式"
+		return locales.ModelRegexRequired()
 	}
 	if len(expr) > MaxPattern {
-		return "正则表达式过长"
+		return locales.ModelRegexTooLong()
 	}
 	if _, err := regexp.Compile(expr); err != nil {
-		return "正则表达式无效"
+		return locales.CommonRegexInvalid()
 	}
 	return ""
 }
@@ -106,13 +108,13 @@ func RegexIssue(expr string) string {
 // JSONValueIssue explains why text is not a JSON value.
 func JSONValueIssue(text string) string {
 	if strings.TrimSpace(text) == "" {
-		return "请填写 JSON 值"
+		return locales.ModelJSONValueRequired()
 	}
 	if len(text) > MaxHeaderValue {
-		return "JSON 值过长"
+		return locales.ModelJSONValueTooLong()
 	}
 	if !json.Valid([]byte(text)) {
-		return "JSON 值无效"
+		return locales.ModelJSONValueInvalid()
 	}
 	depth, inString := 0, false
 	for i := 0; i < len(text); i++ {
@@ -127,7 +129,7 @@ func JSONValueIssue(text string) string {
 			inString = true
 		case c == '[' || c == '{':
 			if depth++; depth > maxJSONDepth {
-				return "JSON 值嵌套过深"
+				return locales.ModelJSONValueTooDeep()
 			}
 		case c == ']' || c == '}':
 			depth--
@@ -139,7 +141,7 @@ func JSONValueIssue(text string) string {
 // Issue returns the first problem of the edit; empty when it is valid.
 func (e *BodyEdit) Issue() string {
 	if e == nil || !ValidBodyAction(e.Action) {
-		return "未知的编辑动作"
+		return locales.ModelUnknownEditAction()
 	}
 	switch e.Action {
 	case BodyActionReplaceRegex:
@@ -147,7 +149,7 @@ func (e *BodyEdit) Issue() string {
 			return issue
 		}
 		if len(e.Value) > MaxHeaderValue {
-			return "替换内容过长"
+			return locales.ModelReplacementTooLong()
 		}
 		return ""
 	}
@@ -166,24 +168,24 @@ func (r *BodyRewrite) Issue() string {
 		return issue
 	}
 	if r.Scope != HeaderScopeRequest && r.Scope != HeaderScopeResponse {
-		return "未知的作用范围"
+		return locales.CommonUnknownScope()
 	}
 	if len(r.ContentTypes) > MaxBodyContentTypes {
-		return "内容类型过多"
+		return locales.ModelTooManyContentTypes()
 	}
 	for _, ct := range r.ContentTypes {
 		if ct = strings.TrimSpace(ct); ct == "" || len(ct) > MaxBodyContentTypeLen {
-			return "内容类型无效"
+			return locales.ModelContentTypeInvalid()
 		}
 		if HeaderValueIssue(ct) != "" {
-			return "内容类型无效"
+			return locales.ModelContentTypeInvalid()
 		}
 	}
 	if len(r.Edits) == 0 {
-		return "请添加至少一项编辑"
+		return locales.CommonAddOneEdit()
 	}
 	if len(r.Edits) > MaxBodyEdits {
-		return "编辑项过多"
+		return locales.CommonTooManyEdits()
 	}
 	for _, e := range r.Edits {
 		if issue := e.Issue(); issue != "" {
@@ -199,14 +201,14 @@ func (r *BodyRewrite) Issue() string {
 func HeaderTargetIssue(target string) string {
 	target = strings.TrimSpace(target)
 	if target == "" {
-		return "请填写目标地址"
+		return locales.ModelTargetRequired()
 	}
 	if len(target) > MaxRewriteTargetLength {
-		return "目标地址过长"
+		return locales.ModelTargetTooLong()
 	}
 	for i := 0; i < len(target); i++ {
 		if c := target[i]; c <= 0x20 || c == 0x7f {
-			return "目标地址含有空白或控制字符"
+			return locales.ModelTargetWhitespace()
 		}
 	}
 	if strings.Contains(target, "$") {
@@ -221,36 +223,36 @@ func HeaderTargetIssue(target string) string {
 	case strings.HasPrefix(lower, "http://"):
 		rest = target[len("http://"):]
 	default:
-		return "目标地址须为 http 或 https 地址"
+		return locales.ModelTargetScheme()
 	}
 	authority := rest
 	if i := strings.IndexAny(authority, "/?#"); i >= 0 {
 		authority = authority[:i]
 	}
 	if authority == "" {
-		return "目标地址缺少主机"
+		return locales.ModelTargetNoHost()
 	}
 	if strings.Contains(authority, "@") {
-		return "目标地址不能含有用户信息"
+		return locales.ModelTargetUserinfo()
 	}
 	if !strings.Contains(target, "$") {
 		u, err := url.Parse(target)
 		if err != nil {
-			return "目标地址无效"
+			return locales.ModelTargetInvalid()
 		}
 		if u.User != nil {
-			return "目标地址不能含有用户信息"
+			return locales.ModelTargetUserinfo()
 		}
 		host := u.Hostname()
 		if host == "" || strings.ContainsAny(host, "%\\/@") {
-			return "目标地址缺少主机"
+			return locales.ModelTargetNoHost()
 		}
 		if text := u.Port(); text != "" {
 			if n, err := strconv.Atoi(text); err != nil || n < 1 || n > 65535 {
-				return "目标地址的端口无效"
+				return locales.ModelTargetPortInvalid()
 			}
 		} else if strings.HasSuffix(u.Host, ":") {
-			return "目标地址的端口无效"
+			return locales.ModelTargetPortInvalid()
 		}
 	}
 	return ""
@@ -268,19 +270,19 @@ const (
 // of names or indexes. Filters and slices are not supported.
 func JSONPathIssue(path string) string {
 	if path == "" {
-		return "请填写路径"
+		return locales.ModelPathRequired()
 	}
 	if len(path) > MaxPattern {
-		return "路径过长"
+		return locales.ModelPathTooLong()
 	}
 	if path[0] != '$' {
-		return "路径须以 $ 开头"
+		return locales.ModelPathDollar()
 	}
 	segments := 0
 	i := 1
 	for i < len(path) {
 		if segments >= maxPathSegments {
-			return "路径层级过多"
+			return locales.ModelPathTooDeep()
 		}
 		segments++
 		switch path[i] {
@@ -293,7 +295,7 @@ func JSONPathIssue(path string) string {
 						return issue
 					}
 					if kind != 'n' {
-						return "递归下降只能跟一个名称"
+						return locales.ModelPathRecursiveName()
 					}
 					i = end
 					continue
@@ -322,7 +324,7 @@ func JSONPathIssue(path string) string {
 			}
 			i = end
 		default:
-			return "路径语法无效"
+			return locales.ModelPathSyntax()
 		}
 	}
 	return ""
@@ -332,12 +334,12 @@ func jsonPathName(path string, i int) (int, string) {
 	start := i
 	for i < len(path) && path[i] != '.' && path[i] != '[' {
 		if strings.IndexByte(pathForbidden, path[i]) >= 0 || path[i] < ' ' || path[i] == 0x7f {
-			return 0, "路径含有不支持的字符"
+			return 0, locales.ModelPathUnsupportedChar()
 		}
 		i++
 	}
 	if i == start {
-		return 0, "路径中的名称不能为空"
+		return 0, locales.ModelPathEmptyName()
 	}
 	return i, ""
 }
@@ -356,11 +358,11 @@ func jsonPathBracket(path string, i int) (int, byte, string) {
 	for {
 		skip()
 		if i >= len(path) {
-			return 0, 0, "路径缺少 ]"
+			return 0, 0, locales.ModelPathMissingBracket()
 		}
 		count++
 		if count > maxPathUnion {
-			return 0, 0, "并集项过多"
+			return 0, 0, locales.ModelPathTooManyUnion()
 		}
 		switch c := path[i]; {
 		case c == '*':
@@ -382,7 +384,7 @@ func jsonPathBracket(path string, i int) (int, byte, string) {
 				i++
 			}
 			if !closed {
-				return 0, 0, "路径中的引号未闭合"
+				return 0, 0, locales.ModelPathUnclosedQuote()
 			}
 			names++
 		case c == '-' || c >= '0' && c <= '9':
@@ -392,26 +394,26 @@ func jsonPathBracket(path string, i int) (int, byte, string) {
 				i++
 			}
 			if _, err := strconv.ParseInt(path[start:i], 10, 64); err != nil {
-				return 0, 0, "路径下标无效"
+				return 0, 0, locales.ModelPathBadIndex()
 			}
 			indexes++
 		default:
-			return 0, 0, "路径语法无效"
+			return 0, 0, locales.ModelPathSyntax()
 		}
 		skip()
 		if i >= len(path) {
-			return 0, 0, "路径缺少 ]"
+			return 0, 0, locales.ModelPathMissingBracket()
 		}
 		switch path[i] {
 		case ':':
-			return 0, 0, "路径语法无效"
+			return 0, 0, locales.ModelPathSyntax()
 		case ',':
 			i++
 			continue
 		case ']':
 			i++
 		default:
-			return 0, 0, "路径语法无效"
+			return 0, 0, locales.ModelPathSyntax()
 		}
 		break
 	}
@@ -422,7 +424,7 @@ func jsonPathBracket(path string, i int) (int, byte, string) {
 		}
 	}
 	if kinds != 1 || wild && count != 1 {
-		return 0, 0, "并集不能混用名称与下标"
+		return 0, 0, locales.ModelPathUnionMixed()
 	}
 	if names == 1 {
 		return i, 'n', ""

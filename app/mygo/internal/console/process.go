@@ -5,6 +5,8 @@ import (
 	"math"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -26,20 +28,20 @@ func (c *Console) processNotice(ctx *ui.Context) bool {
 	switch status.State {
 	case supervisor.Restarting:
 		wait := time.Until(status.Next)
-		title = fmt.Sprintf("Kiko 服务意外退出，%d 秒后自动重启（第 %d 次）", int(math.Ceil(max(wait, 0).Seconds())), status.Attempt)
+		title = fmt.Sprintf(locales.ConsoleServiceCrashed(), int(math.Ceil(max(wait, 0).Seconds())), status.Attempt)
 		// The countdown ticks on the next whole second.
 		ctx.After(max(wait%time.Second, 50*time.Millisecond))
 	case supervisor.Starting:
 		if status.Attempt == 0 && status.Last == nil {
 			return false // the first start, before the window shows content
 		}
-		tone, title = kit.AccentTone, "正在重启 Kiko 服务…"
+		tone, title = kit.AccentTone, locales.ConsoleRestartingService()
 		if status.Attempt > 0 {
-			title = fmt.Sprintf("正在重启 Kiko 服务（第 %d 次）…", status.Attempt)
+			title = fmt.Sprintf(locales.ConsoleRestartingAttempt(), status.Attempt)
 		}
 	case supervisor.CrashLoop:
 		tone = kit.DangerTone
-		title = fmt.Sprintf("Kiko 服务在短时间内 %d 次异常退出，已停止自动重启", status.Failures)
+		title = fmt.Sprintf(locales.ConsoleServiceGaveUp(), status.Failures)
 	default:
 		return false
 	}
@@ -47,14 +49,14 @@ func (c *Console) processNotice(ctx *ui.Context) bool {
 		kit.Notice(ctx, tone, title, exitSummary(status.Last), func() {
 			ui.Row(ctx).Gap(6).Shrink(0).Children(func() {
 				if status.Last != nil && status.Last.Stderr != "" {
-					label := "错误输出"
+					label := locales.ConsoleErrorOutput()
 					if c.showStderr {
-						label = "收起输出"
+						label = locales.ConsoleHideOutput()
 					}
 					kit.Button(ctx, label, kit.ButtonOptions{Small: true}).OnClick(func() { c.showStderr = !c.showStderr })
 				}
 				if restarter, ok := c.Env.Shell.(env.ServerRestarter); ok && status.State != supervisor.Starting {
-					kit.Button(ctx, "立即重启", kit.ButtonOptions{Small: true, Variant: kit.Primary}).OnClick(restarter.RestartServer)
+					kit.Button(ctx, locales.ConsoleRestartNow(), kit.ButtonOptions{Small: true, Variant: kit.Primary}).OnClick(restarter.RestartServer)
 				}
 			})
 		})
@@ -74,17 +76,17 @@ func exitSummary(exit *supervisor.Exit) string {
 	var reason string
 	switch {
 	case exit.Signal != "":
-		reason = "被信号 " + exit.Signal + " 终止"
+		reason = locales.ConsoleKilledBySignal(exit.Signal)
 	case exit.Code >= 0:
-		reason = fmt.Sprintf("退出码 %d", exit.Code)
+		reason = fmt.Sprintf(locales.CommonExitCode(), exit.Code)
 	default:
-		reason = "启动失败"
+		reason = locales.CommonLaunchFailed()
 	}
 	if exit.Uptime > 0 {
-		reason += "，运行了 " + kit.Uptime(exit.Uptime.Seconds())
+		reason += locales.ConsoleRanFor(kit.Uptime(exit.Uptime.Seconds()))
 	}
 	if exit.Err != "" && exit.Code < 0 {
-		reason += "：" + exit.Err
+		reason += locales.ConsoleColonError(exit.Err)
 	}
-	return "上次退出：" + reason
+	return locales.ConsoleLastExit(reason)
 }

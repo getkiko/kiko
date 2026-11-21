@@ -7,5 +7,9 @@
   "out": "../build",
   "macos": {
     "minimumSystemVersion": "12.0"
+  },
+  "i18n": {
+    "dir": "locales",
+    "source": "en"
   }
 }

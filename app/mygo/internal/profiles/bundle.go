@@ -9,6 +9,8 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
 
@@ -75,7 +77,7 @@ func isInternalDoc(value map[string]any) bool {
 func ParseImport(content []byte, platform string) ([]*model.Profile, []*model.NetworkConfig, error) {
 	var parsed any
 	if err := json.Unmarshal(content, &parsed); err != nil {
-		return nil, nil, fmt.Errorf("JSON 解析失败：%w", err)
+		return nil, nil, fmt.Errorf(locales.ProfilesErrJSONParse(), err)
 	}
 	var candidates []any
 	var library []*model.NetworkConfig
@@ -85,7 +87,7 @@ func ParseImport(content []byte, platform string) ([]*model.Profile, []*model.Ne
 	case map[string]any:
 		isBundle := v["format"] == BundleFormat || v["format"] == legacyBundleFormat
 		if isBundle && v["schema"] != float64(BundleSchema) {
-			return nil, nil, errors.New("备份版本需要升级应用后导入")
+			return nil, nil, errors.New(locales.ProfilesErrBackupNewer())
 		}
 		_, hasOutbounds := v["outbounds"].([]any)
 		switch {
@@ -94,24 +96,24 @@ func ParseImport(content []byte, platform string) ([]*model.Profile, []*model.Ne
 			if raw, ok := v["networkConfigs"].([]any); ok {
 				encoded, _ := json.Marshal(raw)
 				if err := json.Unmarshal(encoded, &library); err != nil {
-					return nil, nil, errors.New("备份中的网络配置无效")
+					return nil, nil, errors.New(locales.ProfilesErrBackupNetwork())
 				}
 			}
 		case isInternalDoc(v):
-			candidates = []any{map[string]any{"name": "导入配置", "doc": v}}
+			candidates = []any{map[string]any{"name": locales.CommonImportedConfig(), "doc": v}}
 		case hasOutbounds:
 			doc, err := ImportSingBoxConfig(content, platform)
 			if err != nil {
 				return nil, nil, err
 			}
-			return []*model.Profile{{Name: "导入配置", Doc: doc}}, []*model.NetworkConfig{}, nil
+			return []*model.Profile{{Name: locales.CommonImportedConfig(), Doc: doc}}, []*model.NetworkConfig{}, nil
 		case isObject(v["doc"]):
 			candidates = []any{v}
 		case v["version"] == float64(1):
-			candidates = []any{map[string]any{"name": "导入配置", "doc": v}}
+			candidates = []any{map[string]any{"name": locales.CommonImportedConfig(), "doc": v}}
 		}
 	default:
-		return nil, nil, errors.New("配置文件必须是 JSON 对象或配置列表")
+		return nil, nil, errors.New(locales.ProfilesErrNotObject())
 	}
 	profiles := []*model.Profile{}
 	for _, candidate := range candidates {
@@ -142,7 +144,7 @@ func ParseImport(content []byte, platform string) ([]*model.Profile, []*model.Ne
 			}
 		}
 		if err := model.CheckDeviceImagesTotal(profile.Doc); err != nil {
-			return nil, nil, fmt.Errorf("「%s」的%w", profile.Name, err)
+			return nil, nil, fmt.Errorf(locales.ProfilesErrInProfile(), profile.Name, err)
 		}
 		profiles = append(profiles, &profile)
 	}

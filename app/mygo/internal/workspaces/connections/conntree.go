@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 )
 
@@ -143,11 +145,11 @@ func connectionGroupText(group *node, column Column) string {
 	case colHost:
 		return group.Label
 	case colRule:
-		return fmt.Sprintf("%d 条规则 · %d 条链路", group.Rules, group.Chains)
+		return fmt.Sprintf(locales.ConnGroupRulesChains(), group.Rules, group.Chains)
 	case colUser:
 		switch {
 		case len(group.Users) > 1:
-			return fmt.Sprintf("多项 · %d", len(group.Users))
+			return fmt.Sprintf(locales.ConnGroupMultiple(), len(group.Users))
 		case len(group.Users) == 1:
 			return group.Users[0]
 		}

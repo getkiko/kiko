@@ -15,6 +15,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/modules"
@@ -40,7 +42,7 @@ type Fetcher func(ctx context.Context, url string) ([]byte, error)
 
 // errNoFetchPublic is the answer when the remote server predates the
 // public-only download.
-var errNoFetchPublic = errors.New("远端服务端版本过旧，无法下载脚本")
+var errNoFetchPublic = locales.Err("远端服务端版本过旧，无法下载脚本")
 
 // APIFetcher downloads a module's own address through the server's /fetch: 30
 // seconds, 16 MiB. The user typed that address, so a LAN, NAS or Tailscale
@@ -89,7 +91,7 @@ type Failure struct {
 	Reason string
 }
 
-func (f Failure) String() string { return f.URL + "：" + f.Reason }
+func (f Failure) String() string { return locales.ModulesFailureLine(f.URL, f.Reason) }
 
 // Input is what a conversion starts from: the module text or a Kiko
 // file, the address it came from and the argument values to apply.
@@ -197,7 +199,7 @@ func download(ctx context.Context, fetch Fetcher, list []modules.Fetch, progress
 	for i, f := range list {
 		if i >= MaxFetches {
 			mu.Lock()
-			failures[f.URL] = fmt.Sprintf("超过 %d 个文件的下载上限", MaxFetches)
+			failures[f.URL] = fmt.Sprintf(locales.ModulesErrMaxFetches(), MaxFetches)
 			done++
 			mu.Unlock()
 			continue
@@ -214,7 +216,7 @@ func download(ctx context.Context, fetch Fetcher, list []modules.Fetch, progress
 			case err != nil:
 				failures[f.URL] = reason(err)
 			case total+len(body) > MaxFetchSize:
-				failures[f.URL] = "超过 " + fmt.Sprint(MaxFetchSize>>20) + " MiB 的总大小上限"
+				failures[f.URL] = locales.ModulesErrMaxSize(fmt.Sprint(MaxFetchSize >> 20))
 			default:
 				total += len(body)
 				fetched[f.URL] = body
@@ -237,9 +239,9 @@ func download(ctx context.Context, fetch Fetcher, list []modules.Fetch, progress
 func reason(err error) string {
 	switch {
 	case errors.Is(err, context.DeadlineExceeded):
-		return "超时"
+		return locales.CommonTimeout()
 	case errors.Is(err, context.Canceled):
-		return "已取消"
+		return locales.CommonCancelled()
 	}
 	return err.Error()
 }
@@ -250,7 +252,7 @@ func reason(err error) string {
 // "Local file".
 func SourceLabel(m *model.HTTPModule) string {
 	if m.Source.Kind != model.ModuleSourceURL {
-		return "本地文件"
+		return locales.ModulesLocalFile()
 	}
 	if u, err := url.Parse(m.Source.URL); err == nil && u.Host != "" {
 		return u.Host
@@ -269,7 +271,7 @@ func fallbackName(address, file string) string {
 	}
 	name = strings.TrimSuffix(name, path.Ext(name))
 	if name == "" || name == "." || name == "/" {
-		return "模块"
+		return locales.CommonModule()
 	}
 	return name
 }
@@ -384,10 +386,10 @@ func Groups(c model.ModuleContents) []ContentGroup {
 			hosts = append(hosts, Item{Text: x})
 		}
 		for _, x := range h.Exclude {
-			hosts = append(hosts, Item{Text: x, Note: "排除"})
+			hosts = append(hosts, Item{Text: x, Note: locales.CommonExclude()})
 		}
 	}
-	add("主机名", hosts)
+	add(locales.CommonHostnames(), hosts)
 	if rw := c.Rewrites; rw != nil {
 		var urls, headers, bodies, maps []Item
 		for _, r := range rw.URL {
@@ -398,24 +400,24 @@ func Groups(c model.ModuleContents) []ContentGroup {
 			urls = append(urls, Item{Text: r.Pattern, Note: note})
 		}
 		for _, r := range rw.Headers {
-			headers = append(headers, Item{Text: r.Pattern, Note: fmt.Sprintf("%s · %d 项", r.Scope, len(r.Ops))})
+			headers = append(headers, Item{Text: r.Pattern, Note: fmt.Sprintf(locales.ModulesScopeItems(), r.Scope, len(r.Ops))})
 		}
 		for _, r := range rw.Body {
-			bodies = append(bodies, Item{Text: r.Pattern, Note: fmt.Sprintf("%s · %d 项", r.Scope, len(r.Edits))})
+			bodies = append(bodies, Item{Text: r.Pattern, Note: fmt.Sprintf(locales.ModulesScopeItems(), r.Scope, len(r.Edits))})
 		}
 		for _, r := range rw.MapLocal {
 			maps = append(maps, Item{Text: r.Pattern, Note: fmt.Sprint(r.Status)})
 		}
-		add("URL 重写", urls)
-		add("请求头 / 响应头", headers)
-		add("正文改写", bodies)
-		add("本地映射", maps)
+		add(locales.CommonUrlRewrite(), urls)
+		add(locales.ModulesHeaders(), headers)
+		add(locales.ModulesBodyRewrite(), bodies)
+		add(locales.CommonLocalMapping(), maps)
 	}
 	var scripts []Item
 	for _, s := range c.Scripts {
 		scripts = append(scripts, Item{Text: ScriptTitle(s), Note: ScriptNote(s)})
 	}
-	add("脚本", scripts)
+	add(locales.CommonScripts(), scripts)
 	var rules []Item
 	for _, r := range c.Rules {
 		note := r.Action
@@ -424,7 +426,7 @@ func Groups(c model.ModuleContents) []ContentGroup {
 		}
 		rules = append(rules, Item{Text: r.Type + "," + r.Value, Note: note})
 	}
-	add("规则", rules)
+	add(locales.CommonRules(), rules)
 	return out
 }
 
@@ -466,9 +468,9 @@ func UnsupportedText(items []model.UnsupportedItem) string {
 	for _, u := range items {
 		b.WriteString(u.Section)
 		if u.Line > 0 {
-			fmt.Fprintf(&b, " 第 %d 行", u.Line)
+			fmt.Fprintf(&b, locales.ModulesLineSuffix(), u.Line)
 		}
-		b.WriteString("：" + u.Reason)
+		b.WriteString(locales.ModulesReasonSuffix(u.Reason))
 		if u.Text != "" {
 			b.WriteString("\n  " + u.Text)
 		}
@@ -493,7 +495,7 @@ func ContentText(m *model.HTTPModule) string {
 		}
 	}
 	if len(m.Unsupported) > 0 {
-		b.WriteString("\n[未支持]\n" + UnsupportedText(m.Unsupported))
+		b.WriteString(locales.ModulesUnsupportedBlock(UnsupportedText(m.Unsupported)))
 	}
 	return b.String()
 }

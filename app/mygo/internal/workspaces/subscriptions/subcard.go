@@ -5,6 +5,8 @@ import (
 	"math"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -42,14 +44,14 @@ func usageOf(sub *model.Subscription, now time.Time) subUsage {
 		u.traffic = u.used + " / " + u.total
 	} else if used > 0 {
 		u.used = subscription.FormatTraffic(used)
-		u.traffic = "已用 " + u.used
+		u.traffic = locales.SubTrafficUsed(u.used)
 	}
 	if date := subscription.FormatExpireDate(t.Expire); date != "" {
 		days := int(math.Ceil((t.Expire - float64(now.Unix())) / 86400))
 		if days <= 0 {
-			u.expired, u.expiry = true, "已过期"
+			u.expired, u.expiry = true, locales.SubExpired()
 		} else {
-			u.expiry = fmt.Sprintf("到期 %s · %d 天", date, days)
+			u.expiry = fmt.Sprintf(locales.SubExpiresIn(), date, days)
 		}
 	}
 	return u
@@ -90,31 +92,31 @@ func (s *subsSection) subCard(c *ui.Context, doc *model.Doc, item model.TopLevel
 	usage := usageOf(sub, now)
 	updated := ""
 	if sub.UpdatedAt > 0 {
-		updated = "更新于 " + kit.Ago(time.UnixMilli(sub.UpdatedAt), now)
+		updated = locales.ModulesUpdatedAgo(kit.Ago(time.UnixMilli(sub.UpdatedAt), now))
 	}
 	nodeIDs := make([]string, len(item.Nodes))
 	for i, o := range item.Nodes {
 		nodeIDs[i] = o.ID
 	}
-	menu := []kit.EntityMenuItem{{Label: "编辑订阅", Icon: kit.SymPencil, Run: func(ui.Element) {
+	menu := []kit.EntityMenuItem{{Label: locales.SubEditSubscription(), Icon: kit.SymPencil, Run: func(ui.Element) {
 		s.editor.openEdit(s.w.store.Doc(), id)
 	}}}
 	if len(nodeIDs) > 0 {
 		batch := subBatch(id)
-		menu = append(menu, kit.EntityMenuItem{Label: "测速", Icon: kit.SymGauge, Disabled: s.w.store.BatchTesting(batch),
+		menu = append(menu, kit.EntityMenuItem{Label: locales.CommonTestLatency(), Icon: kit.SymGauge, Disabled: s.w.store.BatchTesting(batch),
 			Run: func(ui.Element) { s.w.measureBatch(batch, nodeIDs) }})
 	}
 	if url := sub.URL; url != "" {
-		menu = append(menu, kit.EntityMenuItem{Label: "复制订阅链接", Icon: kit.SymCopy, Run: func(ui.Element) {
+		menu = append(menu, kit.EntityMenuItem{Label: locales.SubCopySubLink(), Icon: kit.SymCopy, Run: func(ui.Element) {
 			c.WriteClipboard(url)
-			s.w.env.Toast("订阅链接已复制")
+			s.w.env.Toast(locales.SubSubLinkCopied())
 		}})
 	}
-	menu = append(menu, kit.EntityMenuItem{Label: "删除订阅", Icon: kit.SymTrash2, Danger: true, Run: func(ui.Element) {
+	menu = append(menu, kit.EntityMenuItem{Label: locales.SubDeleteSubscription(), Icon: kit.SymTrash2, Danger: true, Run: func(ui.Element) {
 		s.remove.start(id, "")
 	}})
 	more := kit.HeroCard(c, id, kit.HeroCardOptions{
-		Label: "编辑 " + title,
+		Label: locales.CommonEditTitle(title),
 		Muted: !sub.Enabled,
 		Header: func() {
 			kit.HeroDot(c, sub.Enabled)
@@ -155,7 +157,7 @@ func (s *subsSection) subCard(c *ui.Context, doc *model.Doc, item model.TopLevel
 				kit.Hint(c, failure, sub.LastError)
 				failure.Children(func() {
 					kit.Icon(c, kit.SymTriangleAlert, 12).TextColor(k.Danger).Shrink(0)
-					ui.Text(c, "拉取失败").SingleLine().Shrink(0)
+					ui.Text(c, locales.SubFetchFailed()).SingleLine().Shrink(0)
 				})
 			case usage.expiry != "":
 				t := ui.Text(c, usage.expiry).FontFeatures("tnum").SingleLine().Ellipsis("…").Shrink(1).MinWidth(0)
@@ -167,11 +169,11 @@ func (s *subsSection) subCard(c *ui.Context, doc *model.Doc, item model.TopLevel
 				ui.Text(c, updated).FontFeatures("tnum").SingleLine().Ellipsis("…").Shrink(1).MinWidth(0)
 			}
 			ui.Spacer(c)
-			count := fmt.Sprintf("%d 节点 ›", len(item.Nodes))
+			count := fmt.Sprintf(locales.SubNodesCountLink(), len(item.Nodes))
 			if hits > 0 {
-				count = fmt.Sprintf("命中 %d ›", hits)
+				count = fmt.Sprintf(locales.SubHitsCountLink(), hits)
 			}
-			nodes := heroLink(c, count, "查看 "+title+" 的节点", false)
+			nodes := heroLink(c, count, locales.SubViewNodesOf(title), false)
 			if s.nodes.sheet.Refocus && s.nodes.id == id {
 				s.nodes.sheet.Refocus = false
 				nodes.Focus()
@@ -202,6 +204,6 @@ func (s *subsSection) subCard(c *ui.Context, doc *model.Doc, item model.TopLevel
 func (s *subsSection) refreshButton(c *ui.Context, sub *model.Subscription, size, iconSize float32) {
 	busy := s.refreshing[sub.ID]
 	id := sub.ID
-	kit.IconButton(c, kit.SymRefreshCw, "更新 "+sub.Tag, kit.IconButtonOptions{Size: size, IconSize: iconSize, Busy: busy, BusyHint: "更新中"}).
+	kit.IconButton(c, kit.SymRefreshCw, locales.SubUpdateTag(sub.Tag), kit.IconButtonOptions{Size: size, IconSize: iconSize, Busy: busy, BusyHint: locales.ModulesBadgeUpdating()}).
 		OnClick(func() { refreshSubscription(s.w, id) })
 }

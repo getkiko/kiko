@@ -10,6 +10,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -24,13 +26,18 @@ const dnsPageSize = 50
 // dnsFacet is a filter dimension of the DNS monitor.
 type dnsFacet string
 
-var dnsFacets = []struct {
+var dnsFacets = locales.Lazy(func() []struct {
 	key   dnsFacet
 	label string
-}{
-	{"source", "源 IP"}, {"status", "查询状态"}, {"resolver", "解析器"}, {"protocol", "传输协议"},
-	{"outbound", "出站"}, {"process", "进程"}, {"inbound", "入站"},
-}
+} {
+	return []struct {
+		key   dnsFacet
+		label string
+	}{
+		{"source", locales.ConnDnsSourceIp()}, {"status", locales.ConnDnsQueryStatus()}, {"resolver", locales.CommonResolver()}, {"protocol", locales.CommonNetworkProtocol()},
+		{"outbound", locales.CommonOutbound()}, {"process", locales.CommonProcess()}, {"inbound", locales.CommonInbound()},
+	}
+})
 
 func dnsFacetValue(q *api.DNSQuery, f dnsFacet) string {
 	switch f {
@@ -39,15 +46,15 @@ func dnsFacetValue(q *api.DNSQuery, f dnsFacet) string {
 	case "status":
 		return q.Status
 	case "resolver":
-		return firstNonEmpty(dnsResolver(q), "本地策略")
+		return firstNonEmpty(dnsResolver(q), locales.CommonLocalPolicy())
 	case "protocol":
 		return dnsProtocol(q)
 	case "outbound":
 		return dnsOutbound(q)
 	case "process":
-		return firstNonEmpty(q.Source.Process, "核心内部")
+		return firstNonEmpty(q.Source.Process, locales.CommonCoreInternal())
 	}
-	return firstNonEmpty(q.Source.Inbound, "核心内部")
+	return firstNonEmpty(q.Source.Inbound, locales.CommonCoreInternal())
 }
 
 // DNS record scopes.
@@ -180,7 +187,7 @@ func (m *dnsMonitor) stream(ctx context.Context, gen int) {
 		if err == nil {
 			m.post(gen, func() { m.cap = &capabilities })
 			if capabilities.Enabled && capabilities.SchemaVersion != 1 {
-				err = errors.New("当前 DNS 数据版本需要更新客户端")
+				err = errors.New(locales.ConnDnsNeedsNewerClient())
 			} else if !capabilities.Enabled {
 				m.post(gen, func() { m.connected = false })
 				if !sleep(ctx, 3*time.Second) {
@@ -293,7 +300,7 @@ func (m *dnsMonitor) export(rows []*api.DNSQuery, query *api.DNSQuery) {
 		state := m.displayed()
 		value = map[string]any{
 			"instance": state.instance, "seq": state.seq, "exported_at": time.Now().UTC().Format(time.RFC3339Nano),
-			"scope": "当前列表摘要，完整 RR 通过查询详情获取", "queries": rows,
+			"scope": locales.ConnDnsExportScope(), "queries": rows,
 		}
 	}
 	raw, err := json.MarshalIndent(value, "", "  ")
@@ -372,7 +379,7 @@ func (m *dnsMonitor) derive() *dnsDerived {
 	case dnsModeCache:
 		conds.Add(dnsModeGroup, dnsCached)
 	}
-	for _, f := range dnsFacets {
+	for _, f := range dnsFacets() {
 		if chosen := m.filter.Match(f.key); chosen != nil {
 			conds.Add(string(f.key), func(q *api.DNSQuery) bool { return chosen(dnsFacetValue(q, f.key)) })
 		}
@@ -383,9 +390,9 @@ func (m *dnsMonitor) derive() *dnsDerived {
 			return slices.ContainsFunc(fields, func(v string) bool { return contains(lower(v), search) })
 		})
 	}
-	options := make(map[dnsFacet][]facetOption, len(dnsFacets))
-	index := make(map[dnsFacet]map[string]int, len(dnsFacets))
-	for _, f := range dnsFacets {
+	options := make(map[dnsFacet][]facetOption, len(dnsFacets()))
+	index := make(map[dnsFacet]map[string]int, len(dnsFacets()))
+	for _, f := range dnsFacets() {
 		index[f.key] = map[string]int{}
 	}
 	for _, q := range d.queries {
@@ -405,7 +412,7 @@ func (m *dnsMonitor) derive() *dnsDerived {
 				d.cached++
 			}
 		}
-		for _, f := range dnsFacets {
+		for _, f := range dnsFacets() {
 			if !conds.Counts(miss, string(f.key)) {
 				continue
 			}
@@ -418,7 +425,7 @@ func (m *dnsMonitor) derive() *dnsDerived {
 			}
 		}
 	}
-	for _, f := range dnsFacets {
+	for _, f := range dnsFacets() {
 		list := options[f.key]
 		slices.SortStableFunc(list, func(a, b facetOption) int {
 			if a.count != b.count {

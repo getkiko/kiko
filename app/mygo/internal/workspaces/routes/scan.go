@@ -9,6 +9,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -79,7 +81,7 @@ func (w *Workspace) hostStatus(d *scanDialog, doc *model.Doc, h api.ScanDevice) 
 
 // appendDevice adds a new device with its default groups and DNS defaults.
 func appendDevice(doc *model.Doc, device model.RouteDevice) {
-	doc.DNS.Groups = append(doc.DNS.Groups, &model.RouteGroup{ID: model.NewID("dg"), Name: "默认分组", DeviceID: device.ID})
+	doc.DNS.Groups = append(doc.DNS.Groups, &model.RouteGroup{ID: model.NewID("dg"), Name: locales.CommonDefaultGroup(), DeviceID: device.ID})
 	finals := map[string]model.Ref{}
 	for k, v := range doc.DNS.DeviceFinals {
 		finals[k] = v
@@ -94,7 +96,7 @@ func appendDevice(doc *model.Doc, device model.RouteDevice) {
 	doc.DNS.DeviceFinalDetours = detours
 	saved := device
 	doc.Route.Devices = append(doc.Route.Devices, &saved)
-	doc.Route.Groups = append(doc.Route.Groups, &model.RouteGroup{ID: model.NewID("rg"), Name: "默认分组", DeviceID: device.ID})
+	doc.Route.Groups = append(doc.Route.Groups, &model.RouteGroup{ID: model.NewID("rg"), Name: locales.CommonDefaultGroup(), DeviceID: device.ID})
 }
 
 // canScan is whether the scan entry shows: the scan reads the network of
@@ -229,7 +231,7 @@ func (w *Workspace) applyScan(d *scanDialog, snap api.ScanSnapshot) {
 	if snap.State == api.ScanFailed {
 		d.err = snap.Error
 		if d.err == "" {
-			d.err = "扫描失败"
+			d.err = locales.RoutesScanFailed()
 		}
 	}
 	w.mergeScan(d)
@@ -327,8 +329,10 @@ func scanIcon(t string) string {
 	return "server"
 }
 
-var scanTypeNames = map[string]string{"phone": "手机", "tablet": "平板", "watch": "手表", "computer": "电脑", "tv": "电视",
-	"speaker": "音箱", "router": "路由器", "printer": "打印机", "iot": "智能设备"}
+var scanTypeNames = locales.Lazy(func() map[string]string {
+	return map[string]string{"phone": locales.RoutesIconPhone(), "tablet": locales.RoutesDeviceTablet(), "watch": locales.RoutesDeviceWatch(), "computer": locales.RoutesIconComputer(), "tv": locales.RoutesDeviceTv(),
+		"speaker": locales.RoutesDeviceSpeaker(), "router": locales.RoutesIconRouter(), "printer": locales.RoutesDevicePrinter(), "iot": locales.RoutesDeviceSmart()}
+})
 
 // cleanScanText makes a name or model reported by a host fit for display
 // and saving: valid UTF-8, no control characters, at most 64 characters.
@@ -375,7 +379,7 @@ func (w *Workspace) addScanned(d *scanDialog) {
 		}
 		address, ok := model.HostAddress(h.IP)
 		if !ok {
-			d.failed[h.IP] = "地址无效"
+			d.failed[h.IP] = locales.RoutesErrInvalidAddress()
 			continue
 		}
 		device := model.RouteDevice{ID: model.NewID("device"), Name: scanName(h), Icon: scanIcon(h.Type),
@@ -384,7 +388,7 @@ func (w *Workspace) addScanned(d *scanDialog) {
 			device.MAC = mac
 		}
 		if model.ScanConflicts(doc, scannedHost(h)) {
-			d.failed[h.IP] = "地址已被其他设备使用"
+			d.failed[h.IP] = locales.RoutesErrAddressInUse()
 			continue
 		}
 		if problem := model.ValidateDevice(&device, others); problem != "" {
@@ -425,18 +429,18 @@ func (w *Workspace) scanDialogView(c *ui.Context, doc *model.Doc) {
 			ticked++
 		}
 	}
-	kit.Dialog(c, &d.open, "扫描局域网", 560, func() {
+	kit.Dialog(c, &d.open, locales.RoutesScanLan(), 560, func() {
 		if d.running {
-			label := "扫描中"
+			label := locales.RoutesScanning()
 			if d.steps > 0 {
-				label = fmt.Sprintf("扫描中 %d / %d", d.step, d.steps)
+				label = fmt.Sprintf(locales.RoutesScanningProgress(), d.step, d.steps)
 			}
 			ui.Row(c).Gap(6).Children(func() {
 				kit.Spinner(c, 14)
 				ui.Text(c, label).FontSize(kit.FontTable).TextColor(k.Label2).FontFeatures("tnum")
 			})
 		} else if len(d.devices) == 0 && d.err == "" {
-			ui.Text(c, "没有发现设备").FontSize(kit.FontTable).TextColor(k.Label3)
+			ui.Text(c, locales.RoutesNoDevicesFound()).FontSize(kit.FontTable).TextColor(k.Label3)
 		}
 		ui.Scroll(c).MaxHeight(380).Gap(1).Children(func() {
 			for _, h := range d.devices {
@@ -446,14 +450,14 @@ func (w *Workspace) scanDialogView(c *ui.Context, doc *model.Doc) {
 		kit.FormError(c, d.err)
 	}, func() {
 		if d.running {
-			kit.Button(c, "取消扫描", kit.ButtonOptions{Disabled: d.cancelling}).OnClick(func() { w.cancelScan(d) })
+			kit.Button(c, locales.RoutesCancelScan(), kit.ButtonOptions{Disabled: d.cancelling}).OnClick(func() { w.cancelScan(d) })
 		} else {
-			kit.Button(c, "关闭", kit.ButtonOptions{}).OnClick(func() { d.open = false })
-			kit.Button(c, "重新扫描", kit.ButtonOptions{Icon: kit.SymRefreshCw}).OnClick(func() { w.startScan() })
+			kit.Button(c, locales.CommonClose(), kit.ButtonOptions{}).OnClick(func() { d.open = false })
+			kit.Button(c, locales.RoutesRescan(), kit.ButtonOptions{Icon: kit.SymRefreshCw}).OnClick(func() { w.startScan() })
 		}
-		label := "添加所选"
+		label := locales.RoutesAddSelected()
 		if ticked > 0 {
-			label = fmt.Sprintf("添加所选 %d 台", ticked)
+			label = fmt.Sprintf(locales.RoutesAddSelectedCount(), ticked)
 		}
 		kit.Button(c, label, kit.ButtonOptions{Variant: kit.Primary, Disabled: ticked == 0 || d.running}).OnClick(func() { w.addScanned(d) })
 	})
@@ -474,7 +478,7 @@ func (w *Workspace) scanRow(c *ui.Context, doc *model.Doc, d *scanDialog, h api.
 	locked := known || conflict || h.Self
 	ui.Row(c.Key(h.IP)).FillWidth().MinHeight(52).Gap(10).PaddingX(4).Radius(8).Children(func() {
 		picked := d.selected[h.IP] && !locked
-		kit.Checkbox(c.Key("tick:"+h.IP), &picked, "").Label("选择 " + scanName(h)).Disabled(locked)
+		kit.Checkbox(c.Key("tick:"+h.IP), &picked, "").Label(locales.RoutesSelectScanName(scanName(h))).Disabled(locked)
 		if !locked {
 			d.selected[h.IP] = picked
 		}
@@ -490,17 +494,17 @@ func (w *Workspace) scanRow(c *ui.Context, doc *model.Doc, d *scanDialog, h api.
 				kit.Clipped(c, scanName(h), kit.FontBody, 500).Shrink(1)
 				switch {
 				case h.Self:
-					kit.Badge(c, "本机", kit.Neutral)
+					kit.Badge(c, locales.CommonThisDevice(), kit.Neutral)
 				case known:
-					kit.Badge(c, "已添加", kit.Neutral)
+					kit.Badge(c, locales.CommonAdded(), kit.Neutral)
 				case conflict:
-					kit.Badge(c, "MAC 不同", kit.Neutral)
+					kit.Badge(c, locales.RoutesMacDiffers(), kit.Neutral)
 				case h.Gateway:
-					kit.Badge(c, "网关", kit.Neutral)
+					kit.Badge(c, locales.RoutesGateway(), kit.Neutral)
 				}
 			})
 			parts := []string{h.IP}
-			if t := scanTypeNames[h.Type]; t != "" {
+			if t := scanTypeNames()[h.Type]; t != "" {
 				parts = append(parts, t)
 			}
 			if m := cleanScanText(h.Model); m != "" && m != scanName(h) {
@@ -519,12 +523,12 @@ func (w *Workspace) scanRow(c *ui.Context, doc *model.Doc, d *scanDialog, h api.
 		})
 		ui.Column(c).Shrink(0).AlignItems(ui.End).Gap(1).Children(func() {
 			if h.MAC == "" {
-				ui.Text(c, "MAC 未识别").FontSize(kit.FontCaption).TextColor(k.Label3)
+				ui.Text(c, locales.RoutesMacUnknown()).FontSize(kit.FontCaption).TextColor(k.Label3)
 				return
 			}
 			ui.Text(c, h.MAC).FontSize(kit.FontCaption).TextColor(k.Label2).FontFeatures("tnum").Selectable()
 			if h.MACRandom {
-				ui.Text(c, "随机 MAC").FontSize(10).TextColor(k.Label3)
+				ui.Text(c, locales.RoutesRandomMac()).FontSize(10).TextColor(k.Label3)
 			}
 		})
 	})

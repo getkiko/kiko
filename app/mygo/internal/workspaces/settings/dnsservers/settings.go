@@ -5,6 +5,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/forms"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -32,30 +34,30 @@ func (s *Section) update(fn func(doc *model.Doc)) {
 // client subnet, and the switches. Each row saves as it changes.
 func (s *Section) Settings(c *ui.Context) {
 	doc := s.store.Doc()
-	kit.SettingsGroup(c, "DNS 设置", "", func() { s.settingsRows(c, doc) })
+	kit.SettingsGroup(c, locales.DnsSettings(), "", func() { s.settingsRows(c, doc) })
 }
 
 func (s *Section) settingsRows(c *ui.Context, doc *model.Doc) {
 	strategies := strategyOptions(doc.IPv6Enabled)
 	strategy := doc.DNS.Strategy
-	kit.SettingsRow(c, "DNS 查询策略", "", func() {
-		if kit.Select(c, "dns-strategy", &strategy, strategies, kit.SelectOptions{Width: 220, Label: "DNS 查询策略"}).Changed() {
+	kit.SettingsRow(c, locales.DnsQueryStrategy(), "", func() {
+		if kit.Select(c, "dns-strategy", &strategy, strategies, kit.SelectOptions{Width: 220, Label: locales.DnsQueryStrategy()}).Changed() {
 			s.update(func(d *model.Doc) { d.DNS.Strategy = strategy })
 		}
 	})
 
 	resolver := doc.Route.DefaultDomainResolver.ID()
-	resolvers := []kit.Option{{Value: "", Label: "无"}}
+	resolvers := []kit.Option{{Value: "", Label: locales.CommonNone()}}
 	for _, server := range doc.DNS.Servers {
 		if server.Enabled {
 			resolvers = append(resolvers, kit.Option{Value: server.ID, Label: server.Tag})
 		}
 	}
 	if resolver != "" && !slices.ContainsFunc(resolvers, func(o kit.Option) bool { return o.Value == resolver }) {
-		resolvers = append(resolvers, kit.Option{Value: resolver, Label: resolver + " · 需修正引用"})
+		resolvers = append(resolvers, kit.Option{Value: resolver, Label: locales.DnsResolverNeedsFix(resolver)})
 	}
-	kit.SettingsRow(c, "默认域名解析器", "解析出站与端点的服务器域名", func() {
-		if kit.Select(c, "resolver", &resolver, resolvers, kit.SelectOptions{Width: 220, Label: "默认域名解析器"}).Changed() {
+	kit.SettingsRow(c, locales.CommonDefaultResolver(), locales.DnsDefaultResolverHint(), func() {
+		if kit.Select(c, "resolver", &resolver, resolvers, kit.SelectOptions{Width: 220, Label: locales.CommonDefaultResolver()}).Changed() {
 			s.update(func(d *model.Doc) {
 				if resolver == "" {
 					d.Route.DefaultDomainResolver = model.Null()
@@ -70,9 +72,9 @@ func (s *Section) settingsRows(c *ui.Context, doc *model.Doc) {
 	})
 	if resolver != "" {
 		detour := doc.Route.DefaultDomainResolverDetour.ID()
-		kit.SettingsRow(c, "默认解析器出口", "", func() {
+		kit.SettingsRow(c, locales.DnsDefaultResolverOutbound(), "", func() {
 			ui.Column(c).Width(220).Children(func() {
-				if forms.DNSDetourSelect(c, "detour", doc, resolver, &detour, "默认域名解析器查询出口", forms.DocRefOptions(doc)).FillWidth().Changed() {
+				if forms.DNSDetourSelect(c, "detour", doc, resolver, &detour, locales.RoutesDefaultResolverDetour(), forms.DocRefOptions(doc)).FillWidth().Changed() {
 					s.update(func(d *model.Doc) {
 						if detour == "" || !model.DNSTargetSupportsDetour(model.DNSServerByID(d, resolver)) {
 							d.Route.DefaultDomainResolverDetour = model.Null()
@@ -85,8 +87,8 @@ func (s *Section) settingsRows(c *ui.Context, doc *model.Doc) {
 		})
 	}
 	resolverStrategy := doc.Route.DefaultDomainStrategy
-	kit.SettingsRow(c, "默认解析器策略", "", func() {
-		if kit.Select(c, "resolver-strategy", &resolverStrategy, strategies, kit.SelectOptions{Width: 220, Label: "默认解析器策略"}).Changed() {
+	kit.SettingsRow(c, locales.DnsDefaultResolverStrategy(), "", func() {
+		if kit.Select(c, "resolver-strategy", &resolverStrategy, strategies, kit.SelectOptions{Width: 220, Label: locales.DnsDefaultResolverStrategy()}).Changed() {
 			s.update(func(d *model.Doc) { d.Route.DefaultDomainStrategy = resolverStrategy })
 		}
 	})
@@ -98,12 +100,12 @@ func (s *Section) settingsRows(c *ui.Context, doc *model.Doc) {
 			st.capacity = strconv.Itoa(doc.DNS.CacheCapacity)
 		}
 	}
-	kit.SettingsRow(c, "缓存容量", st.capacityError, func() {
+	kit.SettingsRow(c, locales.DnsCacheCapacity(), st.capacityError, func() {
 		ui.Column(c).Width(220).Children(func() {
-			if kit.Input(c, "capacity", &st.capacity, "").Label("缓存容量").Changed() {
+			if kit.Input(c, "capacity", &st.capacity, "").Label(locales.DnsCacheCapacity()).Changed() {
 				capacity, ok := parseCapacity(st.capacity)
 				if !ok {
-					st.capacityError = "缓存容量应为非负整数"
+					st.capacityError = locales.DnsErrCacheCapacity()
 					return
 				}
 				st.capacityError, st.capacityDoc = "", capacity
@@ -119,9 +121,9 @@ func (s *Section) settingsRows(c *ui.Context, doc *model.Doc) {
 			}
 		})
 	})
-	settingSwitch(c, s, "禁用缓存", doc.DNS.DisableCache, func(d *model.Doc, on bool) { d.DNS.DisableCache = on })
-	settingSwitch(c, s, "禁用过期", doc.DNS.DisableExpire, func(d *model.Doc, on bool) { d.DNS.DisableExpire = on })
-	settingSwitch(c, s, "反向映射", doc.DNS.ReverseMapping, func(d *model.Doc, on bool) { d.DNS.ReverseMapping = on })
+	settingSwitch(c, s, locales.SchemaDisableCache(), doc.DNS.DisableCache, func(d *model.Doc, on bool) { d.DNS.DisableCache = on })
+	settingSwitch(c, s, locales.DnsDisableExpire(), doc.DNS.DisableExpire, func(d *model.Doc, on bool) { d.DNS.DisableExpire = on })
+	settingSwitch(c, s, locales.DnsReverseMapping(), doc.DNS.ReverseMapping, func(d *model.Doc, on bool) { d.DNS.ReverseMapping = on })
 }
 
 // parseCapacity reads a cache capacity: empty is 0, else a non-negative

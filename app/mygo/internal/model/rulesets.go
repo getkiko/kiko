@@ -12,6 +12,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
 )
@@ -30,15 +32,17 @@ type BuiltinRuleSet struct {
 }
 
 // BuiltinRuleSets is the built-in catalog.
-var BuiltinRuleSets = []BuiltinRuleSet{
-	{Tag: "Gfw", Path: "geo/geosite/gfw", FileName: "gfw", Desc: "被墙域名"},
-	{Tag: "Telegram", Path: "geo-lite/geoip/telegram", FileName: "telegram", Desc: "Telegram IP 段"},
-	{Tag: "geosite-cn", Path: "geo/geosite/cn", FileName: "geosite-cn", Desc: "中国大陆域名"},
-	{Tag: "geoip-cn", Path: "geo/geoip/cn", FileName: "geoip-cn", Desc: "中国大陆 IP"},
-	{Tag: "geosite-ads", Path: "geo/geosite/category-ads-all", FileName: "geosite-ads", Desc: "广告域名"},
-	{Tag: "openai", Path: "geo/geosite/openai", FileName: "openai", Desc: "OpenAI"},
-	{Tag: "geosite:youtube", Path: "geo/geosite/youtube", FileName: "youtube", Desc: "YouTube"},
-}
+var BuiltinRuleSets = locales.Lazy(func() []BuiltinRuleSet {
+	return []BuiltinRuleSet{
+		{Tag: "Gfw", Path: "geo/geosite/gfw", FileName: "gfw", Desc: locales.ModelRuleSetGfw()},
+		{Tag: "Telegram", Path: "geo-lite/geoip/telegram", FileName: "telegram", Desc: locales.ModelRuleSetTelegram()},
+		{Tag: "geosite-cn", Path: "geo/geosite/cn", FileName: "geosite-cn", Desc: locales.ModelRuleSetGeositeCN()},
+		{Tag: "geoip-cn", Path: "geo/geoip/cn", FileName: "geoip-cn", Desc: locales.ModelRuleSetGeoipCN()},
+		{Tag: "geosite-ads", Path: "geo/geosite/category-ads-all", FileName: "geosite-ads", Desc: locales.ModelRuleSetAds()},
+		{Tag: "openai", Path: "geo/geosite/openai", FileName: "openai", Desc: "OpenAI"},
+		{Tag: "geosite:youtube", Path: "geo/geosite/youtube", FileName: "youtube", Desc: "YouTube"},
+	}
+})
 
 // RuleSetMirrors build a catalog file's URL on its mirrors; the first is
 // used.
@@ -92,7 +96,7 @@ type LocalRuleSetCatalog = map[string]LocalRuleSetEntry
 
 // FindBuiltinRuleSet returns the catalog entry of tag.
 func FindBuiltinRuleSet(tag string) (BuiltinRuleSet, bool) {
-	for _, r := range BuiltinRuleSets {
+	for _, r := range BuiltinRuleSets() {
 		if r.Tag == tag {
 			return r, true
 		}
@@ -112,7 +116,7 @@ func BuiltinRuleSetID(tag string) string { return "builtin_" + tag }
 // BuiltinRuleSetForEntry returns the catalog entry a stored rule set
 // stands for, by tag or id.
 func BuiltinRuleSetForEntry(ruleSet *RuleSet) (BuiltinRuleSet, bool) {
-	for _, r := range BuiltinRuleSets {
+	for _, r := range BuiltinRuleSets() {
 		if r.Tag == ruleSet.Tag || BuiltinRuleSetID(r.Tag) == ruleSet.ID {
 			return r, true
 		}
@@ -320,7 +324,7 @@ func LocalRuleSetPayload(doc *Doc) []LocalRuleSetFile {
 func RuleSetOptions(ruleSets []*RuleSet) []RuleSetOption {
 	var options []RuleSetOption
 	used := map[string]bool{}
-	for _, r := range BuiltinRuleSets {
+	for _, r := range BuiltinRuleSets() {
 		options = append(options, RuleSetOption{Value: r.Tag, Label: r.Tag + " · " + r.Desc, Source: "builtin"})
 		used[r.Tag] = true
 	}
@@ -329,9 +333,9 @@ func RuleSetOptions(ruleSets []*RuleSet) []RuleSetOption {
 			continue
 		}
 		used[r.Tag] = true
-		label := r.Tag + " · 用户导入"
+		label := locales.ModelRuleSetUserImported(r.Tag)
 		if IsCustomRuleSet(r) {
-			label = r.Tag + " · 自建"
+			label = locales.ModelRuleSetSelfBuilt(r.Tag)
 		}
 		options = append(options, RuleSetOption{Value: r.Tag, Label: label, Source: "imported"})
 	}
@@ -387,9 +391,9 @@ func UsedRuleSetTags(doc *Doc) []string {
 func ValidateRuleSetURL(value, mode string) string {
 	raw := strings.TrimSpace(value)
 	if raw == "" {
-		return "必填"
+		return locales.CommonRequired()
 	}
-	invalid := "规则集链接必须是 HTTP(S) 的 .json 或 .srs 地址"
+	invalid := locales.ModelRuleSetURLInvalid()
 	u, err := url.Parse(raw)
 	if err != nil || u.Host == "" {
 		return invalid
@@ -401,7 +405,7 @@ func ValidateRuleSetURL(value, mode string) string {
 		return invalid
 	}
 	if mode == "inline" && !source {
-		return "内联规则集需要 HTTP(S) 的 .json 地址"
+		return locales.ModelRuleSetInlineURL()
 	}
 	return ""
 }
@@ -428,7 +432,7 @@ func ValidateRuleSetUpdateInterval(value string) string {
 	raw := strings.TrimSpace(value)
 	parts := reDurationPart.FindAllString(raw, -1)
 	if raw == "" || len([]rune(raw)) > 128 || parts == nil || strings.Join(parts, "") != raw {
-		return "请填写有效时长，例如 24h 或 12h30m"
+		return locales.ModelRuleSetDurationInvalid()
 	}
 	units := map[string]float64{"ns": 1, "us": 1e3, "µs": 1e3, "ms": 1e6, "s": 1e9, "m": 6e10, "h": 3.6e12}
 	total := 0.0
@@ -440,7 +444,7 @@ func ValidateRuleSetUpdateInterval(value string) string {
 	if jsv.IsFinite(total) && total > 0 && total <= 9223372036854775807 {
 		return ""
 	}
-	return "更新间隔需要大于 0，且须在核心支持范围内"
+	return locales.ModelRuleSetIntervalRange()
 }
 
 // RenameRuleSetReferences returns doc with every reference to the rule

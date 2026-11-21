@@ -3,6 +3,8 @@ package kit
 import (
 	"slices"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 )
 
@@ -166,7 +168,7 @@ func (v OrderView) Header(c *ui.Context, box, handle ui.Element, visual int, lab
 	if b := box.Bounds(); b.W > 0 {
 		o.centers[visual] = b.X + b.W/2
 	}
-	Hint(c, handle, label+"，拖动或按 Alt+←/→ 调整列顺序")
+	Hint(c, handle, locales.KitColumnReorderHint(label))
 
 	dx, dy, held := handle.Dragged()
 	switch {
@@ -282,17 +284,17 @@ func (v OrderView) Reset(c *ui.Context) {
 	// The slot lets the pointer through, and its button keeps to its end,
 	// clear of the last column's grip straddling the slot's start.
 	ui.Row(c.Key("order-slot")).Width(resetSlot).Shrink(0).FillHeight().Justify(ui.End).PassThrough().Children(func() {
-		btn = IconButton(c.Key("order-reset"), SymRotateCcw, "恢复默认列", IconButtonOptions{Size: 22, IconSize: 13})
+		btn = IconButton(c.Key("order-reset"), SymRotateCcw, locales.KitResetColumns(), IconButtonOptions{Size: 22, IconSize: 13})
 	})
 	if btn.Clicked() {
 		o.Confirm.Open = true
 	}
-	title := "恢复默认列顺序？"
+	title := locales.KitResetColumnOrderQ()
 	if v.widths != nil {
-		title = "恢复默认列顺序和宽度？"
+		title = locales.KitResetColumnOrderWidthQ()
 	}
 	ConfirmPopover(c, btn, &o.Confirm, ConfirmOptions{
-		Title: title, Confirm: "恢复",
+		Title: title, Confirm: locales.CommonRestore(),
 		Run: func(done func(error)) {
 			if o.Custom(v.ids) {
 				o.Reset()

@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -292,15 +294,15 @@ func (w *Workspace) selectorGroups(c *ui.Context) {
 	case width > 0 && width < 420:
 		columns = 1
 	}
-	dashboardCard(c, "策略组", 1).Margin(12, 0, 0).Gap(12).Shrink(0).Children(func() {
+	dashboardCard(c, locales.CommonGroup(), 1).Margin(12, 0, 0).Gap(12).Shrink(0).Children(func() {
 		ui.Row(c).Gap(8).MinHeight(26).AlignItems(ui.Center).Children(func() {
 			kit.Icon(c, kit.SymLayers, 16).TextColor(k.Label2)
-			ui.Text(c, "策略组").FontSize(kit.FontBody).FontWeight(600).TextColor(k.Label).SingleLine()
+			ui.Text(c, locales.CommonGroup()).FontSize(kit.FontBody).FontWeight(600).TextColor(k.Label).SingleLine()
 			ui.Row(c).Height(20).PaddingX(7).Radius(kit.RadiusCapsule).Background(k.Fill).Shrink(0).Children(func() {
 				ui.Text(c, fmt.Sprint(len(groups))).FontSize(kit.FontCaption).FontWeight(600).TextColor(k.Label2).FontFeatures("tnum")
 			})
 			ui.Spacer(c)
-			if kit.IconButton(c, kit.SymChevronRight, "全部策略组", kit.IconButtonOptions{Size: kit.SmallControl}).Clicked() {
+			if kit.IconButton(c, kit.SymChevronRight, locales.OverviewAllGroups(), kit.IconButtonOptions{Size: kit.SmallControl}).Clicked() {
 				w.selector.sheet.Open = true
 			}
 		})
@@ -328,7 +330,7 @@ func (w *Workspace) selectorCard(c *ui.Context, group api.Selector, live bool) {
 	}
 	now := group.Now
 	if now == "" {
-		now = "未选择"
+		now = locales.CommonNotSelected()
 	}
 	card.Children(func() {
 		ui.Box(c).Size(36, 36).Radius(10).Background(k.Fill).Center().Shrink(0).Children(func() {
@@ -361,7 +363,7 @@ func (w *Workspace) choiceID(now string) string {
 // measure tests the outbounds ids, keeping the other results.
 func (w *Workspace) measure(ids []string) {
 	if !w.store.MeasureLatencyOf(ids) {
-		w.env.Toast("没有可测速的节点")
+		w.env.Toast(locales.CommonNoTestableNodes())
 	}
 }
 
@@ -369,7 +371,7 @@ func (w *Workspace) measure(ids []string) {
 // busy while Store.BatchTesting(key).
 func (w *Workspace) measureBatch(key string, ids []string) {
 	if !w.store.MeasureBatch(key, ids) {
-		w.env.Toast("没有可测速的节点")
+		w.env.Toast(locales.CommonNoTestableNodes())
 	}
 }
 
@@ -391,16 +393,16 @@ func (w *Workspace) groupMenu(e ui.Element, chains nodeview.Groups, name string,
 	group := chains.IsGroup(name)
 	e.ContextMenu(func(m *ui.Menu) {
 		now := chains.FinalID(name)
-		if m.Item("测速").Disabled(now == "" || w.store.Testing(now)).Chosen() {
+		if m.Item(locales.CommonTestLatency()).Disabled(now == "" || w.store.Testing(now)).Chosen() {
 			w.measure([]string{now})
 		}
 		if !group {
 			return
 		}
 		all := chains.Servers(name)
-		label := "测速全部成员"
+		label := locales.OverviewTestAllMembers()
 		if own {
-			label = "测速本组"
+			label = locales.CommonTestGroup()
 		}
 		key := groupBatch(name)
 		if m.Item(label).Disabled(len(all) == 0 || w.store.BatchTesting(key)).Chosen() {
@@ -489,7 +491,7 @@ func (w *Workspace) selectorDialog(c *ui.Context) {
 		width, h := c.Size()
 		backdrop.Background(k.Scrim).Padding(16)
 		panel.Width(min(chooserWidth, max(width-32, 280))).Radius(kit.RadiusDialog).Background(k.Elevated).
-			Border(0.5, k.GlassEdge).Shadow(0, 24, 60, 0, k.Shadow.Alpha(0.3)).Clip().Label("选择 " + group.Name)
+			Border(0.5, k.GlassEdge).Shadow(0, 24, 60, 0, k.Shadow.Alpha(0.3)).Clip().Label(locales.OverviewSelectName(group.Name))
 		var input, test ui.Element
 		// Busy while the test it started is under way, a member's own
 		// test or another entry's leaving it alone.
@@ -499,9 +501,9 @@ func (w *Workspace) selectorDialog(c *ui.Context) {
 			BorderWidth(0, 0, 1, 0).BorderColor(k.HairlineSoft).Children(func() {
 			kit.Icon(c, kit.SymSearch, 17).TextColor(k.Label3)
 			input = ui.TextInputBase(c.Key("selector-search"), &s.query).Grow(1).MinWidth(0).FontSize(15).
-				TextColor(k.Label).Placeholder("在「" + group.Name + "」中搜索").SingleLine().Label("搜索节点")
-			test = kit.IconButton(c, kit.SymGauge, "测速", kit.IconButtonOptions{Size: kit.SmallControl + 4, IconSize: 16,
-				Busy: testing, Hint: "测速当前列表", BusyHint: "测速中"})
+				TextColor(k.Label).Placeholder(locales.OverviewSearchInGroup(group.Name)).SingleLine().Label(locales.OverviewSearchNodes())
+			test = kit.IconButton(c, kit.SymGauge, locales.CommonTestLatency(), kit.IconButtonOptions{Size: kit.SmallControl + 4, IconSize: 16,
+				Busy: testing, Hint: locales.OverviewTestList(), BusyHint: locales.CommonTesting()})
 		})
 		if s.reveal {
 			input.AutoFocus()
@@ -551,7 +553,7 @@ func (w *Workspace) selectorDialog(c *ui.Context) {
 		ui.Row(c).Height(height).AlignItems(ui.Stretch).Shrink(0).Children(func() {
 			if headers {
 				ui.Scroll(c.Key("selector-rail")).TrackScroll(&s.railScroll).Width(chooserRailW).Gap(4).Padding(chooserPadY, 8).Shrink(0).
-					BorderWidth(0, 1, 0, 0).BorderColor(k.HairlineSoft).Label("地区").Children(func() {
+					BorderWidth(0, 1, 0, 0).BorderColor(k.HairlineSoft).Label(locales.CommonRegion()).Children(func() {
 					// The lit item follows the list's scrolling: it scrolls
 					// into the rail's view as it changes; All lit brings the
 					// rail to its top, padding and all.
@@ -584,7 +586,7 @@ func (w *Workspace) selectorDialog(c *ui.Context) {
 							ui.Text(c, glyph).FontSize(19).SingleLine()
 						})
 					}
-					if rail("all", "", "全部", current < 0, kit.SymLayoutGrid).Clicked() {
+					if rail("all", "", locales.CommonAll(), current < 0, kit.SymLayoutGrid).Clicked() {
 						s.railTop = -1
 						s.railScroll.ScrollTo(0, 0, ui.Smooth)
 						s.glideTo(0, height)
@@ -598,7 +600,7 @@ func (w *Workspace) selectorDialog(c *ui.Context) {
 						if sec.ID == "" {
 							icon = kit.SymCircleDashed
 						}
-						if rail("rail-"+sec.ID, glyph, "跳到 "+sec.Label, current == i, icon).Clicked() {
+						if rail("rail-"+sec.ID, glyph, locales.OverviewJumpTo(sec.Label), current == i, icon).Clicked() {
 							s.railTop = -1
 							if i == 0 {
 								s.railTop = 0
@@ -609,9 +611,9 @@ func (w *Workspace) selectorDialog(c *ui.Context) {
 				})
 			}
 			ui.Scroll(c.Key("selector-list")).TrackScroll(&s.scroll).Grow(1).MinWidth(0).Padding(chooserPadY, 8).
-				Label("节点").Children(func() {
+				Label(locales.CommonNodes()).Children(func() {
 				if len(options) == 0 {
-					ui.Text(c, "没有匹配的节点").FontSize(kit.FontBody).TextColor(k.Label3).TextAlign(ui.Center).Padding(24, 16)
+					ui.Text(c, locales.CommonNoMatchingNodes()).FontSize(kit.FontBody).TextColor(k.Label3).TextAlign(ui.Center).Padding(24, 16)
 					return
 				}
 				for i, sec := range sections {

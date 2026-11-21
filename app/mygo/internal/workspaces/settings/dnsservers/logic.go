@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
 )
@@ -32,20 +34,20 @@ func serverEndpoint(server *model.DNSServer) string {
 	}
 	switch server.Type {
 	case "local":
-		return "系统解析器"
+		return locales.DnsSystemResolver()
 	case "hosts":
-		return "Hosts 映射"
+		return locales.DnsHostsMapping()
 	case "fakeip":
-		return "FakeIP 地址池"
+		return locales.DnsFakeIPPool()
 	case "dhcp":
 		if name := jsv.StringOr(server.Fields["interface"], ""); jsv.Truthy(server.Fields["interface"]) {
 			return name
 		}
-		return "自动选择网络接口"
+		return locales.DnsAutoInterface()
 	case "tailscale":
-		return "Tailscale 端点"
+		return locales.CommonTailscaleEndpoint()
 	}
-	return "待配置"
+	return locales.DnsNeedsSetup()
 }
 
 // ruleCount is how many DNS rules route to the server.
@@ -142,7 +144,7 @@ func countText(all []*model.DNSServer, visible int, narrowed bool) string {
 	if narrowed {
 		prefix = fmt.Sprintf("%d / ", visible)
 	}
-	return fmt.Sprintf("%s%d 个", prefix, len(all))
+	return fmt.Sprintf(locales.DnsCountText(), prefix, len(all))
 }
 
 // valuesOf reads a list field: an array, or text split at newlines and
@@ -318,7 +320,7 @@ func normalizeJSONFields(s *model.DNSServer) string {
 
 func jsonFieldError(key string) string {
 	if key == "headers" {
-		return "HTTP 请求头必须是 JSON 对象"
+		return locales.DnsErrHeadersNotObject()
 	}
-	return "预定义 Hosts必须是 JSON 对象"
+	return locales.DnsErrHostsNotObject()
 }

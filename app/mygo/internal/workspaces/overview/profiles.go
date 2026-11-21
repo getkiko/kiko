@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/emit"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -54,8 +56,8 @@ func (w *Workspace) profileCard(c *ui.Context) {
 	list := w.store.Profiles()
 	activeID := w.store.ActiveProfileID()
 	active := profiles.Find(list, activeID)
-	dashboardCard(c, "当前配置", 1).Gap(12).Grow(1).Children(func() {
-		cardHeader(c, kit.SymFileText, k.Label2, "配置", func() {
+	dashboardCard(c, locales.CommonCurrentConfig(), 1).Gap(12).Grow(1).Children(func() {
+		cardHeader(c, kit.SymFileText, k.Label2, locales.CommonProfile(), func() {
 			ui.Text(c, profiles.Summary(w.store.Doc())).FontSize(kit.FontCaption).TextColor(k.Label3).FontFeatures("tnum").
 				SingleLine().Ellipsis("…").Shrink(1).MinWidth(0)
 		})
@@ -68,22 +70,22 @@ func (w *Workspace) profileCard(c *ui.Context) {
 			for _, profile := range profiles.Sorted(list) {
 				options = append(options, kit.Option{Value: profile.ID, Label: profile.Name, Detail: profiles.Summary(profile.Doc)})
 			}
-			chooser := kit.Select(c, "profile", &value, options, kit.SelectOptions{Placeholder: "选择配置", Label: "选择配置"}).
+			chooser := kit.Select(c, "profile", &value, options, kit.SelectOptions{Placeholder: locales.OverviewChooseProfile(), Label: locales.OverviewChooseProfile()}).
 				Grow(1).Height(40).FontSize(15).FontWeight(600)
 			if chooser.Changed() {
 				if next := profiles.Find(list, value); next != nil && next.ID != activeID {
 					w.loadProfile(next)
 				}
 			}
-			add := kit.IconButton(c, kit.SymPlus, "添加配置", kit.IconButtonOptions{Size: 40, IconSize: 20, Active: p.adding}).TextColor(k.AccentText)
+			add := kit.IconButton(c, kit.SymPlus, locales.OverviewAddProfile(), kit.IconButtonOptions{Size: 40, IconSize: 20, Active: p.adding}).TextColor(k.AccentText)
 			if add.Clicked() {
 				p.adding = !p.adding
 			}
 			kit.ActionMenu(c, add, &p.adding, []kit.ActionGroup{{Items: []kit.ActionItem{
-				{ID: "new", Label: "新建配置", Icon: kit.SymFilePlus2, Run: func() { p.creating = true }},
-				{ID: "url", Label: "从 URL 导入", Icon: kit.SymLink2, Run: func() { p.urlErr, p.urlOpen = "", true }},
-			}}}, kit.ActionMenuOptions{Width: 200, Label: "添加配置"})
-			more := kit.IconButton(c, kit.SymEllipsis, "管理配置", kit.IconButtonOptions{Size: 40, IconSize: 21, Active: p.more})
+				{ID: "new", Label: locales.CommonNewProfile(), Icon: kit.SymFilePlus2, Run: func() { p.creating = true }},
+				{ID: "url", Label: locales.OverviewImportFromUrl(), Icon: kit.SymLink2, Run: func() { p.urlErr, p.urlOpen = "", true }},
+			}}}, kit.ActionMenuOptions{Width: 200, Label: locales.OverviewAddProfile()})
+			more := kit.IconButton(c, kit.SymEllipsis, locales.OverviewManageProfiles(), kit.IconButtonOptions{Size: 40, IconSize: 21, Active: p.more})
 			if more.Clicked() {
 				p.more = !p.more
 			}
@@ -93,7 +95,7 @@ func (w *Workspace) profileCard(c *ui.Context) {
 				name = deleting.Name
 			}
 			kit.ConfirmPopover(c, more, &p.confirm, kit.ConfirmOptions{
-				Title: fmt.Sprintf("删除「%s」？", name), Message: "此操作不可撤销。", Confirm: "删除", Danger: true,
+				Title: fmt.Sprintf(locales.OverviewDeleteProfileConfirm(), name), Message: locales.OverviewCannotUndo(), Confirm: locales.CommonDelete(), Danger: true,
 				Run: func(done func(error)) { done(w.deleteProfile(p.deleting)) },
 			})
 		})
@@ -112,28 +114,28 @@ func (w *Workspace) profileActions(c *ui.Context, anchor ui.Element, active *mod
 	all := w.store.Profiles()
 	var groups []kit.ActionGroup
 	if active != nil {
-		groups = append(groups, kit.ActionGroup{Label: "配置", Items: []kit.ActionItem{
-			{ID: "copy", Label: "复制", Icon: kit.SymCopy, Run: func() { w.duplicateProfile(active) }},
-			{ID: "rename", Label: "改名", Icon: kit.SymPencil, Run: func() {
+		groups = append(groups, kit.ActionGroup{Label: locales.CommonProfile(), Items: []kit.ActionItem{
+			{ID: "copy", Label: locales.CommonCopy(), Icon: kit.SymCopy, Run: func() { w.duplicateProfile(active) }},
+			{ID: "rename", Label: locales.OverviewRename(), Icon: kit.SymPencil, Run: func() {
 				p.renameID, p.renameText, p.renaming = active.ID, active.Name, true
 			}},
-			{ID: "preview", Label: "预览", Icon: kit.SymEye, Run: func() { w.previewProfile(active) }},
+			{ID: "preview", Label: locales.OverviewPreview(), Icon: kit.SymEye, Run: func() { w.previewProfile(active) }},
 		}})
 	}
-	files := kit.ActionGroup{Label: "文件", Items: []kit.ActionItem{
-		{ID: "import", Label: "导入", Icon: kit.SymFolderInput, Run: w.importFile},
-		{ID: "export-all", Label: "导出全部", Icon: kit.SymDownload, Disabled: len(all) == 0, Run: func() {
+	files := kit.ActionGroup{Label: locales.ModulesFile(), Items: []kit.ActionItem{
+		{ID: "import", Label: locales.OverviewImport(), Icon: kit.SymFolderInput, Run: w.importFile},
+		{ID: "export-all", Label: locales.OverviewExportAll(), Icon: kit.SymDownload, Disabled: len(all) == 0, Run: func() {
 			w.exportProfiles(all, "kiko-all-profiles.json", true)
 		}},
 	}}
 	if active != nil {
-		share := kit.ActionItem{ID: "share", Label: "分享当前配置", Icon: kit.SymCloudUpload, Run: func() { w.shareProfile(active) }}
+		share := kit.ActionItem{ID: "share", Label: locales.OverviewShareProfile(), Icon: kit.SymCloudUpload, Run: func() { w.shareProfile(active) }}
 		if !w.shareAvailable() {
-			share.Unavailable, share.Hint = true, "在设置中配置分享地址"
+			share.Unavailable, share.Hint = true, locales.OverviewShareUrlHint()
 			share.Run = func() { w.env.Navigate(env.PageSettings, profiles.ShareOriginSetting) }
 		}
 		files.Items = append(files.Items,
-			kit.ActionItem{ID: "export", Label: "导出当前", Icon: kit.SymDownload, Run: func() {
+			kit.ActionItem{ID: "export", Label: locales.OverviewExportCurrent(), Icon: kit.SymDownload, Run: func() {
 				w.exportProfiles([]*model.Profile{active}, active.Name+".kiko.json", false)
 			}},
 			share,
@@ -141,13 +143,13 @@ func (w *Workspace) profileActions(c *ui.Context, anchor ui.Element, active *mod
 	}
 	groups = append(groups, files)
 	if active != nil {
-		groups = append(groups, kit.ActionGroup{Label: "删除", Danger: true, Items: []kit.ActionItem{
-			{ID: "delete", Label: "删除", Name: "删除当前配置", Icon: kit.SymTrash2, Danger: true, Run: func() {
+		groups = append(groups, kit.ActionGroup{Label: locales.CommonDelete(), Danger: true, Items: []kit.ActionItem{
+			{ID: "delete", Label: locales.CommonDelete(), Name: locales.OverviewDeleteProfile(), Icon: kit.SymTrash2, Danger: true, Run: func() {
 				p.deleting, p.confirm.Open = active.ID, true
 			}},
 		}})
 	}
-	kit.ActionMenu(c, anchor, &p.more, groups, kit.ActionMenuOptions{Width: 220, Label: "管理配置"})
+	kit.ActionMenu(c, anchor, &p.more, groups, kit.ActionMenuOptions{Width: 220, Label: locales.OverviewManageProfiles()})
 }
 
 // loadProfile makes p the document, unless its dependencies are broken.
@@ -157,7 +159,7 @@ func (w *Workspace) loadProfile(p *model.Profile) {
 		return
 	}
 	w.store.SetProfiles(w.store.Profiles(), p.ID, model.FillDefaults(model.Clone(p.Doc)))
-	w.profiles.msg = fmt.Sprintf("已加载「%s」", p.Name)
+	w.profiles.msg = fmt.Sprintf(locales.OverviewProfileLoaded(), p.Name)
 }
 
 // createProfile adds an empty profile and makes it the document.
@@ -170,7 +172,7 @@ func (w *Workspace) createProfile() bool {
 	}
 	w.store.SetProfiles(append(append([]*model.Profile(nil), w.store.Profiles()...), profile), profile.ID, profile.Doc)
 	p.newName, p.creating = "", false
-	p.msg = fmt.Sprintf("已新建「%s」", profile.Name)
+	p.msg = fmt.Sprintf(locales.OverviewProfileCreated(), profile.Name)
 	return true
 }
 
@@ -178,7 +180,7 @@ func (w *Workspace) duplicateProfile(profile *model.Profile) {
 	all := w.store.Profiles()
 	copied := profiles.Duplicate(all, profile)
 	w.store.SetProfiles(append(append([]*model.Profile(nil), all...), copied), w.store.ActiveProfileID(), nil)
-	w.profiles.msg = fmt.Sprintf("已复制为「%s」", copied.Name)
+	w.profiles.msg = fmt.Sprintf(locales.OverviewProfileCopied(), copied.Name)
 }
 
 // renameProfile saves the rename dialog's name.
@@ -191,7 +193,7 @@ func (w *Workspace) renameProfile() {
 	}
 	w.store.SetProfiles(profiles.Renamed(w.store.Profiles(), p.renameID, name), w.store.ActiveProfileID(), nil)
 	p.renaming = false
-	p.msg = fmt.Sprintf("已改名为「%s」", name)
+	p.msg = fmt.Sprintf(locales.OverviewProfileRenamed(), name)
 }
 
 // deleteProfile removes a profile; deleting the active one loads another.
@@ -205,7 +207,7 @@ func (w *Workspace) deleteProfile(id string) error {
 		return err
 	}
 	w.store.SetProfiles(result.Profiles, result.ActiveID, result.Doc)
-	w.profiles.msg = fmt.Sprintf("已删除「%s」", profile.Name)
+	w.profiles.msg = fmt.Sprintf(locales.OverviewProfileDeleted(), profile.Name)
 	return nil
 }
 
@@ -223,7 +225,7 @@ func (w *Workspace) sourceDoc(profile *model.Profile) *model.Doc {
 func (w *Workspace) emitProfile(profile *model.Profile) (emit.Result, bool) {
 	result := emit.Emit(w.sourceDoc(profile), emit.Options{NetworkConfigs: w.store.NetworkConfigs(), LocalAddresses: w.store.LocalAddresses})
 	if len(result.Errors) > 0 {
-		w.env.Toast(strings.Join(result.Errors, "；"))
+		w.env.Toast(strings.Join(result.Errors, locales.CommonSemicolonSep()))
 		return result, false
 	}
 	return result, true
@@ -272,9 +274,9 @@ func (w *Workspace) saveFile(name string, data []byte) {
 	}, func(saved bool, err error) {
 		switch {
 		case err != nil:
-			w.env.Toast("导出失败：" + err.Error())
+			w.env.Toast(locales.CommonExportFailed(err.Error()))
 		case saved:
-			w.env.Toast("文件已导出")
+			w.env.Toast(locales.OverviewFileExported())
 		}
 	})
 }
@@ -291,7 +293,7 @@ func (w *Workspace) importFile() {
 	}, func(file picked, err error) {
 		switch {
 		case err != nil:
-			w.profiles.msg = "文件读取失败"
+			w.profiles.msg = locales.OverviewFileReadFailed()
 		case file.ok:
 			w.importProfiles(file.data)
 		}
@@ -348,7 +350,7 @@ func (w *Workspace) importURL() {
 		if err != nil {
 			p.urlErr = err.Error()
 			if p.urlErr == "" {
-				p.urlErr = "配置检查失败"
+				p.urlErr = locales.OverviewProfileCheckFailed()
 			}
 			return
 		}
@@ -376,57 +378,57 @@ func (w *Workspace) closeURLImport() {
 func (w *Workspace) profileDialogs(c *ui.Context) {
 	k := kit.T(c)
 	p := &w.profiles
-	kit.Dialog(c, &p.creating, "新建配置", 0, func() {
-		ui.Text(c, "配置名称").FontSize(13).TextColor(k.Label3)
-		if kit.Input(c, "new-profile", &p.newName, "例如：家里 / 公司 / 打洞").AutoFocus().Submitted() {
+	kit.Dialog(c, &p.creating, locales.CommonNewProfile(), 0, func() {
+		ui.Text(c, locales.CommonProfileName()).FontSize(13).TextColor(k.Label3)
+		if kit.Input(c, "new-profile", &p.newName, locales.OverviewProfileNameExample()).AutoFocus().Submitted() {
 			w.createProfile()
 		}
 	}, func() {
-		kit.Button(c, "取消", kit.ButtonOptions{}).OnClick(func() { p.creating = false })
-		kit.Button(c, "保存", kit.ButtonOptions{Variant: kit.Primary, Disabled: strings.TrimSpace(p.newName) == ""}).OnClick(func() { w.createProfile() })
+		kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).OnClick(func() { p.creating = false })
+		kit.Button(c, locales.CommonSave(), kit.ButtonOptions{Variant: kit.Primary, Disabled: strings.TrimSpace(p.newName) == ""}).OnClick(func() { w.createProfile() })
 	})
 
 	renamed := profiles.Find(w.store.Profiles(), p.renameID)
 	if p.renaming && renamed == nil {
 		p.renaming = false
 	}
-	kit.Dialog(c, &p.renaming, "重命名", 0, func() {
-		if kit.Input(c, "rename-profile", &p.renameText, "配置名称").AutoFocus().Submitted() {
+	kit.Dialog(c, &p.renaming, locales.CommonRename(), 0, func() {
+		if kit.Input(c, "rename-profile", &p.renameText, locales.CommonProfileName()).AutoFocus().Submitted() {
 			w.renameProfile()
 		}
 		if _, err := profiles.CheckName(w.store.Profiles(), p.renameText, p.renameID); errors.Is(err, profiles.ErrNameTaken) {
-			kit.FormError(c, "已存在同名配置")
+			kit.FormError(c, locales.CommonErrNameTaken())
 		}
 	}, func() {
-		kit.Button(c, "取消", kit.ButtonOptions{}).OnClick(func() { p.renaming = false })
+		kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).OnClick(func() { p.renaming = false })
 		unchanged := renamed == nil || strings.TrimSpace(p.renameText) == renamed.Name
-		kit.Button(c, "保存", kit.ButtonOptions{Variant: kit.Primary, Disabled: unchanged}).OnClick(w.renameProfile)
+		kit.Button(c, locales.CommonSave(), kit.ButtonOptions{Variant: kit.Primary, Disabled: unchanged}).OnClick(w.renameProfile)
 	})
 
 	wasOpen := p.urlOpen
-	kit.Dialog(c, &p.urlOpen, "从 URL 导入配置", 0, func() {
+	kit.Dialog(c, &p.urlOpen, locales.OverviewImportProfileFromUrl(), 0, func() {
 		ui.Column(c).Gap(4).Children(func() {
-			ui.Text(c, "配置 URL").FontSize(13).FontWeight(500)
+			ui.Text(c, locales.OverviewProfileUrl()).FontSize(13).FontWeight(500)
 			if kit.Input(c, "config-url", &p.url, "https://example.com/config.json").AutoFocus().Submitted() && strings.TrimSpace(p.url) != "" {
 				w.importURL()
 			}
 		})
 		ui.Column(c).Gap(4).Children(func() {
-			ui.Text(c, "自定义 Header（可选）").FontSize(13).FontWeight(500)
-			kit.TextArea(c, "config-headers", &p.headers, "Authorization: Bearer token\nX-Config-Key: value", true).Label("自定义 Header（可选）")
-			ui.Text(c, "每行填写一个“名称: 值”。").FontSize(kit.FontTable).TextColor(k.Label3)
+			ui.Text(c, locales.OverviewCustomHeader()).FontSize(13).FontWeight(500)
+			kit.TextArea(c, "config-headers", &p.headers, "Authorization: Bearer token\nX-Config-Key: value", true).Label(locales.OverviewCustomHeader())
+			ui.Text(c, locales.OverviewHeaderHint()).FontSize(kit.FontTable).TextColor(k.Label3)
 		})
 		if p.urlErr != "" {
 			ui.Text(c, p.urlErr).FontSize(13).TextColor(k.Danger).Role(ui.RoleStatus).Selectable()
 		}
 	}, func() {
-		kit.Button(c, "取消", kit.ButtonOptions{Disabled: p.urlSaving}).OnClick(w.closeURLImport)
-		label := "下载并导入"
+		kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{Disabled: p.urlSaving}).OnClick(w.closeURLImport)
+		label := locales.OverviewDownloadAndImport()
 		switch {
 		case p.urlSaving:
-			label = "导入中…"
+			label = locales.OverviewImporting()
 		case p.urlBusy:
-			label = "下载中…"
+			label = locales.OverviewDownloading()
 		}
 		kit.Button(c, label, kit.ButtonOptions{Variant: kit.Primary, Disabled: p.urlBusy || strings.TrimSpace(p.url) == ""}).OnClick(w.importURL)
 	})

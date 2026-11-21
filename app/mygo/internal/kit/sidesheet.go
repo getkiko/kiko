@@ -3,6 +3,8 @@ package kit
 import (
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 )
 
@@ -85,7 +87,7 @@ func SideSheet(c *ui.Context, s *SideSheetState, title string, header, fn func()
 				if header != nil {
 					header()
 				}
-				if IconButton(c.Key("sheet-close"), SymX, "关闭", IconButtonOptions{Size: 32, IconSize: 18}).Clicked() {
+				if IconButton(c.Key("sheet-close"), SymX, locales.CommonClose(), IconButtonOptions{Size: 32, IconSize: 18}).Clicked() {
 					s.Open, s.Refocus = false, true
 				}
 			})

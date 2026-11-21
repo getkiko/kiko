@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/mitmpolicy"
@@ -134,7 +136,7 @@ func (m *httpMonitor) readBody(r *httpRow, side int, offset, length int64, full 
 		}
 		if int64(len(b.data)) != offset {
 			// The read does not continue the data held.
-			b.err, b.state = "正文读取错位", state
+			b.err, b.state = locales.ConnHttpBodyOutOfSync(), state
 			return
 		}
 		b.data = append(b.data, body.Data...)

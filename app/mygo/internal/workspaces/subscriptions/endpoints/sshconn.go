@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"golang.org/x/net/websocket"
 )
 
@@ -126,7 +128,7 @@ func (s *sshConn) receive() {
 			closed := s.closed
 			s.mu.Unlock()
 			if !closed && s.events.Ended != nil {
-				s.events.Ended("已断开")
+				s.events.Ended(locales.CommonDisconnected())
 			}
 			return
 		}
@@ -158,25 +160,25 @@ func (s *sshConn) handle(frame sshFrame) {
 			_, _ = s.pw.Write(data)
 		}
 	case "exit":
-		text := "\r\n[会话已结束"
+		text := locales.EndpointSessionEnded()
 		if frame.ExitCode != nil {
-			text += fmt.Sprintf("，退出码 %d", *frame.ExitCode)
+			text += fmt.Sprintf(locales.EndpointExitCode(), *frame.ExitCode)
 		}
 		if frame.ErrorMessage != "" {
-			text += "：" + frame.ErrorMessage
+			text += locales.EndpointErrorSuffix(frame.ErrorMessage)
 		}
 		_, _ = s.pw.Write([]byte(text + "]\r\n"))
 		if s.events.Ended != nil {
-			s.events.Ended("已断开")
+			s.events.Ended(locales.CommonDisconnected())
 		}
 	case "error":
 		message := frame.Message
 		if message == "" {
-			message = "未知错误"
+			message = locales.EndpointUnknownError()
 		}
-		_, _ = s.pw.Write([]byte("\r\n[错误] " + message + "\r\n"))
+		_, _ = s.pw.Write([]byte(locales.EndpointTerminalError(message)))
 		if s.events.Ended != nil {
-			s.events.Ended("连接失败")
+			s.events.Ended(locales.EndpointConnFailed())
 		}
 	}
 }

@@ -10,6 +10,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -38,12 +40,13 @@ const (
 	ruleConnRowHeight = 40
 	// finalRuleLabel is how connections name a default outbound rule, as
 	// the server's rule map labels it (ruleRef.label).
-	finalRuleLabel = "默认出口"
 )
 
 // ruleConnSorts are the list's orders, largest first: the server's
 // download rate and total columns, its connections' larger direction.
-var ruleConnSorts = []kit.Option{{Value: "downloadRate", Label: "速率"}, {Value: "downloadTotal", Label: "总量"}}
+var ruleConnSorts = locales.Lazy(func() []kit.Option {
+	return []kit.Option{{Value: "downloadRate", Label: locales.RoutesSortRate()}, {Value: "downloadTotal", Label: locales.RoutesSortTotal()}}
+})
 
 // ruleLabel is how connections name the route table rule numbered
 // ordinal, as the server's rule map labels it (ruleRef.label): the Connections
@@ -178,7 +181,7 @@ func (w *Workspace) fetchRuleConns() {
 	t, gen, sources := r.target, r.gen, r.sources
 	sort := r.sort
 	if sort == "" {
-		sort = ruleConnSorts[0].Value
+		sort = ruleConnSorts()[0].Value
 	}
 	state := env.ConnectionsActive
 	if t.rejected {
@@ -326,24 +329,24 @@ func (w *Workspace) ruleConnsSection(c *ui.Context, t ruleConnTarget, rule strin
 	r.freeze.Begin()
 	page := r.freeze.Hold(func() *api.ConnectionPage { return r.page })
 	running := w.env.Server.Runtime.Running()
-	title := "当前连接"
+	title := locales.RoutesCurrentConnections()
 	if t.rejected {
-		title = "已拒绝"
+		title = locales.CommonRejected()
 	}
 	if running && page != nil && page.Total > 0 {
 		title += " " + kit.Count(page.Total)
 	}
 	kit.Section(c, title, func() {
 		if r.sort == "" {
-			r.sort = ruleConnSorts[0].Value
+			r.sort = ruleConnSorts()[0].Value
 		}
-		if !t.rejected && kit.Select(c, "rule-conn-sort", &r.sort, ruleConnSorts, kit.SelectOptions{Inline: true, Label: "排序"}).Changed() {
+		if !t.rejected && kit.Select(c, "rule-conn-sort", &r.sort, ruleConnSorts(), kit.SelectOptions{Inline: true, Label: locales.RoutesSort()}).Changed() {
 			// The new order at once, the answer under way dropped.
 			r.gen++
 			r.busy = false
 			w.fetchRuleConns()
 		}
-		kit.Button(c, "在连接中查看", kit.ButtonOptions{Small: true, Variant: kit.TextButton, Icon: kit.SymArrowRight}).
+		kit.Button(c, locales.CommonViewInConnections(), kit.ButtonOptions{Small: true, Variant: kit.TextButton, Icon: kit.SymArrowRight}).
 			OnClick(func() { w.env.Navigate(env.PageConnections, w.ruleConnsView(rule)) })
 	}, func() {
 		empty := func(title string) {
@@ -351,12 +354,12 @@ func (w *Workspace) ruleConnsSection(c *ui.Context, t ruleConnTarget, rule strin
 		}
 		switch {
 		case !running:
-			empty("核心未运行")
+			empty(locales.CommonCoreNotRunning())
 		case page == nil && r.err != "":
-			empty("无法读取连接")
+			empty(locales.RoutesCannotReadConnections())
 		case page == nil:
 		case len(page.Rows) == 0:
-			empty("暂无连接")
+			empty(locales.ConnEmpty())
 		default:
 			processes := make(map[int]api.ConnectionProcess, len(page.Processes))
 			for _, p := range page.Processes {
@@ -389,10 +392,10 @@ func (w *Workspace) ruleConnRow(c *ui.Context, row *api.ConnectionRow, processes
 	}
 	id := conn.ID
 	menu := w.conns.freeze.Menu(func(m *ui.Menu, _ int) {
-		if m.Item("复制目标").Chosen() {
+		if m.Item(locales.RoutesCopyTarget()).Chosen() {
 			c.WriteClipboard(target)
 		}
-		if m.Item("在连接中查看此连接").Chosen() {
+		if m.Item(locales.RoutesViewThisConnection()).Chosen() {
 			w.env.Navigate(env.PageConnections, env.ConnectionsView{ConnectionID: id, State: w.ruleConnState(row)})
 		}
 	})
@@ -472,7 +475,7 @@ func rejectedTime(at int64, now time.Time) string {
 	if y, m, d := t.Date(); y == now.Year() && m == now.Month() && d == now.Day() {
 		return t.Format("15:04:05")
 	}
-	return t.Format("01月02日 15:04:05")
+	return t.Format(locales.ConnTimeLayout())
 }
 
 // connTarget is a connection's domain, or its destination's address.
@@ -525,3 +528,6 @@ func sourceHost(source string) string {
 	}
 	return value
 }
+
+// finalRuleLabel is said in the language the app shows.
+func finalRuleLabel() string { return locales.CommonDefaultOutbound() }

@@ -9,11 +9,12 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"net"
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // FingerprintError is a TLS handshake with a server whose certificate is
@@ -24,7 +25,7 @@ type FingerprintError struct {
 }
 
 func (e *FingerprintError) Error() string {
-	return "服务器证书已变化（当前指纹 " + ShortFingerprint(e.Got) + "，配对时为 " + ShortFingerprint(e.Want) + "）"
+	return locales.ApiErrCertChanged(ShortFingerprint(e.Got), ShortFingerprint(e.Want))
 }
 
 // transportError is a failed request's error, the certificate pin's own
@@ -63,7 +64,7 @@ func ParseFingerprint(text string) ([]byte, error) {
 	}, strings.TrimSpace(text))
 	fp, err := hex.DecodeString(strings.ToLower(clean))
 	if err != nil || len(fp) != sha256.Size {
-		return nil, errors.New("证书指纹格式无效")
+		return nil, errors.New(locales.ApiErrFingerprintInvalid())
 	}
 	return fp, nil
 }
@@ -127,7 +128,7 @@ func FetchFingerprint(ctx context.Context, hostport string) ([]byte, error) {
 	defer conn.Close()
 	certs := conn.(*tls.Conn).ConnectionState().PeerCertificates
 	if len(certs) == 0 {
-		return nil, errors.New("服务器没有提供证书")
+		return nil, errors.New(locales.ApiErrNoCertificate())
 	}
 	return Fingerprint(certs[0].Raw), nil
 }
@@ -146,10 +147,10 @@ func Pair(ctx context.Context, origin string, fp []byte, code, deviceName string
 	err := NewWith(origin, Options{Fingerprint: fp}).Send(ctx, http.MethodPost, "/pair",
 		map[string]string{"code": code, "deviceName": deviceName}, &v)
 	if err == nil && v.Token == "" {
-		err = errors.New("服务端没有返回令牌")
+		err = errors.New(locales.ApiErrNoToken())
 	}
 	if IsStatus(err, http.StatusTooManyRequests) {
-		err = fmt.Errorf("尝试次数过多，请稍后再试")
+		err = errors.New(locales.ApiErrTooManyAttempts())
 	}
 	return v, err
 }

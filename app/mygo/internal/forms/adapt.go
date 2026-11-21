@@ -80,8 +80,8 @@ func stringify(v any) string {
 
 // specOf is the format of a list's items, plain text by default.
 func specOf(kind schema.ItemKind) schema.ItemSpec {
-	if spec, ok := schema.ItemSpecs[kind]; ok {
+	if spec, ok := schema.ItemSpecs()[kind]; ok {
 		return spec
 	}
-	return schema.ItemSpecs[schema.ItemText]
+	return schema.ItemSpecs()[schema.ItemText]
 }

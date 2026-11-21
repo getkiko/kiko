@@ -15,6 +15,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/emit"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -252,7 +254,7 @@ func (s *Store) adopt(remote *api.ServerStore, first bool) {
 	}
 	persist := false
 	if first && len(profiles) == 0 {
-		profile := &model.Profile{ID: model.NewID("prof"), Name: "未命名配置", SavedAt: time.Now().UnixMilli(), Doc: model.Clone(doc)}
+		profile := &model.Profile{ID: model.NewID("prof"), Name: locales.CommonUntitledConfig(), SavedAt: time.Now().UnixMilli(), Doc: model.Clone(doc)}
 		profiles = []*model.Profile{profile}
 		active = profile.ID
 		persist = true
@@ -416,7 +418,7 @@ func rebaseProfiles(local []*model.Profile, activeID string, remote []*model.Pro
 func (s *Store) Editing() bool { return s.editing > 0 }
 
 // ErrDependencies is the reason Update refused a change.
-var ErrDependencies = errors.New("配置引用不完整")
+var ErrDependencies = locales.Err("配置引用不完整")
 
 // Update changes the document through fn, which receives a copy to modify,
 // and saves it. A change that breaks the configuration's dependencies is
@@ -428,9 +430,9 @@ func (s *Store) Update(fn func(doc *model.Doc)) error {
 	// platform.
 	next.Platform = s.doc.Platform
 	// Inline network and TLS fields move into the shared library.
-	next, library := model.MigrateNetworkDoc(next, s.networkConfigs, model.DefaultNetworkProfileName)
+	next, library := model.MigrateNetworkDoc(next, s.networkConfigs, model.DefaultNetworkProfileName())
 	if problems := emit.Emit(next, emit.Options{NetworkConfigs: library}).DependencyErrors; len(problems) > 0 {
-		return fmt.Errorf("%w：%s", ErrDependencies, problems[0])
+		return fmt.Errorf(locales.StoreErrDependenciesDetail(), ErrDependencies, problems[0])
 	}
 	if len(library) != len(s.networkConfigs) {
 		s.networkConfigs = library
@@ -561,12 +563,12 @@ func (s *Store) save() {
 				return
 			}
 			s.saveAgain = false
-			s.env.Toast("配置已在其他位置更新，已载入最新版本")
+			s.env.Toast(locales.StoreReloadedLatest())
 			return
 		default:
 			s.lockRetries, s.LockWait = 0, ""
 			s.SaveError = err.Error()
-			s.env.Toast("保存失败：" + err.Error())
+			s.env.Toast(locales.StoreSaveFailed(err.Error()))
 		}
 		if s.saveAgain {
 			s.saveAgain = false
@@ -584,9 +586,9 @@ var lockBackoff = time.Second
 // lockWaitText names who the save waits for.
 func lockWaitText(err *api.Error) string {
 	if err.Lock != nil && err.Lock.Holder.Name != "" {
-		return "等待「" + err.Lock.Holder.Name + "」完成操作"
+		return locales.StoreLockWaitNamed(err.Lock.Holder.Name)
 	}
-	return "等待其他设备完成操作"
+	return locales.StoreLockWaitOther()
 }
 
 func (s *Store) serverStore() (api.ServerStore, error) {
@@ -669,7 +671,7 @@ func (s *Store) apply(live bool, done func(error)) {
 		}
 		result := emit.Emit(doc, emit.Options{NetworkConfigs: library, LocalAddresses: addresses})
 		if len(result.Errors) > 0 {
-			return api.ApplyResult{}, errors.New(strings.Join(result.Errors, "；"))
+			return api.ApplyResult{}, errors.New(strings.Join(result.Errors, locales.CommonSemicolonSep()))
 		}
 		options := api.ApplyOptions{DisableTailscaleUDPDirect: disableUDPDirect, RuleMap: result.RuleMap, DNSRuleMap: result.DNSRuleMap}
 		if !live {
@@ -729,7 +731,7 @@ func (s *Store) apply(live bool, done func(error)) {
 		var restart *api.RestartRequiredError
 		if err != nil && !errors.As(err, &restart) {
 			if len(switches) > 0 {
-				err = fmt.Errorf("%s未能应用，核心仍使用原配置：%w", strings.Join(switches, "、"), err)
+				err = fmt.Errorf(locales.StoreApplyFailed(), strings.Join(switches, locales.CommonListSep()), err)
 			}
 			s.ApplyError = err.Error()
 		}

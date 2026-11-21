@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -190,19 +192,23 @@ func (p *NotesPage) derive() *notesDerived {
 	return d
 }
 
-var notesColumns = []kit.Column{
-	{ID: "time", Title: "时间", Width: 90},
-	{ID: "script", Title: "脚本", Width: 140},
-	{ID: "title", Title: "标题", MinWidth: 140, Grow: 1},
-	{ID: "body", Title: "内容", MinWidth: 200, Grow: 2},
-}
+var notesColumns = locales.Lazy(func() []kit.Column {
+	return []kit.Column{
+		{ID: "time", Title: locales.CommonTime(), Width: 90},
+		{ID: "script", Title: locales.CommonScript(), Width: 140},
+		{ID: "title", Title: locales.ScriptsNoteTitle(), MinWidth: 140, Grow: 1},
+		{ID: "body", Title: locales.ScriptsNoteBody(), MinWidth: 200, Grow: 2},
+	}
+})
 
 // notesNarrowColumns are the columns of a narrow window.
-var notesNarrowColumns = []kit.Column{
-	{ID: "time", Title: "时间", Width: 80},
-	{ID: "title", Title: "标题", MinWidth: 120, Grow: 1},
-	{ID: "body", Title: "内容", MinWidth: 120, Grow: 2},
-}
+var notesNarrowColumns = locales.Lazy(func() []kit.Column {
+	return []kit.Column{
+		{ID: "time", Title: locales.CommonTime(), Width: 80},
+		{ID: "title", Title: locales.ScriptsNoteTitle(), MinWidth: 120, Grow: 1},
+		{ID: "body", Title: locales.ScriptsNoteBody(), MinWidth: 120, Grow: 2},
+	}
+})
 
 // View builds the page, filling the area it is given.
 func (p *NotesPage) View(c *ui.Context) {
@@ -235,23 +241,23 @@ func (p *NotesPage) View(c *ui.Context) {
 
 func (p *NotesPage) toolbar(c *ui.Context, hasRows bool) {
 	ui.Row(c).PaddingX(16).PaddingY(8).Gap(10).Shrink(0).DragWindow().Children(func() {
-		kit.Search(c, "notes-search", &p.search, kit.SearchOptions{Placeholder: "搜索标题、内容、脚本", Toolbar: true, Width: 260})
+		kit.Search(c, "notes-search", &p.search, kit.SearchOptions{Placeholder: locales.ScriptsSearchNotes(), Toolbar: true, Width: 260})
 		ui.Spacer(c)
 		kit.ToolbarGroup(c, func() {
-			options := []kit.Option{{Value: "", Label: "全部脚本"}}
+			options := []kit.Option{{Value: "", Label: locales.ScriptsAllScripts()}}
 			for _, tag := range p.tags {
 				options = append(options, kit.Option{Value: tag, Label: tag})
 			}
-			kit.Select(c, "notes-tag", &p.tag, options, kit.SelectOptions{Toolbar: true, Width: 150, Label: "脚本"})
+			kit.Select(c, "notes-tag", &p.tag, options, kit.SelectOptions{Toolbar: true, Width: 150, Label: locales.CommonScript()})
 			if hasRows && !p.table.List.AtEnd() {
-				kit.IconButton(c, kit.SymArrowDown, "回到底部", kit.IconButtonOptions{}).OnClick(p.table.List.ScrollToEnd)
+				kit.IconButton(c, kit.SymArrowDown, locales.CommonScrollToBottom(), kit.IconButtonOptions{}).OnClick(p.table.List.ScrollToEnd)
 			}
-			pause, label := kit.SymPause, "暂停滚动"
+			pause, label := kit.SymPause, locales.CommonPauseScrolling()
 			if p.paused {
-				pause, label = kit.SymPlay, "继续"
+				pause, label = kit.SymPlay, locales.CommonResume()
 			}
 			kit.IconButton(c, pause, label, kit.IconButtonOptions{Active: p.paused}).OnClick(p.togglePause)
-			kit.IconButton(c, kit.SymTrash2, "清空通知", kit.IconButtonOptions{Disabled: len(p.entries) == 0}).OnClick(p.clear)
+			kit.IconButton(c, kit.SymTrash2, locales.ScriptsClearNotifications(), kit.IconButtonOptions{Disabled: len(p.entries) == 0}).OnClick(p.clear)
 		})
 	})
 }
@@ -259,28 +265,28 @@ func (p *NotesPage) toolbar(c *ui.Context, hasRows bool) {
 func (p *NotesPage) list(c *ui.Context, d *notesDerived, selected int, filtered, narrow bool) {
 	switch {
 	case len(p.entries) == 0:
-		kit.EmptyState(c, kit.SymBell, "暂无通知", "", nil)
+		kit.EmptyState(c, kit.SymBell, locales.ScriptsNoNotifications(), "", nil)
 		return
 	case len(d.rows) == 0:
-		title := "没有匹配的通知"
+		title := locales.ScriptsNoMatchingNotifications()
 		if !filtered {
-			title = "暂无通知"
+			title = locales.ScriptsNoNotifications()
 		}
 		var action func()
 		if filtered {
-			action = func() { kit.Button(c, "清除筛选", kit.ButtonOptions{Small: true}).OnClick(p.reset) }
+			action = func() { kit.Button(c, locales.CommonClearFilters(), kit.ButtonOptions{Small: true}).OnClick(p.reset) }
 		}
 		kit.EmptyState(c, kit.SymFileSearch, title, "", action)
 		return
 	}
 	rows := d.rows
-	cols := notesColumns
+	cols := notesColumns()
 	if narrow {
-		cols = notesNarrowColumns
+		cols = notesNarrowColumns()
 	}
 	p.table.Selected = selected
 	list := kit.Table(c, &p.table, cols, len(rows), kit.TableOptions{
-		Label: "脚本通知", Striped: true, KeepOffset: true,
+		Label: locales.ScriptsNotifications(), Striped: true, KeepOffset: true,
 		Key: func(i int) any { return rows[i].id },
 	}, func(i, col int) {
 		r := rows[i]
@@ -309,21 +315,21 @@ func (p *NotesPage) inspector(c *ui.Context, r *noteRow) {
 	n := r.n
 	kit.ScrollingInspector(c.Key(r.id), firstText(n.Title, n.Script), noteDateTime(n.TimeMS), nil, nil, func() { p.selID = 0 }, func() {
 		kit.Section(c, "", func() {
-			kit.IconButton(c, kit.SymCopy, "复制通知", kit.IconButtonOptions{Size: 24, IconSize: 14}).OnClick(func() { c.WriteClipboard(noteText(n)) })
+			kit.IconButton(c, kit.SymCopy, locales.ScriptsCopyNotification(), kit.IconButtonOptions{Size: 24, IconSize: 14}).OnClick(func() { c.WriteClipboard(noteText(n)) })
 		}, func() {
-			kit.Property(c, "时间", noteDateTime(n.TimeMS))
-			kit.Property(c, "脚本", firstText(n.Script, "—"))
-			kit.Property(c, "标题", firstText(n.Title, "—"))
+			kit.Property(c, locales.CommonTime(), noteDateTime(n.TimeMS))
+			kit.Property(c, locales.CommonScripts(), firstText(n.Script, "—"))
+			kit.Property(c, locales.ScriptsNoteTitle(), firstText(n.Title, "—"))
 			if n.Subtitle != "" {
-				kit.Property(c, "副标题", n.Subtitle)
+				kit.Property(c, locales.ScriptsSubtitle(), n.Subtitle)
 			}
 			if n.URL != "" {
-				kit.Property(c, "链接", n.URL)
+				kit.Property(c, locales.CommonLink(), n.URL)
 			}
 		})
 		if n.Body != "" {
-			kit.Section(c, "内容", nil, func() {
-				p.viewer.show(c, fmt.Sprint(r.id), n.Body, kit.LangText, "内容", slViewerHeight(n.Body))
+			kit.Section(c, locales.ScriptsNoteBody(), nil, func() {
+				p.viewer.show(c, fmt.Sprint(r.id), n.Body, kit.LangText, locales.ScriptsNoteBody(), slViewerHeight(n.Body))
 			})
 		}
 	})
@@ -331,19 +337,19 @@ func (p *NotesPage) inspector(c *ui.Context, r *noteRow) {
 
 func (p *NotesPage) statusBar(c *ui.Context, d *notesDerived) {
 	k := kit.T(c)
-	left := fmt.Sprintf("%s 条", kit.Count(len(d.rows)))
+	left := fmt.Sprintf(locales.CommonCountRows(), kit.Count(len(d.rows)))
 	if len(d.rows) != d.total {
-		left = fmt.Sprintf("%s / %s 条", kit.Count(len(d.rows)), kit.Count(d.total))
+		left = fmt.Sprintf(locales.CommonCountRowsOfTotal(), kit.Count(len(d.rows)), kit.Count(d.total))
 	}
 	center := ""
 	if p.paused {
-		center = "已暂停"
+		center = locales.CommonPaused()
 	}
 	kit.StatusBar(c, left, center, func() {
 		if p.disconnected {
 			ui.Row(c).Gap(4).Children(func() {
 				kit.Icon(c, kit.SymUnplug, 13).TextColor(k.Warning)
-				ui.Text(c, "已断开").SingleLine()
+				ui.Text(c, locales.CommonDisconnected()).SingleLine()
 			})
 		}
 	})

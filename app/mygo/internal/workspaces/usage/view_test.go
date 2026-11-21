@@ -233,7 +233,7 @@ func savePNG(t *testing.T, tt *ui.Tester, name string) {
 func TestUsageFilterPaneResize(t *testing.T) {
 	f := newFixture(t)
 	testkit.UntilText(t, f.tt, "direct")
-	handle, ok := f.tt.Find(kit.FilterResizeLabel)
+	handle, ok := f.tt.Find(kit.FilterResizeLabel())
 	if !ok {
 		t.Fatal("no handle")
 	}

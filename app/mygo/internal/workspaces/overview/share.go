@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -66,29 +68,29 @@ func (s *shareDialog) start(w *Workspace) {
 func (s *shareDialog) dialog(c *ui.Context, w *Workspace) {
 	k := kit.T(c)
 	size := len(s.content)
-	kit.Dialog(c, &s.open, "上传 Kiko 配置源文件", 0, func() {
-		kit.Notice(c, kit.WarningTone, "配置源文件将以明文公开保存",
-			"文件保留 Kiko 配置文档与引用的网络设置。任何持有链接的人都能下载文件；管理员可在分享管理页删除文件。", nil)
-		ui.Text(c, fmt.Sprintf("配置大小：%s / %s 字节", kit.Count(size), kit.Count(profiles.ShareMaxBytes))).
+	kit.Dialog(c, &s.open, locales.OverviewUploadSource(), 0, func() {
+		kit.Notice(c, kit.WarningTone, locales.OverviewSourcePublic(),
+			locales.OverviewShareNotice(), nil)
+		ui.Text(c, fmt.Sprintf(locales.OverviewShareSize(), kit.Count(size), kit.Count(profiles.ShareMaxBytes))).
 			FontSize(kit.FontTable).TextColor(k.Label3)
 		if size > profiles.ShareMaxBytes {
-			kit.Notice(c, kit.DangerTone, "", "配置文件超过 2 MB 限制，当前无法上传。", nil)
+			kit.Notice(c, kit.DangerTone, "", locales.OverviewShareTooLarge(), nil)
 		}
-		ui.Text(c, "上传验证在浏览器中完成：将先保存配置文件，再打开上传页面，在页面中选择该文件验证并上传。").
+		ui.Text(c, locales.OverviewShareBrowserHint()).
 			FontSize(kit.FontTable).TextColor(k.Label2)
 		if s.done {
-			kit.Notice(c, kit.AccentTone, "已打开上传页面", "在浏览器中选择刚保存的文件，通过验证后即可获得分享链接。", nil)
+			kit.Notice(c, kit.AccentTone, locales.OverviewUploadPageOpened(), locales.OverviewUploadPageHint(), nil)
 		}
 		if s.err != "" {
-			kit.Notice(c, kit.DangerTone, "上传失败", s.err, nil)
+			kit.Notice(c, kit.DangerTone, locales.OverviewUploadFailed(), s.err, nil)
 		}
-		box := kit.Checkbox(c, &s.confirmed, "我已确认配置内容适合公开分享，并接受链接持有者可下载文件。").Disabled(s.busy)
+		box := kit.Checkbox(c, &s.confirmed, locales.OverviewShareConfirm()).Disabled(s.busy)
 		box.Shrink(1)
 	}, func() {
-		kit.Button(c, "关闭", kit.ButtonOptions{Disabled: s.busy}).OnClick(func() { s.open = false })
-		label := "验证并上传"
+		kit.Button(c, locales.CommonClose(), kit.ButtonOptions{Disabled: s.busy}).OnClick(func() { s.open = false })
+		label := locales.OverviewVerifyAndUpload()
 		if s.busy {
-			label = "正在保存…"
+			label = locales.CommonSavingEllipsis()
 		}
 		kit.Button(c, label, kit.ButtonOptions{Variant: kit.Primary, Disabled: !s.confirmed || size > profiles.ShareMaxBytes || s.busy}).
 			OnClick(func() { s.start(w) })

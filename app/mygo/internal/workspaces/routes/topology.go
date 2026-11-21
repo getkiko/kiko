@@ -5,6 +5,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/mitmpolicy"
@@ -84,7 +86,7 @@ func (w *Workspace) topologyView(c *ui.Context, doc *model.Doc) {
 	ui.Row(c).Grow(1).MinHeight(0).AlignItems(ui.Stretch).BorderWidth(1, 0, 0, 0).BorderColor(k.HairlineSoft).Children(func() {
 		ui.Box(c).Grow(1).MinWidth(0).AlignItems(ui.Stretch).Children(func() {
 			cam := &w.topoCam
-			view := ui.Box(c.Key("topology")).Grow(1).MinWidth(0).Clip().Background(k.Canvas).Label("路由拓扑").
+			view := ui.Box(c.Key("topology")).Grow(1).MinWidth(0).Clip().Background(k.Canvas).Label(locales.RoutesTopology()).
 				HandleInput(w.topologyInput)
 			bounds := view.Bounds()
 			vw, vh := bounds.W, bounds.H
@@ -301,14 +303,14 @@ func (w *Workspace) entryNode(c *ui.Context, doc *model.Doc, b topoBox) {
 	k := kit.T(c)
 	name := model.PolicyOwnerName(doc, w.owner)
 	e := ui.Row(c.Key("entry")).Absolute().Left(b.x).Top(b.y).Size(b.w, b.h).Padding(0, 14).Gap(10).Radius(14).
-		Shadow(0, 1, 3, 0, k.Shadow).Label("入口 " + name)
+		Shadow(0, 1, 3, 0, k.Shadow).Label(locales.RoutesEntryName(name))
 	nodeLook(e, k, false, false, false)
 	e.Children(func() {
 		ui.Box(c).Size(34, 34).Radius(10).Center().Background(k.AccentWeak).TextColor(k.AccentText).Shrink(0).
 			Children(func() { kit.Icon(c, ownerIcon(doc, w.owner), 18) })
 		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
 			kit.Clipped(c, name, kit.FontBody, 600)
-			kit.Clipped(c, "入口", kit.FontCaption, 400).TextColor(k.Label3)
+			kit.Clipped(c, locales.RoutesEntry(), kit.FontCaption, 400).TextColor(k.Label3)
 		})
 	})
 }
@@ -319,7 +321,7 @@ func (w *Workspace) ruleNode(c *ui.Context, doc *model.Doc, r topoRule, b topoBo
 	k := kit.T(c)
 	selected := w.topoPreview == r.id || r.final && w.fallback != nil || w.editor != nil && !r.final && w.editor.id() == r.id
 	n := ui.ButtonBase(c.Key("rule:"+r.id)).Absolute().Left(b.x).Top(b.y).Size(b.w, b.h).PaddingX(10).Gap(8).
-		Radius(10).Justify(ui.Start).Label("查看 " + r.name).Transition(kit.HoverMotion)
+		Radius(10).Justify(ui.Start).Label(locales.RoutesViewName(r.name)).Transition(kit.HoverMotion)
 	tested := state != pathOff
 	look := nodeStyle(k, state.reaching(), state == pathDecided, tested)
 	switch {
@@ -347,10 +349,10 @@ func (w *Workspace) ruleNode(c *ui.Context, doc *model.Doc, r topoRule, b topoBo
 		}
 		ui.Column(c).Grow(1).MinWidth(0).Gap(1).Children(func() {
 			kit.Clipped(c, r.name, kit.FontTable, 600)
-			kit.Clipped(c, firstNonEmptyText(r.summary, "任意连接"), kit.FontCaption, 400).TextColor(k.Label3)
+			kit.Clipped(c, firstNonEmptyText(r.summary, locales.RoutesAnyConnection()), kit.FontCaption, 400).TextColor(k.Label3)
 		})
 		if r.invalid {
-			kit.Hint(c, kit.Icon(c, kit.SymTriangleAlert, 13).TextColor(k.Warning).Label("请修正配置"), "请修正配置")
+			kit.Hint(c, kit.Icon(c, kit.SymTriangleAlert, 13).TextColor(k.Warning).Label(locales.CommonFixConfig()), locales.CommonFixConfig())
 		}
 		if !r.final {
 			kit.Hint(c, kit.Icon(c, icon, 15).TextColor(tone).Label(label), label)
@@ -396,7 +398,7 @@ func firstNonEmptyText(values ...string) string {
 func (w *Workspace) exitNode(c *ui.Context, e topoExit, b topoBox, tested, taken, only bool, lock *mitmpolicy.Outcome) {
 	k := kit.T(c)
 	n := ui.Row(c.Key("exit:"+e.key)).Absolute().Left(b.x).Top(b.y).Size(b.w, b.h).PaddingX(12).Gap(10).Radius(12).
-		Label("出口 " + e.label)
+		Label(locales.RoutesOutboundLabel(e.label))
 	nodeLook(n, k, taken, taken && only, tested)
 	// An outbound's node tests its server, or a group's, from its menu
 	// as the rules' rows do.
@@ -432,7 +434,7 @@ func (w *Workspace) exitNode(c *ui.Context, e topoExit, b topoBox, tested, taken
 			if lock.Decision != mitmpolicy.Decrypted {
 				tone = k.Label4
 			}
-			kit.Icon(c, kit.SymLock, 13).TextColor(tone).Label("HTTPS 解密 " + lock.Label())
+			kit.Icon(c, kit.SymLock, 13).TextColor(tone).Label(locales.RoutesHttpsDecryptLabel(lock.Label()))
 		}
 	})
 }
@@ -443,21 +445,21 @@ func (w *Workspace) exitNode(c *ui.Context, e topoExit, b topoBox, tested, taken
 func (w *Workspace) topologyTestPanel(c *ui.Context, doc *model.Doc, g *topoGraph, paths topoPaths) {
 	k := kit.T(c)
 	t := w.topoTest
-	kit.Inspector(c, "测试路径", model.PolicyOwnerName(doc, w.owner), func() {
+	kit.Inspector(c, locales.RoutesTestPath(), model.PolicyOwnerName(doc, w.owner), func() {
 		ui.Box(c).Size(32, 32).Radius(9).Center().Background(k.AccentWeak).TextColor(k.AccentText).Shrink(0).
 			Children(func() { kit.Icon(c, kit.SymPlay, 15) })
 	}, nil, func() { w.topoTest = nil }, func() {
-		kit.Section(c, "样本连接", nil, func() {
+		kit.Section(c, locales.RoutesSampleConnection(), nil, func() {
 			ui.Column(c).Gap(8).Children(func() {
-				inbounds := []kit.Option{{Value: "", Label: "任意进站"}}
+				inbounds := []kit.Option{{Value: "", Label: locales.RoutesAnyInbound()}}
 				for _, tag := range testInbounds(doc) {
 					inbounds = append(inbounds, kit.Option{Value: tag, Label: tag})
 				}
-				testField(c, "进站", func() {
-					kit.Select(c, "inbound", &t.inbound, inbounds, kit.SelectOptions{Label: "进站"}).Grow(1)
+				testField(c, locales.RoutesInbound(), func() {
+					kit.Select(c, "inbound", &t.inbound, inbounds, kit.SelectOptions{Label: locales.RoutesInbound()}).Grow(1)
 				})
-				testField(c, "域名", func() { testInput(c, "domain", &t.domain, "api.example.com", "域名") })
-				testField(c, "目标 IP", func() { testInput(c, "ip", &t.ip, "203.0.113.10", "目标 IP") })
+				testField(c, locales.CommonDomain(), func() { testInput(c, "domain", &t.domain, "api.example.com", locales.CommonDomain()) })
+				testField(c, locales.CommonDestinationIP(), func() { testInput(c, "ip", &t.ip, "203.0.113.10", locales.CommonDestinationIP()) })
 				for _, key := range slices.Clone(t.added) {
 					f := factOf(key)
 					if f == nil {
@@ -466,7 +468,7 @@ func (w *Workspace) topologyTestPanel(c *ui.Context, doc *model.Doc, g *topoGrap
 					testField(c, f.label, func() {
 						value := t.facts[key]
 						if len(f.options) > 0 {
-							options := []kit.Option{{Value: "", Label: "任意"}}
+							options := []kit.Option{{Value: "", Label: locales.RoutesAny2()}}
 							for _, o := range f.options {
 								options = append(options, kit.Option{Value: o, Label: strings.ToUpper(o)})
 							}
@@ -475,18 +477,18 @@ func (w *Workspace) topologyTestPanel(c *ui.Context, doc *model.Doc, g *topoGrap
 							testInput(c, "fact:"+key, &value, f.placeholder, f.label)
 						}
 						t.facts[key] = value
-						kit.IconButton(c.Key("remove:"+key), kit.SymX, "移除"+f.label, kit.IconButtonOptions{Size: 26, IconSize: 13}).
+						kit.IconButton(c.Key("remove:"+key), kit.SymX, locales.RoutesRemoveLabel(f.label), kit.IconButtonOptions{Size: 26, IconSize: 13}).
 							OnClick(func() { t.removeFact(key) })
 					})
 				}
 				var more []sampleFact
-				for _, f := range sampleFacts {
+				for _, f := range sampleFacts() {
 					if !slices.Contains(t.added, f.key) {
 						more = append(more, f)
 					}
 				}
 				if len(more) > 0 {
-					kit.Button(c, "添加条件", kit.ButtonOptions{Variant: kit.TextButton, Small: true, Icon: kit.SymPlus}).
+					kit.Button(c, locales.RoutesAddCondition(), kit.ButtonOptions{Variant: kit.TextButton, Small: true, Icon: kit.SymPlus}).
 						PopoverMenuButton(func(menu *ui.Menu) {
 							for _, f := range more {
 								if menu.Item(f.label).Chosen() {
@@ -498,12 +500,12 @@ func (w *Workspace) topologyTestPanel(c *ui.Context, doc *model.Doc, g *topoGrap
 			})
 		})
 		if o, ok := mitmOutcome(doc, model.NormalizeDomainName(t.domain), w.untrusted, mitmpolicy.Source{Device: w.owner}, "", false); ok {
-			kit.Section(c, "HTTPS 解密", nil, func() { mitmProperty(c, o) })
+			kit.Section(c, locales.CommonHttpsDecrypt(), nil, func() { mitmProperty(c, o) })
 		}
 		exits := paths.exits(g)
-		title := "可能出口"
+		title := locales.RoutesPossibleOutbounds()
 		if len(exits) == 1 {
-			title = "唯一出口"
+			title = locales.RoutesOnlyOutbound()
 		}
 		kit.Section(c, title, func() {
 			ui.Text(c, kit.Count(len(exits))).FontSize(kit.FontCaption).TextColor(k.Label3).FontFeatures("tnum")
@@ -520,7 +522,7 @@ func (w *Workspace) topologyTestPanel(c *ui.Context, doc *model.Doc, g *topoGrap
 			}
 		})
 		if unknown := paths.unknownConditions(g); len(unknown) > 0 {
-			kit.Section(c, "待确定条件", nil, func() {
+			kit.Section(c, locales.RoutesPendingConditions(), nil, func() {
 				ui.Row(c).Wrap().Gap(6).Children(func() {
 					for _, label := range unknown {
 						f := factFor(label)
@@ -574,21 +576,21 @@ func testVia(g *topoGraph, paths topoPaths, key string) string {
 			names = append(names, name)
 		}
 	}
-	return strings.Join(names, "、")
+	return strings.Join(names, locales.CommonListSep())
 }
 
 // factFor is the fact that decides the condition labeled label, nil for
 // none: the fact of the condition's own field first.
 func factFor(label string) *sampleFact {
-	for i, f := range sampleFacts {
-		if model.ConditionLabels[f.key] == label {
-			return &sampleFacts[i]
+	for i, f := range sampleFacts() {
+		if model.ConditionLabels()[f.key] == label {
+			return &sampleFacts()[i]
 		}
 	}
-	for i, f := range sampleFacts {
+	for i, f := range sampleFacts() {
 		for _, field := range f.fields {
-			if model.ConditionLabels[field] == label {
-				return &sampleFacts[i]
+			if model.ConditionLabels()[field] == label {
+				return &sampleFacts()[i]
 			}
 		}
 	}

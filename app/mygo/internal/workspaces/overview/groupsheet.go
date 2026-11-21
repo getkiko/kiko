@@ -5,6 +5,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -33,10 +35,10 @@ func (w *Workspace) groupSheet(c *ui.Context) {
 	view := w.selectorView()
 	groups, live, ids := view.groups, view.live, view.ids
 	k := kit.T(c)
-	kit.SideSheet(c, &s.sheet, "策略组", nil, func() {
+	kit.SideSheet(c, &s.sheet, locales.CommonGroup(), nil, func() {
 		ui.Scroll(c).Grow(1).MinHeight(0).Padding(0, 14, 18).Gap(12).Children(func() {
 			if len(groups) == 0 {
-				ui.Text(c, "没有策略组").FontSize(kit.FontBody).TextColor(k.Label3).TextAlign(ui.Center).Padding(32, 16)
+				ui.Text(c, locales.OverviewNoGroups()).FontSize(kit.FontBody).TextColor(k.Label3).TextAlign(ui.Center).Padding(32, 16)
 				return
 			}
 			if s.err != "" {
@@ -63,7 +65,7 @@ func (w *Workspace) sheetGroup(c *ui.Context, group api.Selector, live bool, ids
 	open := s.expanded[group.Name]
 	now := group.Now
 	if now == "" {
-		now = "未选择"
+		now = locales.CommonNotSelected()
 	}
 	ui.Column(c.Key("sheet-" + group.Name)).Radius(14).Background(k.Surface2).Clip().Transition(sheetMotion).Children(func() {
 		row := ui.ButtonBase(c.Key("head")).MinHeight(56).Padding(8, 12).Gap(10).Label(group.Name).
@@ -103,8 +105,8 @@ func (w *Workspace) sheetGroup(c *ui.Context, group api.Selector, live bool, ids
 				if !hovered && !busy || len(all) == 0 {
 					return
 				}
-				if kit.IconButton(c, kit.SymGauge, "测速本组", kit.IconButtonOptions{Size: kit.SmallControl, IconSize: 14,
-					Busy: busy, BusyHint: "测速中"}).Clicked() {
+				if kit.IconButton(c, kit.SymGauge, locales.CommonTestGroup(), kit.IconButtonOptions{Size: kit.SmallControl, IconSize: 14,
+					Busy: busy, BusyHint: locales.CommonTesting()}).Clicked() {
 					w.measureBatch(key, all)
 				}
 			})

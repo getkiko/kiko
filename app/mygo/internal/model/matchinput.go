@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // This file holds the parsing of what users type into port, address and
@@ -119,7 +121,7 @@ func AddressSuggestions(input string) []AddressSuggestion {
 	}
 	if strings.Contains(input, "/") {
 		value, _ := CanonicalNetwork(input, -1)
-		return []AddressSuggestion{{ID: value, Label: value, Detail: "/" + strconv.Itoa(parsed.Prefix) + " 网段"}}
+		return []AddressSuggestion{{ID: value, Label: value, Detail: locales.ModelSuggestPrefixRange(strconv.Itoa(parsed.Prefix))}}
 	}
 	max := len(parsed.Bytes) * 8
 	prefixes := []int{128, 64, 48, 32}
@@ -127,12 +129,12 @@ func AddressSuggestions(input string) []AddressSuggestion {
 		prefixes = []int{32, 24, 16, 8}
 	}
 	trimmed := strings.TrimSpace(input)
-	out := []AddressSuggestion{{ID: trimmed, Label: trimmed, Detail: "单个地址 · /" + strconv.Itoa(max)}}
+	out := []AddressSuggestion{{ID: trimmed, Label: trimmed, Detail: locales.ModelSuggestSingleAddr(strconv.Itoa(max))}}
 	for _, prefix := range prefixes {
 		value, _ := CanonicalNetwork(input, prefix)
-		detail := "/" + strconv.Itoa(prefix) + " 网段"
+		detail := locales.ModelSuggestPrefixRange(strconv.Itoa(prefix))
 		if prefix == max {
-			detail = "主机地址"
+			detail = locales.ModelSuggestHostAddr()
 		}
 		out = append(out, AddressSuggestion{ID: value, Label: value, Detail: detail})
 	}
@@ -154,15 +156,15 @@ type DomainEntry struct {
 func DomainKindLabel(field string) string {
 	switch field {
 	case "domain_suffix":
-		return "后缀"
+		return locales.ModelDomainSuffix()
 	case "domain":
-		return "全匹配"
+		return locales.CommonDomainFull()
 	case "domain_regex":
-		return "正则"
+		return locales.CommonRegex()
 	case "domain_keyword":
-		return "关键词"
+		return locales.ModelDomainKeyword()
 	}
-	return "域名"
+	return locales.CommonDomain()
 }
 
 var (
@@ -223,7 +225,7 @@ func DomainRegexSource(input string) (string, error) {
 	}
 	flags := value[end+1:]
 	if !reRegexFlags.MatchString(flags) {
-		return "", errors.New("正则修饰符支持 i、m、s")
+		return "", errors.New(locales.ModelRegexFlags())
 	}
 	prefix := ""
 	if flags != "" {
@@ -244,11 +246,11 @@ func CompileDomainRegex(input string) (pattern *regexp.Regexp, source, message s
 	source = strings.TrimSpace(input)
 	s, err := DomainRegexSource(input)
 	if err != nil {
-		return nil, source, "正则表达式有误：" + err.Error()
+		return nil, source, locales.ModelRegexError(err.Error())
 	}
 	source = s
 	if source == "" {
-		return nil, source, "请输入正则表达式"
+		return nil, source, locales.ModelRegexEnter()
 	}
 	pattern, err = regexp.Compile(source)
 	if err != nil {
@@ -257,7 +259,7 @@ func CompileDomainRegex(input string) (pattern *regexp.Regexp, source, message s
 		if errors.As(err, &syntaxErr) {
 			description = syntaxErr.Code.String()
 		}
-		return nil, source, "正则表达式有误：" + description
+		return nil, source, locales.ModelRegexErrorDesc(description)
 	}
 	return pattern, source, ""
 }
@@ -282,13 +284,13 @@ func ParseDomainEntry(input, field string) (DomainEntry, string) {
 	raw := strings.TrimSpace(input)
 	if typ == "domain_keyword" {
 		if raw == "" {
-			return DomainEntry{}, "请输入域名关键词"
+			return DomainEntry{}, locales.ModelDomainKeywordEnter()
 		}
 		return DomainEntry{Field: typ, Value: raw}, ""
 	}
 	host := NormalizeDomainName(reWildcardPrefix.ReplaceAllString(raw, ""))
 	if host == "" {
-		return DomainEntry{}, "请输入域名，例如 example.com"
+		return DomainEntry{}, locales.ModelDomainEnter()
 	}
 	return DomainEntry{Field: typ, Value: host}, ""
 }

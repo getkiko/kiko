@@ -4,6 +4,8 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/plugins/terminal"
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
@@ -90,7 +92,7 @@ func (h *sshSheet) connect(s *Section) {
 	h.disconnect()
 	h.session++
 	session := h.session
-	h.status = "正在连接…"
+	h.status = locales.EndpointConnecting()
 	e := s.env
 	start := sshStart{EndpointTag: h.tag, PeerAddress: peerAddress(h.peer), Username: username,
 		TerminalType: h.terminalType, HostKeys: h.peer.SSHHostKeys}
@@ -103,7 +105,7 @@ func (h *sshSheet) connect(s *Section) {
 	}
 	events := sshEvents{
 		Banner: func(message string) { post(func() { h.banner = message }) },
-		Ready:  func() { post(func() { h.banner, h.status = "", "已连接" }) },
+		Ready:  func() { post(func() { h.banner, h.status = "", locales.CommonConnected() }) },
 		Ended:  func(status string) { post(func() { h.status = status }) },
 	}
 	go func() {
@@ -117,14 +119,14 @@ func (h *sshSheet) connect(s *Section) {
 				return
 			}
 			if err != nil {
-				h.status = "连接失败"
+				h.status = locales.EndpointConnFailed()
 				h.failed = err.Error()
 				return
 			}
 			term, err := terminal.New(terminal.Options{Conn: conn, Cursor: terminal.CursorBar})
 			if err != nil {
 				_ = conn.Close()
-				h.status = "终端初始化失败"
+				h.status = locales.EndpointTerminalInitFailed()
 				h.failed = err.Error()
 				return
 			}
@@ -149,27 +151,27 @@ func (h *sshSheet) view(c *ui.Context, s *Section) {
 	name := peerName(h.peer)
 	open := true
 	if h.session == 0 {
-		kit.Dialog(c, &open, "SSH 连接", 0, func() {
+		kit.Dialog(c, &open, locales.EndpointSshConnection(), 0, func() {
 			ui.Text(c, name+" · "+peerAddress(h.peer)).FontSize(kit.FontBody).TextColor(k.Label3)
 			ui.Column(c).Gap(6).Children(func() {
-				ui.Text(c, "用户名").FontSize(kit.FontBody).TextColor(k.Label2)
-				input := kit.Input(c, "username", &h.username, "").Label("用户名").AutoFocus()
+				ui.Text(c, locales.CommonUsername()).FontSize(kit.FontBody).TextColor(k.Label2)
+				input := kit.Input(c, "username", &h.username, "").Label(locales.CommonUsername()).AutoFocus()
 				if input.Shortcut(0, ui.KeyEnter) {
 					h.connect(s)
 				}
 			})
 			ui.Column(c).Gap(6).Children(func() {
-				ui.Text(c, "终端类型").FontSize(kit.FontBody).TextColor(k.Label2)
-				kit.Input(c, "terminal-type", &h.terminalType, "xterm-256color").Label("终端类型")
+				ui.Text(c, locales.EndpointTerminalType()).FontSize(kit.FontBody).TextColor(k.Label2)
+				kit.Input(c, "terminal-type", &h.terminalType, "xterm-256color").Label(locales.EndpointTerminalType())
 			})
 			ui.Row(c).MinHeight(44).Gap(12).Children(func() {
-				ui.Text(c, "记住 SSH 选项").FontSize(kit.FontBody).Grow(1)
-				kit.Switch(c, &h.remember, "记住 SSH 选项")
+				ui.Text(c, locales.EndpointRememberSsh()).FontSize(kit.FontBody).Grow(1)
+				kit.Switch(c, &h.remember, locales.EndpointRememberSsh())
 			})
-			ui.Text(c, "为此设备保存用户名和终端类型，下次连接时自动填入。").FontSize(kit.FontTable).TextColor(k.Label3).Wrap()
+			ui.Text(c, locales.EndpointRememberSshHint()).FontSize(kit.FontTable).TextColor(k.Label3).Wrap()
 		}, func() {
-			kit.Button(c, "取消", kit.ButtonOptions{}).OnClick(h.close)
-			kit.Button(c, "连接", kit.ButtonOptions{Variant: kit.Primary, Disabled: strings.TrimSpace(h.username) == ""}).
+			kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).OnClick(h.close)
+			kit.Button(c, locales.CommonConnect(), kit.ButtonOptions{Variant: kit.Primary, Disabled: strings.TrimSpace(h.username) == ""}).
 				OnClick(func() { h.connect(s) })
 		})
 		if !open {
@@ -185,14 +187,14 @@ func (h *sshSheet) view(c *ui.Context, s *Section) {
 				FontSize(kit.FontTable).Shrink(0).Children(func() {
 				kit.Icon(c, kit.SymTerminal, 15)
 				ui.Text(c, strings.TrimSpace(h.username)+"@"+peerAddress(h.peer)).SingleLine().Ellipsis("…").Grow(1).MinWidth(0)
-				ui.Text(c, firstOf(h.status, "正在准备终端…")).TextColor(ui.RGBA(255, 255, 255, 0.5)).Role(ui.RoleStatus)
-				kit.IconButton(c, kit.SymClipboardPaste, "粘贴到终端", kit.IconButtonOptions{Size: 28, IconSize: 15}).OnClick(func() {
+				ui.Text(c, firstOf(h.status, locales.EndpointPreparingTerminal())).TextColor(ui.RGBA(255, 255, 255, 0.5)).Role(ui.RoleStatus)
+				kit.IconButton(c, kit.SymClipboardPaste, locales.EndpointPasteToTerminal(), kit.IconButtonOptions{Size: 28, IconSize: 15}).OnClick(func() {
 					if h.term != nil {
 						h.term.Paste(c.ReadClipboard())
 					}
 				})
-				kit.IconButton(c, kit.SymRotateCw, "重新连接 SSH", kit.IconButtonOptions{Size: 28, IconSize: 15}).OnClick(func() { h.connect(s) })
-				kit.Button(c, "断开", kit.ButtonOptions{Small: true, Variant: kit.TextButton}).OnClick(h.disconnect)
+				kit.IconButton(c, kit.SymRotateCw, locales.EndpointReconnectSsh(), kit.IconButtonOptions{Size: 28, IconSize: 15}).OnClick(func() { h.connect(s) })
+				kit.Button(c, locales.EndpointDisconnect(), kit.ButtonOptions{Small: true, Variant: kit.TextButton}).OnClick(h.disconnect)
 			})
 			ui.Box(c).Grow(1).MinHeight(0).Padding(12).Children(func() {
 				if h.term != nil {
@@ -201,19 +203,19 @@ func (h *sshSheet) view(c *ui.Context, s *Section) {
 				if h.failed != "" {
 					ui.Column(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Center().Gap(10).Padding(24).Children(func() {
 						ui.Text(c, h.failed).FontSize(kit.FontBody).TextAlign(ui.Center).Wrap().Selectable()
-						ui.Text(c, "可以复制 ssh 命令，在系统终端中连接（需要本机能访问该 Tailscale 地址）。").FontSize(kit.FontTable).
+						ui.Text(c, locales.EndpointCopySshHint()).FontSize(kit.FontTable).
 							TextColor(ui.RGBA(255, 255, 255, 0.6)).TextAlign(ui.Center).Wrap()
-						kit.Button(c, "复制 SSH 命令", kit.ButtonOptions{Small: true, Icon: kit.SymCopy}).OnClick(func() {
-							s.copy(c, h.sshCommand(), "已复制 SSH 命令")
+						kit.Button(c, locales.EndpointCopySshCommand(), kit.ButtonOptions{Small: true, Icon: kit.SymCopy}).OnClick(func() {
+							s.copy(c, h.sshCommand(), locales.EndpointSshCommandCopied())
 						})
 					})
 					return
 				}
-				if h.status == "正在连接…" || h.banner != "" {
+				if h.status == locales.EndpointConnecting() || h.banner != "" {
 					ui.Column(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Center().Gap(16).Padding(24).
 						Background(ui.RGBA(21, 23, 26, 0.9)).Children(func() {
-						if h.status == "正在连接…" {
-							ui.Text(c, "正在连接 "+name+"…").FontSize(kit.FontBody).TextColor(ui.RGBA(255, 255, 255, 0.6))
+						if h.status == locales.EndpointConnecting() {
+							ui.Text(c, locales.EndpointConnectingTo(name)).FontSize(kit.FontBody).TextColor(ui.RGBA(255, 255, 255, 0.6))
 						}
 						if h.banner != "" {
 							ui.Column(c).MaxWidth(520).Radius(12).Border(1, ui.RGBA(255, 255, 255, 0.1)).Background(ui.RGBA(255, 255, 255, 0.05)).

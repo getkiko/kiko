@@ -10,6 +10,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
 
@@ -22,9 +24,9 @@ const (
 
 // Errors of ParseSurge.
 var (
-	ErrTooLarge  = errors.New("模块内容超过 1 MiB")
-	ErrNotModule = errors.New("不是有效的模块文件")
-	ErrTooMany   = errors.New("模块的条目过多")
+	ErrTooLarge  = locales.Err("模块内容超过 1 MiB")
+	ErrNotModule = locales.Err("不是有效的模块文件")
+	ErrTooMany   = locales.Err("模块的条目过多")
 )
 
 // Options are the inputs of a conversion.
@@ -212,14 +214,14 @@ func parseArguments(line, desc string) []model.ModuleArgument {
 // argumentValueIssue explains why an argument value cannot be substituted.
 func argumentValueIssue(value string) string {
 	if len(value) > model.MaxModuleArgumentValue {
-		return "参数值过长"
+		return locales.ModulesArgValueTooLong()
 	}
 	if !utf8.ValidString(value) {
-		return "参数值含有无效字符"
+		return locales.ModulesArgValueChars()
 	}
 	for _, r := range value {
 		if r == '\r' || r == '\n' || r == 0 || r < 0x20 && r != '\t' || r == 0x7f {
-			return "参数值含有换行或控制字符"
+			return locales.ModulesArgValueCtrl()
 		}
 	}
 	return ""
@@ -246,7 +248,7 @@ func ParseSurge(text string, opts Options) (*Result, error) {
 		values[a.Name] = a.Default
 		if v, ok := opts.Arguments[a.Name]; ok {
 			if issue := argumentValueIssue(v); issue != "" {
-				return nil, errors.New("参数「" + a.Name + "」：" + issue)
+				return nil, errors.New(locales.ModulesArgIssue(a.Name, issue))
 			}
 			a.Value = v
 			if v != "" {
@@ -276,7 +278,7 @@ func ParseSurge(text string, opts Options) (*Result, error) {
 			continue
 		}
 		if len(line) > maxLine {
-			res.unsupported(section, lineNo, "行过长", "")
+			res.unsupported(section, lineNo, locales.ModulesLineTooLong(), "")
 			continue
 		}
 		// Section headers are recognised before substitution, so an
@@ -292,7 +294,7 @@ func ParseSurge(text string, opts Options) (*Result, error) {
 			} else {
 				section = "?" + name
 				recognized = true
-				res.unsupported(name, lineNo, "整节未支持", line)
+				res.unsupported(name, lineNo, locales.ModulesSectionUnsupported(), line)
 			}
 			continue
 		}
@@ -307,7 +309,7 @@ func ParseSurge(text string, opts Options) (*Result, error) {
 		}
 		line = substitute(line)
 		if len(line) > maxLine {
-			res.unsupported(section, lineNo, "行过长", "")
+			res.unsupported(section, lineNo, locales.ModulesLineTooLong(), "")
 			continue
 		}
 		c.line(section, lineNo, line)
@@ -381,7 +383,7 @@ func (c *converter) finish() {
 		r.Contents.Rewrites = c.rewrites
 	}
 	if r.dropped > 0 {
-		r.Unsupported = append(r.Unsupported, model.UnsupportedItem{Section: "", Reason: "另有 " + itoa(r.dropped) + " 项未列出"})
+		r.Unsupported = append(r.Unsupported, model.UnsupportedItem{Section: "", Reason: locales.ModulesMoreUnlisted(itoa(r.dropped))})
 	}
 }
 

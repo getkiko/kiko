@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/plugins/updater"
 	"github.com/getkiko/kiko/app/mygo/internal/servers"
@@ -27,10 +29,10 @@ func (m *menuBuilder) install() {
 	appItems := []*mygo.MenuItem{{Role: mygo.RoleAbout}, updater.MenuItem()}
 	if runtimeIsDarwin() {
 		appItems = append(appItems, &mygo.MenuItem{
-			Label: "重新安装 TUN 特权助手",
+			Label: locales.AppReinstallHelperTitle(),
 			Click: func(_ *mygo.MenuItem, _ *mygo.Window) {
 				if _, err := m.shell.helper.ensure(true); err != nil {
-					mygo.Dialog.Error("特权助手安装失败", err.Error())
+					mygo.Dialog.Error(locales.SettingsHelperInstallFailed(), err.Error())
 				}
 			},
 		})
@@ -41,7 +43,7 @@ func (m *menuBuilder) install() {
 		{Label: appName, Submenu: appItems},
 		// Native edit roles keep the standard clipboard shortcuts working
 		// in every text input of the console.
-		{Label: "编辑", Submenu: []*mygo.MenuItem{
+		{Label: locales.CommonEdit(), Submenu: []*mygo.MenuItem{
 			{Role: mygo.RoleUndo},
 			{Role: mygo.RoleRedo},
 			mygo.Separator(),
@@ -50,21 +52,21 @@ func (m *menuBuilder) install() {
 			{Role: mygo.RolePaste},
 			{Role: mygo.RoleSelectAll},
 		}},
-		{Label: "视图", Submenu: []*mygo.MenuItem{
-			{Label: "打开 Kiko 控制台", Click: func(_ *mygo.MenuItem, _ *mygo.Window) {
+		{Label: locales.AppMenuView(), Submenu: []*mygo.MenuItem{
+			{Label: locales.AppOpenConsole(), Click: func(_ *mygo.MenuItem, _ *mygo.Window) {
 				m.shell.openServer(servers.LocalID)
 			}},
-			{Label: "查看建立的连接", Click: func(_ *mygo.MenuItem, w *mygo.Window) {
+			{Label: locales.AppViewConnections(), Click: func(_ *mygo.MenuItem, w *mygo.Window) {
 				m.shell.ShowConnections(w)
 			}},
 		}},
-		{Label: "服务器", Submenu: append(m.serverItems(true), mygo.Separator(), &mygo.MenuItem{
-			Label:       "连接到服务器…",
+		{Label: locales.CommonServer(), Submenu: append(m.serverItems(true), mygo.Separator(), &mygo.MenuItem{
+			Label:       locales.AppConnectToServer(),
 			Accelerator: "CmdOrCtrl+Shift+K",
 			Click:       func(_ *mygo.MenuItem, w *mygo.Window) { m.shell.showAddServer(w) },
 		})},
-		{Label: "帮助", Submenu: []*mygo.MenuItem{
-			{Label: "打开 Kiko 网站", Click: func(_ *mygo.MenuItem, _ *mygo.Window) {
+		{Label: locales.AppMenuHelp(), Submenu: []*mygo.MenuItem{
+			{Label: locales.AppOpenWebsite(), Click: func(_ *mygo.MenuItem, _ *mygo.Window) {
 				_ = mygo.Shell.OpenExternal("https://getkiko.github.io/kiko/")
 			}},
 		}},

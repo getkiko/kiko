@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
 
@@ -177,10 +179,10 @@ func evaluateField(field string, value any, doc *model.Doc, in policyTestInput, 
 	switch {
 	case field == "script":
 		// Scripts run in the core only: the condition may or may not hold.
-		return matchResult{state: stateUnknown, unknown: []string{"脚本 " + strings.Join(values, "、")}}
+		return matchResult{state: stateUnknown, unknown: []string{locales.RoutesScriptValues(strings.Join(values, locales.CommonListSep()))}}
 	case field == "inbound":
 		if in.inboundID == "" {
-			return matchResult{state: stateUnknown, unknown: []string{"进站"}}
+			return matchResult{state: stateUnknown, unknown: []string{locales.RoutesInbound()}}
 		}
 		names := []string{in.inboundID}
 		for _, ib := range doc.Inbounds {
@@ -214,25 +216,25 @@ func evaluateField(field string, value any, doc *model.Doc, in policyTestInput, 
 		}
 		var target string
 		if dns {
-			target = "域名 " + in.domain
+			target = locales.CommonDomainValue(in.domain)
 		} else {
 			var parts []string
 			if in.domain != "" {
-				parts = append(parts, "域名 "+in.domain)
+				parts = append(parts, locales.CommonDomainValue(in.domain))
 			}
 			if in.ip != "" {
 				parts = append(parts, "IP "+in.ip)
 			}
-			target = strings.Join(parts, "、")
+			target = strings.Join(parts, locales.CommonListSep())
 		}
-		basis := "内部域名、节点和子网路由"
+		basis := locales.RoutesBasisInternalDomainsNodes()
 		if dns {
-			basis = "内部域名和搜索域"
+			basis = locales.RoutesBasisInternalDomains()
 		}
-		return matchResult{state: stateUnknown, unknown: []string{fmt.Sprintf("「%s」当前是否优先处理%s（依据%s）", strings.Join(names, "、"), target, basis)}}
+		return matchResult{state: stateUnknown, unknown: []string{fmt.Sprintf(locales.RoutesUnknownPriority(), strings.Join(names, locales.CommonListSep()), target, basis)}}
 	case slices.Contains(model.DomainFields, field):
 		if strings.TrimSpace(in.domain) == "" {
-			return matchResult{state: stateUnknown, unknown: []string{"域名"}}
+			return matchResult{state: stateUnknown, unknown: []string{locales.CommonDomain()}}
 		}
 		invalid := false
 		for _, pattern := range values {
@@ -243,14 +245,14 @@ func evaluateField(field string, value any, doc *model.Doc, in policyTestInput, 
 			invalid = invalid || m == nil
 		}
 		if invalid {
-			return matchResult{state: stateUnknown, unknown: []string{"域名正则"}}
+			return matchResult{state: stateUnknown, unknown: []string{locales.CommonDomainRegex()}}
 		}
 		return matchResult{state: stateMiss}
 	case field == "ip_cidr":
 		if strings.TrimSpace(in.ip) == "" {
-			label := "目标 IP"
+			label := locales.CommonDestinationIP()
 			if dns {
-				label = "DNS 响应 IP"
+				label = locales.RoutesDnsResponseIp()
 			}
 			return matchResult{state: stateUnknown, unknown: []string{label}}
 		}
@@ -265,9 +267,9 @@ func evaluateField(field string, value any, doc *model.Doc, in policyTestInput, 
 			}
 		}
 		if invalid {
-			label := "目标 IP 条件"
+			label := locales.RoutesDestIpCondition()
 			if dns {
-				label = "DNS 响应 IP 条件"
+				label = locales.RoutesDnsResponseIpCondition()
 			}
 			return matchResult{state: stateUnknown, unknown: []string{label}}
 		}
@@ -276,7 +278,7 @@ func evaluateField(field string, value any, doc *model.Doc, in policyTestInput, 
 	if r, ok := evaluateFact(field, values, in); ok {
 		return r
 	}
-	label := model.ConditionLabels[field]
+	label := model.ConditionLabels()[field]
 	if label == "" {
 		label = field
 	}
@@ -287,7 +289,7 @@ func evaluateLeaf(node *model.Condition, doc *model.Doc, in policyTestInput, dns
 	// A rule set can contribute any match group, including destination
 	// addresses.
 	if _, ok := node.Match["rule_set"]; ok {
-		return matchResult{state: stateUnknown, unknown: []string{"规则集"}}
+		return matchResult{state: stateUnknown, unknown: []string{locales.CommonRuleSet()}}
 	}
 	var fields []matchResult
 	grouped := make([][]matchResult, len(matchGroups))
@@ -372,7 +374,7 @@ func evaluateRules(rules []policyRule, doc *model.Doc, in policyTestInput, dns b
 		}
 		m := evaluateRule(r.tree, r.catchAll, doc, in, dns)
 		if dns && r.action == model.ActionScript && m.state != stateMiss {
-			unknown := append(slices.Clone(m.unknown), "脚本 "+r.script)
+			unknown := append(slices.Clone(m.unknown), locales.RoutesScriptName(r.script))
 			return ruleEvaluation{decision: decisionUnknown, index: i, unknown: unknown, applied: applied, remaining: rules[i+1:]}
 		}
 		switch m.state {
@@ -527,11 +529,11 @@ func dnsReferenceError(doc *model.Doc, id, detour string, usedCoreDefault bool) 
 	if id == "" {
 		switch {
 		case detour != "":
-			return "查询出口需要可用的 DNS 服务器"
+			return locales.RoutesErrDnsNeedsServer()
 		case usedCoreDefault:
 			return ""
 		}
-		return "DNS 服务器尚未选择"
+		return locales.RoutesErrDnsNotSelected()
 	}
 	server := model.DNSServerByID(doc, id)
 	if server == nil || !server.Enabled {
@@ -539,10 +541,10 @@ func dnsReferenceError(doc *model.Doc, id, detour string, usedCoreDefault bool) 
 		if server != nil && server.Tag != "" {
 			tag = server.Tag
 		}
-		return "DNS 服务器「" + tag + "」已删除或停用"
+		return locales.RoutesErrDnsServerGone(tag)
 	}
 	if detour != "" && !model.DNSTargetSupportsDetour(server) {
-		return "DNS「" + server.Tag + "」的查询出口与服务器类型不兼容"
+		return locales.RoutesErrDnsOutboundIncompat(server.Tag)
 	}
 	if detour != "" {
 		return model.DNSDetourError(doc, detour)

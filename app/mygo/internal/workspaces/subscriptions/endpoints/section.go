@@ -13,6 +13,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -98,6 +100,7 @@ func (s *Section) platform(doc *model.Doc) string {
 
 func typeLabel(t string) string {
 	if label, ok := schema.TypeLabel[t]; ok && label != "" {
+		label = locales.T(label)
 		return label
 	}
 	return t
@@ -134,16 +137,16 @@ func serviceAddress(service *model.Service) string {
 // runtimeLine is an endpoint's state on its card; ok is false for types
 // without one. Tailscale's shows on the Overview card (TailscalePanel).
 func (s *Section) runtimeLine(endpoint *model.Endpoint) (stateLine, bool) {
-	idle := stateLine{"未运行", toneIdle}
+	idle := stateLine{locales.CommonNotRunning(), toneIdle}
 	switch endpoint.Type {
 	case "openconnect":
 		if st := s.rt.openconnect[endpoint.Tag]; st != nil {
-			return stateLine{firstOf(st.Error, st.StateText, st.State, "未知"), toneOf(st.State, st.Error)}, true
+			return stateLine{firstOf(st.Error, st.StateText, st.State, locales.CommonUnknown()), toneOf(st.State, st.Error)}, true
 		}
 		return idle, true
 	case "openvpn-client":
 		if st := s.rt.openvpn[endpoint.Tag]; st != nil {
-			return stateLine{firstOf(st.Error, st.StateText, st.State, "未知"), toneOf(st.State, st.Error)}, true
+			return stateLine{firstOf(st.Error, st.StateText, st.State, locales.CommonUnknown()), toneOf(st.State, st.Error)}, true
 		}
 		return idle, true
 	}
@@ -162,7 +165,7 @@ func firstOf(values ...string) string {
 // View builds the section heading and its two lists, then its overlays:
 // the section as one column, for a page scrolling it whole.
 func (s *Section) View(c *ui.Context) {
-	ui.Column(c.Key("endpoints-section")).FillWidth().Shrink(0).Label("端点与 USB/IP 列表").Children(func() {
+	ui.Column(c.Key("endpoints-section")).FillWidth().Shrink(0).Label(locales.EndpointListLabel()).Children(func() {
 		s.Heading(c)
 		s.Content(c)
 	})
@@ -173,14 +176,14 @@ func (s *Section) View(c *ui.Context) {
 // add.
 func (s *Section) Heading(c *ui.Context) {
 	doc := s.store.Doc()
-	count := fmt.Sprintf("%d 个 · %d 个 USB/IP", len(doc.Endpoints), len(doc.Services))
-	kit.SectionHeading(c, "端点", count, nil)
+	count := fmt.Sprintf(locales.EndpointCountSummary(), len(doc.Endpoints), len(doc.Services))
+	kit.SectionHeading(c, locales.SubSectionEndpoints(), count, nil)
 }
 
 // Content is the section's two lists, endpoints then USB/IP services.
 func (s *Section) Content(c *ui.Context) {
 	doc := s.store.Doc()
-	ui.Column(c.Key("endpoints-content")).FillWidth().Shrink(0).Label("端点与 USB/IP").Children(func() {
+	ui.Column(c.Key("endpoints-content")).FillWidth().Shrink(0).Label(locales.EndpointSectionTitle()).Children(func() {
 		s.endpointList(c, doc)
 		ui.Box(c).Height(24).Shrink(0)
 		s.serviceList(c, doc)
@@ -210,13 +213,13 @@ func (s *Section) addMenu(c *ui.Context, doc *model.Doc, anchor ui.Element) {
 	platform := s.platform(doc)
 	// A document keeps one Tailscale endpoint: its choices show as taken.
 	tailscaleTaken := model.CanAddEndpoint(doc, "tailscale") != ""
-	const taken = "（已有 Tailscale 端点）"
-	quickItem := kit.ActionItem{ID: "tailscale-quick", Label: "Tailscale 链接登录",
-		SearchText: "tailscale 快速添加", Icon: kit.SymSparkles, Run: func() { s.editor.quickAddTailscale(doc) }}
+	taken := locales.EndpointTailscaleTaken()
+	quickItem := kit.ActionItem{ID: "tailscale-quick", Label: locales.EndpointTailscaleLinkSignIn(),
+		SearchText: locales.EndpointTailscaleQuickSearch(), Icon: kit.SymSparkles, Run: func() { s.editor.quickAddTailscale(doc) }}
 	if tailscaleTaken {
 		quickItem.Detail, quickItem.Disabled = taken, true
 	}
-	quick := kit.ActionGroup{Label: "快速添加", Items: []kit.ActionItem{quickItem}}
+	quick := kit.ActionGroup{Label: locales.EndpointQuickAdd(), Items: []kit.ActionItem{quickItem}}
 	endpoints := kit.ActionGroup{Label: "Endpoint"}
 	for _, t := range model.EndpointTypes {
 		item := kit.ActionItem{ID: t, Label: typeLabel(t), SearchText: t + " " + typeLabel(t),
@@ -231,12 +234,12 @@ func (s *Section) addMenu(c *ui.Context, doc *model.Doc, anchor ui.Element) {
 		item := kit.ActionItem{ID: t, Label: typeLabel(t), SearchText: t + " " + typeLabel(t) + " usb", Icon: kit.SymUsb,
 			Run: func() { s.editor.addService(doc, t) }}
 		if !schema.ServiceAvailable(t, platform) {
-			item.Detail = "（" + schema.PlatformLabel[platform] + " 不可用）"
+			item.Detail = locales.EndpointPlatformUnavailable(schema.PlatformLabel[platform])
 			item.Disabled = true
 		}
 		services.Items = append(services.Items, item)
 	}
-	kit.ActionMenu(c, anchor, &s.add.Open, []kit.ActionGroup{quick, endpoints, services}, kit.ActionMenuOptions{Width: 260, Label: "添加端点或 USB/IP"})
+	kit.ActionMenu(c, anchor, &s.add.Open, []kit.ActionGroup{quick, endpoints, services}, kit.ActionMenuOptions{Width: 260, Label: locales.EndpointAddEndpointOrUsbip()})
 }
 
 // dragItem is an endpoint card being dragged to reorder.
@@ -279,28 +282,28 @@ func (s *Section) endpointList(c *ui.Context, doc *model.Doc) {
 			case s.systemHostname() != "":
 				h.main = s.systemHostname()
 			default:
-				h.main, h.mono = "系统主机名", false
+				h.main, h.mono = locales.EndpointSystemHostname(), false
 			}
 			h.title, h.note = "Tailscale", facts.login
 			if facts.udpDefault != "" {
 				h.badges = append(h.badges, "UDP "+facts.udpDefault)
 			} else if facts.udpPath != "" {
-				h.badges = append(h.badges, "UDP 路径")
+				h.badges = append(h.badges, locales.CommonUdpPath())
 			}
 			if facts.systemInterface {
-				h.badges = append(h.badges, "系统接口")
+				h.badges = append(h.badges, locales.EndpointSystemInterface())
 			}
 		case "wireguard":
 			if peers, _ := jsv.Array(endpoint.Fields["peers"]); len(peers) > 0 {
-				h.note = fmt.Sprintf("%d 个对端", len(peers))
+				h.note = fmt.Sprintf(locales.EndpointPeerCount(), len(peers))
 			}
 		}
 		if line, ok := s.runtimeLine(endpoint); ok {
-			h.state, h.stateLabel = &line, h.title+" 运行状态"
+			h.state, h.stateLabel = &line, locales.EndpointTitleStatus(h.title)
 		}
 		s.heroCard(c, h)
 	}, func() ui.Element {
-		return s.add.Card(kindEndpoint, kit.AddCard(c.Key("add-endpoint"), "添加端点"))
+		return s.add.Card(kindEndpoint, kit.AddCard(c.Key("add-endpoint"), locales.EndpointAddEndpoint()))
 	})
 }
 
@@ -310,7 +313,7 @@ func (s *Section) serviceList(c *ui.Context, doc *model.Doc) {
 	library := s.store.NetworkConfigs()
 	platform := s.platform(doc)
 	subHeading(c, "USB/IP", fmt.Sprint(len(doc.Services)), func() {
-		kit.Button(c, "连接向导", kit.ButtonOptions{Small: true, Icon: kit.SymWandSparkles}).OnClick(s.wizard.open)
+		kit.Button(c, locales.EndpointConnWizard(), kit.ButtonOptions{Small: true, Icon: kit.SymWandSparkles}).OnClick(s.wizard.open)
 	})
 	ui.Box(c).Height(8).Shrink(0)
 	ctx := s.rt.guideContext()
@@ -339,25 +342,25 @@ func (s *Section) serviceList(c *ui.Context, doc *model.Doc) {
 			h.note = pathInfo(detectPath(doc, service)).Short
 		}
 		if !unavailable && service.Type == "usbip-server" && service.Fields["provider"] == "dynamic" {
-			line := stateLine{"设备与共享", toneIdle}
+			line := stateLine{locales.EndpointDevicesSharing(), toneIdle}
 			if s.rt.share != nil && s.rt.share.Running && s.rt.share.ServiceTag == service.Tag {
-				line = stateLine{"共享中", toneOK}
+				line = stateLine{locales.EndpointSharing(), toneOK}
 			}
-			h.state, h.stateLabel = &line, service.Tag+" 设备与共享"
+			h.state, h.stateLabel = &line, locales.EndpointTagDevicesSharing(service.Tag)
 		}
 		switch {
 		case unavailable:
-			h.badge, h.badgeTone = "当前平台不可用", kit.DangerTone
+			h.badge, h.badgeTone = locales.EndpointPlatformNotSupported(), kit.DangerTone
 		case model.HasInvalidServiceReferences(doc, service, library):
 			h.invalid = true
 		case level == levelError:
-			h.badge, h.badgeTone = "需检查", kit.DangerTone
+			h.badge, h.badgeTone = locales.EndpointNeedsCheck(), kit.DangerTone
 		case level != "":
-			h.badge, h.badgeTone = "需检查", kit.WarningTone
+			h.badge, h.badgeTone = locales.EndpointNeedsCheck(), kit.WarningTone
 		}
 		s.heroCard(c, h)
 	}, func() ui.Element {
-		return s.add.Card(kindService, kit.AddCard(c.Key("add-service"), "添加 USB/IP"))
+		return s.add.Card(kindService, kit.AddCard(c.Key("add-service"), locales.EndpointAddUsbip()))
 	})
 }
 
@@ -393,14 +396,14 @@ type heroItem struct {
 func (s *Section) heroCard(c *ui.Context, h heroItem) {
 	kind, id := h.kind, h.id
 	more := kit.HeroCard(c, id, kit.HeroCardOptions{
-		Label: "编辑 " + h.title,
+		Label: locales.CommonEditTitle(h.title),
 		Muted: !h.enabled,
 		Header: func() {
 			kit.HeroDot(c, h.enabled)
 			kit.HeroName(c, h.title)
 			switch {
 			case h.invalid:
-				kit.Badge(c, "需修正", kit.DangerTone)
+				kit.Badge(c, locales.CommonNeedsFix(), kit.DangerTone)
 			case h.badge != "":
 				kit.Badge(c, h.badge, h.badgeTone)
 			}
@@ -442,9 +445,9 @@ func (s *Section) heroCard(c *ui.Context, h heroItem) {
 // itemMenu is a card's Edit, "Restore defaults" and Delete.
 func (s *Section) itemMenu(kind, id, tag string) []kit.EntityMenuItem {
 	return []kit.EntityMenuItem{
-		{Label: "编辑", Icon: kit.SymPencil, Run: func(ui.Element) { s.editor.edit(kind, id) }},
-		{Label: "恢复默认", Icon: kit.SymRotateCcw, Run: func(ui.Element) { s.askConfirm("reset", kind, id, tag, false) }},
-		{Label: "删除", Icon: kit.SymTrash2, Danger: true, Run: func(ui.Element) { s.askConfirm("delete", kind, id, tag, false) }},
+		{Label: locales.CommonEdit(), Icon: kit.SymPencil, Run: func(ui.Element) { s.editor.edit(kind, id) }},
+		{Label: locales.CommonRestoreDefaults(), Icon: kit.SymRotateCcw, Run: func(ui.Element) { s.askConfirm("reset", kind, id, tag, false) }},
+		{Label: locales.CommonDelete(), Icon: kit.SymTrash2, Danger: true, Run: func(ui.Element) { s.askConfirm("delete", kind, id, tag, false) }},
 	}
 }
 
@@ -461,9 +464,9 @@ func (cf *confirmation) onCard(kind, id string) bool {
 
 func (s *Section) confirmPopover(c *ui.Context, anchor ui.Element) {
 	cf := &s.confirm
-	o := kit.ConfirmOptions{Title: "恢复默认值？", Message: "「" + cf.tag + "」当前填写的参数将恢复默认值。", Confirm: "恢复", Danger: true}
+	o := kit.ConfirmOptions{Title: locales.EndpointRestoreDefaults(), Message: locales.EndpointRestoreDefaultsMsg(cf.tag), Confirm: locales.CommonRestore(), Danger: true}
 	if cf.action == "delete" {
-		o.Title, o.Message, o.Confirm = "删除？", "「"+cf.tag+"」将被删除。", "删除"
+		o.Title, o.Message, o.Confirm = locales.EndpointDeleteTitle(), locales.EndpointDeleteMsg(cf.tag), locales.CommonDelete()
 	}
 	o.Run = func(done func(error)) { done(s.runConfirm()) }
 	kit.ConfirmPopover(c, anchor, &cf.state, o)

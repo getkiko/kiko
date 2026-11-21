@@ -5,6 +5,8 @@ package timefmt
 import (
 	"fmt"
 	"time"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // Duration is how long something lasted from start to end, or up to now
@@ -27,19 +29,19 @@ func Seconds(seconds float64) string {
 	minutes := s / 60
 	switch {
 	case minutes < 1:
-		return fmt.Sprintf("%d秒", s)
+		return fmt.Sprintf(locales.CommonDurSeconds(), s)
 	case minutes < 60:
-		return fmt.Sprintf("%d分钟", minutes)
+		return fmt.Sprintf(locales.CommonDurMinutes(), minutes)
 	}
 	hours, remainder := minutes/60, minutes%60
 	if hours < 24 {
 		if remainder > 0 {
-			return fmt.Sprintf("%d小时%d分钟", hours, remainder)
+			return fmt.Sprintf(locales.CommonDurHoursMinutes(), hours, remainder)
 		}
-		return fmt.Sprintf("%d小时", hours)
+		return fmt.Sprintf(locales.CommonDurHours(), hours)
 	}
 	if hours%24 > 0 {
-		return fmt.Sprintf("%d天%d小时", hours/24, hours%24)
+		return fmt.Sprintf(locales.CommonDurDaysHours(), hours/24, hours%24)
 	}
-	return fmt.Sprintf("%d天", hours/24)
+	return fmt.Sprintf(locales.CommonDurDays(), hours/24)
 }

@@ -4,6 +4,8 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
@@ -37,13 +39,13 @@ func sanitizeModules(doc *model.Doc) (*model.Doc, []string) {
 	for i, m := range doc.HTTPTools.Modules {
 		switch {
 		case m == nil:
-			warnings = append(warnings, "模块列表第 "+strconv.Itoa(i+1)+" 项为空，已跳过")
+			warnings = append(warnings, locales.EmitModuleEmpty(strconv.Itoa(i+1)))
 			continue
 		case seen[m.ID]:
-			warnings = append(warnings, "模块「"+m.Name+"」的标识重复，已跳过")
+			warnings = append(warnings, locales.EmitModuleDuplicateId(m.Name))
 			continue
 		case i >= model.MaxModules:
-			warnings = append(warnings, "模块超过 "+strconv.Itoa(model.MaxModules)+" 个，「"+m.Name+"」已跳过")
+			warnings = append(warnings, locales.EmitModuleTooMany(strconv.Itoa(model.MaxModules), m.Name))
 			continue
 		}
 		seen[m.ID] = true
@@ -51,11 +53,11 @@ func sanitizeModules(doc *model.Doc) (*model.Doc, []string) {
 			// An item the model refuses is skipped on its own where it is
 			// emitted; the module as a whole is only reported.
 			if issue := m.Issue(); issue != "" {
-				warnings = append(warnings, "模块「"+m.Name+"」有问题："+issue)
+				warnings = append(warnings, locales.EmitModuleIssue(m.Name, issue))
 			}
 			n, size := len(m.Contents.Rules), m.Contents.SourceBytes()
 			if rules+n > maxActiveModuleRules || sources+size > maxActiveModuleSources {
-				warnings = append(warnings, "启用的模块规则或脚本总量过大，「"+m.Name+"」已跳过")
+				warnings = append(warnings, locales.EmitModuleTooLarge(m.Name))
 				continue
 			}
 			rules, sources = rules+n, sources+size
@@ -77,7 +79,7 @@ func sanitizeModules(doc *model.Doc) (*model.Doc, []string) {
 func moduleHostnames(tools *model.HTTPTools) (include, exclude, warnings []string) {
 	for _, a := range model.ActiveModules(tools) {
 		for _, host := range a.SkippedHosts {
-			warnings = append(warnings, "模块「"+a.Module.Name+"」的主机名「"+host+"」尚未确认，已跳过")
+			warnings = append(warnings, locales.EmitModuleHostUnconfirmed(a.Module.Name, host))
 		}
 		if h := a.Contents.Hostnames; h != nil {
 			include = append(include, h.Include...)
@@ -137,7 +139,7 @@ func withModuleScripts(tools *model.HTTPTools) (*model.HTTPTools, []string) {
 	for _, a := range model.ActiveModules(tools) {
 		for _, tag := range a.SkippedScripts {
 			if mitm || moduleScriptIsDecision(a.Module, tag) {
-				warnings = append(warnings, "模块「"+a.Module.Name+"」的脚本「"+tag+"」尚未确认，已跳过")
+				warnings = append(warnings, locales.EmitModuleScriptUnconfirmed(a.Module.Name, tag))
 			}
 		}
 		for _, s := range model.ModuleScripts(a) {
@@ -217,7 +219,7 @@ func (e *emitter) directOutboundID() string {
 func (e *emitter) moduleRouteRules() []*model.RouteRule {
 	for _, a := range model.ActiveModules(e.doc.HTTPTools) {
 		if n := len(a.SkippedDirect); n > 0 {
-			e.warnings = append(e.warnings, "模块「"+a.Module.Name+"」的 "+strconv.Itoa(n)+" 条直连规则尚未确认，已跳过")
+			e.warnings = append(e.warnings, locales.EmitModuleDirectUnconfirmed(a.Module.Name, strconv.Itoa(n)))
 		}
 	}
 	rules := model.ModuleRouteRules(e.doc)
@@ -233,7 +235,7 @@ func (e *emitter) moduleRouteRules() []*model.RouteRule {
 		if r.Action == model.ActionRoute {
 			if direct == "" {
 				if !warned {
-					e.warnings = append(e.warnings, "模块的直连规则需要一个直连出站，已跳过")
+					e.warnings = append(e.warnings, locales.EmitModuleDirectNeedsOutbound())
 					warned = true
 				}
 				last = nil

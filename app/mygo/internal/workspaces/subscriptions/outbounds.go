@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -92,14 +94,14 @@ func (s *outboundsSection) items(doc *model.Doc) (all []model.TopLevelItem, grou
 // heading is the section's heading: its count, "Import from clipboard"
 // and "Auto-create by region", whose picker and confirmation overlays build.
 func (s *outboundsSection) heading(c *ui.Context, doc *model.Doc, count int) {
-	kit.SectionHeading(c, "出站", fmt.Sprintf("%d 个", count), func() {
+	kit.SectionHeading(c, locales.SubSectionOutbounds(), fmt.Sprintf(locales.CommonCountItems2(), count), func() {
 		kit.ToolbarGroup(c, func() {
-			kit.IconButton(c, kit.SymClipboardPaste, "从剪贴板导入", kit.IconButtonOptions{IconSize: 17}).
+			kit.IconButton(c, kit.SymClipboardPaste, locales.SubImportFromClipboard(), kit.IconButtonOptions{IconSize: 17}).
 				OnClick(func() { s.importClipboard(c.ReadClipboard()) })
-			s.regionAt = kit.IconButton(c, kit.SymGlobe, "按地区自动创建", kit.IconButtonOptions{IconSize: 17, Active: s.regionGroups.Open})
+			s.regionAt = kit.IconButton(c, kit.SymGlobe, locales.SubAutoCreateByRegion(), kit.IconButtonOptions{IconSize: 17, Active: s.regionGroups.Open})
 			if s.regionAt.Clicked() {
 				if len(regionSummaries(doc)) == 0 {
-					s.w.env.Toast("没有识别出地区的节点")
+					s.w.env.Toast(locales.SubNoRegionNodes())
 				} else {
 					s.regionGroups = kit.ConfirmState{Open: true}
 				}
@@ -118,7 +120,7 @@ func (s *outboundsSection) grid(c *ui.Context, doc *model.Doc, items []model.Top
 	}
 	regions := s.w.infoOf(doc).matcher
 	reorderGrid(c, "outbounds-other", keys, s.w.reorderTopLevel, func(i int) { s.card(c, doc, regions, items[i].Outbound) }, func() {
-		s.add.Card(addManual, kit.AddCardHeight(c.Key("add-outbound"), "添加出站", cardHeight))
+		s.add.Card(addManual, kit.AddCardHeight(c.Key("add-outbound"), locales.SubAddOutbound(), cardHeight))
 	})
 }
 
@@ -129,17 +131,17 @@ func (s *outboundsSection) grid(c *ui.Context, doc *model.Doc, items []model.Top
 func (s *outboundsSection) overlays(c *ui.Context, doc *model.Doc) {
 	if anchor, _, ok := s.add.At(); ok {
 		groups := []pickerGroup{
-			{label: "分组", items: []pickerItem{{id: model.ModeManual, label: "策略组", search: "selector urltest fallback loadbalance smart 手动 最快 故障转移 负载均衡 智能", icon: kit.SymLayers3}}},
+			{label: locales.SubGroups(), items: []pickerItem{{id: model.ModeManual, label: locales.CommonGroup(), search: locales.SubGroupSearchKeywords(), icon: kit.SymLayers3}}},
 		}
 		{
-			groups = append(groups, pickerGroup{label: "基础", items: []pickerItem{{id: "direct", label: "Direct", search: "direct 直连", icon: kit.SymLayers3}}})
+			groups = append(groups, pickerGroup{label: locales.SubBasic(), items: []pickerItem{{id: "direct", label: "Direct", search: locales.SubDirectSearchKeywords(), icon: kit.SymLayers3}}})
 			var nodes []pickerItem
 			for _, t := range manualNodeTypes() {
 				nodes = append(nodes, pickerItem{id: t, label: outboundAddLabel(t), search: t + " " + typeLabel(t), icon: kit.SymServer})
 			}
-			groups = append(groups, pickerGroup{label: "节点", items: nodes})
+			groups = append(groups, pickerGroup{label: locales.CommonNodes(), items: nodes})
 		}
-		if t := typePicker(c, anchor, &s.add, "搜索出站类型", 248, groups); t != "" {
+		if t := typePicker(c, anchor, &s.add, locales.SubSearchOutboundTypes(), 248, groups); t != "" {
 			s.editor.openAdd(t)
 		}
 	}
@@ -149,7 +151,7 @@ func (s *outboundsSection) overlays(c *ui.Context, doc *model.Doc) {
 	if at, ok := s.remove.anchor(); ok {
 		id, title := s.remove.id, s.remove.title
 		kit.ConfirmPopover(c, at, &s.remove.state, kit.ConfirmOptions{
-			Title: "删除出站？", Message: "「" + title + "」将从出站列表中删除。", Confirm: "删除", Danger: true,
+			Title: locales.SubDeleteOutboundTitle(), Message: locales.SubOutboundRemoveMsg(title), Confirm: locales.CommonDelete(), Danger: true,
 			Run: func(done func(error)) {
 				done(s.w.store.Update(func(d *model.Doc) { removeOutbound(d, id) }))
 			},
@@ -178,16 +180,16 @@ func regionSummaries(doc *model.Doc) []string {
 func (s *outboundsSection) regionConfirm(c *ui.Context, doc *model.Doc) {
 	regions := regionSummaries(doc)
 	kit.ConfirmPopover(c, s.regionAt, &s.regionGroups, kit.ConfirmOptions{
-		Title: "按地区自动创建分组？",
-		Message: fmt.Sprintf("将为 %d 个地区各创建一个 URLTest 分组（%s），并创建 Selector「节点选择」包含它们。",
-			len(regions), strings.Join(regions, "、")),
-		Confirm: "创建",
+		Title: locales.SubRegionGroupsTitle(),
+		Message: fmt.Sprintf(locales.SubRegionGroupsMsg(),
+			len(regions), strings.Join(regions, locales.CommonListSep())),
+		Confirm: locales.RoutesCreate(),
 		Run: func(done func(error)) {
 			created := 0
 			err := s.w.store.Update(func(d *model.Doc) { created = len(model.AddRegionGroups(d)) })
 			done(err)
 			if err == nil && created > 0 {
-				s.w.env.Toast(fmt.Sprintf("已创建 %d 个分组", created))
+				s.w.env.Toast(fmt.Sprintf(locales.SubGroupsCreated(), created))
 			}
 		},
 	})
@@ -197,27 +199,27 @@ func (s *outboundsSection) regionConfirm(c *ui.Context, doc *model.Doc) {
 // one opens in the editor to confirm, several are added at once.
 func (s *outboundsSection) importClipboard(text string) {
 	if strings.TrimSpace(text) == "" {
-		s.w.env.Toast("剪贴板没有可导入的链接")
+		s.w.env.Toast(locales.SubNoClipboardLinks())
 		return
 	}
 	result := subscription.ParseSubscription(text)
 	if len(result.Nodes) == 0 {
-		s.w.env.Toast("未识别到支持的出站链接")
+		s.w.env.Toast(locales.SubNoSupportedLinks())
 		return
 	}
 	imported := importedOutbounds(s.w.store.Doc(), result.Nodes)
 	if len(imported) == 1 {
 		s.editor.openDraft(imported[0])
-		s.w.env.Toast("已识别链接，请确认后保存")
+		s.w.env.Toast(locales.SubLinkRecognized())
 		return
 	}
 	if err := s.w.store.Update(func(doc *model.Doc) { doc.Outbounds = append(doc.Outbounds, imported...) }); err != nil {
 		s.w.env.Toast(err.Error())
 		return
 	}
-	msg := fmt.Sprintf("已导入 %d 个出站", len(imported))
+	msg := fmt.Sprintf(locales.SubOutboundsImported(), len(imported))
 	if result.Skipped > 0 {
-		msg += fmt.Sprintf("，跳过 %d 个", result.Skipped)
+		msg += fmt.Sprintf(locales.SubSkippedCount(), result.Skipped)
 	}
 	s.w.env.Toast(msg)
 }
@@ -226,11 +228,11 @@ func (s *outboundsSection) importClipboard(text string) {
 func (s *outboundsSection) copyLink(c *ui.Context, o *model.Outbound) {
 	link, ok := subscription.FormatOutboundLink(o)
 	if !ok {
-		s.w.env.Toast("当前出站缺少生成链接所需的字段")
+		s.w.env.Toast(locales.SubOutboundMissingLinkFields())
 		return
 	}
 	c.WriteClipboard(link)
-	s.w.env.Toast("分享链接已复制")
+	s.w.env.Toast(locales.CommonShareLinkCopied())
 }
 
 // card is a manual outbound's card, opening its editor, titled by its
@@ -248,14 +250,14 @@ func (s *outboundsSection) card(c *ui.Context, doc *model.Doc, regions *model.Re
 	}
 	opts := s.cardOptions(c, o, title)
 	if o.Type == "direct" || o.Type == "block" {
-		initial := "直"
+		initial := locales.SubDirectInitial()
 		if o.Type == "block" {
-			initial = "拒"
+			initial = locales.SubRejectInitial()
 		}
 		uses := model.OutboundUseCount(doc, id)
 		opts.Header = func() { cardTitle(c, func() { kit.HeroInitial(c, initial) }, title, invalid) }
 		opts.HeaderEnd = func() { kit.HeroTags(c, len(o.Chain) > 0, strings.ToUpper(o.Type)) }
-		opts.Main = func() { cardDetail(c, !o.Enabled, fmt.Sprintf("被 %d 处使用", uses)) }
+		opts.Main = func() { cardDetail(c, !o.Enabled, fmt.Sprintf(locales.SubUsedInPlaces(), uses)) }
 	} else {
 		region, found := regions.RegionOf(o.Tag)
 		server, port := jsv.StringOr(o.Fields["server"], ""), jsv.StringOr(o.Fields["server_port"], "")
@@ -307,7 +309,7 @@ func (s *outboundsSection) card(c *ui.Context, doc *model.Doc, regions *model.Re
 func (s *outboundsSection) cardOptions(c *ui.Context, o *model.Outbound, title string) kit.HeroCardOptions {
 	id := o.ID
 	return kit.HeroCardOptions{
-		Label:           "编辑 " + title,
+		Label:           locales.CommonEditTitle(title),
 		Muted:           !o.Enabled,
 		Enabled:         o.Enabled,
 		OnEnabledChange: func(enabled bool) { s.setEnabled(id, enabled) },
@@ -323,9 +325,9 @@ func (s *outboundsSection) heroCard(c *ui.Context, o *model.Outbound, title stri
 	id := o.ID
 	opts.Menu = append(opts.Menu, s.w.browserItems(o)...)
 	if _, ok := subscription.FormatOutboundLink(o); ok {
-		opts.Menu = append(opts.Menu, kit.EntityMenuItem{Label: "复制链接", Icon: kit.SymCopy, Run: func(ui.Element) { s.copyLink(c, o) }})
+		opts.Menu = append(opts.Menu, kit.EntityMenuItem{Label: locales.SettingsCopyLink(), Icon: kit.SymCopy, Run: func(ui.Element) { s.copyLink(c, o) }})
 	}
-	opts.Menu = append(opts.Menu, kit.EntityMenuItem{Label: "删除", Icon: kit.SymTrash2, Danger: true, Run: func(ui.Element) {
+	opts.Menu = append(opts.Menu, kit.EntityMenuItem{Label: locales.CommonDelete(), Icon: kit.SymTrash2, Danger: true, Run: func(ui.Element) {
 		s.remove.start(id, "")
 	}})
 	opts.StrongHeader, opts.MinHeight = true, cardHeight
@@ -345,17 +347,17 @@ func (s *outboundsSection) latencyButton(c *ui.Context, id, title string) {
 		// The card takes no click on the spinner.
 		ui.Row(c).Height(19).AlignItems(ui.Center).Shrink(0).Children(func() {
 			nodeview.TestingMark(c)
-			kit.BusyCover(c, "测速 "+title)
+			kit.BusyCover(c, locales.SubTestLatencyTitle(title))
 		})
 		return
 	}
 	if !ok {
-		if heroLink(c, "测速", "测速 "+title, false).Clicked() {
+		if heroLink(c, locales.CommonTestLatency(), locales.SubTestLatencyTitle(title), false).Clicked() {
 			s.w.measureLatency([]string{id})
 		}
 		return
 	}
-	b := ui.ButtonBase(c).Height(19).Radius(6).AlignItems(ui.Center).Shrink(0).Label("测速 " + title).
+	b := ui.ButtonBase(c).Height(19).Radius(6).AlignItems(ui.Center).Shrink(0).Label(locales.SubTestLatencyTitle(title)).
 		Transition(kit.HoverMotion)
 	if b.Pressed() {
 		b.Opacity(0.6)

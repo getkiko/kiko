@@ -3,10 +3,11 @@ package connections
 import (
 	"bytes"
 	"context"
-	"errors"
 	"fmt"
 	"sync/atomic"
 	"time"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
@@ -28,7 +29,7 @@ const harExportLimit = 5000
 const harSizeLimit = 256 << 20
 
 // errHARTooLarge ends an export that outgrew harSizeLimit.
-var errHARTooLarge = errors.New("导出过大，关闭包含正文后重试")
+var errHARTooLarge = locales.Err("导出过大，关闭包含正文后重试")
 
 // harSaver asks where to save the finished document; ok is false when the
 // user cancels. The desktop's save dialog by default, replaced in tests.
@@ -139,7 +140,7 @@ func (m *httpMonitor) startExport(rows []*httpRow) {
 	}
 	req := harRequest(h.opts, m.selected, rows)
 	if len(req.IDs) == 0 {
-		h.err = "没有可导出的记录"
+		h.err = locales.ConnHttpNothingToExport()
 		return
 	}
 	h.busy, h.err, h.stopped = true, "", false
@@ -192,35 +193,35 @@ func (m *httpMonitor) exportPopover(c *ui.Context, anchor ui.Element, d *httpDer
 		h.err = ""
 	}
 	ui.PopoverBase(c, anchor, &h.open, func(panel ui.Element) {
-		kit.Popup(c, panel).Width(300).Padding(14).Label("导出 HAR")
+		kit.Popup(c, panel).Width(300).Padding(14).Label(locales.ConnHttpExportHar())
 		kit.AttachPopover(c, panel, anchor, ui.AnchorBottomStart, ui.AnchorTopStart, 6, 0)
 		kit.PopoverBody(c, 10, func() {
-			ui.Text(c, "导出 HAR").FontSize(kit.FontBody).FontWeight(600)
+			ui.Text(c, locales.ConnHttpExportHar()).FontSize(kit.FontBody).FontWeight(600)
 			hasSelection := m.selected != ""
 			if !hasSelection {
 				h.opts.scope = harFiltered
 			}
 			if hasSelection {
 				scope := h.opts.scope
-				seg := kit.Segmented(c, "har-scope", &scope, kit.Segment{Label: "所选记录", Count: "1"}, kit.Segment{Label: "当前筛选", Count: kit.Count(min(len(d.rows), harExportLimit))})
-				seg.Label("导出范围")
+				seg := kit.Segmented(c, "har-scope", &scope, kit.Segment{Label: locales.ConnHttpScopeSelected(), Count: "1"}, kit.Segment{Label: locales.ConnHttpScopeFiltered(), Count: kit.Count(min(len(d.rows), harExportLimit))})
+				seg.Label(locales.ConnHttpExportScope())
 				h.opts.scope = scope
 			} else {
-				ui.Text(c, fmt.Sprintf("当前筛选 · %s 条", kit.Count(min(len(d.rows), harExportLimit)))).FontSize(kit.FontTable).TextColor(k.Label2).FontFeatures("tnum")
+				ui.Text(c, fmt.Sprintf(locales.ConnHttpFilteredCount(), kit.Count(min(len(d.rows), harExportLimit)))).FontSize(kit.FontTable).TextColor(k.Label2).FontFeatures("tnum")
 			}
 			ui.Column(c).Gap(8).Children(func() {
 				ui.Row(c).Gap(8).Children(func() {
-					ui.Text(c, "包含正文").FontSize(kit.FontTable).Grow(1)
-					kit.Switch(c, &h.opts.bodies, "包含正文开关")
+					ui.Text(c, locales.ConnHttpIncludeBodies()).FontSize(kit.FontTable).Grow(1)
+					kit.Switch(c, &h.opts.bodies, locales.ConnHttpIncludeBodiesSwitch())
 				})
-				ui.Text(c, "脱敏").FontSize(kit.FontCaption).FontWeight(700).TextColor(k.Label3).Margin(2, 0, 0)
-				kit.Checkbox(c, &h.opts.auth, "认证头")
+				ui.Text(c, locales.ConnHttpRedact()).FontSize(kit.FontCaption).FontWeight(700).TextColor(k.Label3).Margin(2, 0, 0)
+				kit.Checkbox(c, &h.opts.auth, locales.ConnHttpRedactAuth())
 				kit.Checkbox(c, &h.opts.cookie, "Cookie")
-				kit.Checkbox(c, &h.opts.query, "查询参数密钥")
+				kit.Checkbox(c, &h.opts.query, locales.ConnHttpRedactQuery())
 			})
 			if h.busy {
 				ui.Row(c).Gap(8).Children(func() {
-					ui.Text(c, "导出中 · "+kit.Bytes(float64(h.written.Load()))).FontSize(kit.FontTable).TextColor(k.Label2).FontFeatures("tnum").Grow(1)
+					ui.Text(c, locales.ConnHttpExporting(kit.Bytes(float64(h.written.Load())))).FontSize(kit.FontTable).TextColor(k.Label2).FontFeatures("tnum").Grow(1)
 				})
 				c.After(200 * time.Millisecond)
 			}
@@ -229,13 +230,13 @@ func (m *httpMonitor) exportPopover(c *ui.Context, anchor ui.Element, d *httpDer
 			}
 			ui.Row(c).Gap(8).Justify(ui.End).Margin(4, 0, 0).Children(func() {
 				if h.busy {
-					kit.Button(c, "取消导出", kit.ButtonOptions{Small: true}).OnClick(m.cancelExport)
+					kit.Button(c, locales.ConnHttpCancelExport(), kit.ButtonOptions{Small: true}).OnClick(m.cancelExport)
 					return
 				}
-				kit.Button(c, "关闭", kit.ButtonOptions{Small: true}).OnClick(func() { h.open = false })
-				label := "导出"
+				kit.Button(c, locales.CommonClose(), kit.ButtonOptions{Small: true}).OnClick(func() { h.open = false })
+				label := locales.CommonExport()
 				if h.err != "" {
-					label = "重试"
+					label = locales.CommonRetry()
 				}
 				kit.Button(c, label, kit.ButtonOptions{Small: true, Variant: kit.Primary}).AutoFocus().OnClick(func() { m.startExport(d.rows) })
 			})

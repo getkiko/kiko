@@ -8,6 +8,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 )
 
@@ -252,7 +254,7 @@ func (s *Server) serveScripts(key string, w http.ResponseWriter, r *http.Request
 	f.mu.Unlock()
 	if unavailable {
 		w.WriteHeader(http.StatusServiceUnavailable)
-		JSON(map[string]string{"error": "脚本等待核心连接"})(w, r)
+		JSON(map[string]string{"error": locales.TestkitScriptsWaitCore()})(w, r)
 		return true
 	}
 	switch key {
@@ -374,7 +376,7 @@ func (s *Server) serveScripts(key string, w http.ResponseWriter, r *http.Request
 		var in api.ScriptStoreValue
 		if err := json.NewDecoder(r.Body).Decode(&in); err != nil || in.Namespace == "" || in.Key == "" {
 			w.WriteHeader(http.StatusBadRequest)
-			JSON(map[string]string{"error": "请指定 namespace 与 key"})(w, r)
+			JSON(map[string]string{"error": locales.TestkitNeedNamespaceKey()})(w, r)
 			return true
 		}
 		f.mu.Lock()
@@ -386,7 +388,7 @@ func (s *Server) serveScripts(key string, w http.ResponseWriter, r *http.Request
 		namespace, k := r.URL.Query().Get("namespace"), r.URL.Query().Get("key")
 		if namespace == "" || k == "" {
 			w.WriteHeader(http.StatusBadRequest)
-			JSON(map[string]string{"error": "请指定 namespace 与 key"})(w, r)
+			JSON(map[string]string{"error": locales.TestkitNeedNamespaceKey()})(w, r)
 			return true
 		}
 		f.mu.Lock()
@@ -411,7 +413,7 @@ func (s *Server) scriptStream(w http.ResponseWriter, r *http.Request, collect fu
 	if text := r.URL.Query().Get("after"); text != "" {
 		if err := after.UnmarshalJSON([]byte(text)); err != nil {
 			w.WriteHeader(http.StatusBadRequest)
-			JSON(map[string]string{"error": "无效游标: after"})(w, r)
+			JSON(map[string]string{"error": locales.TestkitBadCursor()})(w, r)
 			return
 		}
 	}

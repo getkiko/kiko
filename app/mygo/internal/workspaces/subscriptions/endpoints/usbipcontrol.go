@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"regexp"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -47,7 +49,7 @@ func (u *usbipSheet) toggle(sharing bool) {
 		if err != nil {
 			message := err.Error()
 			if message == "" {
-				message = "操作失败"
+				message = locales.CommonActionFailed()
 			}
 			u.s.env.Toast(message)
 			return
@@ -71,20 +73,20 @@ func (u *usbipSheet) view(c *ui.Context, tag string) {
 	}
 	open := true
 	kit.Dialog(c, &open, "USB/IP · "+tag, 0, func() {
-		note(c, kit.Neutral, "dynamic 模式的设备由 Kiko 拉起核心的 api usbip share 导出，需要 root（Linux）或管理员（Windows）权限，且核心需带 with_usbip 构建；macOS 不支持导出。")
+		note(c, kit.Neutral, locales.EndpointDynamicModeNote())
 		if share != nil && share.Error != "" {
 			note(c, kit.DangerTone, share.Error)
 		}
 		ui.Column(c).Gap(6).Shrink(0).Children(func() {
-			subHeading(c, "本机设备", fmt.Sprint(len(u.local.devices)), func() {
-				kit.IconButton(c, kit.SymRefreshCw, "刷新", kit.IconButtonOptions{Size: 28, IconSize: 15, Disabled: u.local.loading}).
+			subHeading(c, locales.EndpointLocalDevices(), fmt.Sprint(len(u.local.devices)), func() {
+				kit.IconButton(c, kit.SymRefreshCw, locales.EndpointsRefresh(), kit.IconButtonOptions{Size: 28, IconSize: 15, Disabled: u.local.loading}).
 					OnClick(func() { u.local.load(u.s) })
 			})
 			switch {
 			case u.local.err != "":
 				note(c, kit.WarningTone, u.local.err)
 			case len(u.local.devices) == 0:
-				emptyBox(c, func() { ui.Text(c, "没有可导出的设备") })
+				emptyBox(c, func() { ui.Text(c, locales.EndpointsNoExportable()) })
 			default:
 				listCard(c, func() {
 					for _, dev := range u.local.devices {
@@ -96,17 +98,17 @@ func (u *usbipSheet) view(c *ui.Context, tag string) {
 					}
 				})
 			}
-			ui.Text(c, "不勾选则导出全部设备。").FontSize(kit.FontTable).TextColor(k.Label3).PaddingX(4)
+			ui.Text(c, locales.EndpointNoneCheckedExportsAll()).FontSize(kit.FontTable).TextColor(k.Label3).PaddingX(4)
 		})
-		label, variant := "开始共享", kit.Primary
+		label, variant := locales.EndpointStartSharing(), kit.Primary
 		if sharing {
-			label, variant = "停止共享", kit.Danger
+			label, variant = locales.EndpointStopSharing(), kit.Danger
 		}
 		kit.Button(c, label, kit.ButtonOptions{Variant: variant, Disabled: u.busy}).FillWidth().OnClick(func() { u.toggle(sharing) })
 		ui.Column(c).Gap(6).Shrink(0).Children(func() {
-			subHeading(c, "已导出", fmt.Sprint(len(shared)), nil)
+			subHeading(c, locales.ModulesExported(), fmt.Sprint(len(shared)), nil)
 			if len(shared) == 0 {
-				emptyBox(c, func() { ui.Text(c, "暂无已导出的设备") })
+				emptyBox(c, func() { ui.Text(c, locales.EndpointNoExportedDevices()) })
 				return
 			}
 			listCard(c, func() {

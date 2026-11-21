@@ -5,6 +5,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 )
 
@@ -15,11 +17,11 @@ import (
 func shareReason(s *api.MITMStatus) string {
 	switch {
 	case s == nil:
-		return "正在读取"
+		return locales.SettingsReading()
 	case s.CA.State == caBroken:
-		return "证书已损坏"
+		return locales.SettingsCertCorrupted()
 	case s.CA.State != caReady:
-		return "没有根证书"
+		return locales.SettingsNoRootCert()
 	}
 	return ""
 }

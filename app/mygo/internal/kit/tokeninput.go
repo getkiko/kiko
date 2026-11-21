@@ -5,6 +5,8 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 )
 
@@ -250,22 +252,22 @@ func TokenInput(c *ui.Context, key any, query *string, o TokenInputOptions) ui.E
 		if target != "" && !slices.Contains(s.selected, target) {
 			s.selected, s.anchor = []string{target}, target
 		}
-		if m.Item("复制").Shortcut(ui.Cmd, ui.KeyC).Disabled(len(o.Tokens) == 0).Chosen() {
+		if m.Item(locales.CommonCopy()).Shortcut(ui.Cmd, ui.KeyC).Disabled(len(o.Tokens) == 0).Chosen() {
 			if picked := chosen(); len(picked) > 0 {
 				copyTokens(picked)
 			} else {
 				copyTokens(o.Tokens)
 			}
 		}
-		if m.Item("复制全部").Disabled(len(o.Tokens) == 0).Chosen() {
+		if m.Item(locales.KitCopyAll()).Disabled(len(o.Tokens) == 0).Chosen() {
 			copyTokens(o.Tokens)
 		}
-		if m.Item("粘贴").Shortcut(ui.Cmd, ui.KeyV).Disabled(o.Paste == nil).Chosen() {
+		if m.Item(locales.KitPaste()).Shortcut(ui.Cmd, ui.KeyV).Disabled(o.Paste == nil).Chosen() {
 			if values := pasteValues(c.ReadClipboard()); len(values) > 0 {
 				o.Paste(values)
 			}
 		}
-		if m.Item("全选").Shortcut(ui.Cmd, ui.KeyA).Disabled(len(o.Tokens) == 0).Chosen() {
+		if m.Item(locales.KitSelectAll()).Shortcut(ui.Cmd, ui.KeyA).Disabled(len(o.Tokens) == 0).Chosen() {
 			s.selected = nil
 			for _, t := range o.Tokens {
 				s.selected = append(s.selected, t.ID)
@@ -273,7 +275,7 @@ func TokenInput(c *ui.Context, key any, query *string, o TokenInputOptions) ui.E
 			s.refocus = true
 		}
 		m.Separator()
-		if m.Item("清空").Disabled(len(o.Tokens) == 0).Danger().Chosen() {
+		if m.Item(locales.KitClearAll()).Disabled(len(o.Tokens) == 0).Danger().Chosen() {
 			ids := make([]string, len(o.Tokens))
 			for i, t := range o.Tokens {
 				ids[i] = t.ID
@@ -389,7 +391,7 @@ func TokenInput(c *ui.Context, key any, query *string, o TokenInputOptions) ui.E
 	}
 	if len(o.Suggestions) > 0 {
 		cb.Popup(func(panel ui.Element) {
-			Popup(c, panel).Padding(5).Gap(1).Label(o.Label + "建议")
+			Popup(c, panel).Padding(5).Gap(1).Label(locales.KitLabelSuggestions(o.Label))
 			AttachPopover(c, panel, field, ui.AnchorBottomStart, ui.AnchorTopStart, 4, 260)
 			if b := field.Bounds(); b.W > 0 {
 				panel.MinWidth(b.W)
@@ -513,7 +515,7 @@ func tokenChip(c *ui.Context, token Token, o TokenInputOptions, s *tokenInputSta
 				o.TokenClick(token.ID, chip)
 			}
 		}
-		x := ui.ButtonBase(c).Size(16, 16).Radius(8).Center().Label("移除" + o.Label + " " + token.Label).TextColor(k.Label3).Transition(HoverMotion)
+		x := ui.ButtonBase(c).Size(16, 16).Radius(8).Center().Label(locales.KitRemoveToken(o.Label, token.Label)).TextColor(k.Label3).Transition(HoverMotion)
 		if x.Hovered() {
 			x.Background(k.Fill2)
 		}

@@ -6,6 +6,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/mitmpolicy"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // moduleHostRow is a hostname an enabled module adds to the include or
@@ -61,15 +62,15 @@ func (p *httpsPage) moduleHostLine(c *ui.Context, row moduleHostRow) {
 		kit.SettingsRow(c, row.Host, "", func() {
 			switch {
 			case row.Unconfirmed:
-				kit.Badge(c, "待确认", kit.WarningTone)
+				kit.Badge(c, locales.CommonPending(), kit.WarningTone)
 			case row.Overridden:
-				kit.Badge(c, "被排除", kit.Neutral)
+				kit.Badge(c, locales.SettingsExcluded(), kit.Neutral)
 			}
 			ui.Row(c).Gap(5).Shrink(0).Children(func() {
 				kit.Icon(c, kit.SymLayers, 13).TextColor(k.Label3)
 				kit.Clipped(c, row.ModuleName, kit.FontCaption, 400).TextColor(k.Label3).MaxWidth(160)
 			})
-			kit.IconButton(c, kit.SymArrowRight, "前往模块 "+row.ModuleName, kit.IconButtonOptions{Size: kit.SmallControl, IconSize: 14}).
+			kit.IconButton(c, kit.SymArrowRight, locales.SettingsGoToModule(row.ModuleName), kit.IconButtonOptions{Size: kit.SmallControl, IconSize: 14}).
 				OnClick(func() { p.w.env.Navigate(env.PageRewrites, "module:"+row.ModuleID) })
 		})
 	})

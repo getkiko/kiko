@@ -7,6 +7,8 @@ import (
 	"maps"
 	"slices"
 	"strings"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // This file holds the optional device fields that never reach the emitted
@@ -29,9 +31,9 @@ const (
 
 // Device picture errors; the texts are shown to the user.
 var (
-	ErrDeviceImageFormat = errors.New("图片格式不支持")
-	ErrDeviceImageSize   = errors.New("图片过大")
-	ErrDeviceImageQuota  = errors.New("设备图片总量已达上限")
+	ErrDeviceImageFormat = locales.Err("图片格式不支持")
+	ErrDeviceImageSize   = locales.Err("图片过大")
+	ErrDeviceImageQuota  = locales.Err("设备图片总量已达上限")
 )
 
 var imagePrefixes = []struct {
@@ -111,7 +113,7 @@ func CheckDeviceImagesTotal(doc *Doc) error {
 		return nil
 	}
 	if total := DeviceImageBytes(doc); total > DeviceImagesMaxBytes {
-		return fmt.Errorf("%w（%d / %d KB）", ErrDeviceImageQuota, total/1024, DeviceImagesMaxBytes/1024)
+		return fmt.Errorf(locales.ModelErrImageQuotaDetail(), ErrDeviceImageQuota, total/1024, DeviceImagesMaxBytes/1024)
 	}
 	return nil
 }
@@ -135,7 +137,7 @@ func CheckDeviceImage(doc *Doc, deviceID, image string) error {
 		}
 	}
 	if total > DeviceImagesMaxBytes {
-		return fmt.Errorf("%w（%d / %d KB）", ErrDeviceImageQuota, total/1024, DeviceImagesMaxBytes/1024)
+		return fmt.Errorf(locales.ModelErrImageQuotaDetail(), ErrDeviceImageQuota, total/1024, DeviceImagesMaxBytes/1024)
 	}
 	return nil
 }
@@ -480,7 +482,7 @@ func sameFamily(a, b string) bool {
 }
 
 // ErrNoPending is returned when a device has no pending address.
-var ErrNoPending = errors.New("没有待确认的地址")
+var ErrNoPending = locales.Err("没有待确认的地址")
 
 // ConfirmPendingAddresses makes the pending addresses the device's
 // addresses: each pending address replaces the one address it was paired

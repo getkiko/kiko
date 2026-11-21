@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -74,11 +76,11 @@ func Conditions(doc *model.Doc, t Target) []Condition {
 		domain = ""
 	}
 	if domain != "" {
-		typed("域名 "+domain, domain, model.TypedDomain, "domain", domain)
+		typed(locales.CommonDomainValue(domain), domain, model.TypedDomain, "domain", domain)
 		root := RootDomain(domain)
-		typed("后缀 "+root, root, model.TypedDomain, "domain_suffix", root)
+		typed(locales.RuleActionsSuffix(root), root, model.TypedDomain, "domain_suffix", root)
 		if keyword, _, _ := strings.Cut(root, "."); keyword != "" {
-			typed("关键词 "+keyword, keyword, model.TypedDomain, "domain_keyword", keyword)
+			typed(locales.RuleActionsKeyword(keyword), keyword, model.TypedDomain, "domain_keyword", keyword)
 		}
 	}
 	if parsed := net.ParseIP(ip); parsed != nil {
@@ -86,22 +88,22 @@ func Conditions(doc *model.Doc, t Target) []Condition {
 		if parsed.To4() == nil {
 			cidr = parsed.String() + "/128"
 		}
-		typed("目标 IP "+cidr, parsed.String(), model.TypedIP, "ip_cidr", cidr)
+		typed(locales.RuleActionsDestIp(cidr), parsed.String(), model.TypedIP, "ip_cidr", cidr)
 	}
 	if t.Port > 0 && t.Port <= 65535 {
 		port := strconv.Itoa(t.Port)
-		typed("目标端口 "+port, "端口 "+port, model.TypedPort, "port", port)
+		typed(locales.RuleActionsDestPort(port), locales.RuleActionsPort(port), model.TypedPort, "port", port)
 	}
 	if name := strings.TrimSpace(t.ProcessName); name != "" {
-		process("进程名 "+name, name, model.ProcessSelection{Source: model.ProcessSourceCustom, Type: model.ProcessTypeName, Value: name})
+		process(locales.RuleActionsProcessName(name), name, model.ProcessSelection{Source: model.ProcessSourceCustom, Type: model.ProcessTypeName, Value: name})
 	}
 	if path := strings.TrimSpace(t.ProcessPath); path != "" {
 		name := firstNonEmpty(t.ProcessName, baseName(path))
-		process("进程路径 "+path, name, model.ProcessSelection{Source: model.ProcessSourceProcess, Type: model.ProcessTypePath, Value: path, Label: name})
+		process(locales.RuleActionsProcessPath(path), name, model.ProcessSelection{Source: model.ProcessSourceProcess, Type: model.ProcessTypePath, Value: path, Label: name})
 	}
 	if app := strings.TrimSpace(t.AppPath); app != "" && doc.Platform == model.PlatformDarwin {
 		name := firstNonEmpty(t.AppName, strings.TrimSuffix(baseName(app), ".app"))
-		process("所属 App "+name, name, model.AppSelection(app, name))
+		process(locales.RuleActionsApp(name), name, model.AppSelection(app, name))
 	}
 	return out
 }
@@ -131,23 +133,23 @@ func Available(s *store.Store, t Target) bool {
 // the source belongs to, then "Add to other device" with the other devices.
 func Menu(m *ui.Menu, e *env.Env, s *store.Store, t Target) {
 	if !Available(s, t) {
-		m.Item("添加到规则").Disabled(true)
+		m.Item(locales.RuleActionsAddToRule()).Disabled(true)
 		return
 	}
-	m.Submenu("添加到规则", func(sub *ui.Menu) { Items(sub, e, s, t) })
+	m.Submenu(locales.RuleActionsAddToRule(), func(sub *ui.Menu) { Items(sub, e, s, t) })
 }
 
 // Items adds the conditions of t to m, as Menu's submenu lists them, for a
 // menu button of its own. Each opens a new rule in Routing, unsaved.
 func Items(m *ui.Menu, e *env.Env, s *store.Store, t Target) {
 	if s == nil || !s.Loaded {
-		m.Item("配置尚未载入").Disabled(true)
+		m.Item(locales.RuleActionsConfigNotLoaded()).Disabled(true)
 		return
 	}
 	doc := s.Doc()
 	conditions := Conditions(doc, t)
 	if len(conditions) == 0 {
-		m.Item("没有可添加的条件").Disabled(true)
+		m.Item(locales.RuleActionsNoConditions()).Disabled(true)
 		return
 	}
 	add := func(menu *ui.Menu, owner string) {
@@ -158,10 +160,10 @@ func Items(m *ui.Menu, e *env.Env, s *store.Store, t Target) {
 		}
 	}
 	source := SourceDevice(doc, s, t)
-	m.Item("添加到「" + model.PolicyOwnerName(doc, source) + "」").Disabled(true)
+	m.Item(locales.RuleActionsAddToOwner(model.PolicyOwnerName(doc, source))).Disabled(true)
 	add(m, source)
 	m.Separator()
-	m.Submenu("添加到其他设备", func(devices *ui.Menu) {
+	m.Submenu(locales.RuleActionsAddToOtherDevice(), func(devices *ui.Menu) {
 		for _, owner := range model.PolicyOwners(doc) {
 			if owner != source {
 				devices.Submenu(model.PolicyOwnerName(doc, owner), func(sub *ui.Menu) { add(sub, owner) })

@@ -3,6 +3,8 @@ package forms
 import (
 	"slices"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -62,15 +64,15 @@ func staleTarget(doc *model.Doc, id string) kit.Option {
 	if doc != nil {
 		for _, t := range model.AllOutboundTargets(doc) {
 			if t.ID() == id {
-				detail := "需修正"
+				detail := locales.CommonNeedsFix()
 				if !t.Enabled() {
-					detail = "已关闭 · 需修正"
+					detail = locales.FormsOffNeedsFix()
 				}
 				return kit.Option{Value: id, Label: t.Tag(), Detail: detail}
 			}
 		}
 	}
-	return kit.Option{Value: id, Label: id, Detail: "需修正引用"}
+	return kit.Option{Value: id, Label: id, Detail: locales.CommonRefNeedsFix()}
 }
 
 // OutboundSelect is the one searchable choice of an outbound or endpoint,
@@ -99,11 +101,11 @@ func OutboundSelect(c *ui.Context, key any, doc *model.Doc, value *string, o Out
 	if v := *value; v != "" && !slices.ContainsFunc(options, func(x kit.Option) bool { return x.Value == v }) {
 		stale := staleTarget(doc, v)
 		if o.Tags != nil {
-			stale = kit.Option{Value: v, Label: v, Detail: "需修正引用"}
+			stale = kit.Option{Value: v, Label: v, Detail: locales.CommonRefNeedsFix()}
 		}
 		options = append(options, stale)
 	}
 	return kit.SearchSelect(c, key, value, options, kit.SearchSelectOptions{
-		Label: o.Label, Placeholder: "搜索出口名称、协议或地址", Width: o.Width, Disabled: o.Disabled,
+		Label: o.Label, Placeholder: locales.FormsSearchOutboundHint(), Width: o.Width, Disabled: o.Disabled,
 	})
 }

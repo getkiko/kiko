@@ -10,6 +10,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/timefmt"
@@ -36,15 +38,15 @@ var types = []string{model.ScriptHTTPRequest, model.ScriptHTTPResponse, model.Sc
 func TypeLabel(t string) string {
 	switch t {
 	case model.ScriptHTTPRequest:
-		return "请求"
+		return locales.CommonRequest()
 	case model.ScriptHTTPResponse:
-		return "响应"
+		return locales.CommonResponse()
 	case model.ScriptGeneric:
-		return "通用"
+		return locales.CommonGeneral()
 	case model.ScriptCron:
-		return "定时"
+		return locales.CommonScheduled()
 	case model.ScriptRule:
-		return "规则"
+		return locales.CommonRule()
 	case model.ScriptDNS:
 		return "DNS"
 	}
@@ -57,13 +59,13 @@ func DecisionLabel(typ, decision string) string {
 	case decision == "":
 		return ""
 	case typ == model.ScriptRule && decision == "true":
-		return "匹配"
+		return locales.CommonMatch()
 	case typ == model.ScriptRule && decision == "false":
-		return "不匹配"
+		return locales.CommonNoMatch()
 	case decision == "pass":
-		return "继续下一条规则"
+		return locales.RoutesContinueNext()
 	case strings.HasPrefix(decision, "server "):
-		return "转发到 " + strings.TrimPrefix(decision, "server ")
+		return locales.ScriptsForwardTo(strings.TrimPrefix(decision, "server "))
 	}
 	return decision
 }
@@ -72,23 +74,23 @@ func DecisionLabel(typ, decision string) string {
 func ActionLabel(action string) string {
 	switch action {
 	case api.ScriptActionModify:
-		return "已修改"
+		return locales.ScriptsResultModified()
 	case api.ScriptActionRespond:
-		return "已应答"
+		return locales.ScriptsResultResponded()
 	case api.ScriptActionAbort:
-		return "已中止"
+		return locales.ScriptsResultAborted()
 	case api.ScriptActionNone:
-		return "未修改"
+		return locales.ScriptsResultUnmodified()
 	case api.ScriptActionError:
-		return "脚本出错"
+		return locales.ScriptsResultError()
 	case api.ScriptActionTimeout:
-		return "脚本超时"
+		return locales.ScriptsResultTimeout()
 	case api.ScriptActionLimit:
-		return "超出资源限制"
+		return locales.ScriptsResultResourceLimit()
 	case api.ScriptActionPaused:
-		return "已暂停"
+		return locales.CommonPaused()
 	case api.ScriptActionSkipped:
-		return "未运行"
+		return locales.CommonNotRunning()
 	}
 	return action
 }
@@ -118,7 +120,7 @@ func NextRunText(ms int64, now time.Time) string {
 	case days == 0:
 		return t.Format("15:04")
 	case days == 1:
-		return "明天 " + t.Format("15:04")
+		return locales.ScriptsTomorrowAt(t.Format("15:04"))
 	case t.Year() == now.Year():
 		return t.Format("01-02 15:04")
 	}
@@ -216,7 +218,7 @@ func copyName(name string) string {
 	if name == "" {
 		return ""
 	}
-	return name + " 副本"
+	return locales.CommonNameCopy(name)
 }
 
 // uniqueTag returns tag, or tag with a counter, so that no script of list
@@ -309,7 +311,7 @@ func TestPattern(pattern, url string) PatternTest {
 	}
 	re, err := regexp.Compile(pattern)
 	if err != nil {
-		return PatternTest{Err: "匹配模式无效"}
+		return PatternTest{Err: locales.CommonPatternInvalid()}
 	}
 	return PatternTest{Tried: true, Hit: re.MatchString(url)}
 }
@@ -326,7 +328,7 @@ func template(typ string) string {
 	case model.ScriptDNS:
 		return "// $request: domain, queryType, inbound, sourceIp, processName\n$done({ addresses: ['203.0.113.1'], ttl: 60 })\n"
 	case model.ScriptCron:
-		return "console.log('tick')\n$notification.post('定时脚本', '', new Date().toString())\n$done()\n"
+		return locales.ScriptsCronTemplate()
 	}
 	return "// $request.headers['X-Script'] = '1'\n$done({})\n"
 }

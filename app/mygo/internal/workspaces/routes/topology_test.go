@@ -166,7 +166,7 @@ func TestLeafGroups(t *testing.T) {
 			t.Errorf("%v: %v, want %v", tc.match, r.state, tc.want)
 		}
 	}
-	if f := factFor(model.ConditionLabels["process_name"]); f == nil || f.key != "process_name" {
+	if f := factFor(model.ConditionLabels()["process_name"]); f == nil || f.key != "process_name" {
 		t.Errorf("进程名 adds %+v", f)
 	}
 }

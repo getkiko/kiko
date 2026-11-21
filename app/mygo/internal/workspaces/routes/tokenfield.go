@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -22,7 +24,7 @@ var (
 	reWantsSets   = regexp.MustCompile(`(?i)^set(?:\s|:|$)`)
 	rePrivateSet  = regexp.MustCompile(`(?i)^set:private_ip$`)
 	reSetColon    = regexp.MustCompile(`(?i)^set:`)
-	errPortFormat = "输入 1–65535 的端口号或范围，例如 80,443 或 1-123"
+	errPortFormat = locales.Lazy(func() string { return locales.RoutesErrPortFormat() })
 )
 
 // tokenSuggestions are what a typed value of a typed field could add
@@ -36,12 +38,12 @@ func tokenSuggestions(doc *model.Doc, kind, draft string) []kit.TokenSuggestion 
 			for i, e := range entries {
 				labels[i] = strings.Replace(e.Value, ":", "-", 1)
 			}
-			detail := "端口"
+			detail := locales.CommonPort()
 			switch {
 			case len(entries) > 1:
-				detail = fmt.Sprintf("%d 个条件", len(entries))
+				detail = fmt.Sprintf(locales.RoutesConditionCount(), len(entries))
 			case entries[0].Field == "port_range":
-				detail = "端口范围"
+				detail = locales.RoutesPortRange()
 			case services[entries[0].Value] != "":
 				detail = services[entries[0].Value]
 			}
@@ -60,13 +62,13 @@ func tokenSuggestions(doc *model.Doc, kind, draft string) []kit.TokenSuggestion 
 		filter := strings.ToLower(reSetPrefix.ReplaceAllString(draft, ""))
 		if reWantsSets.MatchString(draft) || len(out) == 0 {
 			if filter == "" || strings.Contains("private_ip 私有目标地址 局域网", filter) {
-				out = append(out, kit.TokenSuggestion{ID: "private", Label: "set:private_ip", Detail: "私有目标地址"})
+				out = append(out, kit.TokenSuggestion{ID: "private", Label: "set:private_ip", Detail: locales.RoutesPrivateDestAddress()})
 			}
 			for _, o := range model.RuleSetOptions(doc.Route.RuleSets) {
 				if !strings.Contains(strings.ToLower(o.Value+" "+o.Label), filter) {
 					continue
 				}
-				detail := "规则集"
+				detail := locales.CommonRuleSet()
 				if parts := strings.Split(o.Label, " · "); len(parts) > 1 {
 					detail = strings.Join(parts[1:], " · ")
 				}
@@ -75,9 +77,9 @@ func tokenSuggestions(doc *model.Doc, kind, draft string) []kit.TokenSuggestion 
 		}
 	case model.TypedWiFi:
 		if mac := wifiMAC(draft); mac != "" {
-			out = append(out, kit.TokenSuggestion{ID: "wifi", Label: mac, Detail: "Wi-Fi 接入点"})
+			out = append(out, kit.TokenSuggestion{ID: "wifi", Label: mac, Detail: locales.CommonWifiBSSID()})
 		} else {
-			out = append(out, kit.TokenSuggestion{ID: "wifi", Label: draft, Detail: "Wi-Fi 名称"})
+			out = append(out, kit.TokenSuggestion{ID: "wifi", Label: draft, Detail: locales.CommonWifiSSID()})
 		}
 	}
 	return out
@@ -98,7 +100,7 @@ func tokenAdditions(doc *model.Doc, kind, draft, suggestion string) ([]model.Mat
 	case model.TypedPort, model.TypedSourcePort:
 		entries, ok := model.ParsePortInput(rePortSpaces.ReplaceAllString(draft, "$1"))
 		if !ok {
-			return nil, errPortFormat
+			return nil, errPortFormat()
 		}
 		var out []model.MatchValue
 		for _, e := range entries {
@@ -138,7 +140,7 @@ func tokenAdditions(doc *model.Doc, kind, draft, suggestion string) ([]model.Mat
 			return []model.MatchValue{{Field: "rule_set", Value: o.Value}}, ""
 		}
 	}
-	return nil, "填写 IP 或 CIDR，或从下拉建议中选择规则集"
+	return nil, locales.RoutesErrIpCidrOrRuleSet()
 }
 
 // tokenLabel is how a typed value shows on its chip.
@@ -185,24 +187,24 @@ func (w *Workspace) tokenField(c *ui.Context, doc *model.Doc, e *ruleEditor, kin
 		detail := ""
 		switch {
 		case t.Excluded:
-			detail = "排除"
+			detail = locales.CommonExclude()
 		case kind == model.TypedWiFi && t.Field == "wifi_bssid":
-			detail = "接入点"
+			detail = locales.RoutesAccessPoint()
 		case kind == model.TypedWiFi:
-			detail = "名称"
+			detail = locales.CommonName()
 		case t.Field == "ip_is_private":
-			detail = "私有地址"
+			detail = locales.RoutesPrivateAddress()
 		case port && !strings.HasSuffix(t.Field, "range"):
 			detail = services[fmt.Sprint(t.Value)]
 		}
 		tokens = append(tokens, kit.Token{ID: t.ID, Label: text, Title: text, Detail: detail})
 	}
-	placeholder := "Wi-Fi 名称或接入点 MAC，回车添加"
+	placeholder := locales.RoutesWifiPlaceholder()
 	switch {
 	case port:
-		placeholder = "例如 80, 30-500"
+		placeholder = locales.RoutesPortPlaceholder()
 	case kind == model.TypedIP:
-		placeholder = "IP、网段或规则集名称，输入 set 查看地址集"
+		placeholder = locales.RoutesIpPlaceholder()
 	}
 	input := kit.TokenInput(c, "tokens", &query, kit.TokenInputOptions{
 		Label: label, Placeholder: placeholder, Error: s.errors[key], Tokens: tokens,
@@ -286,9 +288,9 @@ func pasteProblem(bad []string) string {
 	}
 	more := ""
 	if len(bad) > 3 {
-		more = " 等"
+		more = locales.FormsAndMore()
 	}
-	return fmt.Sprintf("%d 条格式不正确：%s%s", len(bad), strings.Join(bad[:min(3, len(bad))], "、"), more)
+	return fmt.Sprintf(locales.FormsInvalidEntries(), len(bad), strings.Join(bad[:min(3, len(bad))], locales.CommonListSep()), more)
 }
 
 // domainPrefixes name each domain kind before its value as a copy writes
@@ -390,7 +392,7 @@ func domainSuggestions(draft string) []kit.TokenSuggestion {
 		// The registrable domain first, for Enter: as an address offers
 		// its network.
 		if root := rootDomain(parsed.Value); root != "" {
-			out = append(out, kit.TokenSuggestion{ID: "root", Label: root, Detail: "主域名 · 后缀，包含子域名"})
+			out = append(out, kit.TokenSuggestion{ID: "root", Label: root, Detail: locales.RoutesRootDomainSuffix()})
 		}
 	}
 	switch {
@@ -399,12 +401,12 @@ func domainSuggestions(draft string) []kit.TokenSuggestion {
 		if problem == "" {
 			label = parsed.Value
 		}
-		out = append(out, kit.TokenSuggestion{ID: "domain_regex", Label: label, Detail: "正则"})
+		out = append(out, kit.TokenSuggestion{ID: "domain_regex", Label: label, Detail: locales.CommonRegex()})
 	case problem == "":
-		out = append(out, kit.TokenSuggestion{ID: "domain", Label: parsed.Value, Detail: "全匹配"},
-			kit.TokenSuggestion{ID: "domain_suffix", Label: parsed.Value, Detail: "后缀 · 包含子域名"})
+		out = append(out, kit.TokenSuggestion{ID: "domain", Label: parsed.Value, Detail: locales.CommonDomainFull()},
+			kit.TokenSuggestion{ID: "domain_suffix", Label: parsed.Value, Detail: locales.RoutesSuffixWithSub()})
 	}
-	return append(out, kit.TokenSuggestion{ID: "domain_keyword", Label: draft, Detail: "关键词 · 包含此文本"})
+	return append(out, kit.TokenSuggestion{ID: "domain_keyword", Label: draft, Detail: locales.RoutesKeywordContains()})
 }
 
 // regexResult tests a domain against a regex input: the message, and
@@ -416,24 +418,24 @@ func regexResult(expression, domain string) (string, *bool) {
 		return problem, nil
 	}
 	if strings.TrimSpace(domain) != "" && host == "" {
-		return "请输入有效的测试域名", nil
+		return locales.RoutesErrInvalidTestDomain(), nil
 	}
 	if host == "" {
-		return "输入域名即可查看匹配结果", nil
+		return locales.RoutesEnterDomainToMatch(), nil
 	}
 	ok := pattern.MatchString(host)
 	if ok {
-		return "匹配", &ok
+		return locales.CommonMatch(), &ok
 	}
-	return "不匹配", &ok
+	return locales.CommonNoMatch(), &ok
 }
 
 // regexTest is the "Test domain" input with its result.
 func regexTest(c *ui.Context, key any, expression string, domain *string, focus bool) {
 	k := kit.T(c)
 	ui.Column(c.Key(key)).Gap(5).Shrink(0).Children(func() {
-		ui.Text(c, "测试域名").FontSize(kit.FontCaption).TextColor(k.Label3)
-		in := kit.Input(c, "domain", domain, "例如 api.example.com").Label("测试域名")
+		ui.Text(c, locales.RoutesTestDomain()).FontSize(kit.FontCaption).TextColor(k.Label3)
+		in := kit.Input(c, "domain", domain, locales.RoutesDomainPlaceholderApi()).Label(locales.RoutesTestDomain())
 		if focus {
 			in.AutoFocus()
 		}
@@ -447,7 +449,7 @@ func regexTest(c *ui.Context, key any, expression string, domain *string, focus 
 					icon, tone = kit.SymCircleCheck, k.Success
 				}
 				kit.Icon(c, icon, 13).TextColor(tone)
-			} else if message != "输入域名即可查看匹配结果" {
+			} else if message != locales.RoutesEnterDomainToMatch() {
 				tone = k.Danger
 			}
 			ui.Text(c, message).FontSize(kit.FontCaption).TextColor(tone)
@@ -463,7 +465,7 @@ func (w *Workspace) domainField(c *ui.Context, e *ruleEditor, group *model.Condi
 	key := pathKey(path) + ":domain"
 	entries := model.MatchTokens(group, model.TypedDomain)
 	excluded, mixed := model.MatchExclusion(group, model.TypedDomain)
-	fieldHead(c, "域名", len(entries) > 0, excluded, mixed,
+	fieldHead(c, locales.CommonDomain(), len(entries) > 0, excluded, mixed,
 		func() { e.replaceRules(path, model.SetMatchExclusion(group, model.TypedDomain, !excluded)) },
 		func() {
 			e.replaceRules(path, clearTokens(group, model.TypedDomain))
@@ -476,17 +478,17 @@ func (w *Workspace) domainField(c *ui.Context, e *ruleEditor, group *model.Condi
 		kindLabel := model.DomainKindLabel(t.Field)
 		title := kindLabel + " · " + fmt.Sprint(t.Value)
 		if t.Field == "domain_regex" {
-			title += " · 点击测试域名"
+			title += locales.RoutesClickToTestDomain()
 		}
 		detail := ""
 		if t.Excluded {
-			detail = "排除"
+			detail = locales.CommonExclude()
 		}
 		tokens = append(tokens, kit.Token{ID: t.ID, Label: fmt.Sprint(t.Value), Badge: kindLabel, Detail: detail,
 			Editable: t.Field == "domain_regex", Title: title, Text: domainClip(t.Field, t.Value)})
 	}
 	input := kit.TokenInput(c, "tokens", &query, kit.TokenInputOptions{
-		Label: "域名", Placeholder: "例如 example.com，回车添加", Error: s.errors[key], Tokens: tokens,
+		Label: locales.CommonDomain(), Placeholder: locales.RoutesDomainPlaceholder(), Error: s.errors[key], Tokens: tokens,
 		Suggestions: domainSuggestions(draft),
 		Commit: func(suggestion string) bool {
 			var entry model.DomainEntry
@@ -586,12 +588,12 @@ func (w *Workspace) domainField(c *ui.Context, e *ruleEditor, group *model.Condi
 		return
 	}
 	ui.PopoverBase(c, input, &s.regexOpen, func(panel ui.Element) {
-		kit.Popup(c, panel).Width(320).Padding(12).Label("正则测试")
+		kit.Popup(c, panel).Width(320).Padding(12).Label(locales.RoutesRegexTest())
 		kit.AttachPopover(c, panel, input, ui.AnchorBottomStart, ui.AnchorTopStart, 6, 0)
 		kit.PopoverBody(c, 8, func() {
 			ui.Row(c).Gap(6).Children(func() {
-				ui.Text(c, "正则测试").FontSize(kit.FontBody).FontWeight(600).Grow(1)
-				kit.IconButton(c, kit.SymX, "关闭正则测试", kit.IconButtonOptions{Size: 24, IconSize: 13}).OnClick(func() { s.regexOpen = false })
+				ui.Text(c, locales.RoutesRegexTest()).FontSize(kit.FontBody).FontWeight(600).Grow(1)
+				kit.IconButton(c, kit.SymX, locales.RoutesCloseRegexTest(), kit.IconButtonOptions{Size: 24, IconSize: 13}).OnClick(func() { s.regexOpen = false })
 			})
 			kit.CodeBlock(c, fmt.Sprint(tested.Value))
 			regexTest(c, tested.ID, fmt.Sprint(tested.Value), &s.regexText, true)

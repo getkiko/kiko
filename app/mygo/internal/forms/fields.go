@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/schema"
@@ -64,6 +66,7 @@ func placeholderOf(field schema.Field) string {
 // problem when errors show.
 func (f *form) field(field schema.Field) {
 	c := f.c
+	field = field.Localized()
 	if f.fc.Inline {
 		f.inlineField(field)
 		return
@@ -110,6 +113,7 @@ func (f *form) control(field schema.Field) {
 // at the row's end.
 func (f *form) inlineField(field schema.Field) {
 	c := f.c
+	field = field.Localized()
 	k := kit.T(c)
 	beside := !f.fc.Narrow
 	hint := schema.FieldHint(field, f.fc.platform())
@@ -257,7 +261,7 @@ func (f *form) textField(field schema.Field) {
 			delete(st.drafts, key)
 		}
 		if field.Action != "" && !field.Locked {
-			kit.Button(c, schema.FieldActions[field.Action].Label, kit.ButtonOptions{Variant: kit.TextButton, Small: true}).
+			kit.Button(c, schema.FieldActions()[field.Action].Label, kit.ButtonOptions{Variant: kit.TextButton, Small: true}).
 				OnClick(func() { f.runAction(field) })
 		}
 		if f.fc.Accessory != nil {
@@ -297,7 +301,7 @@ func (f *form) typed(field schema.Field, text string) {
 func (f *form) runAction(field schema.Field) {
 	switch field.Action {
 	case schema.ActionUUID:
-		f.set(field.Key, schema.FieldActions[schema.ActionUUID].Run())
+		f.set(field.Key, schema.FieldActions()[schema.ActionUUID].Run())
 	case schema.ActionRandomPort:
 		f.set(field.Key, float64(f.randomPort()))
 	case schema.ActionBase64:
@@ -346,7 +350,7 @@ func (f *form) selectField(field schema.Field) {
 	for _, o := range field.Options {
 		label := o
 		if o == "" {
-			label = "默认"
+			label = locales.CommonDefault()
 		}
 		for _, p := range field.Presets {
 			if p.Value == o {
@@ -382,7 +386,7 @@ func (f *form) comboField(field schema.Field) {
 		if len(presets) == 0 {
 			return
 		}
-		kit.IconButton(c, kit.SymChevronDown, field.Label+"常用值", kit.IconButtonOptions{}).PopoverMenuButton(func(m *ui.Menu) {
+		kit.IconButton(c, kit.SymChevronDown, locales.FormsCommonValues(field.Label), kit.IconButtonOptions{}).PopoverMenuButton(func(m *ui.Menu) {
 			for _, p := range presets {
 				label := p.Value
 				if p.Label != "" && p.Label != p.Value {
@@ -449,7 +453,7 @@ func (f *form) multiField(field schema.Field) {
 			if len(selected) == 0 {
 				placeholder := field.Placeholder
 				if placeholder == "" {
-					placeholder = "请选择"
+					placeholder = locales.CommonPleaseSelect()
 				}
 				ui.Text(c, placeholder).FontSize(kit.FontBody).TextColor(k.Label3).Height(22)
 			}
@@ -465,8 +469,8 @@ func (f *form) multiField(field schema.Field) {
 				}
 			}
 			if len(rest) > 0 {
-				kit.Button(c, "添加", kit.ButtonOptions{Variant: kit.TextButton, Small: true, Icon: kit.SymPlus}).
-					Label("添加" + field.Label).PopoverMenuButton(func(m *ui.Menu) {
+				kit.Button(c, locales.CommonAdd(), kit.ButtonOptions{Variant: kit.TextButton, Small: true, Icon: kit.SymPlus}).
+					Label(locales.CommonAddLabel(field.Label)).PopoverMenuButton(func(m *ui.Menu) {
 					for _, o := range rest {
 						if m.Item(o).Chosen() {
 							setList(append(append([]string(nil), selected...), o))
@@ -480,7 +484,7 @@ func (f *form) multiField(field schema.Field) {
 			ui.Row(c).Gap(6).Children(func() {
 				var input ui.Element
 				grow(c, func() {
-					input = kit.Input(c, "custom", &custom, "输入自定义值").Label(field.Label + "自定义值")
+					input = kit.Input(c, "custom", &custom, locales.FormsCustomValuePlaceholder()).Label(locales.FormsCustomValueLabel(field.Label))
 				})
 				f.st.multi[field.Key] = custom
 				add := func() {
@@ -493,7 +497,7 @@ func (f *form) multiField(field schema.Field) {
 				if input.Submitted() {
 					add()
 				}
-				kit.Button(c, "添加", kit.ButtonOptions{Small: true, Disabled: trimmed(custom) == ""}).OnClick(add)
+				kit.Button(c, locales.CommonAdd(), kit.ButtonOptions{Small: true, Disabled: trimmed(custom) == ""}).OnClick(add)
 			})
 		}
 	})
@@ -519,7 +523,7 @@ func (f *form) jsonField(field schema.Field) {
 		} else {
 			var v any
 			if err := json.Unmarshal([]byte(text), &v); err != nil {
-				st.invalid[key] = "JSON 格式不完整"
+				st.invalid[key] = locales.FormsJsonIncomplete()
 				f.errors[key] = st.invalid[key]
 			} else {
 				delete(st.invalid, key)
@@ -610,17 +614,17 @@ func (f *form) keyValueField(field schema.Field) {
 			n := itoa(i + 1)
 			ui.Row(c.Key(row.id)).Gap(6).Padding(4, 6).Radius(kit.RadiusInput).Background(k.Surface2).Children(func() {
 				grow(c, func() {
-					if kit.Input(c, "key", &row.key, "Key: Host").Label("请求头 " + n + " 名称").Changed() {
+					if kit.Input(c, "key", &row.key, "Key: Host").Label(locales.FormsHeaderName(n)).Changed() {
 						commit()
 					}
 				})
 				grow(c, func() {
-					if kit.Input(c, "value", &row.value, "Value: example.com").Label("请求头 " + n + " 值").Changed() {
+					if kit.Input(c, "value", &row.value, "Value: example.com").Label(locales.FormsHeaderValue(n)).Changed() {
 						commit()
 					}
 				})
 				id := row.id
-				kit.IconButton(c, kit.SymTrash2, "删除请求头 "+n, kit.IconButtonOptions{Size: 28, IconSize: 15}).OnClick(func() {
+				kit.IconButton(c, kit.SymTrash2, locales.FormsDeleteHeader(n), kit.IconButtonOptions{Size: 28, IconSize: 15}).OnClick(func() {
 					for j := range s.rows {
 						if s.rows[j].id == id {
 							s.rows = append(s.rows[:j], s.rows[j+1:]...)
@@ -632,7 +636,7 @@ func (f *form) keyValueField(field schema.Field) {
 			})
 		}
 		ui.Row(c).Children(func() {
-			kit.Button(c, "添加请求头", kit.ButtonOptions{Variant: kit.TextButton, Small: true, Icon: kit.SymPlus}).OnClick(func() {
+			kit.Button(c, locales.FormsAddHeader(), kit.ButtonOptions{Variant: kit.TextButton, Small: true, Icon: kit.SymPlus}).OnClick(func() {
 				s.next++
 				s.rows = append(s.rows, kvRow{id: s.next})
 			})

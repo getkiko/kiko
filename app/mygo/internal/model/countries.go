@@ -1,6 +1,8 @@
 package model
 
 import (
+	"github.com/egoist/mygo/i18n"
+	"github.com/getkiko/kiko/app/mygo/locales"
 	"slices"
 	"strings"
 	"sync"
@@ -294,17 +296,18 @@ func RegionCode(r Region) string {
 
 func isASCIILetter(b byte) bool { return b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' }
 
-// RegionName is a region's Chinese display name: its label unless that
-// only repeats the code or ID, else the country's name, else the code.
+// RegionName is a region's display name, in the language the app shows:
+// its label unless that only repeats the code or ID, else the country's
+// name, else the code.
 // The unrecognized region (ID "") keeps its "Unrecognized" label.
 func RegionName(r Region) string {
 	code := RegionCode(r)
 	label := strings.TrimSpace(r.Label)
 	if label != "" && !strings.EqualFold(label, code) && !strings.EqualFold(label, strings.TrimSpace(r.ID)) {
-		return label
+		return locales.T(label)
 	}
 	if zh, _, ok := CountryName(code); ok {
-		return zh
+		return locales.T(zh)
 	}
 	if code == "" {
 		return label
@@ -320,23 +323,30 @@ func RegionEnglish(r Region) string {
 }
 
 var (
-	regionCollatorOnce sync.Once
-	regionCollatorMu   sync.Mutex
-	regionCollator     *collate.Collator
+	regionCollatorMu sync.Mutex
+	regionCollator   *collate.Collator
+	collatorLocale   string
 )
 
-// SortRegionsByName sorts regions by Chinese name in pinyin order, stably.
+// SortRegionsByName sorts regions by name, stably, in the order of the
+// language the app shows (pinyin in Chinese).
 func SortRegionsByName(rs []Region) {
 	if len(rs) < 2 {
 		return
 	}
-	regionCollatorOnce.Do(func() { regionCollator = collate.New(language.Chinese) })
 	names := make(map[string]string, len(rs))
 	for _, r := range rs {
 		names[r.ID+"\x00"+r.Label] = RegionName(r)
 	}
 	regionCollatorMu.Lock()
 	defer regionCollatorMu.Unlock()
+	if tag := i18n.Locale(); regionCollator == nil || tag != collatorLocale {
+		lang, err := language.Parse(tag)
+		if err != nil || tag == "" {
+			lang = language.English
+		}
+		regionCollator, collatorLocale = collate.New(lang), tag
+	}
 	slices.SortStableFunc(rs, func(a, b Region) int {
 		return regionCollator.CompareString(names[a.ID+"\x00"+a.Label], names[b.ID+"\x00"+b.Label])
 	})

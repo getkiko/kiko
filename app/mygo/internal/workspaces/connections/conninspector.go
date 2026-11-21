@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -57,18 +59,18 @@ func detailJSON(row *Row, rates bool) map[string]any {
 func (m *connMonitor) detail(c *ui.Context, d *connDerived, row *Row, now time.Time) {
 	k := kit.T(c)
 	conn := &row.Conn
-	state := "活动中"
+	state := locales.ConnStateActive()
 	switch {
 	case conn.Rejected():
-		state = "已拒绝"
+		state = locales.CommonRejected()
 	case row.Closed():
-		state = "已关闭"
+		state = locales.CommonClosed()
 	}
 	icon := func() { m.rowIcon(c, d, conn, 40) }
-	kit.ScrollingInspector(c, hostName(conn), state+" · "+upperOr(conn.Network, "连接"), icon, nil, m.closeInspector, func() {
+	kit.ScrollingInspector(c, hostName(conn), state+" · "+upperOr(conn.Network, locales.CommonConnection()), icon, nil, m.closeInspector, func() {
 		if !row.Closed() {
 			canTerminate := m.loaded && m.streamErr == "" && !m.paused
-			kit.Button(c, "关闭此连接", kit.ButtonOptions{Variant: kit.Danger, Small: true, Icon: kit.SymTrash2, Disabled: m.busy || !canTerminate}).
+			kit.Button(c, locales.ConnCloseThis(), kit.ButtonOptions{Variant: kit.Danger, Small: true, Icon: kit.SymTrash2, Disabled: m.busy || !canTerminate}).
 				FillWidth().OnClick(func() { m.terminate(conn.ID) })
 		}
 		ipVersion := "—"
@@ -79,61 +81,61 @@ func (m *connMonitor) detail(c *ui.Context, d *connDerived, row *Row, now time.T
 			ipVersion = "IPv4"
 		}
 		p := connProcess(d, conn)
-		kit.Section(c, "连接", nil, func() {
+		kit.Section(c, locales.CommonConnection(), nil, func() {
 			if conn.Domain != "" {
 				root := ruleactions.RootDomain(conn.Domain)
-				m.linkedProperty(c, "主机", hostName(conn), "用量", "查看 "+root+" 的用量", func() {
+				m.linkedProperty(c, locales.CommonHost(), hostName(conn), locales.CommonUsage(), locales.ConnShowUsageFor(root), func() {
 					m.env.Navigate(env.PageUsage, env.UsageView{Group: "host", Filters: map[string]string{"rootDomain": root}})
 				})
 			} else {
-				property(c, "主机", hostName(conn))
+				property(c, locales.CommonHost(), hostName(conn))
 			}
-			property(c, "IP 版本", ipVersion)
-			kit.NamedProperty(c, "源地址", firstNonEmpty(conn.Source, "—"), sourceName(m.sourceNames(), conn.Source))
-			property(c, "目标地址", conn.Destination)
-			property(c, "入站", firstNonEmpty(conn.Inbound, "—")+" · "+firstNonEmpty(conn.InboundType, "—"))
-			property(c, "网络", connectionNetworkText(conn))
+			property(c, locales.CommonIPVersion(), ipVersion)
+			kit.NamedProperty(c, locales.CommonSourceAddress(), firstNonEmpty(conn.Source, "—"), sourceName(m.sourceNames(), conn.Source))
+			property(c, locales.CommonDestination(), conn.Destination)
+			property(c, locales.CommonInbound(), firstNonEmpty(conn.Inbound, "—")+" · "+firstNonEmpty(conn.InboundType, "—"))
+			property(c, locales.CommonNetwork(), connectionNetworkText(conn))
 			switch conn.Mitm {
 			case api.MitmFailed:
-				property(c, "失败原因", mitmReasonText(conn.MitmError))
+				property(c, locales.ConnFailureReason(), mitmReasonText(conn.MitmError))
 			case api.MitmSkipped:
 				if conn.MitmError != "" {
-					property(c, "跳过原因", mitmReasonText(conn.MitmError))
+					property(c, locales.ConnSkipReason(), mitmReasonText(conn.MitmError))
 				}
 			}
 			switch {
 			case conn.HTTPRequests > 0:
-				kit.LinkProperty(c, "HTTP 请求", kit.Count(int(conn.HTTPRequests)), "查看此连接的 HTTP 请求", func() {
+				kit.LinkProperty(c, locales.ConnHttpRequests(), kit.Count(int(conn.HTTPRequests)), locales.ConnShowHttpRequests(), func() {
 					m.env.Navigate(env.PageConnections, env.ConnectionsView{HTTPConnection: conn.ID})
 				})
 			case conn.Intercepted():
-				property(c, "HTTP 请求", "0")
+				property(c, locales.ConnHttpRequests(), "0")
 			}
-			property(c, "建立时间", formatConnectionDetailTime(int64(conn.CreatedAt), row.ClosedAt, now))
+			property(c, locales.ConnEstablishedAt(), formatConnectionDetailTime(int64(conn.CreatedAt), row.ClosedAt, now))
 			if row.Closed() && !conn.Rejected() {
-				property(c, "关闭时间", formatConnectionDateTime(row.ClosedAt))
+				property(c, locales.ConnClosedAt(), formatConnectionDateTime(row.ClosedAt))
 			}
 			if conn.Rejected() {
-				property(c, "拒绝次数", kit.Count(int(conn.RejectCount)))
+				property(c, locales.ConnRejectCount(), kit.Count(int(conn.RejectCount)))
 			}
 		})
-		kit.Section(c, "路由", nil, func() {
+		kit.Section(c, locales.ConsoleRoute(), nil, func() {
 			m.ruleProperty(c, conn)
 			if conn.Rejected() {
-				property(c, "出站", "拒绝")
+				property(c, locales.CommonOutbound(), locales.CommonReject())
 			} else {
-				property(c, "出站", firstNonEmpty(conn.Outbound, "—")+" · "+firstNonEmpty(conn.OutboundType, "—"))
+				property(c, locales.CommonOutbound(), firstNonEmpty(conn.Outbound, "—")+" · "+firstNonEmpty(conn.OutboundType, "—"))
 			}
 			if !conn.Rejected() {
-				property(c, "链路", pathDetail(m.path(conn)))
+				property(c, locales.ConnChain(), pathDetail(m.path(conn)))
 			}
 		})
-		kit.Section(c, "进程与用量", nil, func() {
+		kit.Section(c, locales.ConnProcessAndUsage(), nil, func() {
 			switch name := processName(conn); {
 			case p.PID > 0 && name != "":
-				kit.LinkProperty(c, "进程", name, "在进程中查看 "+name, func() { m.env.Navigate(env.PageProcesses, p.PID) })
+				kit.LinkProperty(c, locales.CommonProcess(), name, locales.ConnShowInProcesses(name), func() { m.env.Navigate(env.PageProcesses, p.PID) })
 			default:
-				property(c, "进程", name)
+				property(c, locales.CommonProcess(), name)
 			}
 			pid, path, user := 0, "", conn.User
 			if info := conn.ProcessInfo; info != nil {
@@ -146,24 +148,24 @@ func (m *connMonitor) detail(c *ui.Context, d *connDerived, row *Row, now time.T
 				property(c, "PID", "—")
 			}
 			if path != "" {
-				m.linkedProperty(c, "路径", path, "用量", "查看此进程的用量", func() { m.processUsage(path) })
+				m.linkedProperty(c, locales.CommonPath(), path, locales.CommonUsage(), locales.ConnShowProcessUsage(), func() { m.processUsage(path) })
 			} else {
-				property(c, "路径", path)
+				property(c, locales.CommonPath(), path)
 			}
-			property(c, "用户", user)
-			property(c, "上传", kit.Bytes(float64(row.UpTotal)))
-			property(c, "下载", kit.Bytes(float64(row.DownTotal)))
+			property(c, locales.CommonUser(), user)
+			property(c, locales.CommonUpload(), kit.Bytes(float64(row.UpTotal)))
+			property(c, locales.CommonDownload(), kit.Bytes(float64(row.DownTotal)))
 			if !conn.Rejected() {
-				property(c, "最高上传", kit.Bytes(row.PeakUp)+"/s")
-				property(c, "最高下载", kit.Bytes(row.PeakDown)+"/s")
+				property(c, locales.ConnPeakUpload(), kit.Bytes(row.PeakUp)+"/s")
+				property(c, locales.ConnPeakDownload(), kit.Bytes(row.PeakDown)+"/s")
 			}
 		})
 		target := ruleTarget(d, conn)
-		kit.Button(c, "添加到规则…", kit.ButtonOptions{Small: true, Icon: kit.SymRoute, Disabled: !ruleactions.Available(m.store, target)}).
+		kit.Button(c, locales.CommonAddToRule(), kit.ButtonOptions{Small: true, Icon: kit.SymRoute, Disabled: !ruleactions.Available(m.store, target)}).
 			FillWidth().PopoverMenuButton(func(menu *ui.Menu) { ruleactions.Items(menu, m.env, m.store, target) })
-		label := "复制连接详情"
+		label := locales.ConnCopyDetails()
 		if m.copied {
-			label = "已复制详情"
+			label = locales.ConnDetailsCopied()
 		}
 		kit.Button(c, label, kit.ButtonOptions{Small: true, Icon: kit.SymCopy}).FillWidth().OnClick(func() {
 			raw, _ := json.MarshalIndent(detailJSON(row, false), "", "  ")
@@ -183,30 +185,26 @@ func property(c *ui.Context, label, value string) {
 // outbound, linking to its row in Routing.
 func (m *connMonitor) ruleProperty(c *ui.Context, conn *api.Connection) {
 	rule := ruleText(conn)
-	if conn.RuleID == "" && rule == defaultOutboundRule {
-		kit.LinkProperty(c, "规则", rule, "在路由中查看默认出口", func() {
+	if conn.RuleID == "" && locales.Matches(rule, locales.Messages.CommonDefaultOutbound) {
+		kit.LinkProperty(c, locales.CommonRule(), rule, locales.ConnShowDefaultOutbound(), func() {
 			m.env.Navigate(env.PageRoute, env.RouteRule{Owner: finalOwner(conn), Section: "route", Final: true})
 		})
 		return
 	}
 	if conn.RuleID == "" || rule == "" {
-		property(c, "规则", rule)
+		property(c, locales.CommonRule(), rule)
 		// An unnamed rule shows what the core reported: "#<index> …" from a
 		// core that numbers rules, which the applied rule map lacks.
 		if conn.CoreRule != "" && conn.CoreRule != rule {
-			property(c, "核心规则", conn.CoreRule)
+			property(c, locales.ConnCoreRule(), conn.CoreRule)
 		} else if conn.CoreRule != "" {
-			property(c, "核心规则", "未编号（核心未更新）")
+			property(c, locales.ConnCoreRule(), locales.ConnCoreRuleUnnumbered())
 		}
 		return
 	}
 	target := env.RouteRule{ID: conn.RuleID, Owner: conn.RuleOwner, Section: conn.RuleSection}
-	kit.LinkProperty(c, "规则", rule, "在路由中查看规则 "+rule, func() { m.env.Navigate(env.PageRoute, target) })
+	kit.LinkProperty(c, locales.CommonRule(), rule, locales.ConnShowRuleInRoutes(rule), func() { m.env.Navigate(env.PageRoute, target) })
 }
-
-// defaultOutboundRule is ruleText of a connection a default outbound
-// carried.
-const defaultOutboundRule = "默认出口"
 
 // finalOwner is the scope whose default outbound carried conn: the one
 // its rule names, or Other Devices for route.final ("route", or no owner
@@ -239,7 +237,7 @@ func (m *connMonitor) linkedProperty(c *ui.Context, label, value, link, hint str
 func (m *connMonitor) pidLink(c *ui.Context, pid int) {
 	k := kit.T(c)
 	kit.PropertyWith(c, "PID", func() {
-		link := ui.ButtonBase(c).Label(fmt.Sprintf("在进程中查看 PID %d", pid)).TextColor(k.AccentText).FontSize(kit.FontTable)
+		link := ui.ButtonBase(c).Label(fmt.Sprintf(locales.ConnShowPidInProcesses(), pid)).TextColor(k.AccentText).FontSize(kit.FontTable)
 		if link.Hovered() {
 			link.Opacity(0.75)
 		}
@@ -252,33 +250,33 @@ func (m *connMonitor) pidLink(c *ui.Context, pid int) {
 
 func (m *connMonitor) groupDetail(c *ui.Context, group *node, missing bool) {
 	k := kit.T(c)
-	subtitle := fmt.Sprintf("%s 条连接 · %s 个进程", kit.Count(group.Count), kit.Count(group.ProcessCount))
+	subtitle := fmt.Sprintf(locales.ConnGroupSubtitle(), kit.Count(group.Count), kit.Count(group.ProcessCount))
 	icon := func() { m.icons.processIcon(c, groupIcon(group.Process), 40) }
 	if domainGroupKey(group.Key) {
 		icon = func() { m.domainGroupIcon(c, group.Key, group.Label, 40) }
 	}
 	kit.ScrollingInspector(c, group.Label, subtitle, icon, nil, func() { m.groupDetails = false }, func() {
 		if missing {
-			ui.Text(c, "当前列表已无此分组 · 显示最后选中快照").FontSize(kit.FontTable).TextColor(k.Label3)
+			ui.Text(c, locales.ConnGroupStale()).FontSize(kit.FontTable).TextColor(k.Label3)
 		}
-		kit.Section(c, "用量汇总", nil, func() {
-			property(c, "上传速度", kit.Rate(group.Totals.UpRate))
-			property(c, "下载速度", kit.Rate(group.Totals.DownRate))
-			property(c, "上传量", kit.Bytes(float64(group.Totals.UpTotal)))
-			property(c, "下载量", kit.Bytes(float64(group.Totals.DownTotal)))
-			property(c, "最早连接", formatConnectionDateTime(group.CreatedAt))
+		kit.Section(c, locales.ConnUsageSummary(), nil, func() {
+			property(c, locales.ConnUploadSpeed(), kit.Rate(group.Totals.UpRate))
+			property(c, locales.ConnDownloadSpeed(), kit.Rate(group.Totals.DownRate))
+			property(c, locales.ConnUploaded(), kit.Bytes(float64(group.Totals.UpTotal)))
+			property(c, locales.ConnDownloaded(), kit.Bytes(float64(group.Totals.DownTotal)))
+			property(c, locales.ConnEarliest(), formatConnectionDateTime(group.CreatedAt))
 		})
 		if !domainGroupKey(group.Key) {
-			kit.Section(c, "进程", nil, func() {
-				property(c, "名称", group.Process.Name)
+			kit.Section(c, locales.CommonProcess(), nil, func() {
+				property(c, locales.CommonName(), group.Process.Name)
 				if group.Process.PID > 0 {
 					m.pidLink(c, group.Process.PID)
 				}
-				property(c, "路径", firstNonEmpty(group.Process.AppPath, group.Process.Path))
-				property(c, "关联进程", kit.Count(group.ProcessCount))
+				property(c, locales.CommonPath(), firstNonEmpty(group.Process.AppPath, group.Process.Path))
+				property(c, locales.ConnRelatedProcesses(), kit.Count(group.ProcessCount))
 			})
 		}
-		kit.Section(c, "路由", nil, func() {
+		kit.Section(c, locales.ConsoleRoute(), nil, func() {
 			ui.Text(c, connectionGroupText(group, colRule)).FontSize(kit.FontTable).TextColor(k.Label3)
 		})
 	})
@@ -297,7 +295,7 @@ func connectionsCSV(rows []*Row, columns []Column) []byte {
 	lines := make([]string, 0, len(rows)+1)
 	header := make([]string, len(columns))
 	for i, col := range columns {
-		header[i] = columnLabels[col]
+		header[i] = columnLabels()[col]
 	}
 	lines = append(lines, quote(header))
 	for _, row := range rows {

@@ -4,6 +4,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 )
@@ -75,7 +77,7 @@ func peerAvatars(c *ui.Context, peers []tailnetPeer) {
 				})
 			}
 		})
-		ui.Text(c, strconv.Itoa(len(peers))+" 台设备").FontSize(kit.FontCaption).TextColor(k.Label3).FontFeatures("tnum").SingleLine()
+		ui.Text(c, locales.EndpointDeviceCount(strconv.Itoa(len(peers)))).FontSize(kit.FontCaption).TextColor(k.Label3).FontFeatures("tnum").SingleLine()
 	})
 }
 
@@ -204,7 +206,9 @@ func bulletList(c *ui.Context, items []string, tone kit.Tone) ui.Element {
 }
 
 var levelIcons = map[guideLevel]kit.Symbol{levelOK: kit.SymCircleCheck, levelInfo: kit.SymInfo, levelWarn: kit.SymTriangleAlert, levelError: kit.SymCircleX}
-var levelLabels = map[guideLevel]string{levelOK: "通过", levelInfo: "提示", levelWarn: "注意", levelError: "需要处理"}
+var levelLabels = locales.Lazy(func() map[guideLevel]string {
+	return map[guideLevel]string{levelOK: locales.EndpointLevelPassed(), levelInfo: locales.EndpointLevelInfo(), levelWarn: locales.EndpointLevelWarn(), levelError: locales.EndpointLevelError()}
+})
 
 func levelColor(k *kit.Tokens, l guideLevel) ui.Color {
 	switch l {
@@ -223,7 +227,7 @@ func copyCommand(c *ui.Context, command string, copied func()) ui.Element {
 	k := kit.T(c)
 	return ui.Row(c.Key(command)).Gap(8).Radius(kit.RadiusInput).Background(k.Fill).Padding(6, 6, 6, 12).Margin(6, 0, 0).Shrink(0).Children(func() {
 		ui.Text(c, command).Font(kit.MonoFont).FontSize(kit.FontTable).Selectable().Wrap().Grow(1).MinWidth(0)
-		kit.IconButton(c, kit.SymCopy, "复制命令", kit.IconButtonOptions{Size: 28, IconSize: 14}).OnClick(func() {
+		kit.IconButton(c, kit.SymCopy, locales.CommonCopyCommand(), kit.IconButtonOptions{Size: 28, IconSize: 14}).OnClick(func() {
 			c.WriteClipboard(command)
 			if copied != nil {
 				copied()
@@ -235,7 +239,7 @@ func copyCommand(c *ui.Context, command string, copied func()) ui.Element {
 // checkRow is a checklist item.
 func checkRow(c *ui.Context, item guideItem, copied func()) ui.Element {
 	k := kit.T(c)
-	return ui.Row(c.Key(item.ID)).Gap(10).PaddingY(8).AlignItems(ui.Start).Label(levelLabels[item.Level] + "：" + item.Title).Shrink(0).Children(func() {
+	return ui.Row(c.Key(item.ID)).Gap(10).PaddingY(8).AlignItems(ui.Start).Label(locales.EndpointCheckRowLabel(levelLabels()[item.Level], item.Title)).Shrink(0).Children(func() {
 		kit.Icon(c, levelIcons[item.Level], 17).TextColor(levelColor(k, item.Level)).Margin(1, 0, 0)
 		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
 			ui.Text(c, item.Title).FontSize(kit.FontBody).TextColor(k.Label).Wrap()
@@ -279,7 +283,7 @@ func collapsible(c *ui.Context, title string, badge func(), open *bool, fn func(
 // stepper is the wizard's three steps.
 func stepper(c *ui.Context, steps []string, current int) ui.Element {
 	k := kit.T(c)
-	return ui.Row(c).Gap(8).Label("向导步骤").Shrink(0).Children(func() {
+	return ui.Row(c).Gap(8).Label(locales.EndpointWizardSteps()).Shrink(0).Children(func() {
 		for i, label := range steps {
 			ui.Row(c.Key(i)).Gap(8).Grow(1).Basis(0).MinWidth(0).Children(func() {
 				dot := ui.Box(c).Size(24, 24).Radius(12).Center().FontSize(kit.FontTable).FontWeight(600).Shrink(0)
@@ -343,14 +347,14 @@ func pathCard(c *ui.Context, info usbIPPath, selected bool, role string, onSelec
 		})
 		ui.Text(c, info.Summary).FontSize(kit.FontBody).TextColor(k.Label2).Wrap()
 		ui.Column(c).Gap(8).Margin(4, 0, 0).Children(func() {
-			ui.Text(c, "适合："+info.Scenario).FontSize(kit.FontTable).TextColor(k.Label3).Wrap()
+			ui.Text(c, locales.EndpointSuitedFor(info.Scenario)).FontSize(kit.FontTable).TextColor(k.Label3).Wrap()
 			bulletList(c, info.Pros, kit.SuccessTone)
 			bulletList(c, info.Cons, kit.WarningTone)
 			if role != "" {
-				side := "使用设备的那台机器上要做："
+				side := locales.EndpointClientMachineTodo()
 				steps := info.Client
 				if role == "server" {
-					side, steps = "共享设备的那台机器上要做：", info.Server
+					side, steps = locales.EndpointServerMachineTodo(), info.Server
 				}
 				ui.Text(c, side).FontSize(kit.FontTable).TextColor(k.Label3)
 				bulletList(c, steps, kit.Neutral)

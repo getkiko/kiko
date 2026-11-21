@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // staleServerWait is how long a Kiko server left by an earlier run of the
@@ -28,7 +30,7 @@ func (s *serverSupervisor) clearStaleServer(ctx context.Context) error {
 		return nil
 	}
 	if name, err := processName(pid); err != nil || !isServerExecutable(name) {
-		return fmt.Errorf("%s 已被其他服务占用 (PID %d)", s.url, pid)
+		return fmt.Errorf(locales.AppPortInUse(), s.url, pid)
 	}
 	log.Printf("[kiko] stopping kiko-server %d left by an earlier run", pid)
 	_ = terminateProcess(pid)
@@ -39,7 +41,7 @@ func (s *serverSupervisor) clearStaleServer(ctx context.Context) error {
 	if serverGone(ctx, client, s.url, 5*time.Second) {
 		return nil
 	}
-	return fmt.Errorf("%s 上旧的 Kiko 服务 (PID %d) 无法结束，请在“活动监视器”中退出 kiko-server 后重试", s.url, pid)
+	return fmt.Errorf(locales.AppStaleServer(), s.url, pid)
 }
 
 // serverGone waits up to wait for no server to answer at url.

@@ -21,6 +21,8 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -194,7 +196,7 @@ func replace(doc *model.Doc, next *model.Doc, err error) error {
 		return err
 	}
 	if next == nil {
-		return errors.New("保存失败，请重试")
+		return errors.New(locales.CommonSaveFailedRetry())
 	}
 	*doc = *next
 	return nil
@@ -319,7 +321,7 @@ func (w *Workspace) Open(arg any) {
 			return
 		}
 		if !ownerExists(w.doc(), target.Owner) {
-			w.env.Toast("该规则已删除")
+			w.env.Toast(locales.RoutesRuleDeleted())
 			return
 		}
 		w.mark(target.Owner, sec, pinnedKey)
@@ -359,7 +361,7 @@ func (w *Workspace) Open(arg any) {
 		}
 	}
 	if !found {
-		w.env.Toast("该规则已删除")
+		w.env.Toast(locales.RoutesRuleDeleted())
 		return
 	}
 	w.mark(owner, sec, target.ID)
@@ -464,7 +466,7 @@ func (w *Workspace) View(c *ui.Context) {
 	}
 	if w.store == nil || !w.store.Loaded {
 		kit.Workspace(c, func() {
-			text := "正在载入配置…"
+			text := locales.CommonLoadingConfig()
 			if w.store != nil && w.store.LoadError != "" {
 				text = w.store.LoadError
 			}
@@ -495,7 +497,7 @@ func (w *Workspace) View(c *ui.Context) {
 					w.tableView(c, doc)
 				}
 			})
-			if w.sidebar && !narrow && kit.ResizeHandle(c, &w.deviceWidth, width, lo, hi, "调整设备栏宽度") {
+			if w.sidebar && !narrow && kit.ResizeHandle(c, &w.deviceWidth, width, lo, hi, locales.RoutesResizeDeviceSidebar()) {
 				w.env.Prefs.Save(prefDeviceWidth, w.deviceWidth.Width)
 			}
 		})
@@ -513,8 +515,8 @@ func (w *Workspace) View(c *ui.Context) {
 func (w *Workspace) toolbar(c *ui.Context, doc *model.Doc) {
 	ui.Row(c).Height(kit.ToolbarHeight).PaddingX(20).Gap(10).Shrink(0).DragWindow().Children(func() {
 		selected := int(w.sec)
-		tabs := kit.Segmented(c, "section", &selected, kit.Segment{Label: "流量规则"}, kit.Segment{Label: "DNS 分流"})
-		tabs.Label("路由分区")
+		tabs := kit.Segmented(c, "section", &selected, kit.Segment{Label: locales.RoutesTrafficRules()}, kit.Segment{Label: locales.StoreDnsRouting()})
+		tabs.Label(locales.RoutesSections())
 		if tabs.Changed() {
 			w.setSection(section(selected))
 		}
@@ -523,8 +525,8 @@ func (w *Workspace) toolbar(c *ui.Context, doc *model.Doc) {
 			if w.topology {
 				view = 1
 			}
-			views := kit.Segmented(c, "view", &view, kit.Segment{Icon: kit.SymList, Name: "列表"}, kit.Segment{Icon: kit.SymNetwork, Name: "拓扑"})
-			views.Label("规则视图")
+			views := kit.Segmented(c, "view", &view, kit.Segment{Icon: kit.SymList, Name: locales.RoutesViewList()}, kit.Segment{Icon: kit.SymNetwork, Name: locales.RoutesViewTopology()})
+			views.Label(locales.RoutesRuleView())
 			if views.Changed() {
 				w.topology = view == 1
 				w.topoFlash = topoFlash{}
@@ -532,32 +534,32 @@ func (w *Workspace) toolbar(c *ui.Context, doc *model.Doc) {
 			}
 		}
 		ui.Spacer(c)
-		placeholder, label := "搜索规则与条件", "搜索路由规则"
+		placeholder, label := locales.RoutesSearchRulesConditions(), locales.RoutesSearchRouteRules()
 		if w.sec == sectionDNS {
-			placeholder, label = "搜索规则与解析器", "搜索 DNS 分流规则"
+			placeholder, label = locales.RoutesSearchRulesResolvers(), locales.RoutesSearchDnsRules()
 		}
 		kit.Search(c, "search", &w.search, kit.SearchOptions{Placeholder: placeholder, Toolbar: true, Width: 270}).Label(label)
 		kit.ToolbarGroup(c, func() {
-			kit.IconButton(c, kit.SymPanelLeft, "设备分栏", kit.IconButtonOptions{Active: w.sidebar}).OnClick(func() { w.sidebar = !w.sidebar })
+			kit.IconButton(c, kit.SymPanelLeft, locales.RoutesDeviceSidebar(), kit.IconButtonOptions{Active: w.sidebar}).OnClick(func() { w.sidebar = !w.sidebar })
 			ui.Box(c).Size(1, 18).Background(kit.T(c).HairlineSoft).Margin(0, 3).Shrink(0)
-			kit.IconButton(c, kit.SymPlus, "添加", kit.IconButtonOptions{IconSize: 17}).PopoverMenuButton(func(menu *ui.Menu) {
-				if menu.Item("添加规则").Chosen() {
+			kit.IconButton(c, kit.SymPlus, locales.CommonAdd(), kit.IconButtonOptions{IconSize: 17}).PopoverMenuButton(func(menu *ui.Menu) {
+				if menu.Item(locales.CommonAddRule()).Chosen() {
 					if w.sec == sectionDNS {
 						w.addDNSRule(doc)
 					} else {
 						w.addRule(doc)
 					}
 				}
-				if menu.Item("添加分组").Chosen() {
+				if menu.Item(locales.RoutesAddGroup()).Chosen() {
 					w.addGroup()
 				}
 			})
 			if w.topology && w.sec == sectionTraffic {
-				kit.IconButton(c, kit.SymPlay, "测试路径", kit.IconButtonOptions{Active: w.topoTest != nil}).OnClick(w.toggleTopologyTest)
+				kit.IconButton(c, kit.SymPlay, locales.RoutesTestPath(), kit.IconButtonOptions{Active: w.topoTest != nil}).OnClick(w.toggleTopologyTest)
 			} else {
-				kit.IconButton(c, kit.SymPlay, "测试规则", kit.IconButtonOptions{}).OnClick(func() { w.test = newTestDialog(w, doc) })
+				kit.IconButton(c, kit.SymPlay, locales.RoutesTestRules(), kit.IconButtonOptions{}).OnClick(func() { w.test = newTestDialog(w, doc) })
 			}
-			kit.IconButton(c, kit.SymSettings, "路由设置", kit.IconButtonOptions{}).OnClick(func() { w.openSettings(doc) })
+			kit.IconButton(c, kit.SymSettings, locales.RoutesRouteSettings(), kit.IconButtonOptions{}).OnClick(func() { w.openSettings(doc) })
 		})
 	})
 }

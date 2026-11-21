@@ -10,6 +10,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -102,7 +104,7 @@ func (w *Workspace) connect() {
 			if ctx.Err() != nil {
 				return
 			}
-			message := "日志流已断开，正在重连…"
+			message := locales.LogsReconnecting()
 			if err != nil && err != context.Canceled {
 				message = err.Error()
 			}
@@ -174,7 +176,7 @@ func (w *Workspace) save(entries []Entry) {
 	data := []byte(w.text(entries))
 	name := "logs-" + timefmt.Format(time.Now(), "2006-01-02-150405.000") + ".txt"
 	w.env.Run(func(context.Context) error {
-		_, err := w.env.Shell.SaveFile(name, data, env.FileFilter{Name: "文本", Extensions: []string{"txt"}})
+		_, err := w.env.Shell.SaveFile(name, data, env.FileFilter{Name: locales.ConnHttpViewText(), Extensions: []string{"txt"}})
 		return err
 	}, func(err error) {
 		if err != nil {
@@ -225,20 +227,20 @@ func (w *Workspace) View(c *ui.Context) {
 		visible = visible[len(visible)-maxVisible:]
 	}
 	kit.Workspace(c, func() {
-		kit.Toolbar(c, "日志", "", func() {
+		kit.Toolbar(c, locales.CommonLogs(), "", func() {
 			sources := []string{SourceCore, SourceApp}
 			chosen := 0
 			if w.source == SourceApp {
 				chosen = 1
 			}
-			if kit.Segmented(c, "source", &chosen, kit.Segment{Label: "核心"}, kit.Segment{Label: "应用"}).Label("日志来源").Changed() {
+			if kit.Segmented(c, "source", &chosen, kit.Segment{Label: locales.CommonCore()}, kit.Segment{Label: locales.LogsSourceApp()}).Label(locales.LogsSource()).Changed() {
 				w.setSource(sources[chosen])
 			}
-			kit.Search(c, "search", &w.query, kit.SearchOptions{Placeholder: "搜索日志…", Toolbar: true, Width: 260})
+			kit.Search(c, "search", &w.query, kit.SearchOptions{Placeholder: locales.LogsSearchPlaceholder(), Toolbar: true, Width: 260})
 			kit.ToolbarGroup(c, func() {
-				label, icon := "暂停日志", kit.SymPause
+				label, icon := locales.LogsPause(), kit.SymPause
 				if w.paused {
-					label, icon = "继续日志", kit.SymPlay
+					label, icon = locales.LogsResume(), kit.SymPlay
 				}
 				if kit.IconButton(c, icon, label, kit.IconButtonOptions{Active: w.paused}).Clicked() {
 					if !w.paused && !w.away {
@@ -246,7 +248,7 @@ func (w *Workspace) View(c *ui.Context) {
 					}
 					w.paused = !w.paused
 				}
-				kit.IconButton(c, kit.SymEllipsis, "日志操作", kit.IconButtonOptions{}).PopoverMenuButton(func(m *ui.Menu) { w.menu(c, m, matching) })
+				kit.IconButton(c, kit.SymEllipsis, locales.LogsActions(), kit.IconButtonOptions{}).PopoverMenuButton(func(m *ui.Menu) { w.menu(c, m, matching) })
 			})
 		})
 		ui.Column(c).Grow(1).MinHeight(0).Padding(0, 20, 16).Gap(8).Children(func() {
@@ -260,7 +262,7 @@ func (w *Workspace) View(c *ui.Context) {
 			ui.Box(c).Grow(1).MinHeight(0).Children(func() {
 				w.lines(c, visible, len(current) > 0)
 				if w.away {
-					b := kit.IconButton(c, kit.SymArrowDown, "滚动到日志底部", kit.IconButtonOptions{Size: 32})
+					b := kit.IconButton(c, kit.SymArrowDown, locales.LogsScrollToBottom(), kit.IconButtonOptions{Size: 32})
 					b.Absolute().Right(12).Bottom(12).Background(k.Surface).Border(1, k.HairlineSoft).Shadow(0, 1, 3, 0, k.Shadow)
 					if b.Clicked() {
 						w.away = false
@@ -273,8 +275,8 @@ func (w *Workspace) View(c *ui.Context) {
 }
 
 func (w *Workspace) menu(c *ui.Context, m *ui.Menu, matching []Entry) {
-	m.Item("日志显示等级").Disabled(true)
-	if m.Item("默认 (" + levelName(w.defaultLevel) + ")").Checked(w.level < 0).Chosen() {
+	m.Item(locales.LogsDisplayLevel()).Disabled(true)
+	if m.Item(locales.LogsDefaultLevel(levelName(w.defaultLevel))).Checked(w.level < 0).Chosen() {
 		w.level = -1
 	}
 	for _, level := range []int{2, 3, 4, 5, 6} {
@@ -283,23 +285,23 @@ func (w *Workspace) menu(c *ui.Context, m *ui.Menu, matching []Entry) {
 		}
 	}
 	m.Separator()
-	m.Item("保存筛选后的日志").Disabled(true)
-	if m.Item("复制到剪贴板").Chosen() {
+	m.Item(locales.LogsSaveFiltered()).Disabled(true)
+	if m.Item(locales.LogsCopyToClipboard()).Chosen() {
 		c.WriteClipboard(w.text(matching))
-		w.notice = "日志已复制"
+		w.notice = locales.LogsCopied()
 	}
-	if m.Item("保存到文件").Chosen() {
+	if m.Item(locales.LogsSaveToFile()).Chosen() {
 		w.save(matching)
 	}
-	wrapLabel := "自动换行"
+	wrapLabel := locales.LogsWrapLines()
 	if w.wrap {
-		wrapLabel = "关闭自动换行"
+		wrapLabel = locales.LogsNoWrap()
 	}
 	if m.Item(wrapLabel).Chosen() {
 		w.wrap = !w.wrap
 	}
 	m.Separator()
-	if m.Item("清空日志").Chosen() {
+	if m.Item(locales.LogsClear()).Chosen() {
 		w.clear()
 	}
 }
@@ -309,9 +311,9 @@ func (w *Workspace) lines(c *ui.Context, visible []Entry, received bool) {
 	box := ui.Column(c).Fill().Radius(kit.RadiusGroup).Border(1, k.HairlineSoft).Background(k.Surface).Clip()
 	box.Children(func() {
 		if len(visible) == 0 {
-			text := "等待日志…"
+			text := locales.LogsWaiting()
 			if received {
-				text = "没有匹配的日志"
+				text = locales.LogsNoMatches()
 			}
 			ui.Text(c, text).Font(kit.MonoFont).FontSize(11).TextColor(k.Label3).Padding(12, 14)
 			return
@@ -320,7 +322,7 @@ func (w *Workspace) lines(c *ui.Context, visible []Entry, received bool) {
 		query := strings.TrimSpace(w.query)
 		// The list is one Selectable container, so a drag selects across
 		// lines and Cmd+C copies them joined by newlines.
-		list := ui.List(c, &w.list, len(visible)).Grow(1).MinHeight(0).Padding(12, 14).Label("日志").Selectable()
+		list := ui.List(c, &w.list, len(visible)).Grow(1).MinHeight(0).Padding(12, 14).Label(locales.CommonLogs()).Selectable()
 		if !w.wrap {
 			list.RowWidth(2400)
 		}
@@ -407,7 +409,7 @@ func cssColor(s string) (ui.Color, bool) {
 // levelName names a level index from the server, which may be out of range.
 func levelName(level int) string {
 	if level < 0 || level >= len(Levels) {
-		return "未知"
+		return locales.CommonUnknown()
 	}
 	return Levels[level]
 }

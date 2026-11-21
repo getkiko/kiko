@@ -1,6 +1,9 @@
 package kit
 
-import "github.com/egoist/mygo/ui"
+import (
+	"github.com/egoist/mygo/ui"
+	"github.com/getkiko/kiko/app/mygo/locales"
+)
 
 // EntityMenuItem is an action of an entity card's "More" menu. Run gets the
 // card's more button, the anchor of a confirmation started from the menu.
@@ -76,7 +79,7 @@ func EntityCard(c *ui.Context, key any, o EntityCardOptions) ui.Element {
 		ui.Row(c).Padding(14).Gap(12).AlignItems(ui.Start).Children(func() {
 			label := o.OpenLabel
 			if label == "" {
-				label = "编辑 " + o.Title
+				label = locales.CommonEditTitle(o.Title)
 			}
 			body := ui.ButtonBase(c).Grow(1).MinWidth(0).Gap(12).AlignItems(ui.Start).Justify(ui.Start).Label(label)
 			if body.Pressed() {
@@ -127,7 +130,7 @@ func EntityCard(c *ui.Context, key any, o EntityCardOptions) ui.Element {
 				if o.OnEnabledChange == nil && len(o.Menu) == 0 {
 					return
 				}
-				more = IconButton(c, SymEllipsis, "更多操作", IconButtonOptions{Size: 36, IconSize: 19})
+				more = IconButton(c, SymEllipsis, locales.CommonMoreActions(), IconButtonOptions{Size: 36, IconSize: 19})
 				if o.FocusMore {
 					more.Focus()
 				}
@@ -150,7 +153,7 @@ func EntityCard(c *ui.Context, key any, o EntityCardOptions) ui.Element {
 // the menu and running with the button as its anchor.
 func entityMenu(c *ui.Context, more ui.Element, open *bool, enabled bool, onEnabledChange func(bool), items []EntityMenuItem) {
 	ui.PopoverBase(c, more, open, func(panel ui.Element) {
-		Popup(c, panel).Width(190).Padding(5).Radius(14).Clip().Label("更多操作")
+		Popup(c, panel).Width(190).Padding(5).Radius(14).Clip().Label(locales.CommonMoreActions())
 		AttachPopover(c, panel, more, ui.AnchorBottomEnd, ui.AnchorTopEnd, 4, 0)
 		PopoverBody(c, 1, func() { entityMenuItems(c, more, open, enabled, onEnabledChange, items) })
 	})
@@ -159,9 +162,9 @@ func entityMenu(c *ui.Context, more ui.Element, open *bool, enabled bool, onEnab
 // entityMenuItems are the rows of entityMenu.
 func entityMenuItems(c *ui.Context, more ui.Element, open *bool, enabled bool, onEnabledChange func(bool), items []EntityMenuItem) {
 	if onEnabledChange != nil {
-		icon, text := SymPower, "启用"
+		icon, text := SymPower, locales.CommonEnable()
 		if enabled {
-			icon, text = SymPowerOff, "停用"
+			icon, text = SymPowerOff, locales.CommonDisable()
 		}
 		if MenuItem(c, icon, text, false).Clicked() {
 			*open = false
@@ -187,9 +190,9 @@ func entityMenuItems(c *ui.Context, more ui.Element, open *bool, enabled bool, o
 // items, each running with more, the card's more button, as its anchor.
 func entityContextMenu(m *ui.Menu, more ui.Element, enabled bool, onEnabledChange func(bool), items []EntityMenuItem) {
 	if onEnabledChange != nil {
-		text := "启用"
+		text := locales.CommonEnable()
 		if enabled {
-			text = "停用"
+			text = locales.CommonDisable()
 		}
 		if m.Item(text).Chosen() {
 			onEnabledChange(!enabled)

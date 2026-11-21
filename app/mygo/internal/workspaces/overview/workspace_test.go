@@ -430,7 +430,7 @@ func tailscaleDoc() *model.Doc {
 // endpoint disabled.
 func TestTailscaleCard(t *testing.T) {
 	f := newFixtureWith(t, tailscaleDoc())
-	testkit.Until(t, f.tt, func() bool { _, ok := f.tt.Find(tailscaleLabel); return ok })
+	testkit.Until(t, f.tt, func() bool { _, ok := f.tt.Find(tailscaleLabel()); return ok })
 	if !f.tt.HasText("未运行") || !f.tt.HasText("Tailscale") {
 		t.Fatalf("stopped card: %q", f.tt.Texts())
 	}
@@ -449,7 +449,7 @@ func TestTailscaleCard(t *testing.T) {
 		}
 	}
 	savePreview(t, f.tt, "overview-tailscale.png")
-	f.click(t, tailscaleLabel)
+	f.click(t, tailscaleLabel())
 	testkit.UntilText(t, f.tt, "Tailscale")
 	testkit.UntilText(t, f.tt, "Alice")
 	f.tt.Key(0, ui.KeyEscape)
@@ -461,7 +461,7 @@ func TestTailscaleCard(t *testing.T) {
 	if !f.tt.HasText("me") || f.tt.HasText("1 台设备") {
 		t.Fatalf("stopped card: %q", f.tt.Texts())
 	}
-	f.click(t, tailscaleLabel)
+	f.click(t, tailscaleLabel())
 	testkit.UntilText(t, f.tt, "上次状态")
 	f.tt.Key(0, ui.KeyEscape)
 	testkit.Until(t, f.tt, func() bool { return f.w.Tailscale.Opened() == "" })
@@ -470,7 +470,7 @@ func TestTailscaleCard(t *testing.T) {
 	if err := f.store.Update(func(doc *model.Doc) { doc.Endpoints[0].Enabled = false }); err != nil {
 		t.Fatal(err)
 	}
-	testkit.Until(t, f.tt, func() bool { _, ok := f.tt.Find(tailscaleLabel); return !ok })
+	testkit.Until(t, f.tt, func() bool { _, ok := f.tt.Find(tailscaleLabel()); return !ok })
 }
 
 // TestNoTailscaleCard: without a Tailscale endpoint the page has no card
@@ -479,7 +479,7 @@ func TestNoTailscaleCard(t *testing.T) {
 	doc := model.EmptyDoc(model.PlatformLinux)
 	f := newFixtureWith(t, doc)
 	testkit.UntilText(t, f.tt, "已停止")
-	if _, ok := f.tt.Find(tailscaleLabel); ok {
+	if _, ok := f.tt.Find(tailscaleLabel()); ok {
 		t.Fatal("card without an endpoint")
 	}
 	if f.requested("GET /api/v1/endpoints/status") {
@@ -492,7 +492,7 @@ func TestNoTailscaleCard(t *testing.T) {
 // and shows it under way; back online, the button leaves.
 func TestTailscaleReconnect(t *testing.T) {
 	f := newFixtureWith(t, tailscaleDoc())
-	testkit.Until(t, f.tt, func() bool { _, ok := f.tt.Find(tailscaleLabel); return ok })
+	testkit.Until(t, f.tt, func() bool { _, ok := f.tt.Find(tailscaleLabel()); return ok })
 	f.srv.Route("POST", "/tailscale/reconnect", testkit.JSON(map[string]any{}))
 	emit := func(online bool) {
 		f.srv.Emit("tailscale", map[string]any{"endpoints": []map[string]any{{

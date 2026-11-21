@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // This file reads a rule set's rules as entries, one value of one field
@@ -43,20 +45,22 @@ type RuleSetFieldInfo struct {
 }
 
 // RuleSetFields are the fields of entries, in the order shown.
-var RuleSetFields = []RuleSetFieldInfo{
-	{"domain", "域名", 0},
-	{"domain_suffix", "域名后缀", 0},
-	{"domain_keyword", "域名关键词", 0},
-	{"domain_regex", "域名正则", 0},
-	{"ip_cidr", "IP 段", 1},
-	{"source_ip_cidr", "源 IP 段", 2},
-	{"process_name", "进程名", 3},
-	{"process_path", "进程路径", 4},
-	{"package_name", "应用包名", 5},
-}
+var RuleSetFields = locales.Lazy(func() []RuleSetFieldInfo {
+	return []RuleSetFieldInfo{
+		{"domain", locales.CommonDomain(), 0},
+		{"domain_suffix", locales.CommonDomainSuffix(), 0},
+		{"domain_keyword", locales.CommonDomainKeyword(), 0},
+		{"domain_regex", locales.CommonDomainRegex(), 0},
+		{"ip_cidr", locales.ModelRuleSetIPRange(), 1},
+		{"source_ip_cidr", locales.ModelRuleSetSourceIPRange(), 2},
+		{"process_name", locales.CommonProcessName(), 3},
+		{"process_path", locales.CommonProcessPath(), 4},
+		{"package_name", locales.CommonAppPackageName(), 5},
+	}
+})
 
 func ruleSetField(field string) (RuleSetFieldInfo, bool) {
-	for _, f := range RuleSetFields {
+	for _, f := range RuleSetFields() {
 		if f.Field == field {
 			return f, true
 		}
@@ -68,7 +72,7 @@ func ruleSetField(field string) (RuleSetFieldInfo, bool) {
 // unknown and "Compound rule" for a compound rule.
 func RuleSetFieldLabel(field string) string {
 	if field == "" {
-		return "组合规则"
+		return locales.ModelRuleSetLogical()
 	}
 	if f, ok := ruleSetField(field); ok {
 		return f.Label
@@ -179,7 +183,7 @@ func FlattenRuleSet(rules []any) []RuleSetItem {
 			out = append(out, RuleSetItem{Value: string(raw), Rule: rule})
 			continue
 		}
-		for _, f := range RuleSetFields {
+		for _, f := range RuleSetFields() {
 			for _, v := range fields[f.Field] {
 				out = append(out, RuleSetItem{Field: f.Field, Value: v})
 			}
@@ -419,21 +423,21 @@ func NormalizeRuleSetEntry(e RuleSetEntry) RuleSetEntry {
 // takes; "" when valid.
 func ValidateRuleSetEntry(e RuleSetEntry) string {
 	if _, ok := ruleSetField(e.Field); !ok {
-		return "不支持的字段"
+		return locales.ModelRuleSetUnsupportedField()
 	}
 	value := strings.TrimSpace(e.Value)
 	switch {
 	case value == "":
-		return "请填写值"
+		return locales.CommonEnterValue()
 	case e.Field == "ip_cidr" || e.Field == "source_ip_cidr":
 		if _, err := netip.ParsePrefix(value); err != nil {
 			if _, err := netip.ParseAddr(value); err != nil {
-				return "请填写 IP 或 CIDR"
+				return locales.ModelRuleSetIPRequired()
 			}
 		}
 	case e.Field == "domain_regex":
 		if _, err := regexp.Compile(value); err != nil {
-			return "正则表达式无效"
+			return locales.CommonRegexInvalid()
 		}
 	}
 	return ""
@@ -570,7 +574,7 @@ func groupEntries(entries []RuleSetEntry, canonical bool) []RuleSetFieldValues {
 	}
 	if canonical {
 		order := map[string]int{}
-		for i, f := range RuleSetFields {
+		for i, f := range RuleSetFields() {
 			order[f.Field] = i
 		}
 		slices.SortStableFunc(out, func(a, b RuleSetFieldValues) int { return order[a.Field] - order[b.Field] })
@@ -610,17 +614,17 @@ func IsCustomRuleSet(r *RuleSet) bool {
 // inline or self-built.
 func RuleSetKind(r *RuleSet) string {
 	if _, builtin := BuiltinRuleSetForEntry(r); builtin {
-		return "内置"
+		return locales.ModelRuleSetBuiltIn()
 	}
 	switch {
 	case r.Mode == "remote" && strings.HasSuffix(strings.ToLower(urlPath(r.URL)), ".json"):
-		return "远程 json"
+		return locales.ModelRuleSetRemoteJSON()
 	case r.Mode == "remote":
-		return "远程 srs"
+		return locales.ModelRuleSetRemoteSRS()
 	case strings.TrimSpace(r.URL) == "":
-		return "自建"
+		return locales.CommonSelfBuilt()
 	}
-	return "内联"
+	return locales.ModelRuleSetInline()
 }
 
 func urlPath(raw string) string {

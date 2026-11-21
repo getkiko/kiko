@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/schema"
 	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
 )
@@ -139,22 +141,22 @@ func ChainError(doc *Doc, owners []string, chain []string) (issue ChainIssue, ok
 		name := chainHopName(t, id)
 		switch {
 		case isOwner(id):
-			return ChainIssue{i, "不能把本出站加入自己的代理链"}, false
+			return ChainIssue{i, locales.ModelChainSelf()}, false
 		case seen[id]:
-			return ChainIssue{i, "「" + name + "」在链中重复出现"}, false
+			return ChainIssue{i, locales.ModelChainDuplicate(name)}, false
 		case !t.Valid():
-			return ChainIssue{i, fmt.Sprintf("第 %d 跳已删除，请移除或重新选择", i+1)}, false
+			return ChainIssue{i, fmt.Sprintf(locales.ModelChainHopDeleted(), i+1)}, false
 		case !IsOutboundUsable(doc, id):
-			return ChainIssue{i, "「" + name + "」已停用，请启用它或重新选择"}, false
+			return ChainIssue{i, locales.ModelChainHopDisabled(name)}, false
 		case i == 0 && !ChainFirstHop(t):
-			return ChainIssue{i, "「" + name + "」不能作为代理链的一跳"}, false
+			return ChainIssue{i, locales.ModelChainHopInvalid(name)}, false
 		case i > 0 && !ChainMiddleHop(t):
-			return ChainIssue{i, "第 2 跳起只能选择具体的服务器，「" + name + "」" + chainHopKind(t)}, false
+			return ChainIssue{i, locales.ModelChainHopNotServer(name, chainHopKind(t))}, false
 		}
 		seen[id] = true
 	}
 	if path := chainCycle(doc, owners, chain); path != nil {
-		return ChainIssue{-1, "循环依赖：" + strings.Join(path, " → ") + "，请调整代理链"}, false
+		return ChainIssue{-1, locales.ModelChainCycle(strings.Join(path, " → "))}, false
 	}
 	return ChainIssue{}, true
 }
@@ -169,11 +171,11 @@ func chainHopName(t Target, id string) string {
 func chainHopKind(t Target) string {
 	switch {
 	case t.Endpoint != nil:
-		return "是端点"
+		return locales.ModelHopIsEndpoint()
 	case t.Outbound != nil && IsGroup(t.Outbound.Type):
-		return "是策略组"
+		return locales.ModelHopIsGroup()
 	}
-	return "不能转发连接"
+	return locales.ModelHopCantForward()
 }
 
 // chainCycle finds a path by which chain leads back to an owner, the

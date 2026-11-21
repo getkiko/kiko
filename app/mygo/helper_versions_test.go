@@ -155,7 +155,7 @@ func TestHelperCoreVersionCatchesUnbumpedRevision(t *testing.T) {
 		t.Fatalf("revisions agree: %+v %v", status, err)
 	}
 	status = withCoreVersion(status, bundled, cfg.CoreExecutable)
-	if !status.NeedsUpdate || !reflect.DeepEqual(status.Changes, []helperChange{{Name: coreComponent, Reason: "version"}}) {
+	if !status.NeedsUpdate || !reflect.DeepEqual(status.Changes, []helperChange{{Name: coreComponent(), Reason: "version"}}) {
 		t.Fatalf("another core version: %+v", status)
 	}
 

@@ -4,6 +4,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/forms"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -142,7 +144,7 @@ func (e *editor) save(doc *model.Doc, library []*model.NetworkConfig) {
 		return
 	}
 	if !e.dialerValid {
-		e.saveError = "请修正拨号选项中的 JSON 格式"
+		e.saveError = locales.DnsErrDialJson()
 		return
 	}
 	draft := e.draft
@@ -177,7 +179,7 @@ func (e *editor) save(doc *model.Doc, library []*model.NetworkConfig) {
 		normalized = model.DNSAddressPatch(draft, parsed)
 	}
 	if problems := model.NetworkReferenceErrors(model.DNSNetworkSchema(normalized.Type), normalized.NetworkConfigRefs, library, normalized.Tag); len(problems) > 0 {
-		e.saveError = strings.Join(problems, "；")
+		e.saveError = strings.Join(problems, locales.CommonSemicolonSep())
 		return
 	}
 	if problem := model.TagValidationError(doc, draft.Tag, draft.ID); problem != "" {
@@ -225,30 +227,30 @@ func (e *editor) view(c *ui.Context, doc *model.Doc, library []*model.NetworkCon
 		return
 	}
 	open := true
-	title := "添加 DNS 服务器"
+	title := locales.DnsAddServer()
 	if e.editingID != "" {
-		title = "编辑 DNS 服务器"
+		title = locales.DnsEditServer()
 	}
 	kit.Dialog(c, &open, title, 540, func() { e.form(c, doc, library) }, func() {
 		if e.saveError != "" {
 			ui.Text(c, e.saveError).FontSize(kit.FontCaption).TextColor(kit.T(c).Danger).Wrap().Grow(1).MinWidth(0)
 		}
 		if e.editingID != "" {
-			remove := kit.Button(c, "删除", kit.ButtonOptions{Variant: kit.Danger, Disabled: e.saving})
+			remove := kit.Button(c, locales.CommonDelete(), kit.ButtonOptions{Variant: kit.Danger, Disabled: e.saving})
 			if remove.Clicked() {
 				e.remove.Open = true
 			}
 			kit.ConfirmPopover(c, remove, &e.remove, kit.ConfirmOptions{
-				Title:   "删除 DNS 服务器",
-				Message: "删除「" + e.draft.Tag + "」后，关联规则与解析器引用需要重新选择。",
-				Confirm: "删除服务器", Danger: true, Run: e.delete,
+				Title:   locales.DnsDeleteServer(),
+				Message: locales.DnsDeleteServerMsg(e.draft.Tag),
+				Confirm: locales.DnsDeleteServerConfirm(), Danger: true, Run: e.delete,
 			})
 		}
 		ui.Spacer(c)
-		kit.Button(c, "取消", kit.ButtonOptions{Disabled: e.saving}).OnClick(e.close)
-		label := "保存服务器"
+		kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{Disabled: e.saving}).OnClick(e.close)
+		label := locales.DnsSaveServer()
 		if e.saving {
-			label = "正在保存…"
+			label = locales.CommonSavingEllipsis()
 		}
 		kit.Button(c, label, kit.ButtonOptions{Variant: kit.Primary, Disabled: e.saving}).OnClick(func() { e.save(doc, library) })
 	})
@@ -261,47 +263,47 @@ func (e *editor) form(c *ui.Context, doc *model.Doc, library []*model.NetworkCon
 	draft := e.draft
 	tagError := model.TagValidationError(doc, draft.Tag, draft.ID)
 	formGroup(c, func() {
-		fieldRow(c, "名称", func() {
-			kit.Input(c, "tag", &draft.Tag, "").Label("DNS 服务器名称")
+		fieldRow(c, locales.CommonName(), func() {
+			kit.Input(c, "tag", &draft.Tag, "").Label(locales.DnsServerName())
 			kit.FormError(c, tagError)
 		})
-		fieldRow(c, "类型", func() {
+		fieldRow(c, locales.CommonType(), func() {
 			typ := draft.Type
 			var options []kit.Option
 			for _, t := range typeOptions(doc, draft) {
 				options = append(options, kit.Option{Value: t, Label: t})
 			}
-			if kit.Select(c, "type", &typ, options, kit.SelectOptions{Label: "DNS 服务器协议"}).FillWidth().Changed() {
+			if kit.Select(c, "type", &typ, options, kit.SelectOptions{Label: locales.DnsServerProtocol()}).FillWidth().Changed() {
 				e.changeType(typ)
 			}
 		})
 		draft = e.draft
 		switch {
 		case draft.Type == "dhcp":
-			fieldRow(c, "网络接口", func() {
+			fieldRow(c, locales.CommonNetworkInterface(), func() {
 				text := jsv.StringOr(draft.Fields["interface"], "")
-				if kit.Input(c, "interface", &text, "留空自动选择接口，例如 en0").Label("网络接口").Changed() {
+				if kit.Input(c, "interface", &text, locales.DnsInterfaceHint()).Label(locales.CommonNetworkInterface()).Changed() {
 					setField(draft, "interface", text)
 				}
 			})
 		case draft.Type == "tailscale":
-			fieldRow(c, "Tailscale 端点", func() {
+			fieldRow(c, locales.CommonTailscaleEndpoint(), func() {
 				value := jsv.StringOr(draft.Fields["endpoint"], "")
-				options := []kit.Option{{Value: "", Label: "请选择端点"}}
+				options := []kit.Option{{Value: "", Label: locales.DnsChooseEndpoint()}}
 				for _, ep := range doc.Endpoints {
 					if ep.Enabled && ep.Type == "tailscale" {
 						options = append(options, kit.Option{Value: ep.ID, Label: ep.Tag})
 					}
 				}
-				if kit.Select(c, "endpoint", &value, options, kit.SelectOptions{Label: "Tailscale 端点"}).FillWidth().Changed() {
+				if kit.Select(c, "endpoint", &value, options, kit.SelectOptions{Label: locales.CommonTailscaleEndpoint()}).FillWidth().Changed() {
 					setField(draft, "endpoint", value)
 				}
 			})
-			e.switchField(c, "接受默认 DNS 回退", "accept_default_resolvers")
-			e.switchField(c, "接受搜索域", "accept_search_domain")
+			e.switchField(c, locales.DnsAcceptDefaultResolvers(), "accept_default_resolvers")
+			e.switchField(c, locales.DnsAcceptSearchDomain(), "accept_search_domain")
 		case model.IsRemoteDNS(draft.Type):
-			fieldRow(c, "服务器地址", func() {
-				input := kit.Input(c, "address", &e.address, model.DNSAddressPlaceholder(draft.Type)).Label("服务器地址")
+			fieldRow(c, locales.SchemaServerAddress(), func() {
+				input := kit.Input(c, "address", &e.address, model.DNSAddressPlaceholder(draft.Type)).Label(locales.SchemaServerAddress())
 				if input.Changed() {
 					e.updateAddress(false)
 				}
@@ -315,16 +317,16 @@ func (e *editor) form(c *ui.Context, doc *model.Doc, library []*model.NetworkCon
 		}
 		draft = e.draft
 		if model.IsHTTPDNS(draft.Type) {
-			fieldRow(c, "HTTP 请求头", func() {
+			fieldRow(c, locales.DnsHTTPHeaders(), func() {
 				text := objectText(draft.Fields["headers"])
-				if kit.TextArea(c, "headers", &text, "{\n  \"Authorization\": \"Bearer token\"\n}", true).Label("HTTP 请求头").Changed() {
+				if kit.TextArea(c, "headers", &text, "{\n  \"Authorization\": \"Bearer token\"\n}", true).Label(locales.DnsHTTPHeaders()).Changed() {
 					setField(draft, "headers", text)
 				}
 			})
 		}
 		if draft.Type == "hosts" {
-			fieldRow(c, "Hosts 文件路径", func() {
-				if kit.TextArea(c, "hosts-path", &e.hostsText, "/etc/hosts\n/opt/kiko/hosts", true).Label("Hosts 文件路径").Changed() {
+			fieldRow(c, locales.DnsHostsFilePath(), func() {
+				if kit.TextArea(c, "hosts-path", &e.hostsText, "/etc/hosts\n/opt/kiko/hosts", true).Label(locales.DnsHostsFilePath()).Changed() {
 					var paths []any
 					for _, line := range strings.Split(e.hostsText, "\n") {
 						if line = strings.TrimSpace(line); line != "" {
@@ -337,15 +339,15 @@ func (e *editor) form(c *ui.Context, doc *model.Doc, library []*model.NetworkCon
 					setField(draft, "path", paths)
 				}
 			})
-			fieldRow(c, "预定义 Hosts", func() {
+			fieldRow(c, locales.DnsPredefinedHosts(), func() {
 				text := objectText(draft.Fields["predefined"])
-				if kit.TextArea(c, "predefined", &text, "{\n  \"example.com\": [\"203.0.113.1\", \"2001:db8::1\"]\n}", true).Label("预定义 Hosts").Changed() {
+				if kit.TextArea(c, "predefined", &text, "{\n  \"example.com\": [\"203.0.113.1\", \"2001:db8::1\"]\n}", true).Label(locales.DnsPredefinedHosts()).Changed() {
 					setField(draft, "predefined", text)
 				}
 			})
 		}
 		if draft.Type == "fakeip" {
-			for _, r := range []struct{ key, label string }{{"inet4_range", "FakeIP IPv4 网段"}, {"inet6_range", "FakeIP IPv6 网段"}} {
+			for _, r := range []struct{ key, label string }{{"inet4_range", locales.DnsFakeIPv4Range()}, {"inet6_range", locales.DnsFakeIPv6Range()}} {
 				fieldRow(c, r.label, func() {
 					text := jsv.StringOr(draft.Fields[r.key], "")
 					if kit.Input(c, r.key, &text, model.FakeIPDefaultRanges[r.key]).Label(r.label).Changed() {
@@ -355,12 +357,12 @@ func (e *editor) form(c *ui.Context, doc *model.Doc, library []*model.NetworkCon
 			}
 		}
 		if draft.Type == "local" || draft.Type == "dhcp" {
-			e.switchField(c, "优先使用 Go 解析器", "prefer_go")
+			e.switchField(c, locales.DnsPreferGo(), "prefer_go")
 		}
 	})
 	if model.IsTLSDNS(draft.Type) {
 		formGroup(c, func() {
-			kit.Disclosure(c, "TLS 设置", &e.tlsOpen, func() {
+			kit.Disclosure(c, locales.DnsTLSSettings(), &e.tlsOpen, func() {
 				fieldRow(c, "SNI / Server Name", func() {
 					tls := tlsMap(draft)
 					text := jsv.StringOr(tls["server_name"], "")

@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/schema"
@@ -167,11 +169,11 @@ func (e *emitter) resolveDNS(id, detour string) (string, bool) {
 	}
 	server, ok := e.dnsByID[id]
 	if !ok {
-		e.dnsError("DNS 服务器「" + id + "」已删除或停用，请重新选择")
+		e.dnsError(locales.EmitDnsServerGone(id))
 		return "", false
 	}
 	if detour != "" && !model.DNSTargetSupportsDetour(server) {
-		e.dnsError("DNS「" + server.Tag + "」使用 " + server.Type + " 解析方式，请将查询出口设为协议默认")
+		e.dnsError(locales.EmitDnsDetourProtocolDefault(server.Tag, server.Type))
 		return "", false
 	}
 	if detour != "" {
@@ -181,7 +183,7 @@ func (e *emitter) resolveDNS(id, detour string) (string, bool) {
 			e.detourErrors[detour] = problem
 		}
 		if problem != "" {
-			e.dnsError("DNS「" + server.Tag + "」的查询出口：" + problem)
+			e.dnsError(locales.EmitDnsDetourProblem(server.Tag, problem))
 			return "", false
 		}
 	}
@@ -251,7 +253,7 @@ func (e *emitter) run() Result {
 	var renamed []string
 	e.tagOf, renamed = outboundTags(e.enabledOut, e.enabledEndpoints)
 	for _, t := range renamed {
-		e.warnings = append(e.warnings, "tag 重名，已自动重命名为「"+t+"」")
+		e.warnings = append(e.warnings, locales.EmitTagRenamed(t))
 	}
 	e.dropEmptyGroups()
 
@@ -307,11 +309,11 @@ func (e *emitter) run() Result {
 	if doc.Route.Final.Valid() && !finalOK {
 		target := model.FindOutboundTarget(doc, doc.Route.Final.ID())
 		if tag, empty := e.emptyGroups[doc.Route.Final.ID()]; empty {
-			e.errors = append(e.errors, "默认出口「"+tag+"」是没有可用成员的分组，请添加成员或重新选择")
+			e.errors = append(e.errors, locales.EmitFinalEmptyGroup(tag))
 		} else if target.Valid() {
-			e.errors = append(e.errors, "默认出口「"+orUnnamed(target.Tag())+"」已关闭，请启用它或重新选择")
+			e.errors = append(e.errors, locales.EmitFinalDisabled(orUnnamed(target.Tag())))
 		} else {
-			e.errors = append(e.errors, "默认出口已删除，请重新选择")
+			e.errors = append(e.errors, locales.EmitFinalDeleted())
 		}
 	}
 	if !doc.Route.AutoDetectInterface && strings.TrimSpace(doc.Route.DefaultInterface) != "" {
@@ -324,7 +326,7 @@ func (e *emitter) run() Result {
 		}
 	}
 	if slices.ContainsFunc(leaseFiles, func(p string) bool { return !strings.HasPrefix(p, "/") || strings.Contains(p, "\x00") }) {
-		e.errors = append(e.errors, "DHCP 租约文件需要绝对路径")
+		e.errors = append(e.errors, locales.EmitDhcpLeaseAbsolute())
 	}
 	if len(leaseFiles) > 0 {
 		route.set("dhcp_lease_files", anyStrings(uniqueStrings(leaseFiles)))
@@ -344,12 +346,12 @@ func (e *emitter) run() Result {
 		if tag, ok := e.resolve(c.Detour.ID()); ok && tag != "" {
 			client.set("detour", tag)
 		} else if c.Detour.Valid() {
-			e.errors = append(e.errors, e.detourError("HTTP 客户端「"+orUnnamed(c.Tag)+"」", c.Detour.ID()))
+			e.errors = append(e.errors, e.detourError(locales.EmitHttpClientLabel(orUnnamed(c.Tag)), c.Detour.ID()))
 		}
 		httpClients = append(httpClients, client)
 	}
 	if doc.Route.DefaultHTTPClient.Valid() {
-		if tag, ok := e.httpClientTag(doc.Route.DefaultHTTPClient.ID(), "路由默认"); ok && tag != "" {
+		if tag, ok := e.httpClientTag(doc.Route.DefaultHTTPClient.ID(), locales.EmitRouteDefault()); ok && tag != "" {
 			route.set("default_http_client", tag)
 		}
 	}
@@ -416,11 +418,11 @@ func (e *emitter) run() Result {
 	platLabel := schema.PlatformLabel[platform]
 	for _, label := range e.skippedLabels {
 		list := e.skipped[label].order
-		at := strings.Join(list, "、")
+		at := strings.Join(list, locales.CommonListSep())
 		if len(list) > 3 {
-			at = strings.Join(list[:3], "、") + " 等 " + strconv.Itoa(len(list)) + " 处"
+			at = locales.EmitAndMore(strings.Join(list[:3], locales.CommonListSep()), strconv.Itoa(len(list)))
 		}
-		e.warnings = append(e.warnings, platLabel+" 不支持「"+label+"」，已从输出中省略（"+at+"）")
+		e.warnings = append(e.warnings, locales.EmitPlatformUnsupported(platLabel, label, at))
 	}
 
 	var indented bytes.Buffer
@@ -438,7 +440,7 @@ func orEmpty(list []string) []string {
 
 func orUnnamed(tag string) string {
 	if tag == "" {
-		return "未命名"
+		return locales.CommonUnnamed()
 	}
 	return tag
 }
@@ -453,7 +455,7 @@ func (e *emitter) expandGroupFilters() {
 		}
 		tag := orUnnamed(o.Tag)
 		if problem := o.Filter.Error(); problem != "" {
-			e.warnings = append(e.warnings, "分组「"+tag+"」的"+problem+"，已忽略筛选")
+			e.warnings = append(e.warnings, locales.EmitGroupFilterIgnored(tag, problem))
 		}
 		c := *o
 		c.Members = model.GroupMembers(e.doc, o)
@@ -487,12 +489,12 @@ func (e *emitter) dropEmptyGroups() {
 func (e *emitter) detourError(owner, id string) string {
 	target := model.FindOutboundTarget(e.doc, id)
 	if tag, empty := e.emptyGroups[id]; empty {
-		return owner + "的前置代理「" + tag + "」是没有可用成员的分组，请添加成员或重新选择"
+		return locales.EmitDetourEmptyGroup(owner, tag)
 	}
 	if target.Valid() {
-		return owner + "的前置代理「" + orUnnamed(target.Tag()) + "」不可用，请启用它或重新选择"
+		return locales.EmitDetourUnavailable(owner, orUnnamed(target.Tag()))
 	}
-	return owner + "的前置代理已删除，请重新选择"
+	return locales.EmitDetourDeleted(owner)
 }
 
 // httpClientTag is the tag of the enabled HTTP client id names; a client
@@ -504,11 +506,11 @@ func (e *emitter) httpClientTag(id, owner string) (string, bool) {
 			if c.Enabled {
 				return c.Tag, true
 			}
-			e.errors = append(e.errors, owner+"的 HTTP 客户端「"+orUnnamed(c.Tag)+"」已停用，请启用它或重新选择")
+			e.errors = append(e.errors, locales.EmitHttpClientDisabled(owner, orUnnamed(c.Tag)))
 			return "", false
 		}
 	}
-	e.errors = append(e.errors, owner+"的 HTTP 客户端已删除，请重新选择")
+	e.errors = append(e.errors, locales.EmitHttpClientDeleted(owner))
 	return "", false
 }
 
@@ -518,22 +520,22 @@ func (e *emitter) emitOutbounds() {
 		if !ok {
 			tag = e.emptyGroups[ob.ID]
 		}
-		o := e.outboundObject(ob, tag, "出站「"+tag+"」")
+		o := e.outboundObject(ob, tag, locales.EmitOutboundLabel(tag))
 		if ob.Type == "wireguard" {
-			e.warnings = append(e.warnings, "WireGuard 出站「"+tag+"」已在 sing-box 1.13 移除，请改用 WireGuard endpoint")
+			e.warnings = append(e.warnings, locales.EmitWireGuardOutboundRemoved(tag))
 		}
 		if model.IsGroup(ob.Type) {
 			members := []any{}
 			for _, mid := range ob.Members {
 				t, ok := e.resolve(mid)
 				if !ok || t == "" {
-					e.warnings = append(e.warnings, "分组「"+tag+"」引用了已删除或未启用的出站，已跳过")
+					e.warnings = append(e.warnings, locales.EmitGroupBadMember(tag))
 					continue
 				}
 				members = append(members, t)
 			}
 			if len(members) == 0 {
-				e.warnings = append(e.warnings, "分组「"+tag+"」没有任何成员，已跳过该分组")
+				e.warnings = append(e.warnings, locales.EmitGroupNoMembers(tag))
 				continue
 			}
 			o.set("outbounds", members)
@@ -546,7 +548,7 @@ func (e *emitter) emitOutbounds() {
 			}
 		} else if !model.OutboundTakesChain(ob.Type) {
 			// A type without a detour has no chain to dial through.
-		} else if detour, ok := e.chainDetour("出站「"+tag+"」", ob.Chain); ok && detour != "" {
+		} else if detour, ok := e.chainDetour(locales.EmitOutboundLabel(tag), ob.Chain); ok && detour != "" {
 			o.set("detour", detour)
 		}
 		e.outbounds = append(e.outbounds, prune(o))
@@ -561,11 +563,11 @@ func (e *emitter) emitEndpoints() {
 	for _, ep := range e.enabledEndpoints {
 		tag := e.tagOf[ep.ID]
 		o := obj("type", ep.Type, "tag", tag)
-		applyFields(o, ep.Fields, schema.EndpointSchema[ep.Type], e.resolve, e.platform, e.noteSkip("Endpoint「"+tag+"」"), nil, e.resolveDNS)
+		applyFields(o, ep.Fields, schema.EndpointSchema[ep.Type], e.resolve, e.platform, e.noteSkip(locales.EmitEndpointLabel(tag)), nil, e.resolveDNS)
 		o.del("detour")
 		if !model.EndpointTakesChain(ep.Type) {
 			// No detour, no chain.
-		} else if detour, ok := e.chainDetour("Endpoint「"+tag+"」", ep.Chain); ok && detour != "" {
+		} else if detour, ok := e.chainDetour(locales.EmitEndpointLabel(tag), ep.Chain); ok && detour != "" {
 			o.set("detour", detour)
 		}
 		postProcessEndpoint(ep.Type, o, ep.Fields, &e.warnings)
@@ -609,12 +611,12 @@ func (e *emitter) emitServices() []any {
 		if !sv.Enabled {
 			continue
 		}
-		label := schema.TypeLabel[sv.Type]
+		label := locales.T(schema.TypeLabel[sv.Type])
 		if label == "" {
 			label = sv.Type
 		}
 		if !schema.ServiceAvailable(sv.Type, platform) {
-			e.warnings = append(e.warnings, schema.PlatformLabel[platform]+" 不可用「"+label+"」，已从输出中省略："+schema.ServiceUnavailableReason(sv.Type, platform))
+			e.warnings = append(e.warnings, locales.EmitServiceUnavailable(schema.PlatformLabel[platform], label, schema.ServiceUnavailableReason(sv.Type, platform)))
 			continue
 		}
 		base := strings.TrimSpace(sv.Tag)
@@ -627,7 +629,7 @@ func (e *emitter) emitServices() []any {
 		}
 		tags.add(tag)
 		o := obj("type", sv.Type, "tag", tag)
-		applyFields(o, sv.Fields, schema.ServiceSchema[sv.Type], e.resolve, platform, e.noteSkip("服务「"+tag+"」"), nil, e.resolveDNS)
+		applyFields(o, sv.Fields, schema.ServiceSchema[sv.Type], e.resolve, platform, e.noteSkip(locales.EmitServiceLabel(tag)), nil, e.resolveDNS)
 		o.del("devices")
 		devices := schema.NormalizeUsbDevices(sv.Fields["devices"])
 		if sv.Type == "usbip-server" {
@@ -637,24 +639,24 @@ func (e *emitter) emitServices() []any {
 			} else {
 				o.del("provider")
 				if len(devices) == 0 {
-					e.warnings = append(e.warnings, label+"「"+tag+"」没有要导出的设备，已从输出中省略")
+					e.warnings = append(e.warnings, locales.EmitServiceNoDevices(label, tag))
 					continue
 				}
 				o.set("devices", usbDevices(devices))
 			}
 			listen := jsv.Text(sv.Fields["listen"])
 			if dynamic {
-				e.warnings = append(e.warnings, label+"「"+tag+"」使用 dynamic 模式，设备需由 API 客户端注入：Kiko 桌面版会自动提供 api 服务，单独导出配置时请自行添加 type 为 api 的服务")
+				e.warnings = append(e.warnings, locales.EmitServiceDynamic(label, tag))
 			}
 			if len(tailscale) > 0 && listen != "" && !model.IsWildcardHost(listen) && !model.IsLoopbackHost(listen) {
-				e.warnings = append(e.warnings, label+"「"+tag+"」监听在具体 IP "+listen+" 上，Tailscale 端点的连接会被改写到 127.0.0.1，将无法到达；请改为 127.0.0.1 或 0.0.0.0")
+				e.warnings = append(e.warnings, locales.EmitServiceSpecificIP(label, tag, listen))
 			} else if len(tailscale) == 0 && listen != "" && model.IsLoopbackHost(listen) {
-				e.warnings = append(e.warnings, label+"「"+tag+"」只监听 127.0.0.1，且没有启用的 Tailscale 端点，其他设备无法访问")
+				e.warnings = append(e.warnings, locales.EmitServiceLoopbackOnly(label, tag))
 			}
 		} else {
 			server := jsv.Text(sv.Fields["server"])
 			if server == "" {
-				e.warnings = append(e.warnings, label+"「"+tag+"」缺少服务器地址，已从输出中省略")
+				e.warnings = append(e.warnings, locales.EmitServiceNoServer(label, tag))
 				continue
 			}
 			if len(devices) > 0 {
@@ -664,11 +666,11 @@ func (e *emitter) emitServices() []any {
 			target := model.FindOutboundTarget(doc, detourID)
 			_, resolved := e.resolve(detourID)
 			if detourID != "" && !resolved {
-				e.errors = append(e.errors, e.detourError(label+"「"+tag+"」", detourID))
+				e.errors = append(e.errors, e.detourError(locales.EmitServiceTagLabel(label, tag), detourID))
 			}
 			detourIsTailscale := target.Valid() && target.Type() == "tailscale" && resolved
 			if model.IsTailnetHost(server) && !detourIsTailscale {
-				e.warnings = append(e.warnings, label+"「"+tag+"」的服务器地址 "+server+" 是 Tailscale 地址，但没有把前置代理设为 Tailscale 端点；只用 Kiko 时连接会超时（本机装了系统级 Tailscale 可忽略）")
+				e.warnings = append(e.warnings, locales.EmitServiceTailscaleAddr(label, tag, server))
 			}
 		}
 		services = append(services, prune(o))
@@ -682,14 +684,14 @@ func (e *emitter) emitInbounds(enabledIn []*model.Inbound) []any {
 	var renamed []string
 	e.inTagOf, renamed = inboundTags(enabledIn)
 	for _, tag := range renamed {
-		e.warnings = append(e.warnings, "入站 tag 重名，已自动重命名为「"+tag+"」")
+		e.warnings = append(e.warnings, locales.EmitInboundTagRenamed(tag))
 	}
 	inbounds := []any{}
 	for _, ib := range enabledIn {
 		tag := e.inTagOf[ib.ID]
 		o := obj("type", ib.Type, "tag", tag)
 		table := schema.InboundSchema[ib.Type]
-		applyFields(o, ib.Fields, table, e.resolve, e.platform, e.noteSkip("入站「"+tag+"」"), e.resolveIn, e.resolveDNS)
+		applyFields(o, ib.Fields, table, e.resolve, e.platform, e.noteSkip(locales.EmitInboundLabel(tag)), e.resolveIn, e.resolveDNS)
 		var detourField *schema.Field
 		for i := range table {
 			if table[i].Key == "detour" {
@@ -706,11 +708,11 @@ func (e *emitter) emitInbounds(enabledIn []*model.Inbound) []any {
 			}
 			if !ok {
 				o.del("detour")
-				kind := "入站"
+				kind := locales.CommonInbound()
 				if detourField.Type == schema.Ref {
-					kind = "出站"
+					kind = locales.CommonOutbound()
 				}
-				e.warnings = append(e.warnings, "入站「"+tag+"」的 detour 指向了已删除或未启用的"+kind+"，已清除")
+				e.warnings = append(e.warnings, locales.EmitInboundDetourCleared(tag, kind))
 			}
 		}
 		postProcessInbound(ib.Type, o, ib.Fields, e.platform)
@@ -723,16 +725,16 @@ func (e *emitter) emitInbounds(enabledIn []*model.Inbound) []any {
 				continue
 			}
 			o.del(k)
-			hint := "请改用路由规则的 sniff / resolve 动作"
+			hint := locales.EmitHintUseSniffAction()
 			if k == "gso" || k == "endpoint_independent_nat" {
-				hint = "该选项已无替代，可直接去掉"
+				hint = locales.EmitHintNoReplacement()
 			}
-			e.warnings = append(e.warnings, "入站「"+tag+"」的 "+k+" 已被新版 sing-box 移除（保留会导致启动失败），已自动删除；"+hint)
+			e.warnings = append(e.warnings, locales.EmitInboundFieldRemoved(tag, k, hint))
 		}
 		inbounds = append(inbounds, prune(o))
 	}
 	if len(inbounds) == 0 {
-		e.warnings = append(e.warnings, "没有启用任何入站，核心将无法接收流量")
+		e.warnings = append(e.warnings, locales.EmitNoInbounds())
 	}
 	return inbounds
 }
@@ -744,7 +746,7 @@ func (e *emitter) remoteRuleSet(rs *model.RuleSet) *object {
 	}
 	definition := obj("type", "remote", "tag", rs.Tag, "url", rs.URL, "update_interval", interval)
 	if rs.HTTPClient.Valid() {
-		if tag, ok := e.httpClientTag(rs.HTTPClient.ID(), "规则集「"+rs.Tag+"」"); ok && tag != "" {
+		if tag, ok := e.httpClientTag(rs.HTTPClient.ID(), locales.EmitRuleSetLabel(rs.Tag)); ok && tag != "" {
 			definition.set("http_client", tag)
 		}
 	}
@@ -773,7 +775,7 @@ func (e *emitter) emitRuleSets() {
 			}
 		}
 		if configured != nil && !configured.Enabled {
-			e.warnings = append(e.warnings, "规则引用了已停用的规则集「"+tag+"」，已跳过该引用")
+			e.warnings = append(e.warnings, locales.EmitRuleSetDisabledRef(tag))
 			continue
 		}
 		custom := imported[tag]
@@ -786,14 +788,14 @@ func (e *emitter) emitRuleSets() {
 				if local, ok := e.options.LocalRuleSetCatalog[tag]; ok {
 					push(tag, obj("type", "local", "tag", tag, "format", local.Format, "path", local.Path))
 				} else {
-					e.errors = append(e.errors, "Android 内置规则集「"+tag+"」不可用，请在设置的规则集页面检查安装文件")
+					e.errors = append(e.errors, locales.EmitAndroidRuleSetMissing(tag))
 				}
 			} else if configured != nil && len(configured.Rules) > 0 {
 				push(tag, obj("type", "inline", "tag", tag, "rules", configured.Rules))
 			} else if u := model.BuiltinRuleSetURL(tag, "srs"); u != "" {
 				push(tag, obj("type", "remote", "tag", tag, "url", u, "update_interval", "24h0m0s"))
 			} else {
-				e.warnings = append(e.warnings, "内置规则集「"+tag+"」尚未导入，已跳过")
+				e.warnings = append(e.warnings, locales.EmitBuiltinRuleSetNotImported(tag))
 			}
 			continue
 		}
@@ -805,7 +807,7 @@ func (e *emitter) emitRuleSets() {
 			}
 		}
 		if rs == nil {
-			e.warnings = append(e.warnings, "规则引用了尚未导入或已停用的规则集「"+tag+"」，已跳过该引用")
+			e.warnings = append(e.warnings, locales.EmitRuleSetMissingRef(tag))
 			continue
 		}
 		if rs.Mode == "remote" {
@@ -815,7 +817,7 @@ func (e *emitter) emitRuleSets() {
 		if len(rs.Rules) == 0 {
 			// The core refuses an inline rule set without rules.
 			if strings.TrimSpace(rs.URL) != "" {
-				e.warnings = append(e.warnings, "规则集「"+tag+"」尚未更新内容，暂只匹配添加的规则")
+				e.warnings = append(e.warnings, locales.EmitRuleSetNotUpdated(tag))
 			}
 			e.ruleSets = append(e.ruleSets, emptyInlineRuleSet(rs))
 			e.rsTags.add(tag)
@@ -965,9 +967,9 @@ func (e *emitter) convertRouteMatch(raw map[string]any) *object {
 			}
 			if len(values) == 0 || slices.Contains(normalized, "") {
 				if k == "source_mac_address" {
-					e.errors = append(e.errors, "源设备 MAC 地址格式无效")
+					e.errors = append(e.errors, locales.EmitSourceMacInvalid())
 				} else {
-					e.errors = append(e.errors, "源设备主机名需要填写")
+					e.errors = append(e.errors, locales.EmitSourceHostnameRequired())
 				}
 			} else {
 				m.set(k, anyStrings(uniqueStrings(normalized)))
@@ -982,7 +984,7 @@ func (e *emitter) convertRouteMatch(raw map[string]any) *object {
 			var sets []string
 			for _, t := range splitList(v) {
 				if !e.rsTags.has(t) {
-					e.errors = append(e.errors, "路由规则引用的规则集「"+t+"」缺失或尚未拉取")
+					e.errors = append(e.errors, locales.EmitRouteRuleSetMissing(t))
 					continue
 				}
 				sets = append(sets, t)
@@ -993,11 +995,11 @@ func (e *emitter) convertRouteMatch(raw map[string]any) *object {
 		case k == "port" || k == "source_port":
 			ports, invalid := validPorts(v)
 			if len(invalid) > 0 {
-				which := "来源"
+				which := locales.CommonSource()
 				if k == "port" {
-					which = "目标"
+					which = locales.EmitDestination()
 				}
-				e.warnings = append(e.warnings, "路由规则包含无效"+which+"端口，已跳过："+strings.Join(invalid, "、"))
+				e.warnings = append(e.warnings, locales.EmitRouteInvalidPort(which, strings.Join(invalid, locales.CommonListSep())))
 			}
 			if len(ports) > 0 {
 				m.set(k, ports)
@@ -1017,7 +1019,7 @@ func (e *emitter) convertRouteMatch(raw map[string]any) *object {
 			}
 			// Dropping every inbound would widen the rule to all of them.
 			if len(tags) == 0 {
-				e.errors = append(e.errors, "路由规则引用的入站均已删除或停用，请修改规则")
+				e.errors = append(e.errors, locales.EmitRouteInboundsGone())
 				continue
 			}
 			m.set(k, tags)
@@ -1029,7 +1031,7 @@ func (e *emitter) convertRouteMatch(raw map[string]any) *object {
 				}
 			}
 			if len(tags) == 0 {
-				e.errors = append(e.errors, "路由规则的优先出站均已删除或停用，请修改规则")
+				e.errors = append(e.errors, locales.EmitRoutePreferredGone())
 				continue
 			}
 			m.set(k, tags)
@@ -1048,11 +1050,11 @@ func (e *emitter) convertRouteMatch(raw map[string]any) *object {
 			value := v
 			if s, ok := v.(string); ok {
 				if json.Unmarshal([]byte(s), &value) != nil {
-					which := "网络类型接口地址"
+					which := locales.EmitNetworkTypeIfaceAddr()
 					if k == "interface_address" {
-						which = "接口地址"
+						which = locales.CommonInterfaceAddress()
 					}
-					e.errors = append(e.errors, "路由规则的"+which+"不是有效 JSON 对象")
+					e.errors = append(e.errors, locales.EmitRouteInvalidJson(which))
 					continue
 				}
 			}
@@ -1072,7 +1074,7 @@ func (e *emitter) convertRouteMatch(raw map[string]any) *object {
 				m.set(k, mode)
 			}
 		case k == "script":
-			if tags := e.scriptConditionTags(v, "路由规则"); len(tags) > 0 {
+			if tags := e.scriptConditionTags(v, locales.CommonRouteRule()); len(tags) > 0 {
 				m.set(k, anyStrings(tags))
 			}
 		default:
@@ -1080,7 +1082,7 @@ func (e *emitter) convertRouteMatch(raw map[string]any) *object {
 		}
 	}
 	if hasConditionKey(raw) && m.len() == 0 {
-		e.errors = append(e.errors, "匹配条件缺少有效内容或规则集引用，请修正后应用")
+		e.errors = append(e.errors, locales.EmitMatchEmpty())
 	}
 	return m
 }
@@ -1116,19 +1118,19 @@ func (e *emitter) emitRoute(inbounds []any) (*object, []any) {
 	sort.SliceStable(sortedRules, func(i, j int) bool { return rank(sortedRules[i].GroupID) < rank(sortedRules[j].GroupID) })
 	devices := doc.Route.Devices
 	if localEnabled && slices.ContainsFunc(doc.Route.LocalAddresses, func(a string) bool { return !model.ValidNetwork(a) }) {
-		e.errors = append(e.errors, "本机补充来源 IP / CIDR 无效")
+		e.errors = append(e.errors, locales.EmitLocalSourceInvalid())
 	}
 	for _, d := range devices {
 		if problem := model.ValidateDevice(d, devices); problem != "" {
-			e.errors = append(e.errors, "设备「"+d.Name+"」："+problem)
+			e.errors = append(e.errors, locales.EmitDeviceProblem(d.Name, problem))
 		}
 	}
 	if problem := model.ValidateLocalProfiles(doc); problem != "" {
-		e.errors = append(e.errors, "设备「"+model.LocalDeviceName+"」："+problem)
+		e.errors = append(e.errors, locales.EmitLocalDeviceProblem(model.LocalDeviceName(), problem))
 	}
 	for _, r := range sortedRules {
 		if _, _, ok := model.ScopeDevice(doc, r.PolicyOwner()); !model.IsFixedDevice(r.PolicyOwner()) && !ok {
-			e.errors = append(e.errors, "路由规则「"+ruleName(r.Name, r.ID)+"」的来源设备已删除")
+			e.errors = append(e.errors, locales.EmitRouteRuleDeviceGone(ruleName(r.Name, r.ID)))
 		}
 	}
 	localFinal := doc.Route.Final.ID()
@@ -1204,13 +1206,13 @@ func (e *emitter) emitRoute(inbounds []any) (*object, []any) {
 		owner := r.PolicyOwner()
 		if r.ConditionTree != nil {
 			if problem := model.ValidateCondition(r.ConditionTree, r.CatchAll && owner != model.PreDeviceID); problem != "" {
-				e.errors = append(e.errors, "路由规则「"+ruleName(r.Name, r.ID)+"」："+problem)
+				e.errors = append(e.errors, locales.EmitRouteRuleProblem(ruleName(r.Name, r.ID), problem))
 				continue
 			}
 		}
 		if r.ConditionTree == nil {
 			if problem := model.ScriptInvertProblem(model.LegacyCondition(r.Match, r.Logic)); problem != "" {
-				e.errors = append(e.errors, "路由规则「"+ruleName(r.Name, r.ID)+"」："+problem)
+				e.errors = append(e.errors, locales.EmitRouteRuleProblem(ruleName(r.Name, r.ID), problem))
 				continue
 			}
 		}
@@ -1221,7 +1223,7 @@ func (e *emitter) emitRoute(inbounds []any) (*object, []any) {
 			m = e.convertRouteMatch(r.Match)
 		}
 		if owner == model.PreDeviceID && m.len() == 0 {
-			e.errors = append(e.errors, "前置规则「"+ruleName(r.Name, r.ID)+"」请至少添加一个匹配条件")
+			e.errors = append(e.errors, locales.EmitPreRuleNoMatch(ruleName(r.Name, r.ID)))
 			continue
 		}
 		if m.len() == 0 && !r.CatchAll && (r.Action == model.ActionRoute || r.Action == model.ActionReject) {
@@ -1245,17 +1247,17 @@ func (e *emitter) emitRoute(inbounds []any) (*object, []any) {
 		if r.Action == model.ActionRoute {
 			t, ok := e.resolve(r.Outbound.ID())
 			if !ok && !r.Outbound.Valid() {
-				e.errors = append(e.errors, "路由规则没有选择目标出站，请在路由页为它选择一个出站")
+				e.errors = append(e.errors, locales.EmitRouteNoTarget())
 				continue
 			}
 			if !ok {
 				target := model.FindOutboundTarget(doc, r.Outbound.ID())
 				if tag, empty := e.emptyGroups[r.Outbound.ID()]; empty {
-					e.errors = append(e.errors, "路由规则引用的分组「"+tag+"」没有可用成员，请添加成员或修改规则")
+					e.errors = append(e.errors, locales.EmitRouteEmptyGroup(tag))
 				} else if target.Valid() {
-					e.errors = append(e.errors, "路由规则引用的目标出站「"+orUnnamed(target.Tag())+"」已关闭，请启用它或修改规则")
+					e.errors = append(e.errors, locales.EmitRouteTargetDisabled(orUnnamed(target.Tag())))
 				} else {
-					e.errors = append(e.errors, "路由规则的目标出站已删除，请修改规则")
+					e.errors = append(e.errors, locales.EmitRouteTargetDeleted())
 				}
 				continue
 			}
@@ -1287,7 +1289,7 @@ func (e *emitter) ruleRef(r *model.RouteRule) (api.RuleRef, bool) {
 		return e.moduleRuleRef(r), true
 	}
 	if strings.HasPrefix(r.ID, deviceFinalPrefix) {
-		return api.RuleRef{Owner: owner, Section: "route", Final: true, Name: "默认出口"}, true
+		return api.RuleRef{Owner: owner, Section: "route", Final: true, Name: locales.CommonDefaultOutbound()}, true
 	}
 	ordinals, ok := e.ordinals[owner]
 	if !ok {
@@ -1300,7 +1302,7 @@ func (e *emitter) ruleRef(r *model.RouteRule) (api.RuleRef, bool) {
 	}
 	name := r.Name
 	if name == "" {
-		name = "未命名规则"
+		name = locales.CommonUnnamedRule()
 	}
 	return api.RuleRef{ID: r.ID, Owner: owner, Section: "route", Ordinal: ordinal, Name: name}, true
 }
@@ -1370,7 +1372,7 @@ func (e *emitter) emitTailscaleDirect(route *object, rules []any, services []any
 		directTag = e.tagOf[direct.ID]
 	}
 	if directTag == "" {
-		e.warnings = append(e.warnings, "默认出口不是直连，且没有直连出站，来自 Tailscale 的 USB/IP 连接会被默认出口拦截；请添加一个直连出站")
+		e.warnings = append(e.warnings, locales.EmitTailscaleNoDirect())
 		return
 	}
 	covered := slices.ContainsFunc(*routeRules, func(rule any) bool {
@@ -1393,7 +1395,7 @@ func (e *emitter) emitTailscaleDirect(route *object, rules []any, services []any
 	*routeRules = slices.Insert(*routeRules, len(model.SystemRouteRules()), any(rule))
 	var names []string
 	for _, t := range tailnetTags {
-		names = append(names, "「"+t.(string)+"」")
+		names = append(names, locales.EmitQuotedValue(t.(string)))
 	}
-	e.warnings = append(e.warnings, "已自动添加 Tailscale→USB/IP 直连规则：来自"+strings.Join(names, "、")+"、目标为本机的连接走「"+directTag+"」")
+	e.warnings = append(e.warnings, locales.EmitTailscaleDirectAdded(strings.Join(names, locales.CommonListSep()), directTag))
 }

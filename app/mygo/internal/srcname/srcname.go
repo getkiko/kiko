@@ -6,6 +6,7 @@
 package srcname
 
 import (
+	"github.com/getkiko/kiko/app/mygo/locales"
 	"net/netip"
 	"slices"
 	"strings"
@@ -14,7 +15,7 @@ import (
 )
 
 // Local is the name shown for the host's own addresses.
-const Local = "本机"
+func Local() string { return locales.CommonThisDevice() }
 
 // Names resolves addresses to device names.
 type Names struct {
@@ -105,7 +106,7 @@ func (n *Names) Name(ip string) string {
 	}
 	addr = addr.Unmap().WithZone("")
 	if n.local[addr] || addr.IsLoopback() {
-		return Local
+		return Local()
 	}
 	if name, ok := n.hosts[addr]; ok {
 		return name

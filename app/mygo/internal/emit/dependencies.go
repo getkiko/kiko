@@ -6,6 +6,8 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/schema"
 )
 
@@ -98,21 +100,21 @@ func ConfigDependencyErrors(config map[string]any) []string {
 		}
 	}
 	for _, server := range dns {
-		add(dnsKey(depText(server["tag"])), "DNS「"+depText(server["tag"])+"」")
+		add(dnsKey(depText(server["tag"])), locales.EmitDepDnsLabel(depText(server["tag"])))
 	}
 	for i, o := range outbounds {
-		kind := "出站"
+		kind := locales.CommonOutbound()
 		if i >= len(plainOutbounds) {
-			kind = "端点"
+			kind = locales.CommonEndpoint()
 		}
-		label := kind + "「" + depText(o["tag"]) + "」"
+		label := locales.EmitDepKindLabel(kind, depText(o["tag"]))
 		for _, destination := range []string{"ip", "domain"} {
 			add(outKey(depText(o["tag"]), destination), label)
 		}
 	}
 	inbounds := depObjects(config["inbounds"])
 	for _, in := range inbounds {
-		add(inKey(depText(in["tag"])), "入站「"+depText(in["tag"])+"」")
+		add(inKey(depText(in["tag"])), locales.EmitDepInboundLabel(depText(in["tag"])))
 	}
 
 	resolve := func(from string, options map[string]any, reason string) {
@@ -125,9 +127,9 @@ func ConfigDependencyErrors(config map[string]any) []string {
 		switch {
 		case explicit != "":
 		case inherited != "":
-			target, why = inherited, "默认域名解析器"
+			target, why = inherited, locales.CommonDefaultResolver()
 		default:
-			target, why = routedResolver, "DNS 分流兜底"
+			target, why = routedResolver, locales.EmitDepDnsFallback()
 		}
 		if target != "" {
 			edge(from, dnsKey(target), why)
@@ -137,14 +139,14 @@ func ConfigDependencyErrors(config map[string]any) []string {
 		detour := depText(options["detour"])
 		resolves := remoteIsDomain && (detour == "" || resolverOnDetour || depResolver(options["domain_resolver"]) != "")
 		if resolves {
-			resolve(from, options, "域名解析器")
+			resolve(from, options, locales.CommonDomainResolver())
 		}
 		if detour != "" {
 			destination := "ip"
 			if remoteIsDomain && !resolves {
 				destination = "domain"
 			}
-			edge(from, outKey(detour, destination), "前置代理")
+			edge(from, outKey(detour, destination), locales.EmitDepDetour())
 		}
 	}
 
@@ -152,7 +154,7 @@ func ConfigDependencyErrors(config map[string]any) []string {
 		from := dnsKey(depText(server["tag"]))
 		typ := depText(server["type"])
 		if typ == "tailscale" {
-			edge(from, outKey(depText(server["endpoint"]), "ip"), "关联端点")
+			edge(from, outKey(depText(server["endpoint"]), "ip"), locales.EmitDepEndpoint())
 			continue
 		}
 		if !slices.Contains([]string{"udp", "tcp", "tls", "https", "quic", "h3", "local", "dhcp", "mdns"}, typ) {
@@ -160,7 +162,7 @@ func ConfigDependencyErrors(config map[string]any) []string {
 		}
 		bootstrap := depResolver(server["domain_resolver"])
 		if bootstrap != "" {
-			edge(from, dnsKey(bootstrap), "引导解析器")
+			edge(from, dnsKey(bootstrap), locales.EmitDepBootstrap())
 		}
 		domain := depIsDomain(server["server"])
 		if detour := depText(server["detour"]); detour != "" {
@@ -168,7 +170,7 @@ func ConfigDependencyErrors(config map[string]any) []string {
 			if domain && bootstrap == "" {
 				destination = "domain"
 			}
-			edge(from, outKey(detour, destination), "前置代理")
+			edge(from, outKey(detour, destination), locales.EmitDepDetour())
 		}
 	}
 	for _, o := range outbounds {
@@ -179,11 +181,11 @@ func ConfigDependencyErrors(config map[string]any) []string {
 			case "selector", "urltest", "fallback", "loadbalance", "smart":
 				members, _ := o["outbounds"].([]any)
 				for _, member := range members {
-					edge(from, outKey(depText(member), destination), "分组成员")
+					edge(from, outKey(depText(member), destination), locales.EmitDepGroupMember())
 				}
 			case "direct":
 				if destination == "domain" {
-					resolve(from, o, "域名解析器")
+					resolve(from, o, locales.CommonDomainResolver())
 				}
 			case "wireguard":
 				peers := depObjects(o["peers"])
@@ -200,7 +202,7 @@ func ConfigDependencyErrors(config map[string]any) []string {
 	}
 	for _, in := range inbounds {
 		if target := depText(in["detour"]); target != "" {
-			edge(inKey(depText(in["tag"])), inKey(target), "入站转交")
+			edge(inKey(depText(in["tag"])), inKey(target), locales.EmitDepInboundHandoff())
 		}
 	}
 
@@ -247,7 +249,7 @@ func ConfigDependencyErrors(config map[string]any) []string {
 				if _, ok := errors[signature]; !ok {
 					errorKeys = append(errorKeys, signature)
 				}
-				errors[signature] = "循环依赖：" + strings.Join(parts, "") + graph[next.target].label + "。请调整解析器、前置代理或分组成员。"
+				errors[signature] = locales.EmitDepCycle(strings.Join(parts, ""), graph[next.target].label)
 				if len(errors) >= 10 {
 					return collect(errorKeys, errors)
 				}

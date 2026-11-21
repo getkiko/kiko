@@ -149,7 +149,7 @@ func TestRuleSetManualUpdate(t *testing.T) {
 		return r != nil && r.LastUpdatedAt > 0 && len(r.Rules) == 1 && strings.Contains(fmt.Sprint(r.Rules), "new.example")
 	})
 	// A catalog set the core did not load cannot update.
-	if f.w.ruleSets.updateBlocker(model.DefaultBuiltinRuleSet(model.BuiltinRuleSets[2])) == "" {
+	if f.w.ruleSets.updateBlocker(model.DefaultBuiltinRuleSet(model.BuiltinRuleSets()[2])) == "" {
 		t.Error("geosite-cn updates without the core")
 	}
 	// On its page: "Update now" reads the source again.

@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
 )
 
@@ -22,11 +24,13 @@ type FieldActionSpec struct {
 }
 
 // FieldActions are the generator buttons inside inputs (FIELD_ACTIONS).
-var FieldActions = map[Action]FieldActionSpec{
-	ActionUUID:       {Label: "随机生成", Run: randomUUID},
-	ActionRandomPort: {Label: "随机端口", Run: func() string { return "" }},
-	ActionBase64:     {Label: "Base64", Run: func() string { return "" }},
-}
+var FieldActions = locales.Lazy(func() map[Action]FieldActionSpec {
+	return map[Action]FieldActionSpec{
+		ActionUUID:       {Label: locales.SchemaActionGenerate(), Run: randomUUID},
+		ActionRandomPort: {Label: locales.SchemaRandomPort(), Run: func() string { return "" }},
+		ActionBase64:     {Label: "Base64", Run: func() string { return "" }},
+	}
+})
 
 func randomUUID() string {
 	b := make([]byte, 16)
@@ -63,87 +67,89 @@ var (
 )
 
 // ItemSpecs are the formats of list items (ITEM_SPEC).
-var ItemSpecs = map[ItemKind]ItemSpec{
-	ItemCIDR: {
-		Label: "网段", Placeholder: "172.18.0.1/30", Hint: "CIDR 格式，IPv4 或 IPv6 均可",
-		Examples: []string{"192.168.0.0/16", "10.0.0.0/8", "fd00::/8"},
-		Validate: func(s string) string {
-			if IsCIDR(s) {
+var ItemSpecs = locales.Lazy(func() map[ItemKind]ItemSpec {
+	return map[ItemKind]ItemSpec{
+		ItemCIDR: {
+			Label: locales.SchemaSubnet(), Placeholder: "172.18.0.1/30", Hint: locales.SchemaSubnetHint(),
+			Examples: []string{"192.168.0.0/16", "10.0.0.0/8", "fd00::/8"},
+			Validate: func(s string) string {
+				if IsCIDR(s) {
+					return ""
+				}
+				return locales.SchemaErrInvalidCidr()
+			},
+		},
+		ItemIP: {
+			Label: locales.SchemaIpAddress(), Placeholder: "127.0.0.1", Hint: locales.SchemaIpAddressHint(),
+			Examples: []string{"127.0.0.1", "::1"},
+			Validate: func(s string) string {
+				if IsIPv4(s) || IsIPv6(s) {
+					return ""
+				}
+				return locales.SchemaErrInvalidIp()
+			},
+		},
+		ItemRuleSet: {
+			Label: locales.CommonRuleSet(), Placeholder: "geoip-cn", Hint: locales.SchemaRuleSetTagHint(),
+			Validate: func(s string) string {
+				if reRuleSetTag.MatchString(s) {
+					return ""
+				}
+				return locales.SchemaErrTagChars()
+			},
+		},
+		ItemInterface: {
+			Label: locales.SchemaInterface(), Placeholder: "eth0", Hint: locales.SchemaInterfaceHint(),
+			Examples: []string{"eth0", "wlan0", "en0"},
+			Validate: func(s string) string {
+				if reInterface.MatchString(s) {
+					return ""
+				}
+				return locales.SchemaErrInterfaceChars()
+			},
+		},
+		ItemUID: {
+			Label: "UID", Placeholder: "1000", Hint: locales.SchemaUidHint(), Numeric: true,
+			Validate: digitsOnly,
+		},
+		ItemUIDRange: {
+			Label: locales.SchemaUidRange(), Placeholder: "1000:2000", Hint: locales.SchemaRangeHint(),
+			Examples: []string{"0:999", "10000:19999"},
+			Validate: func(s string) string {
+				m := reUIDRange.FindStringSubmatch(s)
+				if m == nil {
+					return locales.SchemaErrRangeFormat()
+				}
+				if jsv.StringToNumber(m[1]) > jsv.StringToNumber(m[2]) {
+					return locales.SchemaErrRangeOrder()
+				}
 				return ""
-			}
-			return "不是合法的 CIDR，例：192.168.0.0/16"
+			},
 		},
-	},
-	ItemIP: {
-		Label: "IP 地址", Placeholder: "127.0.0.1", Hint: "IPv4 或 IPv6 地址",
-		Examples: []string{"127.0.0.1", "::1"},
-		Validate: func(s string) string {
-			if IsIPv4(s) || IsIPv6(s) {
-				return ""
-			}
-			return "不是合法的 IP 地址"
+		ItemPackage: {
+			Label: locales.CommonAppPackageName(), Placeholder: "com.android.chrome", Hint: locales.SchemaPackageHint(),
+			Examples: []string{"com.android.chrome", "com.tencent.mm"},
+			Validate: func(s string) string {
+				if rePackage.MatchString(s) {
+					return ""
+				}
+				return locales.SchemaErrPackageFormat()
+			},
 		},
-	},
-	ItemRuleSet: {
-		Label: "规则集", Placeholder: "geoip-cn", Hint: "填规则集的 tag，需在「路由」里已定义",
-		Validate: func(s string) string {
-			if reRuleSetTag.MatchString(s) {
-				return ""
-			}
-			return "只能包含字母、数字、_ . -"
+		ItemAndroidUser: {
+			Label: locales.SchemaAndroidUser(), Placeholder: "0", Hint: locales.SchemaAndroidUserHint(), Numeric: true,
+			Examples: []string{"0", "10"},
+			Validate: digitsOnly,
 		},
-	},
-	ItemInterface: {
-		Label: "网卡", Placeholder: "eth0", Hint: "网络接口名称",
-		Examples: []string{"eth0", "wlan0", "en0"},
-		Validate: func(s string) string {
-			if reInterface.MatchString(s) {
-				return ""
-			}
-			return "网卡名含非法字符"
-		},
-	},
-	ItemUID: {
-		Label: "UID", Placeholder: "1000", Hint: "用户 id，纯数字", Numeric: true,
-		Validate: digitsOnly,
-	},
-	ItemUIDRange: {
-		Label: "UID 区间", Placeholder: "1000:2000", Hint: "格式 起始:结束，闭区间",
-		Examples: []string{"0:999", "10000:19999"},
-		Validate: func(s string) string {
-			m := reUIDRange.FindStringSubmatch(s)
-			if m == nil {
-				return "格式应为 起始:结束，例：1000:2000"
-			}
-			if jsv.StringToNumber(m[1]) > jsv.StringToNumber(m[2]) {
-				return "起始值不能大于结束值"
-			}
-			return ""
-		},
-	},
-	ItemPackage: {
-		Label: "应用包名", Placeholder: "com.android.chrome", Hint: "Android 应用包名",
-		Examples: []string{"com.android.chrome", "com.tencent.mm"},
-		Validate: func(s string) string {
-			if rePackage.MatchString(s) {
-				return ""
-			}
-			return "包名格式形如 com.example.app"
-		},
-	},
-	ItemAndroidUser: {
-		Label: "Android 用户", Placeholder: "0", Hint: "用户 id，主用户为 0，工作资料通常是 10", Numeric: true,
-		Examples: []string{"0", "10"},
-		Validate: digitsOnly,
-	},
-	ItemText: {Label: "条目"},
-}
+		ItemText: {Label: locales.SchemaItem()},
+	}
+})
 
 func digitsOnly(s string) string {
 	if reDigits.MatchString(s) {
 		return ""
 	}
-	return "必须是纯数字"
+	return locales.SchemaErrDigitsOnly()
 }
 
 // IsIPv4 reports a dotted IPv4 address. Octets with leading zeros are
@@ -213,9 +219,32 @@ func FieldAvailable(f Field, platform string) bool {
 // FieldHint returns a field's hint on platform.
 func FieldHint(f Field, platform string) string {
 	if hint, ok := f.HintByPlatform[platform]; ok {
-		return hint
+		return locales.T(hint)
 	}
-	return f.Hint
+	return locales.T(f.Hint)
+}
+
+// Localized is f with its texts in the language the app shows: the
+// tables keep them in Simplified Chinese, the source of the catalogs.
+func (f Field) Localized() Field {
+	f.Label = locales.T(f.Label)
+	f.Placeholder = locales.T(f.Placeholder)
+	f.Hint = locales.T(f.Hint)
+	if len(f.HintByPlatform) > 0 {
+		hints := make(map[string]string, len(f.HintByPlatform))
+		for platform, hint := range f.HintByPlatform {
+			hints[platform] = locales.T(hint)
+		}
+		f.HintByPlatform = hints
+	}
+	if len(f.Presets) > 0 {
+		presets := make([]Preset, len(f.Presets))
+		for i, p := range f.Presets {
+			presets[i] = Preset{Value: p.Value, Label: locales.T(p.Label)}
+		}
+		f.Presets = presets
+	}
+	return f
 }
 
 // schemaIndex caches, per field table, each field's position and the
@@ -418,7 +447,7 @@ func FieldValidationError(field Field, schema []Field, values map[string]any, pl
 	}
 	value := values[field.Key]
 	if field.Required && emptyFieldValue(value) {
-		return "必填"
+		return locales.CommonRequired()
 	}
 	if emptyFieldValue(value) {
 		return ""
@@ -426,21 +455,21 @@ func FieldValidationError(field Field, schema []Field, values map[string]any, pl
 	if field.Type == Number {
 		n := jsv.Number(value)
 		if !jsv.IsFinite(n) {
-			return "请输入有效数字"
+			return locales.SchemaErrInvalidNumber()
 		}
 		if field.Min != nil && n < *field.Min {
-			return "最小值为 " + jsv.FormatNumber(*field.Min)
+			return locales.SchemaErrMin(jsv.FormatNumber(*field.Min))
 		}
 		if field.Max != nil && n > *field.Max {
-			return "最大值为 " + jsv.FormatNumber(*field.Max)
+			return locales.SchemaErrMax(jsv.FormatNumber(*field.Max))
 		}
 		// sing-box reads every numeric option as an integer.
 		if !jsv.IsInteger(n) {
-			return "请输入整数"
+			return locales.SchemaErrInteger()
 		}
 	}
 	if field.Type == Duration && !IsDuration(strings.TrimSpace(jsv.String(value))) {
-		return "请输入有效时长，例如 30s、5m"
+		return locales.SchemaErrDuration()
 	}
 	if field.ValidateOnSave && !onSave {
 		return ""
@@ -480,7 +509,7 @@ func FormValidationErrors(schema []Field, values map[string]any, platform string
 // realityRequiresUTLS is the uTLS switch's validator.
 func realityRequiresUTLS(_ string, values map[string]any) string {
 	if jsv.Truthy(values["tls.reality.enabled"]) && values["tls.utls.enabled"] != true {
-		return "REALITY 客户端必须启用 uTLS"
+		return locales.SchemaErrRealityNeedsUtls()
 	}
 	return ""
 }
@@ -497,7 +526,7 @@ func shadowsocks2022PasswordError(value string, values map[string]any) string {
 	}
 	compact := reSpaceAnyKind.ReplaceAllString(strings.TrimSpace(value), "")
 	if compact == "" || !reBase64.MatchString(compact) {
-		return "请输入有效的 Base64 密码"
+		return locales.SchemaErrBase64Password()
 	}
 	normalized := strings.NewReplacer("-", "+", "_", "/").Replace(compact)
 	for len(normalized)%4 != 0 {
@@ -505,10 +534,10 @@ func shadowsocks2022PasswordError(value string, values map[string]any) string {
 	}
 	decoded, err := base64.StdEncoding.DecodeString(normalized)
 	if err != nil {
-		return "请输入有效的 Base64 密码"
+		return locales.SchemaErrBase64Password()
 	}
 	if len(decoded) != requiredBytes {
-		return fmt.Sprintf("Base64 解码后必须是 %d 字节，当前为 %d 字节", requiredBytes, len(decoded))
+		return fmt.Sprintf(locales.SchemaErrBase64Length(), requiredBytes, len(decoded))
 	}
 	return ""
 }
@@ -574,7 +603,7 @@ func ServiceUnavailableReason(typ, platform string) string {
 	if typ == "usbip-server" {
 		role = "Server"
 	}
-	return PlatformLabel[platform] + " 不支持 USB/IP " + role
+	return locales.SchemaUsbipUnsupported(PlatformLabel[platform], role)
 }
 
 // UsbDeviceMatch selects USB devices of a USB/IP service; numbers are
@@ -633,7 +662,7 @@ func UsbDevicesError(typ string, fields map[string]any) string {
 		item, _ := entry.(map[string]any)
 		for _, key := range []string{"vendor_id", "product_id"} {
 			if _, set, valid := usbID(item, key); set && !valid {
-				return fmt.Sprintf("第 %d 项的 %s 需为 0–65535 的十进制整数", index+1, key)
+				return fmt.Sprintf(locales.SchemaErrUsbIdRange(), index+1, key)
 			}
 		}
 		filled := false
@@ -643,7 +672,7 @@ func UsbDevicesError(typ string, fields map[string]any) string {
 			}
 		}
 		if !filled {
-			return fmt.Sprintf("第 %d 项至少需要填写一个匹配条件", index+1)
+			return fmt.Sprintf(locales.SchemaErrUsbNoCondition(), index+1)
 		}
 	}
 	provider := "default"
@@ -651,7 +680,7 @@ func UsbDevicesError(typ string, fields map[string]any) string {
 		provider = jsv.String(fields["provider"])
 	}
 	if typ == "usbip-server" && provider == "default" && len(NormalizeUsbDevices(anyList(raw))) == 0 {
-		return "default 模式至少需要一个要导出的设备"
+		return locales.SchemaErrUsbNoDevice()
 	}
 	return ""
 }

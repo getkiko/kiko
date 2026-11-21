@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"github.com/getkiko/kiko/app/mygo/locales"
 	"net/netip"
 	"path"
 	"regexp"
@@ -25,27 +26,29 @@ type sampleFact struct {
 }
 
 // sampleFacts are the facts the test offers, in the order it lists them.
-var sampleFacts = []sampleFact{
-	{key: "port", label: "目标端口", placeholder: "443", fields: []string{"port", "port_range"}},
-	{key: "network", label: "传输协议", options: []string{"tcp", "udp"}, fields: []string{"network"}},
-	{key: "protocol", label: "应用协议", placeholder: "tls", fields: []string{"protocol"}},
-	{key: "process_path", label: "进程路径", placeholder: "/Applications/Safari.app/Contents/MacOS/Safari",
-		fields: []string{"process_path", "process_path_regex", "process_name"}},
-	{key: "process_name", label: "进程名", placeholder: "Safari", fields: []string{"process_name"}},
-	{key: "package_name", label: "Android 应用", placeholder: "com.example.app", fields: []string{"package_name"}},
-	{key: "source_ip", label: "来源 IP", placeholder: "192.168.1.20", fields: []string{"source_ip_cidr", "source_ip_is_private"}},
-	{key: "source_port", label: "来源端口", placeholder: "53421", fields: []string{"source_port", "source_port_range"}},
-	{key: "user", label: "系统用户", placeholder: "root", fields: []string{"user"}},
-	{key: "user_id", label: "用户 ID", placeholder: "0", fields: []string{"user_id"}},
-	{key: "wifi_ssid", label: "Wi-Fi 名称", placeholder: "Home", fields: []string{"wifi_ssid"}},
-	{key: "clash_mode", label: "Clash 模式", placeholder: "rule", fields: []string{"clash_mode"}},
-}
+var sampleFacts = locales.Lazy(func() []sampleFact {
+	return []sampleFact{
+		{key: "port", label: locales.CommonDestinationPort(), placeholder: "443", fields: []string{"port", "port_range"}},
+		{key: "network", label: locales.CommonNetworkProtocol(), options: []string{"tcp", "udp"}, fields: []string{"network"}},
+		{key: "protocol", label: locales.CommonAppProtocol(), placeholder: "tls", fields: []string{"protocol"}},
+		{key: "process_path", label: locales.CommonProcessPath(), placeholder: "/Applications/Safari.app/Contents/MacOS/Safari",
+			fields: []string{"process_path", "process_path_regex", "process_name"}},
+		{key: "process_name", label: locales.CommonProcessName(), placeholder: "Safari", fields: []string{"process_name"}},
+		{key: "package_name", label: locales.CommonAndroidApp(), placeholder: "com.example.app", fields: []string{"package_name"}},
+		{key: "source_ip", label: locales.CommonSourceIp(), placeholder: "192.168.1.20", fields: []string{"source_ip_cidr", "source_ip_is_private"}},
+		{key: "source_port", label: locales.CommonSourcePort(), placeholder: "53421", fields: []string{"source_port", "source_port_range"}},
+		{key: "user", label: locales.CommonSystemUser(), placeholder: "root", fields: []string{"user"}},
+		{key: "user_id", label: locales.CommonUserID(), placeholder: "0", fields: []string{"user_id"}},
+		{key: "wifi_ssid", label: locales.CommonWifiSSID(), placeholder: "Home", fields: []string{"wifi_ssid"}},
+		{key: "clash_mode", label: locales.CommonClashMode(), placeholder: "rule", fields: []string{"clash_mode"}},
+	}
+})
 
 // factOf is the fact of key, nil for none.
 func factOf(key string) *sampleFact {
-	for i := range sampleFacts {
-		if sampleFacts[i].key == key {
-			return &sampleFacts[i]
+	for i := range sampleFacts() {
+		if sampleFacts()[i].key == key {
+			return &sampleFacts()[i]
 		}
 	}
 	return nil

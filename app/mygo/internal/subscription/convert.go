@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"strings"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // Conversion is a subscription converted to sing-box: the configuration
@@ -24,7 +26,7 @@ type Conversion struct {
 func Convert(content string) (Conversion, error) {
 	content = strings.TrimSpace(content)
 	if content == "" {
-		return Conversion{}, errors.New("订阅正文为空")
+		return Conversion{}, errors.New(locales.SubErrEmptyBody())
 	}
 	mappings := hostsMapping(content)
 	if config, count, ok := singBoxConfig(content, mappings); ok {
@@ -32,7 +34,7 @@ func Convert(content string) (Conversion, error) {
 	}
 	proxies := explodeContent(content)
 	if len(proxies) == 0 {
-		return Conversion{}, errors.New("没有识别到支持的订阅节点")
+		return Conversion{}, errors.New(locales.SubErrNoNodes())
 	}
 	outbounds := []any{}
 	for _, p := range proxies {
@@ -44,7 +46,7 @@ func Convert(content string) (Conversion, error) {
 		}
 	}
 	if len(outbounds) == 0 {
-		return Conversion{}, errors.New("订阅节点无法转换为 sing-box 出站")
+		return Conversion{}, errors.New(locales.SubErrConvert())
 	}
 	uniqueTags(outbounds)
 	rewriteHosts(outbounds, mappings)

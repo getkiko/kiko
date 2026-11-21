@@ -3,6 +3,8 @@ package endpoints
 import (
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -37,16 +39,16 @@ func (l *tailscaleLogin) view(c *ui.Context, e *editor, endpoint *model.Endpoint
 	}
 	k := kit.T(c)
 	open := true
-	kit.Dialog(c, &open, "登录 Tailscale", 460, func() {
+	kit.Dialog(c, &open, locales.EndpointSignInTailscale(), 460, func() {
 		ui.Column(c).Gap(8).Shrink(0).Children(func() {
-			l.option(c, loginBrowser, kit.SymGlobe, "浏览器授权")
-			l.option(c, loginKey, kit.SymKeyRound, "输入 Auth Key")
+			l.option(c, loginBrowser, kit.SymGlobe, locales.EndpointAuthorizeInBrowser())
+			l.option(c, loginKey, kit.SymKeyRound, locales.EndpointEnterAuthKey())
 		})
 		ui.Column(c).Gap(10).Padding(4, 2, 0).Shrink(0).Children(func() {
 			if l.mode == loginKey {
 				ui.Row(c).Gap(8).Children(func() {
 					kit.Input(c, "auth-key", &l.key, "tskey-auth-…").Label("Auth Key").Grow(1).MinWidth(0).AutoFocus()
-					kit.Button(c, "获取密钥", kit.ButtonOptions{Variant: kit.TextButton, Icon: kit.SymExternalLink}).
+					kit.Button(c, locales.EndpointGetKey(), kit.ButtonOptions{Variant: kit.TextButton, Icon: kit.SymExternalLink}).
 						OnClick(func() { e.s.openURL(tailscaleKeysURL) })
 				})
 				return
@@ -54,10 +56,10 @@ func (l *tailscaleLogin) view(c *ui.Context, e *editor, endpoint *model.Endpoint
 			l.authorization(c, k, e, endpoint)
 		})
 	}, func() {
-		if kit.Button(c, "取消", kit.ButtonOptions{}).Clicked() {
+		if kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).Clicked() {
 			l.open = false
 		}
-		done := kit.Button(c, "完成", kit.ButtonOptions{Variant: kit.Primary, Disabled: l.mode == loginKey && strings.TrimSpace(l.key) == ""})
+		done := kit.Button(c, locales.CommonDone(), kit.ButtonOptions{Variant: kit.Primary, Disabled: l.mode == loginKey && strings.TrimSpace(l.key) == ""})
 		if done.Clicked() {
 			key := ""
 			if l.mode == loginKey {
@@ -122,19 +124,19 @@ func (l *tailscaleLogin) authorization(c *ui.Context, k *kit.Tokens, e *editor, 
 	}
 	switch {
 	case status == nil:
-		line(kit.SymGlobe, k.Label3, "保存并应用后在此授权")
+		line(kit.SymGlobe, k.Label3, locales.EndpointAuthorizeAfterApply())
 	case status.BackendState == "Running":
-		name := "已授权"
+		name := locales.EndpointAuthorized()
 		if status.Self != nil {
 			name += " · " + peerName(*status.Self)
 		}
 		line(kit.SymCircleCheck, k.Success, name)
 	case status.AuthURL != "":
-		line("", k.Label3, "等待授权")
-		kit.Button(c, "打开授权页面", kit.ButtonOptions{Variant: kit.Primary, Icon: kit.SymExternalLink}).FillWidth().
+		line("", k.Label3, locales.EndpointWaitingAuthorization())
+		kit.Button(c, locales.EndpointOpenAuthPage(), kit.ButtonOptions{Variant: kit.Primary, Icon: kit.SymExternalLink}).FillWidth().
 			OnClick(func() { e.s.openURL(status.AuthURL) })
 	default:
-		line("", k.Label3, "正在获取授权页面")
+		line("", k.Label3, locales.EndpointFetchingAuthPage())
 	}
 }
 

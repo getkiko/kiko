@@ -11,7 +11,7 @@ func TestTailscaleLimit(t *testing.T) {
 	first := MakeEndpoint("tailscale", "ts", false)
 	first.Enabled = false
 	doc.Endpoints = []*Endpoint{first}
-	if CanAddEndpoint(doc, "tailscale") != TailscaleLimitMessage {
+	if CanAddEndpoint(doc, "tailscale") != TailscaleLimitMessage() {
 		t.Fatal("a disabled Tailscale endpoint still takes the place")
 	}
 	if CanAddEndpoint(doc, "wireguard") != "" || IsExtraTailscale(doc, first) {

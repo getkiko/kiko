@@ -1,12 +1,13 @@
 package modules
 
 import (
-	"errors"
 	"regexp"
 	"strings"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
-var errUnterminated = errors.New("引号未闭合")
+var errUnterminated = locales.Err("引号未闭合")
 
 // nextToken reads one whitespace-delimited token from s. A token starting
 // with a double or single quote runs to the closing quote that is followed

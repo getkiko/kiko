@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 )
@@ -16,12 +18,12 @@ const reconnectHold = 10 * time.Second
 // reconnect mends. A stale state is the app's stream gone quiet, and a
 // connection warning is about relays or UDP: restarting the control
 // connection would not help them.
-const lostControl = "控制连接已断开"
+func lostControl() string { return locales.EndpointControlLost() }
 
 // reconnectable reports whether a live endpoint's state line offers a
 // reconnect.
 func reconnectable(live bool, line stateLine) bool {
-	return live && line.text == lostControl
+	return live && line.text == lostControl()
 }
 
 // reconnects are the Tailscale endpoints reconnecting, by tag, with when
@@ -48,7 +50,7 @@ func (s *Section) reconnectTailscale(tag string) {
 	s.env.Run(func(ctx context.Context) error { return s.env.API.TailscaleReconnect(ctx, tag) }, func(err error) {
 		if err != nil {
 			delete(s.reconnects, tag)
-			s.env.Toast("重新连接失败：" + err.Error())
+			s.env.Toast(locales.EndpointReconnectFailed(err.Error()))
 		}
 	})
 }
@@ -59,9 +61,9 @@ func (p *TailscalePanel) ReconnectButton(c *ui.Context, m TailscaleSummary) {
 	if !m.Reconnect {
 		return
 	}
-	label := "重新连接"
+	label := locales.EndpointReconnect()
 	if m.Reconnecting {
-		label = "重新连接中…"
+		label = locales.EndpointReconnecting()
 		c.After(time.Second)
 	}
 	button := kit.Button(c, label, kit.ButtonOptions{Small: true, Icon: kit.SymRotateCw, Disabled: m.Reconnecting})

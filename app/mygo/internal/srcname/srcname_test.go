@@ -26,9 +26,9 @@ func TestName(t *testing.T) {
 		{"FD00:0:0:0:0:0:0:20", "iPhone"},
 		{"::ffff:192.168.1.20", "iPhone"},
 		{" 192.168.1.20 ", "iPhone"},
-		{"192.168.1.30", Local},
-		{"192.168.1.5", Local},
-		{"::1", Local},
+		{"192.168.1.30", Local()},
+		{"192.168.1.5", Local()},
+		{"::1", Local()},
 		{"192.168.2.7", "客厅"},
 		{"192.168.2.200", "走廊"},
 		{"192.168.1.40", ""},
@@ -87,13 +87,13 @@ func TestLongNameIsKeptWhole(t *testing.T) {
 func TestFromDocSupplementaryLocalAddresses(t *testing.T) {
 	doc := model.EmptyDoc("linux")
 	doc.Route.LocalAddresses = []string{"10.9.0.1", "10.8.0.0/16"}
-	if got := FromDoc(doc, []string{"192.168.1.5/32"}); got.Name("10.9.0.1") != Local || got.Name("192.168.1.5") != Local || got.Name("10.8.0.1") != "" {
+	if got := FromDoc(doc, []string{"192.168.1.5/32"}); got.Name("10.9.0.1") != Local() || got.Name("192.168.1.5") != Local() || got.Name("10.8.0.1") != "" {
 		t.Error("supplementary host addresses are the host's")
 	}
 	// The local scope switch decides routing; the addresses stay the host's.
 	off := false
 	doc.Route.LocalEnabled = &off
-	if got := FromDoc(doc, nil).Name("10.9.0.1"); got != Local {
+	if got := FromDoc(doc, nil).Name("10.9.0.1"); got != Local() {
 		t.Errorf("disabled local scope: %q", got)
 	}
 }
@@ -110,8 +110,8 @@ func TestFromDocTunAndLoopbackAreLocal(t *testing.T) {
 	doc.Route.Devices = []*model.RouteDevice{{Name: "网关", Addresses: []string{"172.18.0.0/24"}}}
 	n := FromDoc(doc, nil)
 	for _, ip := range []string{"172.18.0.1", "fdfe:dcba:9876::1", "FDFE:DCBA:9876:0:0:0:0:1", "127.0.0.1", "127.8.9.10", "::1"} {
-		if got := n.Name(ip); got != Local {
-			t.Errorf("Name(%q) = %q, want %s", ip, got, Local)
+		if got := n.Name(ip); got != Local() {
+			t.Errorf("Name(%q) = %q, want %s", ip, got, Local())
 		}
 	}
 	// The interface's peers are not the host.
@@ -128,13 +128,13 @@ func TestFromDocTunAndLoopbackAreLocal(t *testing.T) {
 	delete(bare.Fields, "address")
 	plain := model.EmptyDoc("linux")
 	plain.Inbounds = append(plain.Inbounds, bare)
-	if got := FromDoc(plain, nil); got.Name("172.18.0.1") != Local || got.Name("fdfe:dcba:9876::1") != Local {
+	if got := FromDoc(plain, nil); got.Name("172.18.0.1") != Local() || got.Name("fdfe:dcba:9876::1") != Local() {
 		t.Errorf("default TUN addresses: %q %q", got.Name("172.18.0.1"), got.Name("fdfe:dcba:9876::1"))
 	}
 
 	// A disabled TUN still names the history it left.
 	tun.Enabled = false
-	if got := FromDoc(doc, nil).Name("172.18.0.1"); got != Local {
+	if got := FromDoc(doc, nil).Name("172.18.0.1"); got != Local() {
 		t.Errorf("disabled TUN: %q", got)
 	}
 }

@@ -3,9 +3,12 @@ package usage
 import (
 	"strconv"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
+	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/nodeview"
 	"github.com/getkiko/kiko/app/mygo/internal/ruleactions"
 )
@@ -26,11 +29,11 @@ var (
 func facetValue(value, dimension string) string {
 	switch {
 	case dimension == "rule" && value == "—":
-		return "默认出口"
+		return locales.CommonDefaultOutbound()
 	case dimension == "process" && value == "—":
-		return "未知进程"
+		return locales.CommonUnknownProcess()
 	case dimension == "protocol" && value == "—":
-		return "未识别"
+		return locales.CommonUnrecognized()
 	case dimension == "protocol" && value == "BITTORRENT":
 		return "BitTorrent"
 	}
@@ -81,7 +84,7 @@ func ruleTarget(values map[string]string) ruleactions.Target {
 	if port, err := strconv.Atoi(known("port")); err == nil {
 		t.Port = port
 	}
-	if process := known("process"); process != "" && process != "未知进程" {
+	if process := known("process"); process != "" && process != model.UnknownProcess {
 		t.ProcessName = Label(process, "process")
 		if t.ProcessName != process {
 			t.ProcessPath = process
@@ -102,28 +105,28 @@ func (w *Workspace) rowMenu(c *ui.Context, menu *ui.Menu, row api.UsageGroup) {
 	values := w.rowValues(row)
 	value := row.Label(0)
 	_, mapped := connectionsView(values)
-	if menu.Item("在连接中查看").Disabled(!mapped).Chosen() {
+	if menu.Item(locales.CommonViewInConnections()).Disabled(!mapped).Chosen() {
 		w.showConnections(values)
 	}
 	if w.group == "process" {
 		name := Label(value, "process")
-		if menu.Item("查看进程").Disabled(value == "" || value == "未知进程").Chosen() {
+		if menu.Item(locales.UsageViewProcess()).Disabled(value == "" || value == model.UnknownProcess).Chosen() {
 			w.env.Navigate(env.PageProcesses, name)
 		}
 	}
 	menu.Separator()
-	if menu.Item("筛选此项").Checked(w.filters.IsOnly(w.group, value)).Chosen() {
+	if menu.Item(locales.UsageFilterThis()).Checked(w.filters.IsOnly(w.group, value)).Chosen() {
 		w.onlyFilter(w.group, value)
 	}
 	if w.selected == nil || w.selected.Key != row.Key {
-		if menu.Item("查看明细").Chosen() {
+		if menu.Item(locales.UsageViewDetails()).Chosen() {
 			w.openRow(row)
 		}
 	}
 	w.exitTests(menu, w.withFilters(values))
 	menu.Separator()
 	ruleactions.Menu(menu, w.env, w.store, ruleTarget(w.withFilters(values)))
-	menu.Submenu("复制", func(sub *ui.Menu) {
+	menu.Submenu(locales.CommonCopy(), func(sub *ui.Menu) {
 		for _, dimension := range []string{w.group, w.secondary} {
 			if v := values[dimension]; dimension != "" {
 				if sub.Item(DimensionLabel(dimension)).Disabled(v == "" || v == "—").Chosen() {

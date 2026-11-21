@@ -5,6 +5,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/store"
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // profileAsk is the confirmation of switching a device to another of its
@@ -165,12 +166,12 @@ func (w *Workspace) profileSwitchPopover(c *ui.Context, anchor ui.Element, devic
 	asks := w.asksToInterruptProfile(doc, deviceID, profileID)
 	message := ""
 	if asks {
-		message = "「" + d.Name + "」的已有连接会中断。"
+		message = locales.RoutesProfileInterruptMsg(d.Name)
 	}
 	kit.ConfirmPopover(c, anchor, &a.state, kit.ConfirmOptions{
-		Title:   "切换到「" + target.Name + "」？",
+		Title:   locales.RoutesSwitchToProfile(target.Name),
 		Message: message,
-		Confirm: "切换",
+		Confirm: locales.RoutesSwitch(),
 		Run: func(done func(error)) {
 			if w.applyProfileSwitch(deviceID, profileID, asks, asks) {
 				w.showActiveProfile(deviceID)

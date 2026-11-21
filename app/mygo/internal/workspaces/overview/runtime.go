@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 )
 
@@ -68,31 +70,31 @@ func (s *runtimeSync) stale(now time.Time) bool { return now.Sub(s.updated) > 3*
 // statusText describes the core's state, "Reading status" before the first.
 func statusText(runtime api.Runtime, known bool) string {
 	if !known {
-		return "正在读取状态"
+		return locales.OverviewReadingStatus()
 	}
 	switch runtime.State {
 	case "running":
-		return "运行中"
+		return locales.OverviewRunning()
 	case "stopped":
-		return "已停止"
+		return locales.CommonStopped()
 	case "starting":
-		return "正在启动"
+		return locales.OverviewStarting()
 	case "reloading":
 		if runtime.Reload != nil && runtime.Reload.Phase == "recovering" {
-			return "正在恢复原配置"
+			return locales.OverviewRestoring()
 		}
-		return "正在重载 · 等待核心就绪"
+		return locales.OverviewReloading()
 	case "restarting":
-		return "正在重启"
+		return locales.OverviewRestarting()
 	case "degraded":
 		if runtime.RestartInSeconds != nil && *runtime.RestartInSeconds != 0 {
-			return "等待重试（" + strconv.FormatFloat(*runtime.RestartInSeconds, 'f', -1, 64) + " 秒）"
+			return locales.OverviewRetryIn(strconv.FormatFloat(*runtime.RestartInSeconds, 'f', -1, 64))
 		}
-		return "等待重试"
+		return locales.OverviewWaitingRetry()
 	case "failed":
-		return "启动失败"
+		return locales.CommonLaunchFailed()
 	case "stopping":
-		return "正在停止"
+		return locales.OverviewStopping()
 	}
 	return runtime.State
 }

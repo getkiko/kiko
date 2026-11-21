@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 )
@@ -12,7 +13,7 @@ import (
 // save: the desktop's save dialog takes the file in memory.
 const downloadLimit = 256 << 20
 
-var errTooLarge = errors.New("文件超过 256 MiB，请在 Taildrop 接收目录中直接打开")
+var errTooLarge = locales.Err("文件超过 256 MiB，请在 Taildrop 接收目录中直接打开")
 
 // limitWriter fails once more than limit bytes are written.
 type limitWriter struct {

@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
 
@@ -43,7 +45,7 @@ type ruleView struct {
 // displayName is a rule's name, "Unnamed rule" without one.
 func displayName(name string) string {
 	if name == "" {
-		return "未命名规则"
+		return locales.CommonUnnamedRule()
 	}
 	return name
 }
@@ -66,13 +68,13 @@ func trafficTarget(doc *model.Doc, rule *model.RouteRule) string {
 		if tag := refTag(doc, rule.Outbound.ID()); tag != "" {
 			return tag
 		}
-		return "请选择出口"
+		return locales.RoutesErrSelectOutbound()
 	}
 	return map[string]string{
-		model.ActionReject:    "拒绝",
-		model.ActionResolve:   "解析域名",
-		model.ActionSniff:     "嗅探 → 继续",
-		model.ActionHijackDNS: "接管 DNS",
+		model.ActionReject:    locales.CommonReject(),
+		model.ActionResolve:   locales.CommonResolveDomain(),
+		model.ActionSniff:     locales.RoutesActionSniffContinue(),
+		model.ActionHijackDNS: locales.RoutesActionHijackDns(),
 	}[rule.Action]
 }
 
@@ -155,29 +157,29 @@ func tagIndex(doc *model.Doc) map[string]string {
 // dnsTarget is a DNS rule's Resolver column.
 func dnsTarget(doc *model.Doc, rule *model.DNSRule) string {
 	if rule.Action == model.ActionReject {
-		return "拒绝查询"
+		return locales.CommonRejectQuery()
 	}
 	if rule.Action == model.ActionScript {
 		if rule.Script == "" {
-			return "请选择脚本"
+			return locales.RoutesErrSelectScript()
 		}
-		return "脚本 " + rule.Script
+		return locales.RoutesScriptName(rule.Script)
 	}
 	names := dnsServerNames(doc, rule)
 	switch len(names) {
 	case 0:
-		return "请选择 DNS"
+		return locales.RoutesErrSelectDns()
 	case 1, 2:
-		return strings.Join(names, "、")
+		return strings.Join(names, locales.CommonListSep())
 	}
-	return names[0] + " 等 " + strconv.Itoa(len(names)) + " 个"
+	return locales.RoutesNamesAndCount(names[0], strconv.Itoa(len(names)))
 }
 
 // dnsServerNames are the names of a DNS rule's servers, in order.
 func dnsServerNames(doc *model.Doc, rule *model.DNSRule) []string {
 	var names []string
 	for _, t := range rule.Targets() {
-		name := "请选择 DNS"
+		name := locales.RoutesErrSelectDns()
 		if s := model.DNSServerByID(doc, t.Server.ID()); s != nil && s.Tag != "" {
 			name = s.Tag
 		}
@@ -201,7 +203,7 @@ func dnsQueryOutbound(doc *model.Doc, rule *model.DNSRule) string {
 	if len(labels) == 0 {
 		return dnsTargetDetour(doc, model.DNSTarget{})
 	}
-	return strings.Join(labels, "、")
+	return strings.Join(labels, locales.CommonListSep())
 }
 
 // dnsTargetDetour is one server's Query Outbound.
@@ -210,12 +212,12 @@ func dnsTargetDetour(doc *model.Doc, t model.DNSTarget) string {
 		if tag := refTag(doc, t.Detour.ID()); tag != "" {
 			return tag
 		}
-		return "需修正引用"
+		return locales.CommonRefNeedsFix()
 	}
 	if model.DNSTargetSupportsDetour(model.DNSServerByID(doc, t.Server.ID())) {
-		return "直连"
+		return locales.CommonDirect()
 	}
-	return "协议默认"
+	return locales.CommonProtocolDefault()
 }
 
 // dnsQueryID is the outbound every server of a DNS rule queries through,
@@ -413,9 +415,9 @@ func buildTable(doc *model.Doc, sec section, owner, search string) policyTable {
 
 // moduleRuleView is what the table shows of a module's routing rule.
 func moduleRuleView(doc *model.Doc, r *model.RouteRule, name string) ruleView {
-	target := "直连"
+	target := locales.CommonDirect()
 	if r.Action == model.ActionReject {
-		target = "拒绝"
+		target = locales.CommonReject()
 	}
 	summary := model.RuleSummary(r.Match, nil, "")
 	v := ruleView{ID: r.ID, Name: r.Name, Enabled: true, Action: r.Action, Summary: summary, Target: target,

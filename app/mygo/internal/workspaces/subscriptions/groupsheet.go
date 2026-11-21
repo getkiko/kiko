@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -153,14 +155,14 @@ func (g *groupSheet) view(c *ui.Context) {
 	choose := o.Type == "selector"
 	current := g.s.inUse(view)
 	kit.SideSheet(c, &g.state, title, func() {
-		kit.IconButton(c, kit.SymGauge, "测速本组", kit.IconButtonOptions{Size: 32, IconSize: 16, Busy: running, BusyHint: "测速中"}).
+		kit.IconButton(c, kit.SymGauge, locales.CommonTestGroup(), kit.IconButtonOptions{Size: 32, IconSize: 16, Busy: running, BusyHint: locales.CommonTesting()}).
 			OnClick(func() { g.s.w.measureBatch(batch, servers) })
-		kit.IconButton(c, kit.SymPencil, "编辑分组", kit.IconButtonOptions{Size: 32, IconSize: 16}).OnClick(func() {
+		kit.IconButton(c, kit.SymPencil, locales.SubEditGroupShort(), kit.IconButtonOptions{Size: 32, IconSize: 16}).OnClick(func() {
 			g.state.Open = false
 			g.s.editor.openEdit(g.s.w.store.Doc(), id)
 		})
 	}, func() {
-		summary := fmt.Sprintf("%s · %d 个成员", view.kind, len(view.all))
+		summary := fmt.Sprintf(locales.SubKindMemberCount(), view.kind, len(view.all))
 		if view.filter != "" {
 			summary += " · " + view.filter
 		}
@@ -169,7 +171,7 @@ func (g *groupSheet) view(c *ui.Context) {
 				Ellipsis("…").Shrink(1).MinWidth(0)
 		})
 		if len(rows.rows) == 0 {
-			ui.Text(c, "还没有成员").FontSize(kit.FontBody).TextColor(k.Label3).TextAlign(ui.Center).Padding(32, 16)
+			ui.Text(c, locales.SubNoMembersYet()).FontSize(kit.FontBody).TextColor(k.Label3).TextAlign(ui.Center).Padding(32, 16)
 			return
 		}
 		g.list.Key = func(i int) any {
@@ -180,7 +182,7 @@ func (g *groupSheet) view(c *ui.Context) {
 		}
 		g.list.Header = func(i int) bool { return rows.rows[i].head }
 		ui.List(c.Key("group-members"), &g.list, len(rows.rows), func(i int) { g.row(c, rows, current, choose, i) }).
-			Grow(1).MinHeight(0).Padding(0, 8, 8).BorderWidth(1, 0, 0, 0).BorderColor(k.HairlineSoft).Label("成员")
+			Grow(1).MinHeight(0).Padding(0, 8, 8).BorderWidth(1, 0, 0, 0).BorderColor(k.HairlineSoft).Label(locales.SubMembers())
 	})
 	if g.state.Refocus {
 		// The card takes the focus back in the next frame.
@@ -239,7 +241,7 @@ func (g *groupSheet) row(c *ui.Context, rows *groupSheetRows, current string, ch
 	testing := server != "" && w.store.Testing(server)
 	var line ui.Element
 	if choose {
-		line = ui.ButtonBase(c).Label("选择 " + t.tag).Disabled(g.switching).Justify(ui.Start)
+		line = ui.ButtonBase(c).Label(locales.SubSelectTag(t.tag)).Disabled(g.switching).Justify(ui.Start)
 		if g.switching {
 			line.Opacity(0.5)
 		}
@@ -255,27 +257,27 @@ func (g *groupSheet) row(c *ui.Context, rows *groupSheetRows, current string, ch
 	}
 	id, out, endpoint := t.id, t.out, t.endpoint
 	line.ContextMenu(func(m *ui.Menu) {
-		if t.testable && m.Item("测速").Disabled(testing).Chosen() {
+		if t.testable && m.Item(locales.CommonTestLatency()).Disabled(testing).Chosen() {
 			g.s.w.measureLatency([]string{id})
 		}
 		if isGroup {
-			if m.Item("测速").Disabled(server == "" || testing).Chosen() {
+			if m.Item(locales.CommonTestLatency()).Disabled(server == "" || testing).Chosen() {
 				w.measureLatency([]string{server})
 			}
 			key := groupBatch(t.id)
-			if m.Item("测速全部成员").Disabled(len(servers) == 0 || w.store.BatchTesting(key)).Chosen() {
+			if m.Item(locales.OverviewTestAllMembers()).Disabled(len(servers) == 0 || w.store.BatchTesting(key)).Chosen() {
 				w.measureBatch(key, servers)
 			}
 		}
 		if out != nil {
-			if link, ok := subscription.FormatOutboundLink(out); ok && m.Item("复制分享链接").Chosen() {
+			if link, ok := subscription.FormatOutboundLink(out); ok && m.Item(locales.CommonCopyShareLink()).Chosen() {
 				c.WriteClipboard(link)
-				g.s.w.env.Toast("分享链接已复制")
+				g.s.w.env.Toast(locales.CommonShareLinkCopied())
 			}
 		}
-		if endpoint != "" && m.Item("复制地址").Chosen() {
+		if endpoint != "" && m.Item(locales.CommonCopyAddress()).Chosen() {
 			c.WriteClipboard(endpoint)
-			g.s.w.env.Toast("地址已复制")
+			g.s.w.env.Toast(locales.SubAddressCopied())
 		}
 	})
 	// A disabled member dims; availability shows in the tag alone.
@@ -305,7 +307,7 @@ func (g *groupSheet) row(c *ui.Context, rows *groupSheetRows, current string, ch
 		kit.CapsuleTag(c, t.protocol, k.Label2, ui.Color{}, k.Hairline)
 		ui.Box(c).Grow(1).MinWidth(0)
 		if t.appended {
-			ui.Text(c, "筛选加入").FontSize(kit.FontCaption).TextColor(k.Label3).SingleLine().Shrink(0)
+			ui.Text(c, locales.SubFilteredIn()).FontSize(kit.FontCaption).TextColor(k.Label3).SingleLine().Shrink(0)
 		}
 		if live && view.o.Type == model.ModeSmart {
 			memberScore(c, member)
@@ -318,11 +320,11 @@ func (g *groupSheet) row(c *ui.Context, rows *groupSheetRows, current string, ch
 		}
 		switch {
 		case t.testable:
-			if nodeview.MemberTest(c, g.s.w.store.Latency[id], "测速 "+t.tag, testing, state).Clicked() {
+			if nodeview.MemberTest(c, g.s.w.store.Latency[id], locales.SubTestLatencyTag(t.tag), testing, state).Clicked() {
 				g.s.w.measureLatency([]string{id})
 			}
 		case isGroup && server != "":
-			if nodeview.ViaTest(c, w.store.Latency[server], "测速 "+t.tag, testing, state, via).Clicked() {
+			if nodeview.ViaTest(c, w.store.Latency[server], locales.SubTestLatencyTag(t.tag), testing, state, via).Clicked() {
 				w.measureLatency([]string{server})
 			}
 		default:
@@ -392,11 +394,11 @@ func memberScore(c *ui.Context, m api.SelectorMember) {
 		return
 	}
 	k := kit.T(c)
-	text := ui.Text(c, fmt.Sprintf("成功率 %.0f%%", m.SuccessRate*100)).FontSize(kit.FontCaption).TextColor(k.Label2).
+	text := ui.Text(c, fmt.Sprintf(locales.SubSuccessRate(), m.SuccessRate*100)).FontSize(kit.FontCaption).TextColor(k.Label2).
 		FontFeatures("tnum").SingleLine().Shrink(0)
-	hint := fmt.Sprintf("首字节 %d ms", m.LatencyMS)
+	hint := fmt.Sprintf(locales.SubFirstByte(), m.LatencyMS)
 	if m.Score > 0 {
-		hint += fmt.Sprintf(" · 得分 %.0f", m.Score)
+		hint += fmt.Sprintf(locales.SubScore(), m.Score)
 	}
 	kit.Hint(c, text, hint)
 }

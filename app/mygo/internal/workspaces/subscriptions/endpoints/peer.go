@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -74,7 +76,7 @@ func (d *peerDetail) startPing(s *Section, tag, address string) {
 				return
 			}
 			if err != nil && ctx.Err() == nil {
-				d.err = firstOf(err.Error(), "Ping 失败")
+				d.err = firstOf(err.Error(), locales.EndpointPingFailed())
 			}
 			d.running = false
 			d.cancel = nil
@@ -107,8 +109,8 @@ func (d *peerDetail) view(c *ui.Context, t *tailscaleSheet, tag string, peer api
 			ui.Text(c, label).FontSize(kit.FontBody).TextColor(k.Label3).Shrink(0)
 			ui.Text(c, value).FontSize(kit.FontBody).Selectable().Wrap().TextAlign(ui.End).Grow(1).MinWidth(0)
 			if copyable {
-				kit.IconButton(c, kit.SymCopy, "复制 "+label, kit.IconButtonOptions{Size: 28, IconSize: 14}).OnClick(func() {
-					s.copy(c, value, label+" 已复制")
+				kit.IconButton(c, kit.SymCopy, locales.EndpointCopyLabel(label), kit.IconButtonOptions{Size: 28, IconSize: 14}).OnClick(func() {
+					s.copy(c, value, locales.EndpointLabelCopied(label))
 				})
 			}
 		})
@@ -117,18 +119,18 @@ func (d *peerDetail) view(c *ui.Context, t *tailscaleSheet, tag string, peer api
 	kit.Dialog(c, &open, peerName(peer), 420, func() {
 		ui.Row(c).Shrink(0).Children(func() {
 			ui.Row(c).Gap(8).Radius(kit.RadiusCapsule).Background(k.Fill).Padding(4, 10).FontSize(kit.FontTable).TextColor(k.Label2).Children(func() {
-				tone, label := toneIdle, "控制面离线"
+				tone, label := toneIdle, locales.EndpointControlOffline()
 				if peer.Online {
-					tone, label = toneOK, "控制面在线"
+					tone, label = toneOK, locales.EndpointControlOnline()
 				}
 				statusDot(c, tone)
 				ui.Text(c, label)
 			})
 		})
-		detailSection(c, "地址", nil, func() {
+		detailSection(c, locales.CommonAddress(), nil, func() {
 			card(c, func() {
 				dataLine("MagicDNS", peerDNSName(peer), true)
-				dataLine("主机名", peer.HostName, true)
+				dataLine(locales.CommonHostname(), peer.HostName, true)
 				dataLine("IPv4", ipv4, true)
 				dataLine("IPv6", ipv6, true)
 			})
@@ -138,10 +140,10 @@ func (d *peerDetail) view(c *ui.Context, t *tailscaleSheet, tag string, peer api
 			t.diag.connectionView(c, peer, dataLine, time.Now())
 		}
 		if self {
-			detailSection(c, "网络", nil, func() {
+			detailSection(c, locales.CommonNetwork(), nil, func() {
 				card(c, func() {
-					dataLine("名称", status.NetworkName, false)
-					dataLine("MagicDNS 后缀", status.MagicDNSSuffix, true)
+					dataLine(locales.CommonName(), status.NetworkName, false)
+					dataLine(locales.EndpointMagicDnsSuffixLabel(), status.MagicDNSSuffix, true)
 				})
 			})
 		}
@@ -151,7 +153,7 @@ func (d *peerDetail) view(c *ui.Context, t *tailscaleSheet, tag string, peer api
 		if !self && peer.CanReceiveFiles && status.CanShareFiles {
 			detailSection(c, "Taildrop", nil, func() {
 				drop := ui.ButtonBase(c).MinHeight(112).FillWidth().Column().Center().Gap(8).Padding(20).Radius(16).
-					Border(1, k.Hairline).Background(k.Surface).TextColor(k.Label3).FontSize(kit.FontBody).Label("拖放文件到这里发送，或点击选择").Transition(kit.HoverMotion)
+					Border(1, k.Hairline).Background(k.Surface).TextColor(k.Label3).FontSize(kit.FontBody).Label(locales.EndpointDropFilesToSend()).Transition(kit.HoverMotion)
 				dragging := drop.FileDragOver()
 				switch {
 				case dragging:
@@ -161,7 +163,7 @@ func (d *peerDetail) view(c *ui.Context, t *tailscaleSheet, tag string, peer api
 				}
 				drop.Children(func() {
 					kit.Icon(c, kit.SymFileUp, 22)
-					ui.Text(c, "拖放文件到这里发送，或点击选择")
+					ui.Text(c, locales.EndpointDropFilesToSend())
 				})
 				if paths := drop.DroppedFiles(); len(paths) > 0 {
 					var uploads []api.TaildropUpload
@@ -191,17 +193,17 @@ func (d *peerDetail) view(c *ui.Context, t *tailscaleSheet, tag string, peer api
 				}
 			})
 		}
-		detailSection(c, "详情", nil, func() {
+		detailSection(c, locales.CommonDetails(), nil, func() {
 			card(c, func() {
-				dataLine("操作系统", peer.OS, false)
-				dataLine("密钥到期", peerTime(peer.KeyExpiry), false)
+				dataLine(locales.EndpointOs(), peer.OS, false)
+				dataLine(locales.EndpointKeyExpiry(), peerTime(peer.KeyExpiry), false)
 				if !peer.Online && peer.LastSeen != "" {
-					dataLine("最后在线", peerTime(peer.LastSeen), false)
+					dataLine(locales.EndpointLastSeen(), peerTime(peer.LastSeen), false)
 				}
 			})
 		})
 		if !self && len(peer.SSHHostKeys) > 0 {
-			kit.Button(c, "通过 SSH 连接", kit.ButtonOptions{Variant: kit.Primary, Icon: kit.SymTerminal}).FillWidth().
+			kit.Button(c, locales.EndpointConnectSsh(), kit.ButtonOptions{Variant: kit.Primary, Icon: kit.SymTerminal}).FillWidth().
 				OnClick(func() { t.ssh.open(tag, peer) })
 		}
 	}, nil)
@@ -214,9 +216,9 @@ func (d *peerDetail) view(c *ui.Context, t *tailscaleSheet, tag string, peer api
 func (d *peerDetail) pingView(c *ui.Context, s *Section, tag, address string) {
 	k := kit.T(c)
 	detailSection(c, "Ping", func() {
-		icon, label := kit.SymPlay, "开始 Ping"
+		icon, label := kit.SymPlay, locales.EndpointStartPing()
 		if d.running {
-			icon, label = kit.SymPause, "暂停 Ping"
+			icon, label = kit.SymPause, locales.EndpointPausePing()
 		}
 		kit.IconButton(c, icon, label, kit.IconButtonOptions{Size: 28, IconSize: 13}).OnClick(func() {
 			if d.running {
@@ -231,16 +233,16 @@ func (d *peerDetail) pingView(c *ui.Context, s *Section, tag, address string) {
 				ui.Text(c, d.err).FontSize(kit.FontTable).TextColor(k.Danger).PaddingY(12).Role(ui.RoleStatus).Wrap()
 			}
 			ui.Row(c).PaddingY(12).Gap(12).FontSize(kit.FontBody).Children(func() {
-				kind := "等待开始"
+				kind := locales.EndpointWaitingToStart()
 				switch {
 				case d.latest != nil && d.latest.IsDirect:
-					kind = "直连"
+					kind = locales.CommonDirect()
 				case d.latest != nil && d.latest.PeerRelay != "":
-					kind = "设备中继"
+					kind = locales.EndpointDeviceRelay()
 				case d.latest != nil:
-					kind = "DERP 中继"
+					kind = locales.EndpointDerpRelays()
 				case d.running:
-					kind = "正在探测连接…"
+					kind = locales.EndpointProbing()
 				}
 				ui.Text(c, kind).TextColor(k.Label3).Grow(1)
 				latency := "— ms"
@@ -283,7 +285,7 @@ func (d *peerDetail) chart(c *ui.Context) {
 	for _, v := range history {
 		peak = max(peak, v)
 	}
-	ui.Box(c).Height(96).FillWidth().Margin(0, 0, 8).Label(fmt.Sprintf("最近 %d 次 Ping 延迟，单位毫秒", len(history))).
+	ui.Box(c).Height(96).FillWidth().Margin(0, 0, 8).Label(fmt.Sprintf(locales.EndpointPingChartLabel(), len(history))).
 		DrawOver(func(p *ui.Painter, r ui.Rect) {
 			// The web chart's 300×80 box, scaled to the width.
 			sx, sy := r.W/300, r.H/80
@@ -318,7 +320,7 @@ func (d *peerDetail) chart(c *ui.Context) {
 				dot.Circle(pt[0], pt[1], radius)
 				p.FillPath(&dot, color.Alpha(alpha))
 			}
-			p.Text(x(8), y(76)-9, "最近 30 次", 9, k.Label3)
+			p.Text(x(8), y(76)-9, locales.EndpointLast30(), 9, k.Label3)
 			label := "0 ms"
 			if len(history) > 0 {
 				label = fmt.Sprintf("%.1f ms", peak)

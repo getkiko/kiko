@@ -10,7 +10,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
+	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/timefmt"
 )
 
@@ -22,20 +25,22 @@ type Dimension struct {
 }
 
 // Dimensions are the 13 dimensions of usage, in display order.
-var Dimensions = []Dimension{
-	{"source", "源地址", "设备"}, {"process", "进程", "进程"},
-	{"host", "完整域名", "完整域名"}, {"rootDomain", "主域名", "主域名"},
-	{"outbound", "出站", "出站"}, {"chain", "出口链", "出口链"},
-	{"rule", "匹配规则", "规则"},
-	{"inbound", "入站", "入站"}, {"user", "入站用户", "用户"},
-	{"network", "网络", "网络"}, {"protocol", "应用协议", "协议"},
-	{"destination", "目标地址", "目标地址"}, {"port", "目标端口", "端口"},
-}
+var Dimensions = locales.Lazy(func() []Dimension {
+	return []Dimension{
+		{"source", locales.CommonSourceAddress(), locales.CommonDevices()}, {"process", locales.CommonProcesses(), locales.CommonProcesses()},
+		{"host", locales.CommonFullDomain(), locales.CommonFullDomain()}, {"rootDomain", locales.UsageRootDomain(), locales.UsageRootDomain()},
+		{"outbound", locales.CommonOutbound(), locales.CommonOutbound()}, {"chain", locales.CommonOutboundChain(), locales.CommonOutboundChain()},
+		{"rule", locales.RoutesMatchedRule(), locales.CommonRule()},
+		{"inbound", locales.CommonInbound(), locales.CommonInbound()}, {"user", locales.UsageInboundUser(), locales.CommonUser()},
+		{"network", locales.CommonNetwork(), locales.CommonNetwork()}, {"protocol", locales.CommonAppProtocol(), locales.CommonProtocol()},
+		{"destination", locales.CommonDestination(), locales.CommonDestination()}, {"port", locales.CommonDestinationPort(), locales.CommonPort()},
+	}
+})
 
 // DimensionLabel is the singular label of a dimension, the value itself
 // when unknown.
 func DimensionLabel(value string) string {
-	for _, d := range Dimensions {
+	for _, d := range Dimensions() {
 		if d.Value == value {
 			return d.Label
 		}
@@ -45,6 +50,9 @@ func DimensionLabel(value string) string {
 
 // Label shows a group's value: a process path shows its file name.
 func Label(value, dimension string) string {
+	if value == model.UnknownProcess {
+		return locales.CommonUnknownProcess()
+	}
 	if dimension == "process" && strings.ContainsAny(value, `/\`) {
 		parts := strings.Split(strings.ReplaceAll(value, `\`, "/"), "/")
 		if last := parts[len(parts)-1]; last != "" {
@@ -163,10 +171,15 @@ func ExportParams(q Query, all bool) string {
 }
 
 // Ranges are the time ranges of the toolbar.
-var Ranges = []struct{ Value, Label string }{
-	{"hour", "最近 1 小时"}, {"today", "今天"}, {"day", "最近 24 小时"}, {"week", "最近 7 天"},
-	{"month", "最近 30 天"}, {"all", "全部历史"}, {"custom", "自定义"},
-}
+var Ranges = locales.Lazy(func() []struct {
+	Value string
+	Label string
+} {
+	return []struct{ Value, Label string }{
+		{"hour", locales.UsageLastHour()}, {"today", locales.UsageToday()}, {"day", locales.UsageLast24h()}, {"week", locales.UsageLast7d()},
+		{"month", locales.UsageLast30d()}, {"all", locales.UsageAllHistory()}, {"custom", locales.CommonCustom()},
+	}
+})
 
 // invalidTime marks an unparsable custom time.
 const invalidTime = math.MinInt64
@@ -215,7 +228,7 @@ func LocalDateTime(ms int64) string { return timefmt.FormatMilli(ms, localLayout
 // with: registrable domains first, never the shown dimensions.
 func PreferredDetail(group, secondary string) string {
 	order := []string{"rootDomain", "host", "source"}
-	for _, d := range Dimensions {
+	for _, d := range Dimensions() {
 		order = append(order, d.Value)
 	}
 	for _, v := range order {

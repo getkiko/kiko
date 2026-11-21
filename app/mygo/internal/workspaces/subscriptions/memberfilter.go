@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -116,12 +118,12 @@ func linkButton(c *ui.Context, key, text string) ui.Element {
 func (e *outEditor) regionSection(c *ui.Context, doc *model.Doc, o *model.Outbound, f *model.GroupFilter) {
 	idx := e.group.index.of(e.w.store.Version(), doc, o.ID)
 	ui.Column(c.Key("regions")).Gap(8).Shrink(0).Children(func() {
-		sourceCaption(c, "按地区")
+		sourceCaption(c, locales.SubByRegion())
 		ui.Row(c).Wrap().Gap(6).Shrink(0).Children(func() {
 			for _, id := range slices.Clone(f.Regions) {
 				r := idx.region(id)
 				name := model.RegionName(r)
-				if filterChip(c, "region-"+id, "移除 "+name, func() {
+				if filterChip(c, "region-"+id, locales.CommonRemoveName(name), func() {
 					regionBadge(c, model.RegionCode(r), false)
 					ui.Text(c, name).FontSize(kit.FontTable).SingleLine().Ellipsis("…").MinWidth(0).Shrink(1)
 					ui.Text(c, fmt.Sprint(idx.regionCounts(f.KeepInfo)[id])).FontSize(kit.FontTable).TextColor(kit.T(c).Label2).
@@ -130,7 +132,7 @@ func (e *outEditor) regionSection(c *ui.Context, doc *model.Doc, o *model.Outbou
 					f.Regions = slices.DeleteFunc(slices.Clone(f.Regions), func(x string) bool { return x == id })
 				}
 			}
-			add := linkButton(c, "add-region", "＋ 选择地区…")
+			add := linkButton(c, "add-region", locales.SubChooseRegionLink())
 			if add.Clicked() {
 				e.group.regionMenu, e.group.regionQuery = true, ""
 			}
@@ -143,8 +145,8 @@ func (e *outEditor) regionSection(c *ui.Context, doc *model.Doc, o *model.Outbou
 // contains, as a tag input.
 func (e *outEditor) keywordSection(c *ui.Context, f *model.GroupFilter) {
 	ui.Column(c.Key("keywords")).Gap(8).Shrink(0).Children(func() {
-		sourceCaption(c, "名称包含任一")
-		tagField(c, "keyword-input", "名称包含任一", &e.group.keyword, &f.Keywords)
+		sourceCaption(c, locales.SubNameContainsAny())
+		tagField(c, "keyword-input", locales.SubNameContainsAny(), &e.group.keyword, &f.Keywords)
 	})
 }
 
@@ -152,10 +154,10 @@ func (e *outEditor) keywordSection(c *ui.Context, f *model.GroupFilter) {
 // the info nodes are skipped.
 func (e *outEditor) excludeSection(c *ui.Context, f *model.GroupFilter) {
 	ui.Column(c.Key("exclude")).Gap(8).Shrink(0).Children(func() {
-		sourceCaption(c, "名称不含")
-		tagField(c, "exclude-input", "名称不含", &e.group.excludeKeyword, &f.ExcludeKeywords)
+		sourceCaption(c, locales.SubNameExcludes())
+		tagField(c, "exclude-input", locales.SubNameExcludes(), &e.group.excludeKeyword, &f.ExcludeKeywords)
 		skip := !f.KeepInfo
-		if kit.Checkbox(c, &skip, "跳过流量、到期等信息节点").Changed() {
+		if kit.Checkbox(c, &skip, locales.SubSkipInfoNodes()).Changed() {
 			f.KeepInfo = !skip
 		}
 	})
@@ -174,7 +176,7 @@ func tagField(c *ui.Context, key, label string, text *string, keywords *[]string
 		Background(kt.Surface).Border(1, kt.HairlineSoft).Cursor(ui.CursorText).FillWidth().Label(label)
 	field.Children(func() {
 		for i, word := range slices.Clone(*keywords) {
-			if filterChip(c, fmt.Sprintf("kw-%d-%s", i, word), "移除 "+word, func() {
+			if filterChip(c, fmt.Sprintf("kw-%d-%s", i, word), locales.SubRemoveWord(word), func() {
 				ui.Text(c, word).FontSize(kit.FontTable).SingleLine().Ellipsis("…").MinWidth(0).Shrink(1).MarginStart(4)
 			}) {
 				*keywords = slices.Delete(slices.Clone(*keywords), i, i+1)
@@ -183,7 +185,7 @@ func tagField(c *ui.Context, key, label string, text *string, keywords *[]string
 		ui.Row(c.Key("input")).Grow(1).MinWidth(80).Height(22).Children(func() {
 			placeholder := ""
 			if len(*keywords) == 0 {
-				placeholder = "输入后回车"
+				placeholder = locales.SubTypeThenEnter()
 			}
 			input = ui.TextInputBase(c, text).Grow(1).MinWidth(0).FontSize(kit.FontTable).SingleLine().
 				Placeholder(placeholder).TextColor(kt.Label).Label(label)
@@ -244,14 +246,14 @@ func (e *outEditor) patternSection(c *ui.Context, f *model.GroupFilter) {
 		parts = append(parts, s)
 	}
 	if s := strings.TrimSpace(f.Exclude); s != "" {
-		parts = append(parts, "不含 "+s)
+		parts = append(parts, locales.SubExcludesS(s))
 	}
 	full := strings.Join(parts, "  ·  ")
 	ui.Column(c.Key("pattern")).Gap(8).Shrink(0).Children(func() {
-		sourceCaption(c, "高级：自定义匹配")
+		sourceCaption(c, locales.SubAdvancedCustomMatch())
 		ui.Row(c).Gap(4).Shrink(0).Children(func() {
 			chip := ui.ButtonBase(c.Key("pattern-chip")).Height(24).Radius(12).PaddingX(10).Background(kt.Fill).
-				MinWidth(0).Shrink(1).Justify(ui.Start).Label("编辑自定义匹配").Tooltip(full).Transition(kit.HoverMotion)
+				MinWidth(0).Shrink(1).Justify(ui.Start).Label(locales.SubEditCustomMatch()).Tooltip(full).Transition(kit.HoverMotion)
 			if chip.Hovered() {
 				chip.Background(kt.Fill2)
 			}
@@ -262,15 +264,15 @@ func (e *outEditor) patternSection(c *ui.Context, f *model.GroupFilter) {
 			if chip.Clicked() {
 				g.patternMenu = true
 			}
-			if kit.IconButton(c, kit.SymX, "清除自定义匹配", kit.IconButtonOptions{Size: 22, IconSize: 12}).Clicked() {
+			if kit.IconButton(c, kit.SymX, locales.SubClearCustomMatch(), kit.IconButtonOptions{Size: 22, IconSize: 12}).Clicked() {
 				f.Pattern, f.Exclude, g.patternMenu = "", "", false
 			}
 			ui.PopoverBase(c, chip, &g.patternMenu, func(panel ui.Element) {
-				kit.Popup(c, panel).Width(320).Padding(12).Radius(16).Label("自定义匹配")
+				kit.Popup(c, panel).Width(320).Padding(12).Radius(16).Label(locales.SubCustomMatch())
 				kit.AttachPopover(c, panel, chip, ui.AnchorBottomStart, ui.AnchorTopStart, 6, 0)
 				kit.PopoverBody(c, 8, func() {
-					patternField(c, "pattern-include", "名称匹配", &f.Pattern)
-					patternField(c, "pattern-exclude", "名称排除", &f.Exclude)
+					patternField(c, "pattern-include", locales.SubNameMatch(), &f.Pattern)
+					patternField(c, "pattern-exclude", locales.SubNameExclude(), &f.Exclude)
 				})
 			})
 		})
@@ -283,7 +285,7 @@ func patternField(c *ui.Context, key, label string, value *string) {
 		ui.Text(c, label).FontSize(kit.FontCaption).FontWeight(600).TextColor(kit.T(c).Label2)
 		kit.Input(c, key, value, "").Label(label).Font(kit.MonoFont)
 		if _, err := model.CompileNodePattern(*value); err != nil {
-			kit.FormError(c, "正则无效："+err.Error())
+			kit.FormError(c, locales.SubInvalidRegex(err.Error()))
 		}
 	})
 }

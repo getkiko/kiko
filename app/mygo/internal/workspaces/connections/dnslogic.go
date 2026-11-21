@@ -6,6 +6,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 )
@@ -94,18 +96,24 @@ func parseTime(value string) time.Time {
 	return t
 }
 
-var dnsStatus = map[string]string{
-	"pending": "查询中", "success": "成功", "negative": "DNS 负响应", "error": "错误", "timeout": "超时",
-	"canceled": "取消", "rejected": "策略拒绝", "dropped": "策略丢弃",
-}
+var dnsStatus = locales.Lazy(func() map[string]string {
+	return map[string]string{
+		"pending": locales.ConnDnsStatusPending(), "success": locales.ConnDnsStatusSuccess(), "negative": locales.ConnDnsStatusNegative(), "error": locales.CommonError(), "timeout": locales.CommonTimeout(),
+		"canceled": locales.CommonCancel(), "rejected": locales.ConnDnsStatusRejected(), "dropped": locales.ConnDnsStatusDropped(),
+	}
+})
 
-var dnsCache = map[string]string{
-	"hit": "缓存命中", "stale": "过期缓存", "miss": "缓存未命中", "disabled": "禁用缓存", "coalesced": "合并等待",
-}
+var dnsCache = locales.Lazy(func() map[string]string {
+	return map[string]string{
+		"hit": locales.ConnDnsCacheHit(), "stale": locales.ConnDnsCacheStale(), "miss": locales.ConnDnsCacheMiss(), "disabled": locales.ConnDnsCacheDisabled(), "coalesced": locales.ConnDnsCacheCoalesced(),
+	}
+})
 
-var dnsScriptOutcome = map[string]string{
-	"answer": "返回应答", "server": "转发到服务器", "pass": "继续下一条", "reject": "拒绝", "error": "出错", "maybe": "可能",
-}
+var dnsScriptOutcome = locales.Lazy(func() map[string]string {
+	return map[string]string{
+		"answer": locales.ConnDnsActionAnswer(), "server": locales.ConnDnsActionServer(), "pass": locales.ConnDnsActionPass(), "reject": locales.CommonReject(), "error": locales.ConnDnsActionError(), "maybe": locales.ConnDnsActionMaybe(),
+	}
+})
 
 func dnsScriptTone(outcome string) kit.Tone {
 	switch outcome {
@@ -117,25 +125,33 @@ func dnsScriptTone(outcome string) kit.Tone {
 	return kit.Neutral
 }
 
-var dnsRole = map[string]string{
-	"query": "客户端查询", "lookup_operation": "域名解析", "lookup": "内部解析", "bootstrap": "引导解析",
-	"background_refresh": "后台刷新", "reuse_probe": "复用探测", "malformed_request": "无效请求",
-}
+var dnsRole = locales.Lazy(func() map[string]string {
+	return map[string]string{
+		"query": locales.ConnDnsRoleQuery(), "lookup_operation": locales.ConnDnsRoleLookupOperation(), "lookup": locales.ConnDnsRoleLookup(), "bootstrap": locales.ConnDnsRoleBootstrap(),
+		"background_refresh": locales.ConnDnsRoleBackgroundRefresh(), "reuse_probe": locales.ConnDnsRoleReuseProbe(), "malformed_request": locales.ConnDnsRoleMalformed(),
+	}
+})
 
-var dnsEvidence = map[string]string{
-	"observed": "实际观测", "configured_direct": "直连配置", "logical_socket": "逻辑套接字地址",
-	"observed_socket": "实际套接字地址", "unknown": "未知", "local": "本地结果",
-	"platform_managed": "系统负责网络访问", "transport_managed": "解析器内部管理",
-}
+var dnsEvidence = locales.Lazy(func() map[string]string {
+	return map[string]string{
+		"observed": locales.ConnDnsPeerObserved(), "configured_direct": locales.ConnDnsPeerConfiguredDirect(), "logical_socket": locales.ConnDnsPeerLogicalSocket(),
+		"observed_socket": locales.ConnDnsPeerObservedSocket(), "unknown": locales.CommonUnknown(), "local": locales.ConnDnsPeerLocal(),
+		"platform_managed": locales.ConnDnsPeerPlatformManaged(), "transport_managed": locales.ConnDnsPeerTransportManaged(),
+	}
+})
 
-var dnsDelivery = map[string]string{"submitted": "已提交到客户端连接", "submitted_truncated": "已截断并提交", "error": "写回失败"}
+var dnsDelivery = locales.Lazy(func() map[string]string {
+	return map[string]string{"submitted": locales.ConnDnsDeliverySubmitted(), "submitted_truncated": locales.ConnDnsDeliveryTruncated(), "error": locales.ConnDnsDeliveryFailed()}
+})
 
-var dnsDiagnostics = map[string]string{
-	"no_matching_response_before_deadline": "截止时间内未收到对应 DNS 响应",
-	"invalid_response_discarded":           "已丢弃无效 DNS 回包",
-	"udp_truncated_fallback":               "UDP 响应截断，继续通过 TCP 查询",
-	"h2_alpn_fallback_to_http_1_1":         "服务器协商回退到 HTTP/1.1",
-}
+var dnsDiagnostics = locales.Lazy(func() map[string]string {
+	return map[string]string{
+		"no_matching_response_before_deadline": locales.ConnDnsNoResponseBeforeDeadline(),
+		"invalid_response_discarded":           locales.ConnDnsInvalidResponseDiscarded(),
+		"udp_truncated_fallback":               locales.ConnDnsUdpTruncatedFallback(),
+		"h2_alpn_fallback_to_http_1_1":         locales.ConnDnsH2FallbackHttp11(),
+	}
+})
 
 func lookup(m map[string]string, key string) string {
 	if v, ok := m[key]; ok {
@@ -169,16 +185,16 @@ func dnsProtocol(q *api.DNSQuery) string {
 		return s
 	}
 	if dnsCached(q) {
-		return "缓存"
+		return locales.CommonCache()
 	}
-	return firstNonEmpty(strings.ToUpper(q.Transport), "本地策略")
+	return firstNonEmpty(strings.ToUpper(q.Transport), locales.CommonLocalPolicy())
 }
 
 // dnsResolver is the server that answered; a concurrent query without one
 // (a cached answer, every server failing) lists the servers it asked.
 func dnsResolver(q *api.DNSQuery) string {
 	if len(q.Candidates) > 1 && !slices.Contains(q.Candidates, q.Resolver) {
-		return strings.Join(q.Candidates, "、")
+		return strings.Join(q.Candidates, locales.CommonListSep())
 	}
 	return q.Resolver
 }
@@ -196,7 +212,7 @@ func dnsOutbound(q *api.DNSQuery) string {
 
 // dnsSourceIP groups all source ports of an address together.
 func dnsSourceIP(q *api.DNSQuery) string {
-	return firstNonEmpty(sourceHost(q.Source.Address), "核心内部")
+	return firstNonEmpty(sourceHost(q.Source.Address), locales.CommonCoreInternal())
 }
 
 func dnsDomain(q *api.DNSQuery) string {
@@ -204,7 +220,7 @@ func dnsDomain(q *api.DNSQuery) string {
 	for i, question := range q.Questions {
 		names[i] = question.Name
 	}
-	return firstNonEmpty(strings.Join(names, ", "), "无效 DNS 报文")
+	return firstNonEmpty(strings.Join(names, ", "), locales.ConnDnsInvalidMessage())
 }
 
 func dnsCached(q *api.DNSQuery) bool { return q.Cache == "hit" || q.Cache == "stale" }

@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/emit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
@@ -41,7 +43,9 @@ const (
 )
 
 // sectionNames are the sections' titles.
-var sectionNames = [sectionCount]string{"订阅", "入站", "出站", "端点"}
+var sectionNames = locales.Lazy(func() [4]string {
+	return [sectionCount]string{locales.SubSectionSubscriptions(), locales.SubSectionInbounds(), locales.SubSectionOutbounds(), locales.SubSectionEndpoints()}
+})
 
 // pageRow is a row of the page's list: its kind, its section and its
 // key in the list.
@@ -203,7 +207,7 @@ func (w *Workspace) rowsOf(doc *model.Doc, query string) *pageRows {
 	// While searching, a section without matches is left out.
 	head := func(sec pageSection) {
 		r.heads[sec] = len(r.rows)
-		r.rows = append(r.rows, pageRow{kind: rowSectionHead, sec: sec, key: "head:" + sectionNames[sec]})
+		r.rows = append(r.rows, pageRow{kind: rowSectionHead, sec: sec, key: "head:" + sectionNames()[sec]})
 	}
 	body := func(row pageRow) {
 		if last := r.rows[len(r.rows)-1]; last.kind == rowSectionHead {
@@ -269,7 +273,7 @@ func subscriptionMatches(item model.TopLevelItem, query string) (hits int, ok bo
 
 // subtitle is the toolbar's statistics line.
 func (r *pageRows) subtitle() string {
-	return fmt.Sprintf("%d 个订阅 · %d 个节点", r.counts[secSubs], r.nodes)
+	return fmt.Sprintf(locales.SubPageSubtitle(), r.counts[secSubs], r.nodes)
 }
 
 // sectionAt is the section of row i, the first for none.

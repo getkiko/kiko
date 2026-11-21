@@ -6,6 +6,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
@@ -209,7 +211,7 @@ func (s *Store) runLatency(job *latencyJob) {
 	case err != nil:
 		result.Error = err.Error()
 	case len(results) == 0:
-		result.Error = "无结果"
+		result.Error = locales.StoreNoResult()
 	default:
 		result = results[0]
 		result.ID = target.ID

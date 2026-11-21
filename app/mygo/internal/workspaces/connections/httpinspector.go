@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -85,7 +87,7 @@ func (m *httpMonitor) inspectorView(c *ui.Context, r *httpRow) {
 // copyLabel is the label of a copy button, "Copied" right after its click.
 func (s *httpInspectorState) copyLabel(key, label string) string {
 	if s.copied == key {
-		return "已复制"
+		return locales.CommonCopied()
 	}
 	return label
 }
@@ -94,22 +96,22 @@ func (s *httpInspectorState) copyLabel(key, label string) string {
 func (m *httpMonitor) inspectorActions(c *ui.Context, r *httpRow) {
 	row := func(fn func()) { ui.Row(c).Gap(8).Shrink(0).Children(fn) }
 	row(func() {
-		kit.Button(c, m.insp.copyLabel("url", "复制 URL"), kit.ButtonOptions{Small: true, Icon: kit.SymCopy}).OnClick(func() {
+		kit.Button(c, m.insp.copyLabel("url", locales.ConnHttpCopyUrl()), kit.ButtonOptions{Small: true, Icon: kit.SymCopy}).OnClick(func() {
 			c.WriteClipboard(r.URL)
 			m.insp.copied = "url"
 		})
-		kit.Button(c, m.insp.copyLabel("curl", "复制为 cURL"), kit.ButtonOptions{Small: true, Icon: kit.SymSquareTerminal}).OnClick(func() {
+		kit.Button(c, m.insp.copyLabel("curl", locales.ConnHttpCopyCurl()), kit.ButtonOptions{Small: true, Icon: kit.SymSquareTerminal}).OnClick(func() {
 			c.WriteClipboard(httpCurlBody(&r.HTTPRecord, m.insp.curlBody(), !m.insp.bodies[sideRequest].raw))
 			m.insp.copied = "curl"
 		})
 	})
 	excluded := hostExcluded(m.docOf(), r.Host)
-	skip := "跳过解密此主机"
+	skip := locales.ConnHttpSkipDecryptHost()
 	if excluded {
-		skip = "已跳过解密"
+		skip = locales.ConnHttpDecryptSkipped()
 	}
 	row(func() {
-		kit.Button(c, "查看连接", kit.ButtonOptions{Small: true, Icon: kit.SymCable, Disabled: r.ConnectionID == ""}).
+		kit.Button(c, locales.ConnHttpShowConnection(), kit.ButtonOptions{Small: true, Icon: kit.SymCable, Disabled: r.ConnectionID == ""}).
 			OnClick(func() { m.env.Navigate(env.PageConnections, env.ConnectionsView{ConnectionID: r.ConnectionID}) })
 		kit.Button(c, skip, kit.ButtonOptions{Small: true, Icon: kit.SymShieldAlert, Disabled: excluded || m.doc == nil || r.Host == ""}).
 			OnClick(func() { m.skipDecryption(r.Host) })
@@ -117,7 +119,7 @@ func (m *httpMonitor) inspectorActions(c *ui.Context, r *httpRow) {
 	m.rewriteButtons(c, r)
 	if m.canReplay() {
 		row(func() {
-			replay := kit.Button(c, "重放", kit.ButtonOptions{Small: true, Icon: kit.SymRotateCw})
+			replay := kit.Button(c, locales.ConnHttpReplay(), kit.ButtonOptions{Small: true, Icon: kit.SymRotateCw})
 			if m.rp.focusNow && m.rp.fromInspector {
 				replay.Focus()
 				m.rp.focusNow = false
@@ -126,11 +128,11 @@ func (m *httpMonitor) inspectorActions(c *ui.Context, r *httpRow) {
 		})
 	}
 	row(func() {
-		remove := kit.Button(c, "删除", kit.ButtonOptions{Small: true, Icon: kit.SymTrash2, Disabled: r.live()})
+		remove := kit.Button(c, locales.CommonDelete(), kit.ButtonOptions{Small: true, Icon: kit.SymTrash2, Disabled: r.live()})
 		remove.OnClick(func() { m.removeRow.Open = true })
 		kit.ConfirmPopover(c, remove, &m.removeRow, kit.ConfirmOptions{
-			Title:   "删除此请求？",
-			Confirm: "删除请求", Danger: true,
+			Title:   locales.ConnHttpDeleteTitle(),
+			Confirm: locales.ConnHttpDeleteConfirm(), Danger: true,
 			Run: func(done func(error)) { m.deleteRecord(r.ID, done) },
 		})
 	})
@@ -172,29 +174,29 @@ func (m *httpMonitor) skipDecryption(host string) {
 		m.insp.skipMsg, m.insp.skipErr = err.Error(), true
 		return
 	}
-	m.insp.skipMsg, m.insp.skipErr = "已加入排除："+name, false
+	m.insp.skipMsg, m.insp.skipErr = locales.ConnHttpExcluded(name), false
 }
 
 func (m *httpMonitor) overview(c *ui.Context, r *httpRow) {
-	kit.Section(c, "概览", nil, func() {
+	kit.Section(c, locales.ConsoleOverview(), nil, func() {
 		property(c, "URL", r.URL)
-		property(c, "方法", r.Method)
-		kit.PropertyWith(c, "状态", func() {
+		property(c, locales.CommonMethod(), r.Method)
+		kit.PropertyWith(c, locales.CommonStatus(), func() {
 			kit.Status(c, httpStatusText(r), httpClassTone(r.class))
 			if len(r.Interim) > 0 {
 				parts := make([]string, len(r.Interim))
 				for i, code := range r.Interim {
 					parts[i] = fmt.Sprint(code)
 				}
-				ui.Text(c, "临时 "+strings.Join(parts, " ")).FontSize(kit.FontTable).TextColor(kit.T(c).Label3)
+				ui.Text(c, locales.ConnHttpInterim(strings.Join(parts, " "))).FontSize(kit.FontTable).TextColor(kit.T(c).Label3)
 			}
 		})
-		property(c, "协议", r.Proto)
-		property(c, "内容类型", r.ctype)
-		property(c, "请求大小", kit.Bytes(float64(r.RequestBytes)))
-		property(c, "响应大小", httpSize(r))
+		property(c, locales.CommonProtocol(), r.Proto)
+		property(c, locales.CommonContentType(), r.ctype)
+		property(c, locales.ConnHttpRequestSize(), kit.Bytes(float64(r.RequestBytes)))
+		property(c, locales.ConnHttpResponseSize(), httpSize(r))
 		if flags := httpFlags(r); len(flags) > 0 {
-			kit.PropertyWith(c, "标记", func() {
+			kit.PropertyWith(c, locales.ConnHttpFlags(), func() {
 				ui.Row(c).Gap(4).Children(func() {
 					for _, f := range flags {
 						kit.Badge(c, f.label, f.tone)
@@ -203,15 +205,15 @@ func (m *httpMonitor) overview(c *ui.Context, r *httpRow) {
 			})
 		}
 		if conn := r.Connection; conn != nil {
-			property(c, "连接", conn.ID)
-			kit.NamedProperty(c, "源地址", firstNonEmpty(conn.Source, "—"), sourceName(m.names.get(), conn.Source))
-			property(c, "目标地址", conn.Destination)
-			property(c, "入站", join(" · ", conn.Inbound, conn.InboundType))
-			property(c, "出站", join(" · ", conn.Outbound, conn.OutboundType))
-			property(c, "规则", conn.Rule)
-			property(c, "进程", join(" · ", conn.ProcessName, pidText(conn.ProcessID)))
+			property(c, locales.CommonConnection(), conn.ID)
+			kit.NamedProperty(c, locales.CommonSourceAddress(), firstNonEmpty(conn.Source, "—"), sourceName(m.names.get(), conn.Source))
+			property(c, locales.CommonDestination(), conn.Destination)
+			property(c, locales.CommonInbound(), join(" · ", conn.Inbound, conn.InboundType))
+			property(c, locales.CommonOutbound(), join(" · ", conn.Outbound, conn.OutboundType))
+			property(c, locales.CommonRule(), conn.Rule)
+			property(c, locales.CommonProcess(), join(" · ", conn.ProcessName, pidText(conn.ProcessID)))
 		}
-		property(c, "记录", fmt.Sprintf("#%s · 第 %d 个请求", r.ID, r.RequestIndex+1))
+		property(c, locales.ConnHttpRecord(), fmt.Sprintf(locales.ConnHttpRecordIndex(), r.ID, r.RequestIndex+1))
 	})
 }
 
@@ -250,8 +252,8 @@ func (m *httpMonitor) headers(c *ui.Context, r *httpRow) {
 			}
 		})
 	}
-	side("req-headers", "请求头", api.HTTPSideRequest, r.RequestHeaders, r.RequestTrailers)
-	side("resp-headers", "响应头", api.HTTPSideResponse, r.ResponseHeaders, r.ResponseTrailers)
+	side("req-headers", locales.CommonRequestHeadersFull(), api.HTTPSideRequest, r.RequestHeaders, r.RequestTrailers)
+	side("resp-headers", locales.CommonResponseHeaders(), api.HTTPSideResponse, r.ResponseHeaders, r.ResponseTrailers)
 }
 
 func headerRows(c *ui.Context, headers []api.HTTPHeader, marks map[string]changeMark) {
@@ -275,9 +277,9 @@ func headerRows(c *ui.Context, headers []api.HTTPHeader, marks map[string]change
 // bodySection shows one side's body: what the record says, then the
 // bytes read from the core.
 func (m *httpMonitor) bodySection(c *ui.Context, r *httpRow, side int) {
-	title := "请求正文"
+	title := locales.CommonRequestBody()
 	if side == sideResponse {
-		title = "响应正文"
+		title = locales.CommonResponseBody()
 	}
 	info := httpSideOf(r, side)
 	b := &m.insp.bodies[side]
@@ -294,13 +296,13 @@ func (m *httpMonitor) bodySection(c *ui.Context, r *httpRow, side int) {
 	}, func() {
 		switch {
 		case info.bytes == 0:
-			note("无正文")
+			note(locales.ConnHttpNoBody())
 			return
 		case r.BodyDropped:
-			note("正文已丢弃")
+			note(locales.ConnHttpBodyDiscarded())
 			return
 		case !info.saved:
-			note("未保存正文")
+			note(locales.ConnHttpBodyNotSaved())
 			return
 		}
 		m.syncBody(r, side)
@@ -309,8 +311,8 @@ func (m *httpMonitor) bodySection(c *ui.Context, r *httpRow, side int) {
 			if b.raw {
 				sel = 1
 			}
-			seg := kit.Segmented(c, "body-encoding"+title, &sel, kit.Segment{Label: "解码 " + info.encoding}, kit.Segment{Label: "原始"})
-			seg.Label(title + "编码")
+			seg := kit.Segmented(c, "body-encoding"+title, &sel, kit.Segment{Label: locales.ConnHttpDecode(info.encoding)}, kit.Segment{Label: locales.ConnHttpRaw()})
+			seg.Label(locales.ConnHttpEncodingLabel(title))
 			if (sel == 1) != b.raw {
 				m.insp.resetBody(side)
 				b = &m.insp.bodies[side]
@@ -319,32 +321,32 @@ func (m *httpMonitor) bodySection(c *ui.Context, r *httpRow, side int) {
 			}
 		}
 		if info.truncated && info.stored > 0 {
-			kit.Notice(c, kit.WarningTone, "", fmt.Sprintf("正文已截断，保存 %s / %s", kit.Bytes(float64(info.stored)), kit.Bytes(float64(info.bytes))), nil)
+			kit.Notice(c, kit.WarningTone, "", fmt.Sprintf(locales.ConnHttpBodyTruncated(), kit.Bytes(float64(info.stored)), kit.Bytes(float64(info.bytes))), nil)
 		}
 		if b.err != "" {
 			kit.Notice(c, kit.DangerTone, "", b.err, func() {
-				kit.Button(c, "重试", kit.ButtonOptions{Small: true}).OnClick(func() { m.retryBody(r, side) })
+				kit.Button(c, locales.CommonRetry(), kit.ButtonOptions{Small: true}).OnClick(func() { m.retryBody(r, side) })
 			})
 		}
 		if b.info.DecodeError != "" {
-			kit.Notice(c, kit.WarningTone, "", "解码失败："+b.info.DecodeError, nil)
+			kit.Notice(c, kit.WarningTone, "", locales.ConnHttpDecodeFailed(b.info.DecodeError), nil)
 		}
 		if !b.fetched {
 			if b.loading {
-				note("读取中…")
+				note(locales.CommonReading())
 			}
 			return
 		}
 		m.bodyContent(c, r, side, b)
 		if b.more() {
-			label := fmt.Sprintf("加载更多 · %s / %s", kit.Bytes(float64(len(b.data))), kit.Bytes(float64(b.info.Total)))
+			label := fmt.Sprintf(locales.ConnHttpLoadMore(), kit.Bytes(float64(len(b.data))), kit.Bytes(float64(b.info.Total)))
 			if b.loading {
-				label = "读取中…"
+				label = locales.CommonReading()
 			}
 			full := int64(len(b.data)) >= httpBodyText
 			kit.Button(c, label, kit.ButtonOptions{Small: true, Disabled: b.loading || full}).OnClick(func() { m.loadMore(r, side) })
 			if full {
-				note("已达显示上限")
+				note(locales.ConnHttpDisplayLimit())
 			}
 		}
 	})
@@ -382,7 +384,7 @@ func (m *httpMonitor) bodyContent(c *ui.Context, r *httpRow, side int, b *httpBo
 		}
 		view := b.view
 		if b.tree != nil {
-			kit.Segmented(c, fmt.Sprint("body-json", side), &b.view, kit.Segment{Label: "树"}, kit.Segment{Label: "文本"}).Label("JSON 视图")
+			kit.Segmented(c, fmt.Sprint("body-json", side), &b.view, kit.Segment{Label: locales.ConnHttpViewTree()}, kit.Segment{Label: locales.ConnHttpViewText()}).Label(locales.ConnHttpJsonView())
 			view = b.view
 		} else {
 			view = 1
@@ -399,15 +401,15 @@ func (m *httpMonitor) bodyContent(c *ui.Context, r *httpRow, side int, b *httpBo
 	default:
 		textBox(c, hexDump(b.data, httpHexLimit))
 		if len(b.data) > httpHexLimit {
-			ui.Text(c, fmt.Sprintf("仅显示前 %s", kit.Bytes(httpHexLimit))).FontSize(kit.FontCaption).TextColor(k.Label3)
+			ui.Text(c, fmt.Sprintf(locales.ConnHttpShowingFirst(), kit.Bytes(httpHexLimit))).FontSize(kit.FontCaption).TextColor(k.Label3)
 		}
 	}
 }
 
 func (m *httpMonitor) copyBody(c *ui.Context, b *httpBody, side int) {
-	label := "复制正文"
+	label := locales.ConnHttpCopyBody()
 	if b.copied {
-		label = "已复制"
+		label = locales.CommonCopied()
 	}
 	kit.Button(c, label, kit.ButtonOptions{Small: true, Variant: kit.TextButton, Icon: kit.SymCopy}).OnClick(func() {
 		c.WriteClipboard(b.text())
@@ -443,13 +445,13 @@ func (m *httpMonitor) jsonItem(c *ui.Context, n *jsonNode, path string, depth in
 	ui.TreeItem(c.Key(path), n.label(), open, func() {
 		for i, kid := range n.kids {
 			if i >= httpTreeKids {
-				ui.TreeItem(c.Key(path+"…"), fmt.Sprintf("… 还有 %d 项", len(n.kids)-i+n.hidden), nil, nil)
+				ui.TreeItem(c.Key(path+"…"), fmt.Sprintf(locales.ConnHttpMoreItems(), len(n.kids)-i+n.hidden), nil, nil)
 				return
 			}
 			m.jsonItem(c, kid, fmt.Sprint(path, "/", i), depth+1)
 		}
 		if n.hidden > 0 {
-			ui.TreeItem(c.Key(path+"…"), fmt.Sprintf("… 还有 %d 项", n.hidden), nil, nil)
+			ui.TreeItem(c.Key(path+"…"), fmt.Sprintf(locales.ConnHttpMoreItems(), n.hidden), nil, nil)
 		}
 	})
 }

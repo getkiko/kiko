@@ -18,6 +18,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo"
 	"github.com/getkiko/kiko/app/mygo/internal/supervisor"
 )
@@ -82,7 +84,7 @@ func (s *serverSupervisor) launch(ctx context.Context) (supervisor.Process, erro
 	core := s.paths.binaryPath("kiko-core")
 	for _, file := range []string{kiko, core} {
 		if _, err := os.Stat(file); err != nil {
-			return nil, fmt.Errorf("缺少打包的二进制文件: %s", file)
+			return nil, fmt.Errorf(locales.AppMissingBundledBinary(), file)
 		}
 	}
 	if err := os.MkdirAll(s.paths.dataDir(), 0o700); err != nil {
@@ -132,17 +134,17 @@ func (s *serverSupervisor) waitReady(ctx context.Context, p *serverProcess) erro
 	for {
 		select {
 		case <-p.exited:
-			return errors.New("kiko-server 启动后立即退出")
+			return errors.New(locales.AppServerExitedImmediately())
 		case <-ctx.Done():
 			if errors.Is(ctx.Err(), context.DeadlineExceeded) {
-				return fmt.Errorf("kiko-server 未能在 %s 上启动", s.url)
+				return fmt.Errorf(locales.AppServerFailedToStart(), s.url)
 			}
 			return ctx.Err()
 		default:
 		}
 		if pid, ok := serverPID(ctx, client, s.url); ok {
 			if pid != p.cmd.Process.Pid {
-				return fmt.Errorf("%s 已被其他服务占用 (PID %d)", s.url, pid)
+				return fmt.Errorf(locales.AppPortInUse(), s.url, pid)
 			}
 			return nil
 		}
@@ -311,17 +313,17 @@ func exitOf(cmd *exec.Cmd, waitErr error) supervisor.Exit {
 // describeExit is a one-line account of how a run ended.
 func describeExit(exit *supervisor.Exit) string {
 	if exit == nil {
-		return "未知原因"
+		return locales.AppUnknownReason()
 	}
 	switch {
 	case exit.Signal != "":
-		return "信号 " + exit.Signal
+		return locales.AppSignal(exit.Signal)
 	case exit.Code >= 0:
-		return fmt.Sprintf("退出码 %d", exit.Code)
+		return fmt.Sprintf(locales.CommonExitCode(), exit.Code)
 	case exit.Err != "":
 		return exit.Err
 	}
-	return "未知原因"
+	return locales.AppUnknownReason()
 }
 
 func dirOf(path string) string {

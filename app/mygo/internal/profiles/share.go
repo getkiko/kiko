@@ -4,6 +4,8 @@ import (
 	"errors"
 	"net/url"
 	"strings"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // PrefShareOrigin is the app preference (Env.AppPrefs) holding the share
@@ -31,7 +33,7 @@ func ShareOrigin(prefs PrefLoader) string {
 }
 
 // errNoShareOrigin is the refusal to share without an address.
-var errNoShareOrigin = errors.New("未配置分享地址")
+var errNoShareOrigin = locales.Err("未配置分享地址")
 
 // NormalizeShareOrigin checks a share address, returning it trimmed and
 // without a trailing slash: an https URL with a host and optional port,
@@ -43,14 +45,14 @@ func NormalizeShareOrigin(origin string) (string, error) {
 	}
 	u, err := url.Parse(origin)
 	if err != nil || u.Scheme != "https" || u.Host == "" || u.Hostname() == "" || u.Opaque != "" {
-		return "", errors.New("需要 https 地址")
+		return "", errors.New(locales.ProfilesErrNeedHTTPS())
 	}
 	if u.User != nil || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || strings.Contains(origin, "#") {
-		return "", errors.New("地址不能包含用户名、查询或片段")
+		return "", errors.New(locales.ProfilesErrOriginExtras())
 	}
 	// The share service routes from the root of its origin.
 	if strings.Trim(u.Path, "/") != "" {
-		return "", errors.New("只填写域名，不要包含路径")
+		return "", errors.New(locales.ProfilesErrOriginPath())
 	}
 	return u.Scheme + "://" + u.Host, nil
 }

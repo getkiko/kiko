@@ -3,6 +3,8 @@ package endpoints
 import (
 	"slices"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/forms"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -200,7 +202,7 @@ func withoutField(fields []schema.Field, key string) []schema.Field {
 
 func (e *editor) save(doc *model.Doc) {
 	if !e.formValid {
-		e.s.env.Toast("请修正 JSON 格式")
+		e.s.env.Toast(locales.CommonFixJSON())
 		return
 	}
 	platform := e.s.platform(doc)
@@ -221,12 +223,12 @@ func (e *editor) save(doc *model.Doc) {
 		return
 	}
 	if addsTailscale(doc, e.pending, e.endpoint) {
-		e.s.env.Toast(model.TailscaleLimitMessage)
+		e.s.env.Toast(model.TailscaleLimitMessage())
 		return
 	}
 	if e.endpoint != nil && model.EndpointTakesChain(e.endpoint.Type) {
 		if issue, ok := model.ChainError(e.editDoc(doc), []string{e.endpoint.ID}, e.endpoint.Chain); !ok {
-			e.s.env.Toast("代理链：" + issue.Message)
+			e.s.env.Toast(locales.CommonProxyChainIssue(issue.Message))
 			return
 		}
 		delete(e.endpoint.Fields, "detour")
@@ -234,7 +236,7 @@ func (e *editor) save(doc *model.Doc) {
 	full := e.fullSchema()
 	effective := model.EffectiveNetworkFields(full, fields, refs, library, platform)
 	if errors := schema.FormValidationErrors(withoutDevices(full), effective, platform); len(errors) > 0 {
-		e.s.env.Toast(errors[0].Field.Label + "：" + errors[0].Message)
+		e.s.env.Toast(locales.CommonFieldIssue(errors[0].Field.Label, errors[0].Message))
 		return
 	}
 	if e.endpoint != nil && e.endpoint.Type == "tailscale" {
@@ -299,9 +301,9 @@ func (e *editor) view(c *ui.Context, doc *model.Doc) {
 	if name == "" || typ == "tailscale" {
 		name = typeLabel(typ)
 	}
-	verb := "编辑"
+	verb := locales.CommonEdit()
 	if e.isNew {
-		verb = "添加"
+		verb = locales.CommonAdd()
 	}
 	kit.Dialog(c, &open, verb+" "+name, 600, func() { e.form(c, doc) }, func() {
 		if !e.isNew {
@@ -310,14 +312,14 @@ func (e *editor) view(c *ui.Context, doc *model.Doc) {
 				kind = kindService
 			}
 			id := e.draftID()
-			reset := kit.Button(c, "恢复默认", kit.ButtonOptions{Small: true})
+			reset := kit.Button(c, locales.CommonRestoreDefaults(), kit.ButtonOptions{Small: true})
 			if reset.Clicked() {
 				e.s.askConfirm("reset", kind, id, tag, true)
 			}
 			if e.s.confirm.inEditor && e.s.confirm.action == "reset" && e.s.confirm.state.Open {
 				e.s.confirmPopover(c, reset)
 			}
-			remove := kit.Button(c, "删除", kit.ButtonOptions{Small: true, Variant: kit.Danger})
+			remove := kit.Button(c, locales.CommonDelete(), kit.ButtonOptions{Small: true, Variant: kit.Danger})
 			if remove.Clicked() {
 				e.s.askConfirm("delete", kind, id, tag, true)
 			}
@@ -326,8 +328,8 @@ func (e *editor) view(c *ui.Context, doc *model.Doc) {
 			}
 		}
 		ui.Spacer(c)
-		kit.Button(c, "取消", kit.ButtonOptions{}).OnClick(e.close)
-		kit.Button(c, "保存", kit.ButtonOptions{Variant: kit.Primary}).OnClick(func() { e.save(doc) })
+		kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).OnClick(e.close)
+		kit.Button(c, locales.CommonSave(), kit.ButtonOptions{Variant: kit.Primary}).OnClick(func() { e.save(doc) })
 	})
 	if !open && e.open {
 		e.close()
@@ -353,10 +355,10 @@ func (e *editor) form(c *ui.Context, doc *model.Doc) {
 			service.Fields = model.Fields{}
 		}
 		if !schema.ServiceAvailable(service.Type, platform) {
-			note(c, kit.WarningTone, schema.ServiceUnavailableReason(service.Type, platform)+"；切换到支持的目标平台后才会输出该服务。")
+			note(c, kit.WarningTone, locales.EndpointsServiceUnavailable(schema.ServiceUnavailableReason(service.Type, platform)))
 		}
 		if service.Type == "usbip-server" && service.Fields["provider"] == "dynamic" {
-			note(c, kit.Neutral, "dynamic 模式的设备由外部 gRPC 客户端在运行时注入，需要同时启用 api 服务。")
+			note(c, kit.Neutral, locales.EndpointsDynamicNote())
 		}
 		e.guide.view(c, e, editDoc, service)
 		provider := "default"
@@ -383,7 +385,7 @@ func (e *editor) form(c *ui.Context, doc *model.Doc) {
 					return nil
 				}
 				return func() {
-					kit.Button(c, "登录", kit.ButtonOptions{Icon: kit.SymKeyRound}).OnClick(func() { e.login.show(endpoint.Fields) })
+					kit.Button(c, locales.EndpointsSignIn(), kit.ButtonOptions{Icon: kit.SymKeyRound}).OnClick(func() { e.login.show(endpoint.Fields) })
 				}
 			}
 			placeholder = func(key string) string {
@@ -404,7 +406,7 @@ func (e *editor) form(c *ui.Context, doc *model.Doc) {
 	if e.endpoint != nil && model.EndpointTakesChain(e.endpoint.Type) {
 		endpoint, more := e.endpoint, trailing
 		trailing = func() {
-			forms.ChainEditor(c, "chain", editDoc, &endpoint.Chain, []string{endpoint.ID}, "本端点")
+			forms.ChainEditor(c, "chain", editDoc, &endpoint.Chain, []string{endpoint.ID}, locales.EndpointsThisEndpoint())
 			if more != nil {
 				more()
 			}
@@ -422,8 +424,8 @@ func (e *editor) form(c *ui.Context, doc *model.Doc) {
 				return
 			}
 			ui.Column(c).Gap(6).Shrink(0).Children(func() {
-				ui.Text(c, "名称").FontSize(kit.FontBody).TextColor(k.Label2)
-				kit.Input(c, "tag", tag, "").Label("名称")
+				ui.Text(c, locales.CommonName()).FontSize(kit.FontBody).TextColor(k.Label2)
+				kit.Input(c, "tag", tag, "").Label(locales.CommonName())
 			})
 		},
 		Trailing:    trailing,

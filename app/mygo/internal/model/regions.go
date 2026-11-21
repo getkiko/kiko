@@ -7,6 +7,8 @@ import (
 	"strings"
 	"sync"
 	"unicode"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // This file is the node region table (after FlClash's defaultFilters): a
@@ -61,10 +63,10 @@ func (f *GroupFilter) Error() string {
 		return ""
 	}
 	if _, err := CompileNodePattern(f.Pattern); err != nil {
-		return "筛选正则无效：" + err.Error()
+		return locales.ModelFilterRegexInvalid(err.Error())
 	}
 	if _, err := CompileNodePattern(f.Exclude); err != nil {
-		return "排除正则无效：" + err.Error()
+		return locales.ModelExcludeRegexInvalid(err.Error())
 	}
 	return ""
 }
@@ -206,19 +208,19 @@ func word(w string) string { return wordBefore + w + wordAfter }
 func DefaultRegions() *RegionSettings {
 	return &RegionSettings{
 		Regions: []Region{
-			{"hk", "香港", "🇭🇰", `(?i)🇭🇰|港|` + word("hk") + `|hong\s*kong`},
-			{"tw", "台湾", "🇹🇼", `(?i)🇹🇼|台湾|台灣|台北|新北|彰化|` + word("tw") + `|taiwan`},
-			{"jp", "日本", "🇯🇵", `(?i)🇯🇵|日本|东京|東京|大阪|埼玉|` + word("jp") + `|japan|tokyo|osaka`},
-			{"sg", "新加坡", "🇸🇬", `(?i)🇸🇬|新加坡|狮城|獅城|` + word("sg") + `|singapore`},
-			{"us", "美国", "🇺🇸", `(?i)🇺🇸|美国|美國|美西|美东|美東|洛杉矶|圣何塞|西雅图|硅谷|纽约|` + word("usa?") + `|united\s*states`},
-			{"kr", "韩国", "🇰🇷", `(?i)🇰🇷|韩国|韓國|首尔|首爾|` + word("kr") + `|korea|seoul`},
-			{"uk", "英国", "🇬🇧", `(?i)🇬🇧|英国|英國|伦敦|倫敦|` + word("(?:uk|gb)") + `|united\s*kingdom|britain|london`},
+			{"hk", locales.CountryHongKong(), "🇭🇰", `(?i)🇭🇰|港|` + word("hk") + `|hong\s*kong`},
+			{"tw", locales.CountryTaiwan(), "🇹🇼", `(?i)🇹🇼|台湾|台灣|台北|新北|彰化|` + word("tw") + `|taiwan`},
+			{"jp", locales.CountryJapan(), "🇯🇵", `(?i)🇯🇵|日本|东京|東京|大阪|埼玉|` + word("jp") + `|japan|tokyo|osaka`},
+			{"sg", locales.CountrySingapore(), "🇸🇬", `(?i)🇸🇬|新加坡|狮城|獅城|` + word("sg") + `|singapore`},
+			{"us", locales.CountryUnitedStates(), "🇺🇸", `(?i)🇺🇸|美国|美國|美西|美东|美東|洛杉矶|圣何塞|西雅图|硅谷|纽约|` + word("usa?") + `|united\s*states`},
+			{"kr", locales.CountrySouthKorea(), "🇰🇷", `(?i)🇰🇷|韩国|韓國|首尔|首爾|` + word("kr") + `|korea|seoul`},
+			{"uk", locales.CountryUnitedKingdom(), "🇬🇧", `(?i)🇬🇧|英国|英國|伦敦|倫敦|` + word("(?:uk|gb)") + `|united\s*kingdom|britain|london`},
 		},
 		Info: []Region{
-			{"traffic", "剩余流量", "", `(?i)剩余|剩餘|已用|流量\s*[:：]|traffic|remaining`},
-			{"expire", "到期", "", `(?i)到期|过期|過期|有效期|expir`},
-			{"reset", "重置", "", `(?i)重置|reset`},
-			{"notice", "官网公告", "", `(?i)官网|官網|网址|網址|域名|公告|套餐|客服|群组|群組|频道|頻道|website|telegram|` + word("tg")},
+			{"traffic", locales.ModelRegionTrafficLeft(), "", `(?i)剩余|剩餘|已用|流量\s*[:：]|traffic|remaining`},
+			{"expire", locales.CommonExpiry(), "", `(?i)到期|过期|過期|有效期|expir`},
+			{"reset", locales.ModelRegionReset(), "", `(?i)重置|reset`},
+			{"notice", locales.ModelRegionNotice(), "", `(?i)官网|官網|网址|網址|域名|公告|套餐|客服|群组|群組|频道|頻道|website|telegram|` + word("tg")},
 		},
 	}
 }
@@ -459,23 +461,23 @@ func filterHits(nodes []*Outbound, m *RegionMatcher, filter *GroupFilter, self s
 					}
 				}
 			case include != nil && includeErr == nil && include.MatchString(o.Tag):
-				hit.Keyword = "自定义"
+				hit.Keyword = locales.CommonCustom()
 			default:
 				continue
 			}
 		}
 		for i, re := range excludeREs {
 			if re != nil && re.MatchString(o.Tag) {
-				hit.Excluded = "名称含 " + excludeKeywords[i]
+				hit.Excluded = locales.ModelFilterNameHas(excludeKeywords[i])
 				break
 			}
 		}
 		switch {
 		case hit.Excluded != "":
 		case exclude != nil && exclude.MatchString(o.Tag):
-			hit.Excluded = "自定义排除"
+			hit.Excluded = locales.ModelFilterCustomExclude()
 		case !filter.KeepInfo && m.IsInfo(o.Tag):
-			hit.Excluded = "信息节点"
+			hit.Excluded = locales.CommonInfoNode()
 		}
 		out = append(out, hit)
 	}
@@ -536,7 +538,7 @@ func GroupByRegion(doc *Doc, nodes []*Outbound, keepInfo bool) []RegionNodes {
 		}
 	}
 	if len(other) > 0 {
-		out = append(out, RegionNodes{Region{Label: "未识别"}, other})
+		out = append(out, RegionNodes{Region{Label: locales.CommonUnrecognized()}, other})
 	}
 	return out
 }
@@ -582,7 +584,7 @@ func AddRegionGroups(doc *Doc) []string {
 	if len(ids) == 0 {
 		return nil
 	}
-	selector := MakeOutbound("selector", unique("节点选择"))
+	selector := MakeOutbound("selector", unique(locales.CommonModeSelectNode()))
 	selector.Members = slices.Clone(ids)
 	doc.Outbounds = append(doc.Outbounds, selector)
 	if doc.OutboundOrder != nil {

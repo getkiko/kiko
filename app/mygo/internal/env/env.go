@@ -135,6 +135,18 @@ type Shell interface {
 	OpenURL(url string) error
 }
 
+// Languages is a Shell that chooses the language the app shows, as the
+// desktop shell does; Settings offers the choice through it.
+type Languages interface {
+	// Languages are the BCP 47 tags of the languages the app is written in.
+	Languages() []string
+	// ChosenLocale is the language chosen, "" while the app follows the
+	// system's languages.
+	ChosenLocale() string
+	// SetLocale shows tag and keeps it; "" follows the system again.
+	SetLocale(tag string)
+}
+
 // ServerRestarter is a Shell that runs kiko-server itself and can
 // restart it, as the desktop shell does. Its process status reaches the
 // console through Server.SetProcess.

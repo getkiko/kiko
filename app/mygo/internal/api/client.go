@@ -20,6 +20,9 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/egoist/mygo/i18n"
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // Client talks to one kiko-server origin, such as http://127.0.0.1:9099
@@ -120,6 +123,7 @@ func (c *Client) Reconfigure(o Options) {
 	if o.Token != "" {
 		rt = bearer{base: base, token: o.Token}
 	}
+	rt = language{base: rt}
 	t.http = &http.Client{Timeout: requestTimeout, Transport: rt}
 	t.stream = &http.Client{Transport: rt}
 	if old := c.state.Swap(t); old != nil {
@@ -141,6 +145,20 @@ func (b bearer) RoundTrip(req *http.Request) (*http.Response, error) {
 	req = req.Clone(req.Context())
 	req.Header.Set("Authorization", "Bearer "+b.token)
 	return b.base.RoundTrip(req)
+}
+
+// language tells the server the language the app shows, which its
+// messages are said in.
+type language struct{ base http.RoundTripper }
+
+func (l language) RoundTrip(req *http.Request) (*http.Response, error) {
+	if req.Header.Get("Accept-Language") == "" {
+		if tag := i18n.Locale(); tag != "" {
+			req = req.Clone(req.Context())
+			req.Header.Set("Accept-Language", tag)
+		}
+	}
+	return l.base.RoundTrip(req)
 }
 
 // TLSConfig is the pinned TLS configuration for connections the client
@@ -183,12 +201,12 @@ func (e *Error) Error() string {
 	if e.Message == "" {
 		switch e.Status {
 		case http.StatusUnauthorized:
-			return "此设备已被吊销或令牌失效"
+			return locales.ApiErrDeviceRevoked()
 		case http.StatusLocked:
 			if e.Lock != nil && e.Lock.Holder.Name != "" {
-				return "「" + e.Lock.Holder.Name + "」正在" + e.Lock.Op + "，请稍后重试"
+				return locales.ApiErrLocked(e.Lock.Holder.Name, e.Lock.Op)
 			}
-			return "服务端正忙，请稍后重试"
+			return locales.ApiErrServerBusy()
 		}
 		return fmt.Sprintf("HTTP %d", e.Status)
 	}
@@ -202,7 +220,7 @@ func (e *Error) Is(target error) bool {
 
 // ErrUnauthorized is a 401 of a remote server: the device was revoked or
 // its token is wrong. errors.Is matches the *Error carrying it.
-var ErrUnauthorized = errors.New("此设备已被吊销或令牌失效")
+var ErrUnauthorized = locales.Err("此设备已被吊销或令牌失效")
 
 // IsLocked reports whether err is a 423 of the server's write gate,
 // returning who holds it.

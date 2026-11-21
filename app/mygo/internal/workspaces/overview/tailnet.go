@@ -3,10 +3,11 @@ package overview
 import (
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // tailscaleLabel names the Tailscale card's button.
-const tailscaleLabel = "Tailscale 设备与状态"
+func tailscaleLabel() string { return locales.OverviewTailscaleLabel() }
 
 // tailscaleCard is the Tailscale endpoint's live state across the page,
 // under the metrics: its logo, coloured by the state, and the state's words, this device's name and
@@ -37,7 +38,7 @@ func (w *Workspace) tailscaleCard(c *ui.Context) {
 	wide := w.metrics.width <= 0 || w.metrics.width >= 640
 	tag := endpoint.Tag
 	card := kit.CardSurface(c, ui.ButtonBase(c.Key("tailscale-card")), 20).Margin(12, 0, 0).Padding(16, 18).Gap(16).
-		MinWidth(0).Shrink(0).AlignItems(ui.Center).Justify(ui.Start).Clip().Label(tailscaleLabel).Transition(kit.HoverMotion)
+		MinWidth(0).Shrink(0).AlignItems(ui.Center).Justify(ui.Start).Clip().Label(tailscaleLabel()).Transition(kit.HoverMotion)
 	// Hovered, the shadow deepens or, in dark mode, the border, as the
 	// Components page's hero cards.
 	if card.Hovered() {
@@ -76,8 +77,8 @@ func (w *Workspace) tailscaleCard(c *ui.Context) {
 		if wide {
 			ui.Row(c).Gap(28).Shrink(1).MinWidth(0).AlignItems(ui.Center).Children(func() {
 				tailscaleFact(c, "Tailnet", m.Tailnet, value)
-				tailscaleFact(c, "出口节点", m.ExitNode, value)
-				tailscaleFact(c, "UDP 路径", m.UDPPath, value)
+				tailscaleFact(c, locales.OverviewExitNode(), m.ExitNode, value)
+				tailscaleFact(c, locales.CommonUdpPath(), m.UDPPath, value)
 			})
 		}
 		// A stuck control connection offers a reconnect on the card, as

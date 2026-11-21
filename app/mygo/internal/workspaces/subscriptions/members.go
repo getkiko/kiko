@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -68,10 +70,10 @@ func memberGroups(doc *model.Doc, candidates []model.Target) []memberGroup {
 	}
 	var out []memberGroup
 	if len(manual) > 0 {
-		out = append(out, memberGroup{"manual", "手动出站", manual})
+		out = append(out, memberGroup{"manual", locales.SubManualOutbounds(), manual})
 	}
 	if len(groups) > 0 {
-		out = append(out, memberGroup{"groups", "策略组", groups})
+		out = append(out, memberGroup{"groups", locales.CommonGroups(), groups})
 	}
 	if len(endpoints) > 0 {
 		out = append(out, memberGroup{"endpoints", "Endpoint", endpoints})
@@ -80,13 +82,13 @@ func memberGroups(doc *model.Doc, candidates []model.Target) []memberGroup {
 		if nodes := bySub[s.ID]; len(nodes) > 0 {
 			label := s.Tag
 			if label == "" {
-				label = "未命名订阅"
+				label = locales.SubUntitledSubscription()
 			}
 			out = append(out, memberGroup{"subscription:" + s.ID, label, nodes})
 		}
 	}
 	if len(other) > 0 {
-		out = append(out, memberGroup{"other", "其他", other})
+		out = append(out, memberGroup{"other", locales.CommonOther(), other})
 	}
 	return out
 }
@@ -114,7 +116,7 @@ func testMenu(w *Workspace, row ui.Element, t model.Target) {
 	}
 	id := o.ID
 	row.ContextMenu(func(m *ui.Menu) {
-		if m.Item("测速").Disabled(w.store.Testing(id)).Chosen() {
+		if m.Item(locales.CommonTestLatency()).Disabled(w.store.Testing(id)).Chosen() {
 			w.measureLatency([]string{id})
 		}
 	})
@@ -151,8 +153,8 @@ func (e *outEditor) manualSection(c *ui.Context, doc *model.Doc, o *model.Outbou
 	ui.Column(c.Key("manual")).Gap(8).Shrink(0).Children(func() {
 		var add ui.Element
 		ui.Row(c).Gap(6).Shrink(0).Children(func() {
-			sourceCaption(c, "手动添加").Grow(1)
-			add = linkButton(c, "add-node", "＋ 添加节点")
+			sourceCaption(c, locales.SubAddedManually()).Grow(1)
+			add = linkButton(c, "add-node", locales.SubAddNodeLink())
 		})
 		if add.Clicked() {
 			g.nodeMenu, g.nodeQuery = true, ""
@@ -206,7 +208,7 @@ func (e *outEditor) manualRow(c *ui.Context, idx *nodeIndex, o *model.Outbound, 
 			regionBadge(c, code, false)
 		}
 		ui.Text(c, t.Tag()).FontSize(kit.FontBody).SingleLine().Ellipsis("…").MinWidth(0).Grow(1)
-		if hovered && kit.IconButton(c, kit.SymX, "移除 "+t.Tag(), kit.IconButtonOptions{Size: 20, IconSize: 11}).Clicked() {
+		if hovered && kit.IconButton(c, kit.SymX, locales.SubRemoveTag(t.Tag()), kit.IconButtonOptions{Size: 20, IconSize: 11}).Clicked() {
 			o.Members = changeMembers(o.Members, []string{id}, false)
 		}
 	})
@@ -296,13 +298,13 @@ func (e *outEditor) nodePicker(c *ui.Context, anchor ui.Element, doc *model.Doc,
 	}
 	ui.PopoverBase(c, anchor, &g.nodeMenu, func(panel ui.Element) {
 		kit.Popup(c, panel).Margin(6, 0, 0, 0).Width(360).Height(min(520, kit.PopoverRoom(c, anchor, 6))).
-			Radius(16).Clip().Label("添加节点")
+			Radius(16).Clip().Label(locales.SubAddNode())
 		panel.AttachTo(anchor, ui.AnchorBottomEnd, ui.AnchorTopEnd)
 		ui.Column(c).Padding(10, 10, 6).Shrink(0).Children(func() {
-			kit.Input(c, "node-search", &g.nodeQuery, "搜索节点或订阅").AutoFocus()
+			kit.Input(c, "node-search", &g.nodeQuery, locales.SubSearchNodesOrSubs()).AutoFocus()
 		})
 		if len(lines) == 0 {
-			ui.Text(c, "没有匹配的节点").FontSize(kit.FontBody).TextColor(k.Label3).Padding(18, 12).
+			ui.Text(c, locales.CommonNoMatchingNodes()).FontSize(kit.FontBody).TextColor(k.Label3).Padding(18, 12).
 				TextAlign(ui.Center).FillWidth()
 			return
 		}
@@ -325,9 +327,9 @@ func (e *outEditor) nodePicker(c *ui.Context, anchor ui.Element, doc *model.Doc,
 			t := ps.targets[l.row]
 			id := t.ID()
 			on := pc.selected[id]
-			rowLabel := "加入 " + t.Tag()
+			rowLabel := locales.SubAddTag(t.Tag())
 			if on {
-				rowLabel = "移除 " + t.Tag()
+				rowLabel = locales.SubRemoveTag(t.Tag())
 			}
 			row := ui.ButtonBase(c.Key("cand-" + id)).Height(pickerRowH).PaddingX(8).Gap(8).Radius(7).FillWidth().
 				Justify(ui.Start).Label(rowLabel).Selected(on).Transition(kit.HoverMotion)
@@ -357,7 +359,7 @@ func (e *outEditor) nodePicker(c *ui.Context, anchor ui.Element, doc *model.Doc,
 			if row.Clicked() {
 				o.Members = changeMembers(o.Members, []string{id}, !on)
 			}
-		}).Grow(1).MinHeight(0).Padding(0, 6, 6).Label("候选节点")
+		}).Grow(1).MinHeight(0).Padding(0, 6, 6).Label(locales.SubCandidateNodes())
 	})
 }
 
@@ -367,9 +369,9 @@ func (e *outEditor) nodePicker(c *ui.Context, anchor ui.Element, doc *model.Doc,
 func (e *outEditor) pickerHead(c *ui.Context, ps *pickerSource, open, foldable bool) {
 	k := kit.T(c)
 	g := &e.group
-	label := "展开 " + ps.label
+	label := locales.SubExpandLabel(ps.label)
 	if open {
-		label = "收起 " + ps.label
+		label = locales.SubCollapseLabel(ps.label)
 	}
 	head := ui.ButtonBase(c.Key("src-" + ps.id)).Height(28).PaddingX(8).Gap(6).Radius(7).FillWidth().
 		Justify(ui.Start).Label(label).Transition(kit.HoverMotion)
@@ -589,7 +591,7 @@ func (e *outEditor) finalColumn(c *ui.Context, doc *model.Doc, o *model.Outbound
 	idx := g.index.of(e.w.store.Version(), doc, o.ID)
 	ordered := o.Type == model.ModeFallback
 	ui.Row(c.Key("final-head")).Padding(14, 16, 10).Gap(8).Shrink(0).Children(func() {
-		ui.Text(c, "最终成员").FontSize(kit.FontSection).FontWeight(600).SingleLine()
+		ui.Text(c, locales.SubFinalMembers()).FontSize(kit.FontSection).FontWeight(600).SingleLine()
 		ui.Text(c, fmt.Sprint(list.total)).FontSize(kit.FontTable).TextColor(k.Label2).FontFeatures("tnum").SingleLine()
 		ui.Spacer(c)
 		compactSearch(c, "final-search", &g.query, 160)
@@ -628,7 +630,7 @@ func (e *outEditor) finalColumn(c *ui.Context, doc *model.Doc, o *model.Outbound
 	area.Children(func() {
 		if len(lines) == 0 {
 			ui.Column(c).Grow(1).Center().Children(func() {
-				ui.Text(c, "没有成员").FontSize(kit.FontBody).TextColor(k.Label3)
+				ui.Text(c, locales.SubNoMembers()).FontSize(kit.FontBody).TextColor(k.Label3)
 			})
 			return
 		}
@@ -652,7 +654,7 @@ func (e *outEditor) finalColumn(c *ui.Context, doc *model.Doc, o *model.Outbound
 				return
 			}
 			e.finalMemberRow(c, idx, fg.rows[l.row], ordered)
-		}).Grow(1).MinHeight(0).Label("最终成员")
+		}).Grow(1).MinHeight(0).Label(locales.SubFinalMembers())
 	})
 }
 
@@ -660,13 +662,13 @@ func (e *outEditor) finalColumn(c *ui.Context, doc *model.Doc, o *model.Outbound
 // name, the members' count and the fold chevron; a click folds it.
 func (e *outEditor) finalGroupHead(c *ui.Context, fg finalGroup, open, foldable bool, count int) {
 	k := kit.T(c)
-	name := "其他"
+	name := locales.CommonOther()
 	if !fg.other {
 		name = model.RegionName(fg.region)
 	}
-	label := "收起 " + name
+	label := locales.SubCollapseName(name)
 	if !open {
-		label = "展开 " + name
+		label = locales.SubExpandName(name)
 	}
 	head := ui.ButtonBase(c.Key("g-"+fg.id)).Height(34).PaddingX(12).Gap(8).FillWidth().Justify(ui.Start).
 		BorderWidth(1, 0, 0, 0).BorderColor(k.HairlineSoft).Label(label).Transition(kit.HoverMotion)
@@ -718,7 +720,7 @@ func (e *outEditor) finalMemberRow(c *ui.Context, idx *nodeIndex, row finalRow, 
 		}
 		switch {
 		case row.manual:
-			sourceTag(c, "手动", k.AccentText, k.AccentWeak)
+			sourceTag(c, locales.CommonModeManual(), k.AccentText, k.AccentWeak)
 		case row.keyword != "":
 			sourceTag(c, row.keyword, k.Label2, k.Fill)
 		}
@@ -750,7 +752,7 @@ func compactSearch(c *ui.Context, key string, query *string, width float32) {
 	box.Children(func() {
 		kit.Icon(c, kit.SymSearch, 13)
 		input = ui.TextInputBase(c, query).Grow(1).MinWidth(0).FontSize(kit.FontTable).SingleLine().
-			Placeholder("搜索").TextColor(k.Label).Label("搜索最终成员")
+			Placeholder(locales.CommonSearch()).TextColor(k.Label).Label(locales.SubSearchFinalMembers())
 	})
 	if input.Focused() {
 		kit.FocusRing(box, 1.5, k.Accent.Alpha(0.6))

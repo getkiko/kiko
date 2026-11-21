@@ -5,6 +5,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
 
@@ -43,10 +45,10 @@ func mitmConfig(doc *model.Doc) (*object, []string) {
 	for _, list := range []struct {
 		key, label string
 		raw        []string
-	}{{"include", "包含", include}, {"exclude", "排除", exclude}} {
+	}{{"include", locales.CommonInclude(), include}, {"exclude", locales.CommonExclude(), exclude}} {
 		result := model.NormalizeMITMHostnames(list.raw)
 		for _, host := range result.Invalid {
-			warnings = append(warnings, "HTTPS 解密"+list.label+"列表中的「"+host+"」不是有效主机名，已跳过")
+			warnings = append(warnings, locales.EmitMitmBadHost(list.label, host))
 		}
 		if len(result.Hosts) > 0 {
 			hosts := make([]any, len(result.Hosts))
@@ -81,7 +83,7 @@ func mitmConfig(doc *model.Doc) (*object, []string) {
 	if mitm.NoLocal && len(sources) == 0 {
 		// Nothing but this machine would match: leave decryption off
 		// rather than fall back to the default local scope.
-		return nil, append(warnings, "HTTPS 解密没有可用的设备地址，已关闭")
+		return nil, append(warnings, locales.EmitMitmNoDevice())
 	}
 	if up := mitm.Upstream; up != nil {
 		upstream := obj()
@@ -89,12 +91,12 @@ func mitmConfig(doc *model.Doc) (*object, []string) {
 			if model.ValidMITMFingerprint(up.Fingerprint) {
 				upstream.set("fingerprint", up.Fingerprint)
 			} else {
-				warnings = append(warnings, "HTTPS 解密的指纹「"+up.Fingerprint+"」无效，已跳过")
+				warnings = append(warnings, locales.EmitMitmBadFingerprint(up.Fingerprint))
 			}
 		}
 		skip := model.NormalizeMITMHostnames(up.SkipVerify)
 		for _, host := range skip.Invalid {
-			warnings = append(warnings, "HTTPS 解密跳过证书校验列表中的「"+host+"」不是有效主机名，已跳过")
+			warnings = append(warnings, locales.EmitMitmBadSkipVerifyHost(host))
 		}
 		if len(skip.Hosts) > 0 {
 			upstream.set("skip_verify", stringList(skip.Hosts))
@@ -136,7 +138,7 @@ func mitmConfig(doc *model.Doc) (*object, []string) {
 			section.set("redact_headers", stringList(limits.RedactHeaders))
 		}
 		for _, name := range limits.Invalid {
-			warnings = append(warnings, "抓取存储的脱敏头名「"+name+"」无效，已跳过")
+			warnings = append(warnings, locales.EmitCaptureBadRedactHeader(name))
 		}
 		capture.set("persist", section)
 	}
@@ -166,13 +168,13 @@ func mitmSources(doc *model.Doc, mitm *model.MITMSettings) ([]string, []string) 
 			}
 		}
 		if device == nil {
-			warnings = append(warnings, "HTTPS 解密的设备「"+id+"」不存在，已跳过")
+			warnings = append(warnings, locales.EmitMitmDeviceMissing(id))
 			continue
 		}
 		for _, address := range device.Addresses {
 			address = strings.TrimSpace(address)
 			if !model.ValidNetwork(address) {
-				warnings = append(warnings, "HTTPS 解密设备「"+device.Name+"」的地址「"+address+"」无效，已跳过")
+				warnings = append(warnings, locales.EmitMitmDeviceBadAddr(device.Name, address))
 				continue
 			}
 			if !slices.Contains(sources, address) {
@@ -194,7 +196,7 @@ func rewriteLabel(kind, name, id string) string {
 	if name = strings.TrimSpace(name); name == "" {
 		name = id
 	}
-	return "HTTPS 解密的" + kind + "「" + name + "」"
+	return locales.EmitMitmRewriteLabel(kind, name)
 }
 
 // rewriteConfig builds the core's "http_rewrite" section from the enabled,
@@ -206,7 +208,7 @@ func rewriteConfig(rw *model.HTTPRewrites) (*object, []string) {
 	}
 	var warnings []string
 	skip := func(kind, name, id, why string) {
-		warnings = append(warnings, rewriteLabel(kind, name, id)+why+"，已跳过")
+		warnings = append(warnings, locales.EmitRewriteSkipped(rewriteLabel(kind, name, id), why))
 	}
 	var urls, headers, locals, bodies []any
 	for _, r := range rw.URL {
@@ -214,7 +216,7 @@ func rewriteConfig(rw *model.HTTPRewrites) (*object, []string) {
 			continue
 		}
 		if issue := r.Issue(); issue != "" {
-			skip("URL 改写规则", r.Name, r.ID, "无效（"+issue+"）")
+			skip(locales.EmitUrlRewriteRule(), r.Name, r.ID, locales.EmitInvalidIssue(issue))
 			continue
 		}
 		item := obj()
@@ -233,7 +235,7 @@ func rewriteConfig(rw *model.HTTPRewrites) (*object, []string) {
 			continue
 		}
 		if issue := r.Issue(); issue != "" {
-			skip("头改写规则", r.Name, r.ID, "无效（"+issue+"）")
+			skip(locales.EmitHeaderRewriteRule(), r.Name, r.ID, locales.EmitInvalidIssue(issue))
 			continue
 		}
 		ops := make([]any, 0, len(r.Ops))
@@ -262,7 +264,7 @@ func rewriteConfig(rw *model.HTTPRewrites) (*object, []string) {
 			continue
 		}
 		if issue := r.Issue(); issue != "" {
-			skip("正文改写规则", r.Name, r.ID, "无效（"+issue+"）")
+			skip(locales.EmitBodyRewriteRule(), r.Name, r.ID, locales.EmitInvalidIssue(issue))
 			continue
 		}
 		edits := make([]any, 0, len(r.Edits))
@@ -300,7 +302,7 @@ func rewriteConfig(rw *model.HTTPRewrites) (*object, []string) {
 	maxBody := 0
 	if len(bodies) > 0 && rw.MaxBodySize != 0 && rw.MaxBodySize != model.DefaultBodySize {
 		if issue := model.MaxBodySizeIssue(rw.MaxBodySize); issue != "" {
-			warnings = append(warnings, "HTTPS 解密的正文缓冲上限无效（"+issue+"），已使用默认值")
+			warnings = append(warnings, locales.EmitBodyBufferInvalid(issue))
 		} else {
 			maxBody = rw.MaxBodySize
 		}
@@ -311,12 +313,12 @@ func rewriteConfig(rw *model.HTTPRewrites) (*object, []string) {
 			continue
 		}
 		if issue := r.Issue(); issue != "" {
-			skip("本地映射规则", r.Name, r.ID, "无效（"+issue+"）")
+			skip(locales.EmitLocalMapRule(), r.Name, r.ID, locales.EmitInvalidIssue(issue))
 			continue
 		}
 		size := r.BodyBytes()
 		if total+size > model.MaxMapLocalBodyTotal {
-			skip("本地映射规则", r.Name, r.ID, "使正文总量超过 4 MiB")
+			skip(locales.EmitLocalMapRule(), r.Name, r.ID, locales.EmitBodyOver4MiB())
 			continue
 		}
 		total += size

@@ -5,6 +5,8 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // HTTPRewrites holds the rewrite rules of the document. Rules apply to
@@ -144,7 +146,7 @@ var reservedHeaders = map[string]bool{
 // HeaderNameIssue explains why name cannot be rewritten; empty when it can.
 func HeaderNameIssue(name string) string {
 	if name == "" {
-		return "请填写头名称"
+		return locales.ModelHeaderNameRequired()
 	}
 	for i := 0; i < len(name); i++ {
 		c := name[i]
@@ -152,11 +154,11 @@ func HeaderNameIssue(name string) string {
 		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9':
 		case strings.IndexByte("!#$%&'*+-.^_`|~", c) >= 0:
 		default:
-			return "头名称含有无效字符"
+			return locales.ModelHeaderNameChars()
 		}
 	}
 	if reservedHeaders[strings.ReplaceAll(strings.ToLower(name), "_", "-")] {
-		return "该头由代理管理，不能改写"
+		return locales.ModelHeaderManaged()
 	}
 	return ""
 }
@@ -164,11 +166,11 @@ func HeaderNameIssue(name string) string {
 // HeaderValueIssue explains why value cannot be a header value.
 func HeaderValueIssue(value string) string {
 	if len(value) > MaxHeaderValue {
-		return "头的值过长"
+		return locales.ModelHeaderValueLong()
 	}
 	for i := 0; i < len(value); i++ {
 		if c := value[i]; c < 0x20 && c != '\t' || c == 0x7f {
-			return "头的值不能含有控制字符"
+			return locales.ModelHeaderValueCtrl()
 		}
 	}
 	return ""
@@ -177,13 +179,13 @@ func HeaderValueIssue(value string) string {
 // PatternIssue explains why pattern is not a usable RE2 expression.
 func PatternIssue(pattern string) string {
 	if strings.TrimSpace(pattern) == "" {
-		return "请填写匹配模式"
+		return locales.ModelPatternRequired()
 	}
 	if len(pattern) > MaxPattern {
-		return "匹配模式过长"
+		return locales.CommonPatternTooLong()
 	}
 	if _, err := regexp.Compile(pattern); err != nil {
-		return "匹配模式无效"
+		return locales.CommonPatternInvalid()
 	}
 	return ""
 }
@@ -194,21 +196,21 @@ func (r *URLRewrite) Issue() string {
 		return issue
 	}
 	if !ValidURLAction(r.Action) {
-		return "未知的动作"
+		return locales.CommonUnknownAction()
 	}
 	if r.Action == URLActionFound || r.Action == URLActionTemporary {
 		target := strings.TrimSpace(r.Target)
 		if target == "" {
-			return "请填写跳转地址"
+			return locales.ModelRedirectRequired()
 		}
 		if HeaderValueIssue(target) != "" {
-			return "跳转地址含有换行"
+			return locales.ModelRedirectNewline()
 		}
 		// Without a capture reference the core needs an absolute http(s)
 		// URL with a host.
 		if !strings.Contains(target, "$") {
 			if u, err := url.Parse(target); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-				return "跳转地址须为 http 或 https 地址"
+				return locales.ModelRedirectScheme()
 			}
 		}
 	}
@@ -224,14 +226,14 @@ func (r *HeaderRewrite) Issue() string {
 		return issue
 	}
 	if r.Scope != HeaderScopeRequest && r.Scope != HeaderScopeResponse {
-		return "未知的作用范围"
+		return locales.CommonUnknownScope()
 	}
 	if len(r.Ops) == 0 {
-		return "请添加至少一项操作"
+		return locales.CommonAddOneOperation()
 	}
 	for _, op := range r.Ops {
 		if op == nil || !ValidHeaderAction(op.Action) {
-			return "未知的操作"
+			return locales.ModelUnknownOperation()
 		}
 		if issue := HeaderNameIssue(op.Name); issue != "" {
 			return issue
@@ -242,11 +244,11 @@ func (r *HeaderRewrite) Issue() string {
 		switch op.Action {
 		case HeaderActionAdd, HeaderActionReplace:
 			if op.Value == "" && op.Action == HeaderActionAdd {
-				return "请填写值"
+				return locales.CommonEnterValue()
 			}
 		case HeaderActionReplaceRegex:
 			if _, err := regexp.Compile(op.Regex); err != nil || op.Regex == "" || len(op.Regex) > MaxPattern {
-				return "替换表达式无效"
+				return locales.ModelReplaceExprInvalid()
 			}
 		}
 	}
@@ -267,7 +269,7 @@ func (r *MapLocal) Issue() string {
 		return issue
 	}
 	if r.Status < 200 || r.Status > 599 {
-		return "状态码须在 200–599 之间"
+		return locales.CommonStatusCodeRange()
 	}
 	for _, field := range r.Headers {
 		if issue := HeaderNameIssue(field.Name); issue != "" {
@@ -279,14 +281,14 @@ func (r *MapLocal) Issue() string {
 	}
 	if r.BodyBase64 != "" {
 		if _, err := base64.StdEncoding.DecodeString(r.BodyBase64); err != nil {
-			return "正文内容无效"
+			return locales.ModelBodyInvalid()
 		}
 	}
 	if r.BodyBytes() > MaxMapLocalBody {
-		return "正文超过 2 MiB"
+		return locales.CommonBodyTooLarge()
 	}
 	if r.BodyBytes() > 0 && (r.Status == 204 || r.Status == 205 || r.Status == 304) {
-		return "该状态码不能带正文"
+		return locales.CommonStatusNoBody()
 	}
 	return ""
 }

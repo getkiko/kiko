@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/forms"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -286,14 +288,14 @@ func (w *Workspace) editorView(c *ui.Context, doc *model.Doc) {
 	}
 	k := kit.T(c)
 	e.guard.Dirty = e.dirty()
-	title := "编辑"
+	title := locales.CommonEdit()
 	if e.isNew {
-		title = "创建"
+		title = locales.RoutesCreate()
 	}
 	if e.dns {
-		title += " DNS 分流规则"
+		title += locales.RoutesDnsRuleSuffix()
 	} else {
-		title += "路由规则"
+		title += locales.CommonRouteRule()
 	}
 	var deleteButton ui.Element
 	var more ui.Element
@@ -303,17 +305,17 @@ func (w *Workspace) editorView(c *ui.Context, doc *model.Doc) {
 	// it at once, dropping the draft, and a press elsewhere asks first.
 	kit.EditorSidebarGuarded(c.Key(editorKey), &e.open, w.rowHeld, &e.guard, title, func() {
 		if !e.isNew {
-			more = kit.Button(c, "更多", kit.ButtonOptions{Small: true})
+			more = kit.Button(c, locales.RoutesMore(), kit.ButtonOptions{Small: true})
 			if more.Clicked() {
 				e.menu = !e.menu
 			}
-			kit.ActionMenu(c, more, &e.menu, []kit.ActionGroup{{Items: []kit.ActionItem{{ID: "copy", Label: "复制到设备…", Icon: kit.SymCopy, Run: func() {
+			kit.ActionMenu(c, more, &e.menu, []kit.ActionGroup{{Items: []kit.ActionItem{{ID: "copy", Label: locales.RoutesCopyToDevice(), Icon: kit.SymCopy, Run: func() {
 				w.err = ""
 				w.copy = newCopyDialog(w.doc(), copyRequest{sec: w.sec, owner: e.owner(), ruleID: e.id()})
-			}}}}}, kit.ActionMenuOptions{Label: "规则操作", Compact: true})
+			}}}}}, kit.ActionMenuOptions{Label: locales.RoutesRuleActions(), Compact: true})
 		}
-		ui.Text(c, "启用").FontSize(kit.FontTable).TextColor(k.Label2)
-		kit.Switch(c, e.enabled(), "启用规则")
+		ui.Text(c, locales.CommonEnable()).FontSize(kit.FontTable).TextColor(k.Label2)
+		kit.Switch(c, e.enabled(), locales.RoutesEnableRule())
 	}, func() {
 		ui.Column(c.Key("editor-body:" + e.id())).Shrink(0).Gap(12).Children(func() {
 			w.identityForm(c, doc, e)
@@ -322,8 +324,8 @@ func (w *Workspace) editorView(c *ui.Context, doc *model.Doc) {
 	}, func() {
 		ui.Column(c).Grow(1).MinWidth(0).Gap(8).Children(func() {
 			ui.Column(c).Gap(3).MaxHeight(84).Children(func() {
-				ui.Text(c, "匹配预览").FontSize(kit.FontCaption).TextColor(k.Label3)
-				preview := "请添加匹配条件"
+				ui.Text(c, locales.RoutesMatchPreview()).FontSize(kit.FontCaption).TextColor(k.Label3)
+				preview := locales.RoutesAddConditionPrompt()
 				if len(e.tree.Rules) > 0 {
 					preview = model.ConditionSummary(e.tree)
 				}
@@ -336,13 +338,13 @@ func (w *Workspace) editorView(c *ui.Context, doc *model.Doc) {
 			kit.FormError(c, msg)
 			ui.Row(c).Gap(8).Children(func() {
 				if !e.isNew {
-					deleteButton = kit.Button(c, "删除", kit.ButtonOptions{Variant: kit.Danger})
+					deleteButton = kit.Button(c, locales.CommonDelete(), kit.ButtonOptions{Variant: kit.Danger})
 					if deleteButton.Clicked() {
 						e.del.Open = true
 					}
 					name := displayName(*e.name())
-					kit.ConfirmPopover(c, deleteButton, &e.del, kit.ConfirmOptions{Title: "删除规则",
-						Message: "删除「" + name + "」后，其余规则按当前顺序继续匹配。", Confirm: "删除规则", Danger: true,
+					kit.ConfirmPopover(c, deleteButton, &e.del, kit.ConfirmOptions{Title: locales.RoutesDeleteRule(),
+						Message: locales.RoutesDeleteRuleMsg(name), Confirm: locales.RoutesDeleteRule(), Danger: true,
 						Run: func(done func(error)) {
 							if w.deleteRule(e) {
 								done(nil)
@@ -355,10 +357,10 @@ func (w *Workspace) editorView(c *ui.Context, doc *model.Doc) {
 				ui.Spacer(c)
 				// Cancel is a discard already: it closes at once, as the close
 				// button and Escape do.
-				if kit.Button(c, "取消", kit.ButtonOptions{}).Clicked() {
+				if kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).Clicked() {
 					e.guard.Discard(&e.open)
 				}
-				save := kit.Button(c, "保存规则", kit.ButtonOptions{Variant: kit.Primary})
+				save := kit.Button(c, locales.RoutesSaveRule(), kit.ButtonOptions{Variant: kit.Primary})
 				save.OnClick(func() { w.saveRule(e) })
 				w.interruptPopover(c, save, e)
 			})
@@ -380,10 +382,10 @@ func (e errString) Error() string { return string(e) }
 func (w *Workspace) identityForm(c *ui.Context, doc *model.Doc, e *ruleEditor) {
 	k := kit.T(c)
 	ui.Column(c).Shrink(0).Dividers(1, k.HairlineSoft).Margin(0, 0, 8).Children(func() {
-		editorRow(c, "规则名称", func() {
-			kit.Input(c, "name", e.name(), "为规则命名").Grow(1).Label("规则名称")
+		editorRow(c, locales.RoutesRuleName(), func() {
+			kit.Input(c, "name", e.name(), locales.RoutesNameRulePh()).Grow(1).Label(locales.RoutesRuleName())
 		})
-		editorRow(c, "规则分组", func() {
+		editorRow(c, locales.RoutesRuleGroup(), func() {
 			var groups []*model.RouteGroup
 			if e.dns {
 				groups = model.DNSGroupsOf(doc, e.owner())
@@ -395,23 +397,23 @@ func (w *Workspace) identityForm(c *ui.Context, doc *model.Doc, e *ruleEditor) {
 				options = append(options, kit.Option{Value: g.ID, Label: g.Name})
 			}
 			options = withUnknown(options, *e.groupID())
-			kit.Select(c, "group", e.groupID(), options, kit.SelectOptions{Label: "规则分组"}).Grow(1)
+			kit.Select(c, "group", e.groupID(), options, kit.SelectOptions{Label: locales.RoutesRuleGroup()}).Grow(1)
 		})
-		editorRow(c, "动作", func() {
+		editorRow(c, locales.CommonAction(), func() {
 			var options []kit.Option
 			if e.dns {
-				options = []kit.Option{{Value: model.ActionRoute, Label: "使用 DNS 服务器"}, {Value: model.ActionReject, Label: "拒绝查询"}, {Value: model.ActionScript, Label: "脚本应答"}}
+				options = []kit.Option{{Value: model.ActionRoute, Label: locales.RoutesUseDnsServer()}, {Value: model.ActionReject, Label: locales.CommonRejectQuery()}, {Value: model.ActionScript, Label: locales.RoutesScriptAnswer()}}
 			} else {
 				// A sniff rule matters for its "Override destination": every
 				// connection is sniffed by the built-in rule already.
-				options = []kit.Option{{Value: model.ActionRoute, Label: "转发到出口"}, {Value: model.ActionReject, Label: "拒绝连接"},
-					{Value: model.ActionResolve, Label: "解析域名"}, {Value: model.ActionSniff, Label: "协议嗅探"}}
+				options = []kit.Option{{Value: model.ActionRoute, Label: locales.RoutesForwardOutbound()}, {Value: model.ActionReject, Label: locales.CommonRejectConnection()},
+					{Value: model.ActionResolve, Label: locales.CommonResolveDomain()}, {Value: model.ActionSniff, Label: locales.RoutesSniffProtocol()}}
 				if !e.isNew && e.action == model.ActionHijackDNS {
-					options = append(options, kit.Option{Value: model.ActionHijackDNS, Label: "DNS 接管（已有规则）"})
+					options = append(options, kit.Option{Value: model.ActionHijackDNS, Label: locales.RoutesHijackDns()})
 				}
 			}
 			value := e.actionValue()
-			if kit.Select(c, "action", &value, options, kit.SelectOptions{Label: "规则动作"}).Grow(1).Changed() {
+			if kit.Select(c, "action", &value, options, kit.SelectOptions{Label: locales.RoutesRuleAction()}).Grow(1).Changed() {
 				if value == model.ActionHijackDNS && value != e.action {
 					return
 				}
@@ -419,27 +421,27 @@ func (w *Workspace) identityForm(c *ui.Context, doc *model.Doc, e *ruleEditor) {
 			}
 		})
 		if e.actionValue() == model.ActionRoute && !e.dns {
-			editorRow(c, "目标出口", func() { w.targetSelect(c, doc, e, "目标出口") })
+			editorRow(c, locales.RoutesTargetOutbound(), func() { w.targetSelect(c, doc, e, locales.RoutesTargetOutbound()) })
 		}
 		if e.dns && e.actionValue() == model.ActionRoute {
-			editorRow(c, "DNS 服务器", func() { dnsServersSelect(c, doc, e.dnsRule) })
-			editorRow(c, "查询出口", func() { dnsDetoursEditor(c, doc, e.dnsRule) })
+			editorRow(c, locales.CommonDnsServers(), func() { dnsServersSelect(c, doc, e.dnsRule) })
+			editorRow(c, locales.CommonQueryOutbound(), func() { dnsDetoursEditor(c, doc, e.dnsRule) })
 		}
 		if e.dns && e.actionValue() == model.ActionScript {
-			editorRow(c, "DNS 脚本", func() { dnsScriptSelect(c, doc, e.dnsRule) })
-			editorRow(c, "失败时", func() {
+			editorRow(c, locales.CommonDnsScript(), func() { dnsScriptSelect(c, doc, e.dnsRule) })
+			editorRow(c, locales.RoutesOnError(), func() {
 				value := e.dnsRule.OnError
-				onError := []kit.Option{{Value: "", Label: "继续下一条规则"}, {Value: model.ScriptOnErrorReject, Label: "拒绝查询"}}
-				if kit.Select(c, "on-error", &value, onError, kit.SelectOptions{Label: "失败时"}).Grow(1).Changed() {
+				onError := []kit.Option{{Value: "", Label: locales.RoutesContinueNext()}, {Value: model.ScriptOnErrorReject, Label: locales.CommonRejectQuery()}}
+				if kit.Select(c, "on-error", &value, onError, kit.SelectOptions{Label: locales.RoutesOnError()}).Grow(1).Changed() {
 					e.dnsRule.OnError = value
 				}
 			})
 		}
 		if !e.dns && e.route.Action == model.ActionSniff {
-			editorRow(c, "覆盖连接目标", func() {
+			editorRow(c, locales.RoutesOverrideDest(), func() {
 				ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-					kit.Switch(c, &e.route.OverrideDestination, "覆盖连接目标")
-					ui.Text(c, "用嗅探到的域名连接，由出口（代理服务器）解析域名").FontSize(kit.FontCaption).
+					kit.Switch(c, &e.route.OverrideDestination, locales.RoutesOverrideDest())
+					ui.Text(c, locales.RoutesOverrideDestHint()).FontSize(kit.FontCaption).
 						TextColor(kit.T(c).Label3).MinWidth(0).Shrink(1)
 				})
 			})
@@ -450,7 +452,7 @@ func (w *Workspace) identityForm(c *ui.Context, doc *model.Doc, e *ruleEditor) {
 // targetSelect is the searchable Target Outbound choice.
 func (w *Workspace) targetSelect(c *ui.Context, doc *model.Doc, e *ruleEditor, label string) {
 	value := e.route.Outbound.ID()
-	if forms.OutboundSelect(c, "target", doc, &value, forms.OutboundSelectOptions{Label: label, Lead: []kit.Option{{Value: "", Label: "请选择"}}}).Changed() {
+	if forms.OutboundSelect(c, "target", doc, &value, forms.OutboundSelectOptions{Label: label, Lead: []kit.Option{{Value: "", Label: locales.CommonPleaseSelect()}}}).Changed() {
 		e.route.Outbound = model.RefOf(value)
 	}
 }
@@ -471,11 +473,11 @@ func dnsServersSelect(c *ui.Context, doc *model.Doc, rule *model.DNSRule) {
 	for _, t := range targets {
 		values = append(values, t.Server.ID())
 		if t.Server.Valid() && !slices.ContainsFunc(options, func(o kit.Option) bool { return o.Value == t.Server.ID() }) {
-			options = append(options, kit.Option{Value: t.Server.ID(), Label: t.Server.ID() + " · 需修正引用"})
+			options = append(options, kit.Option{Value: t.Server.ID(), Label: locales.RoutesIdNeedsFix(t.Server.ID())})
 		}
 	}
 	values = slices.DeleteFunc(values, func(v string) bool { return v == "" })
-	if !kit.SearchMultiSelect(c, "servers", &values, options, kit.SearchSelectOptions{Label: "DNS 服务器", Placeholder: "搜索 DNS 服务器名称或协议"}).Changed() {
+	if !kit.SearchMultiSelect(c, "servers", &values, options, kit.SearchSelectOptions{Label: locales.CommonDnsServers(), Placeholder: locales.RoutesSearchDnsServers()}).Changed() {
 		return
 	}
 	inherit := model.Null()
@@ -513,7 +515,7 @@ func dnsDetoursEditor(c *ui.Context, doc *model.Doc, rule *model.DNSRule) {
 			target = targets[0]
 		}
 		value := target.Detour.ID()
-		if detourSelect(c, "detour", doc, target.Server.ID(), &value, "DNS 查询出口") {
+		if detourSelect(c, "detour", doc, target.Server.ID(), &value, locales.RoutesDnsQueryOutbound()) {
 			rule.Detour = model.RefOf(value)
 		}
 		return
@@ -528,7 +530,7 @@ func dnsDetoursEditor(c *ui.Context, doc *model.Doc, rule *model.DNSRule) {
 			ui.Column(c.Key(t.Server.ID())).Gap(4).FillWidth().Children(func() {
 				ui.Text(c, name).FontSize(kit.FontCaption).TextColor(k.Label2).SingleLine().Ellipsis("…")
 				value := t.Detour.ID()
-				if detourSelect(c, "detour", doc, t.Server.ID(), &value, name+" 查询出口") {
+				if detourSelect(c, "detour", doc, t.Server.ID(), &value, locales.RoutesNameQueryOutbound(name)) {
 					targets[i].Detour = model.RefOf(value)
 					rule.SetTargets(targets)
 				}
@@ -553,12 +555,12 @@ func (w *Workspace) saveRule(e *ruleEditor) {
 			s := model.DNSServerByID(doc, t.Server.ID())
 			return s != nil && s.Type == "fakeip"
 		}) {
-			e.validation = "FakeIP 不能与其他服务器同时查询"
+			e.validation = locales.RoutesErrFakeIpMixed()
 			return
 		}
 		invalid = model.HasInvalidDNSRuleReferences(doc, next)
 		if invalid {
-			e.validation = "请检查目标、规则集及条件中的资源引用"
+			e.validation = locales.RoutesErrCheckRefs()
 			return
 		}
 		e.validation = ""
@@ -573,7 +575,7 @@ func (w *Workspace) saveRule(e *ruleEditor) {
 	next := model.Clone(e.route)
 	next.Match, next.Logic, next.CatchAll, next.ConditionTree = map[string]any{}, "", false, tree
 	if model.HasInvalidRuleReferences(doc, next) {
-		e.validation = "请检查目标、规则集及条件中的资源引用"
+		e.validation = locales.RoutesErrCheckRefs()
 		return
 	}
 	e.validation = ""
@@ -658,7 +660,7 @@ func (w *Workspace) deleteRule(e *ruleEditor) bool {
 
 // dnsScriptSelect is the choice of the dns script a script action runs.
 func dnsScriptSelect(c *ui.Context, doc *model.Doc, rule *model.DNSRule) {
-	options := []kit.Option{{Value: "", Label: "请选择"}}
+	options := []kit.Option{{Value: "", Label: locales.CommonPleaseSelect()}}
 	if doc.HTTPTools != nil {
 		for _, sc := range doc.HTTPTools.Scripts {
 			if sc != nil && sc.Type == model.ScriptDNS && model.ScriptUsable(doc, sc.EffectiveTag(), model.ScriptDNS) {
@@ -671,5 +673,5 @@ func dnsScriptSelect(c *ui.Context, doc *model.Doc, rule *model.DNSRule) {
 		}
 	}
 	options = withUnknown(options, rule.Script)
-	kit.Select(c, "dns-script", &rule.Script, options, kit.SelectOptions{Label: "DNS 脚本"}).Grow(1)
+	kit.Select(c, "dns-script", &rule.Script, options, kit.SelectOptions{Label: locales.CommonDnsScript()}).Grow(1)
 }

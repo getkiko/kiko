@@ -4,25 +4,29 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/nodeview"
 )
 
-var httpColumns = []kit.Column{
-	{ID: "time", Title: "时间", Width: 104, Sortable: true},
-	{ID: "method", Title: "方法", Width: 72, Sortable: true},
-	{ID: "host", Title: "主机", MinWidth: 160, Grow: 2, Sortable: true},
-	{ID: "path", Title: "路径", MinWidth: 200, Grow: 3, Sortable: true},
-	{ID: "status", Title: "状态", Width: 80, Sortable: true},
-	{ID: "type", Title: "类型", Width: 130, Sortable: true},
-	{ID: "size", Title: "大小", Width: 82, Align: ui.End, Sortable: true},
-	{ID: "duration", Title: "耗时", Width: 82, Align: ui.End, Sortable: true},
-	{ID: "process", Title: "进程", Width: 140, Sortable: true},
-	{ID: "route", Title: "规则 / 出站", Width: 150},
-	{ID: "flags", Title: "标记", Width: 130},
-}
+var httpColumns = locales.Lazy(func() []kit.Column {
+	return []kit.Column{
+		{ID: "time", Title: locales.CommonTime(), Width: 104, Sortable: true},
+		{ID: "method", Title: locales.CommonMethod(), Width: 72, Sortable: true},
+		{ID: "host", Title: locales.CommonHost(), MinWidth: 160, Grow: 2, Sortable: true},
+		{ID: "path", Title: locales.CommonPath(), MinWidth: 200, Grow: 3, Sortable: true},
+		{ID: "status", Title: locales.CommonStatus(), Width: 80, Sortable: true},
+		{ID: "type", Title: locales.CommonType(), Width: 130, Sortable: true},
+		{ID: "size", Title: locales.ConnHttpColSize(), Width: 82, Align: ui.End, Sortable: true},
+		{ID: "duration", Title: locales.CommonDuration(), Width: 82, Align: ui.End, Sortable: true},
+		{ID: "process", Title: locales.CommonProcess(), Width: 140, Sortable: true},
+		{ID: "route", Title: locales.ConnHttpColRoute(), Width: 150},
+		{ID: "flags", Title: locales.ConnHttpFlags(), Width: 130},
+	}
+})
 
 // view builds the HTTP Requests monitor under the workspace's tabs.
 func (m *httpMonitor) view(c *ui.Context) {
@@ -71,7 +75,7 @@ func (m *httpMonitor) view(c *ui.Context) {
 			}
 			if showFilters && !narrow {
 				width, lo, hi := kit.FilterPaneSize(c, kit.FilterConnection, &m.filterWidth)
-				if kit.ResizeHandle(c, &m.filterWidth, width, lo, hi, kit.FilterResizeLabel) {
+				if kit.ResizeHandle(c, &m.filterWidth, width, lo, hi, kit.FilterResizeLabel()) {
 					m.env.Prefs.Save(prefHTTPFilterWidth, m.filterWidth.Width)
 				}
 			}
@@ -106,29 +110,29 @@ func (m *httpMonitor) view(c *ui.Context) {
 func (m *httpMonitor) toolbar(c *ui.Context, d *httpDerived, selected *httpRow) {
 	subtitle := ""
 	if m.store.total > 0 {
-		subtitle = fmt.Sprintf("累计 %s", countUint(m.store.total))
+		subtitle = fmt.Sprintf(locales.ConnHttpTotal(), countUint(m.store.total))
 	}
 	m.header(c, subtitle, func() {
 		seg := kit.Segmented(c, "http-mode", &m.mode,
-			kit.Segment{Label: "全部", Count: kit.Count(d.all)},
-			kit.Segment{Label: "异常", Count: kit.Count(d.errors)},
-			kit.Segment{Label: "进行中", Count: kit.Count(d.live)})
-		seg.Label("请求范围")
-		kit.Search(c, "http-search", &m.search, kit.SearchOptions{Placeholder: "搜索 URL、方法、状态、进程…", Toolbar: true, Width: 260})
+			kit.Segment{Label: locales.CommonAll(), Count: kit.Count(d.all)},
+			kit.Segment{Label: locales.CommonIssues(), Count: kit.Count(d.errors)},
+			kit.Segment{Label: locales.CommonInProgress(), Count: kit.Count(d.live)})
+		seg.Label(locales.ConnHttpScope())
+		kit.Search(c, "http-search", &m.search, kit.SearchOptions{Placeholder: locales.ConnHttpSearchPlaceholder(), Toolbar: true, Width: 260})
 	}, func() {
 		kit.ToolbarGroup(c, func() {
 			hasFacets := len(d.available) > 0 || len(m.filter) > 0
-			kit.IconButton(c, kit.SymSlidersHorizontal, "切换 HTTP 筛选", kit.IconButtonOptions{Active: *m.sidebar && hasFacets, Disabled: !hasFacets}).
+			kit.IconButton(c, kit.SymSlidersHorizontal, locales.ConnHttpToggleFilters(), kit.IconButtonOptions{Active: *m.sidebar && hasFacets, Disabled: !hasFacets}).
 				OnClick(func() { *m.sidebar = !*m.sidebar; m.env.Prefs.Save(prefHTTPSidebar, *m.sidebar) })
-			kit.IconButton(c, kit.SymList, "切换 HTTP 列表密度", kit.IconButtonOptions{Active: m.detailed}).
+			kit.IconButton(c, kit.SymList, locales.ConnHttpToggleDensity(), kit.IconButtonOptions{Active: m.detailed}).
 				OnClick(func() { m.detailed = !m.detailed; m.env.Prefs.Save(prefHTTPDetailed, m.detailed) })
 			m.groupingButton(c)
-			pause, label := kit.SymPause, "暂停 HTTP 更新"
+			pause, label := kit.SymPause, locales.ConnHttpPauseUpdates()
 			if m.paused {
-				pause, label = kit.SymPlay, "恢复 HTTP 更新"
+				pause, label = kit.SymPlay, locales.ConnHttpResumeUpdates()
 			}
 			kit.IconButton(c, pause, label, kit.IconButtonOptions{Active: m.paused}).OnClick(m.togglePause)
-			kit.IconButton(c, kit.SymPanelRight, "切换 HTTP 详情", kit.IconButtonOptions{Active: (selected != nil && m.inspector) || m.selectedGroup() != nil, Disabled: m.selected == "" && len(d.rows) == 0}).
+			kit.IconButton(c, kit.SymPanelRight, locales.ConnHttpToggleDetails(), kit.IconButtonOptions{Active: (selected != nil && m.inspector) || m.selectedGroup() != nil, Disabled: m.selected == "" && len(d.rows) == 0}).
 				OnClick(func() {
 					if m.selected == "" && (!m.groups.grouped() || m.groups.Selected == "") && len(d.rows) > 0 {
 						m.selectRow(d.rows[0].ID)
@@ -136,15 +140,15 @@ func (m *httpMonitor) toolbar(c *ui.Context, d *httpDerived, selected *httpRow) 
 						m.inspector = !m.inspector
 					}
 				})
-			export := kit.IconButton(c, kit.SymDownload, "导出 HAR", kit.IconButtonOptions{Active: m.har.open, Disabled: len(d.rows) == 0})
+			export := kit.IconButton(c, kit.SymDownload, locales.ConnHttpExportHar(), kit.IconButtonOptions{Active: m.har.open, Disabled: len(d.rows) == 0})
 			export.OnClick(func() { m.har.open = !m.har.open })
 			m.exportPopover(c, export, d)
-			clear := kit.IconButton(c, kit.SymTrash2, "清空 HTTP 请求", kit.IconButtonOptions{Disabled: len(m.store.rows) == 0})
+			clear := kit.IconButton(c, kit.SymTrash2, locales.ConnHttpClear(), kit.IconButtonOptions{Disabled: len(m.store.rows) == 0})
 			clear.OnClick(func() { m.confirm.Open = true })
 			kit.ConfirmPopover(c, clear, &m.confirm, kit.ConfirmOptions{
-				Title:   "清空 HTTP 请求？",
-				Message: "已完成的请求将被移除，进行中的请求继续显示。",
-				Confirm: "清空请求", Danger: true, Run: m.clear,
+				Title:   locales.ConnHttpClearTitle(),
+				Message: locales.ConnHttpClearMessage(),
+				Confirm: locales.ConnHttpClearConfirm(), Danger: true, Run: m.clear,
 			})
 		})
 	})
@@ -156,18 +160,18 @@ func (m *httpMonitor) notices(c *ui.Context) {
 	text := m.err
 	tone := kit.DangerTone
 	if text == "" && m.store.gap {
-		text, tone = "部分记录已被核心淘汰，已恢复最近快照", kit.Neutral
+		text, tone = locales.ConnHttpEvictedNotice(), kit.Neutral
 	}
 	if text != "" {
 		ui.Row(c).PaddingX(16).PaddingY(6).Shrink(0).Children(func() {
 			kit.Notice(c, tone, "", text, func() {
-				kit.IconButton(c, kit.SymX, "关闭提示", kit.IconButtonOptions{Size: 22, IconSize: 13}).OnClick(func() { m.err, m.store.gap = "", false })
+				kit.IconButton(c, kit.SymX, locales.ConnDismissHint(), kit.IconButtonOptions{Size: 22, IconSize: 13}).OnClick(func() { m.err, m.store.gap = "", false })
 			}).Grow(1)
 		})
 	}
 	if m.conn != "" {
 		ui.Row(c).PaddingX(16).PaddingY(6).Gap(8).Shrink(0).Children(func() {
-			kit.Tag(c, "连接 "+m.conn, func() { m.showConnection("") })
+			kit.Tag(c, locales.ConnHttpConnTag(m.conn), func() { m.showConnection("") })
 		})
 	}
 }
@@ -176,7 +180,7 @@ func (m *httpMonitor) filterPane(c *ui.Context, d *httpDerived) {
 	width, _, _ := kit.FilterPaneSize(c, kit.FilterConnection, &m.filterWidth)
 	names := m.names.get()
 	kit.SizedFilterPane(c, kit.FilterConnection, width, m.filtered(), m.resetFilters, func() {
-		for _, f := range httpFacets {
+		for _, f := range httpFacets() {
 			options := withSelected(d.facets[f.key], m.filter[f.key])
 			if len(options) == 0 {
 				continue
@@ -196,7 +200,7 @@ func (m *httpMonitor) filterPane(c *ui.Context, d *httpDerived) {
 					if f.key == hfSource {
 						o = kit.FilterOptionNamed(key, kit.FilterConnection, m.filter.Has(f.key, option.value), option.value, names.Name(option.value), optionCount(option.count))
 					} else {
-						o = kit.FilterOption(key, kit.FilterConnection, m.filter.Has(f.key, option.value), nil, option.value, option.count)
+						o = kit.FilterOption(key, kit.FilterConnection, m.filter.Has(f.key, option.value), nil, locales.T(option.value), option.count)
 					}
 					if o.Clicked() {
 						m.filter.Toggle(f.key, option.value)
@@ -210,22 +214,22 @@ func (m *httpMonitor) filterPane(c *ui.Context, d *httpDerived) {
 func (m *httpMonitor) empty(c *ui.Context, d *httpDerived) {
 	switch {
 	case d.total > 0:
-		kit.EmptyState(c, kit.SymFileSearch, "没有符合条件的请求", "", func() {
-			kit.Button(c, "清除筛选", kit.ButtonOptions{Small: true}).OnClick(m.resetFilters)
+		kit.EmptyState(c, kit.SymFileSearch, locales.ConnHttpEmptyFiltered(), "", func() {
+			kit.Button(c, locales.CommonClearFilters(), kit.ButtonOptions{Small: true}).OnClick(m.resetFilters)
 		})
 	case m.cap == nil:
 		ui.Box(c).Grow(1)
 	case !m.cap.Supported:
-		kit.EmptyState(c, kit.SymLock, "当前核心不支持 HTTP 请求", m.cap.Reason, func() { m.openSettings(c) })
+		kit.EmptyState(c, kit.SymLock, locales.ConnHttpUnsupported(), m.cap.Reason, func() { m.openSettings(c) })
 	case !m.cap.Enabled:
-		kit.EmptyState(c, kit.SymLock, "HTTPS 解密未启用", m.cap.Reason, func() { m.openSettings(c) })
+		kit.EmptyState(c, kit.SymLock, locales.ConnHttpDecryptOff(), m.cap.Reason, func() { m.openSettings(c) })
 	default:
-		kit.EmptyState(c, kit.SymGlobe, "暂无 HTTP 请求", "", nil)
+		kit.EmptyState(c, kit.SymGlobe, locales.ConnHttpEmpty(), "", nil)
 	}
 }
 
 func (m *httpMonitor) openSettings(c *ui.Context) {
-	kit.Button(c, "前往 HTTPS 解密设置", kit.ButtonOptions{Small: true}).OnClick(func() { m.env.Navigate(env.PageSettings, "https") })
+	kit.Button(c, locales.ConnHttpOpenDecryptSettings(), kit.ButtonOptions{Small: true}).OnClick(func() { m.env.Navigate(env.PageSettings, "https") })
 }
 
 func (m *httpMonitor) list(c *ui.Context, d *httpDerived) {
@@ -251,12 +255,12 @@ func (m *httpMonitor) list(c *ui.Context, d *httpDerived) {
 			}
 		}
 	}
-	list := kit.Table(c, &m.table, httpColumns, len(rows), kit.TableOptions{
+	list := kit.Table(c, &m.table, httpColumns(), len(rows), kit.TableOptions{
 		Resizable: true, OnResize: func() { m.env.Prefs.Save(prefHTTPColumnWidths, m.table.Widths) },
-		Label: "HTTP 请求记录", Density: density, Striped: true, KeepOffset: true,
+		Label: locales.ConnHttpRequestRecords(), Density: density, Striped: true, KeepOffset: true,
 		Key:  func(row int) any { return rows[row].ID },
 		Menu: m.freeze.Menu(func(menu *ui.Menu, row int) { m.rowMenu(c, menu, rows[row]) }),
-	}, func(row, col int) { m.cell(c, rows[row], httpColumns[col].ID) })
+	}, func(row, col int) { m.cell(c, rows[row], httpColumns()[col].ID) })
 	m.freeze.End(c)
 	if m.refocus {
 		list.Focus()
@@ -277,15 +281,15 @@ func (m *httpMonitor) list(c *ui.Context, d *httpDerived) {
 }
 
 func (m *httpMonitor) rowMenu(c *ui.Context, menu *ui.Menu, r *httpRow) {
-	copyItem(c, menu, "复制 URL", r.URL)
-	if menu.Item("复制为 cURL").Chosen() {
+	copyItem(c, menu, locales.ConnHttpCopyUrl(), r.URL)
+	if menu.Item(locales.ConnHttpCopyCurl()).Chosen() {
 		c.WriteClipboard(httpCurl(&r.HTTPRecord, nil))
 	}
-	if m.canReplay() && menu.Item("编辑并重放").Chosen() {
+	if m.canReplay() && menu.Item(locales.ConnHttpEditReplay()).Chosen() {
 		m.openReplay(r, false)
 	}
 	menu.Separator()
-	if r.Host != "" && menu.Item("只看此主机").Checked(m.filter.IsOnly(hfHost, r.Host)).Chosen() {
+	if r.Host != "" && menu.Item(locales.ConnHttpShowOnlyHost()).Checked(m.filter.IsOnly(hfHost, r.Host)).Chosen() {
 		m.filter.Only(hfHost, r.Host)
 	}
 	if conn := r.Connection; conn != nil && m.nodes != nil {
@@ -373,29 +377,29 @@ func httpSize(r *httpRow) string {
 }
 
 func (m *httpMonitor) statusBar(c *ui.Context, d *httpDerived) {
-	left := fmt.Sprintf("显示 %s / %s 条请求", kit.Count(len(d.rows)), kit.Count(d.total))
+	left := fmt.Sprintf(locales.ConnHttpShowingCount(), kit.Count(len(d.rows)), kit.Count(d.total))
 	if m.groups.grouped() {
-		left += fmt.Sprintf(" · %s 个分组", kit.Count(len(m.groups.groups)))
+		left += fmt.Sprintf(locales.ConnHttpStatusGroups(), kit.Count(len(m.groups.groups)))
 	}
-	status := "连接中"
+	status := locales.CommonConnecting()
 	switch {
 	case m.paused:
-		status = "已暂停显示"
+		status = locales.CommonDisplayPaused()
 		if n := m.sincePause(); n > 0 {
-			status += fmt.Sprintf(" · 新增 %s", kit.Count(n))
+			status += fmt.Sprintf(locales.ConnHttpStatusNew(), kit.Count(n))
 		}
 	case m.connected:
-		status = "实时更新"
+		status = locales.CommonLive()
 	}
 	center := status
 	if m.store.evicted > 0 {
-		center += fmt.Sprintf(" · 已淘汰 %s", kit.Count(m.store.evicted))
+		center += fmt.Sprintf(locales.ConnHttpStatusEvicted(), kit.Count(m.store.evicted))
 	}
 	kit.StatusBar(c, left, strings.TrimPrefix(center, " · "), func() {
 		if m.canLoadEarlier() {
-			label := "加载更早请求"
+			label := locales.ConnHttpLoadEarlier()
 			if m.loading {
-				label = "加载中…"
+				label = locales.CommonLoading()
 			}
 			kit.Button(c, label, kit.ButtonOptions{Variant: kit.TextButton, Small: true, Disabled: m.loading}).OnClick(m.loadEarlier)
 		}

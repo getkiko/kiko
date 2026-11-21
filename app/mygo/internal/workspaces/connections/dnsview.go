@@ -6,6 +6,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -27,7 +29,7 @@ func dnsTime(value string) string {
 
 func dnsDuration(q *api.DNSQuery) string {
 	if q.FinishedAt == "" {
-		return "等待响应"
+		return locales.ConnDnsAwaitingResponse()
 	}
 	return fmt.Sprintf("%.1f ms", q.DurationMS)
 }
@@ -105,7 +107,7 @@ func (m *dnsMonitor) view(c *ui.Context) {
 			}
 			if showFilters && !narrow {
 				width, lo, hi := kit.FilterPaneSize(c, kit.FilterConnection, &m.filterWidth)
-				if kit.ResizeHandle(c, &m.filterWidth, width, lo, hi, kit.FilterResizeLabel) {
+				if kit.ResizeHandle(c, &m.filterWidth, width, lo, hi, kit.FilterResizeLabel()) {
 					m.env.Prefs.Save(prefDNSFilterWidth, m.filterWidth.Width)
 				}
 			}
@@ -151,32 +153,32 @@ func (m *dnsMonitor) selectQuery(id string) {
 
 func (m *dnsMonitor) toolbar(c *ui.Context, d *dnsDerived, selected *api.DNSQuery) {
 	stats := m.displayed().stats
-	subtitle := fmt.Sprintf("累计 %s · 查询中 %s · 缓存 %s", countUint(stats.Total), kit.Count(stats.Pending), countUint(stats.CacheHits))
+	subtitle := fmt.Sprintf(locales.ConnDnsToolbarSubtitle(), countUint(stats.Total), kit.Count(stats.Pending), countUint(stats.CacheHits))
 	m.header(c, subtitle, func() {
 		seg := kit.Segmented(c, "dns-mode", &m.mode,
-			kit.Segment{Label: "全部", Count: kit.Count(d.all)},
-			kit.Segment{Label: "异常", Count: kit.Count(d.errors)},
-			kit.Segment{Label: "缓存", Count: kit.Count(d.cached)})
-		seg.Label("DNS 记录范围")
+			kit.Segment{Label: locales.CommonAll(), Count: kit.Count(d.all)},
+			kit.Segment{Label: locales.CommonIssues(), Count: kit.Count(d.errors)},
+			kit.Segment{Label: locales.CommonCache(), Count: kit.Count(d.cached)})
+		seg.Label(locales.ConnDnsScope())
 		if seg.Changed() {
 			m.page = 0
 		}
-		if kit.Search(c, "dns-search", &m.search, kit.SearchOptions{Placeholder: "搜索域名、进程、地址、出口…", Toolbar: true, Width: 260}).Changed() {
+		if kit.Search(c, "dns-search", &m.search, kit.SearchOptions{Placeholder: locales.ConnDnsSearchPlaceholder(), Toolbar: true, Width: 260}).Changed() {
 			m.page = 0
 		}
 	}, func() {
 		kit.ToolbarGroup(c, func() {
 			hasFacets := len(d.available) > 0 || len(m.filter) > 0
-			kit.IconButton(c, kit.SymSlidersHorizontal, "切换 DNS 筛选", kit.IconButtonOptions{Active: *m.sidebar && hasFacets, Disabled: !hasFacets}).
+			kit.IconButton(c, kit.SymSlidersHorizontal, locales.ConnDnsToggleFilters(), kit.IconButtonOptions{Active: *m.sidebar && hasFacets, Disabled: !hasFacets}).
 				OnClick(func() { *m.sidebar = !*m.sidebar; m.env.Prefs.Save(prefDNSSidebar, *m.sidebar) })
-			kit.IconButton(c, kit.SymList, "切换 DNS 列表密度", kit.IconButtonOptions{Active: m.detailed}).OnClick(func() { m.detailed = !m.detailed; m.env.Prefs.Save(prefDNSDetailed, m.detailed) })
+			kit.IconButton(c, kit.SymList, locales.ConnDnsToggleDensity(), kit.IconButtonOptions{Active: m.detailed}).OnClick(func() { m.detailed = !m.detailed; m.env.Prefs.Save(prefDNSDetailed, m.detailed) })
 			m.groupingButton(c)
-			pause, label := kit.SymPause, "暂停 DNS 更新"
+			pause, label := kit.SymPause, locales.ConnDnsPauseUpdates()
 			if m.paused {
-				pause, label = kit.SymPlay, "恢复 DNS 更新"
+				pause, label = kit.SymPlay, locales.ConnDnsResumeUpdates()
 			}
 			kit.IconButton(c, pause, label, kit.IconButtonOptions{Active: m.paused}).OnClick(m.togglePause)
-			kit.IconButton(c, kit.SymPanelRight, "切换 DNS 详情", kit.IconButtonOptions{Active: (selected != nil && m.inspector) || m.selectedGroup() != nil, Disabled: m.selected == "" && len(d.rows) == 0}).
+			kit.IconButton(c, kit.SymPanelRight, locales.ConnDnsToggleDetails(), kit.IconButtonOptions{Active: (selected != nil && m.inspector) || m.selectedGroup() != nil, Disabled: m.selected == "" && len(d.rows) == 0}).
 				OnClick(func() {
 					if m.selected == "" && (!m.groups.grouped() || m.groups.Selected == "") && len(d.rows) > 0 {
 						m.selectQuery(d.rows[0].ID)
@@ -187,20 +189,20 @@ func (m *dnsMonitor) toolbar(c *ui.Context, d *dnsDerived, selected *api.DNSQuer
 			// Export and clearing share the More menu; the confirmation
 			// anchors to it.
 			enabled := m.cap != nil && m.cap.Enabled
-			more := kit.IconButton(c, kit.SymEllipsis, "更多 DNS 操作", kit.IconButtonOptions{})
+			more := kit.IconButton(c, kit.SymEllipsis, locales.ConnDnsMoreActions(), kit.IconButtonOptions{})
 			more.PopoverMenuButton(func(menu *ui.Menu) {
-				if menu.Item("导出 DNS 查询").Disabled(len(d.rows) == 0).Chosen() {
+				if menu.Item(locales.ConnDnsExportQueries()).Disabled(len(d.rows) == 0).Chosen() {
 					m.export(d.rows, nil)
 				}
 				menu.Separator()
-				if menu.Item("清空 DNS 历史").Disabled(!enabled).Chosen() {
+				if menu.Item(locales.ConnDnsClearHistory()).Disabled(!enabled).Chosen() {
 					m.confirm.Open = true
 				}
 			})
 			kit.ConfirmPopover(c, more, &m.confirm, kit.ConfirmOptions{
-				Title:   "清空 DNS 查询历史？",
-				Message: "已完成的查询记录将从历史中移除。进行中的查询会继续显示，累计统计继续保留。",
-				Confirm: "清空历史", Danger: true, Run: m.clear,
+				Title:   locales.ConnDnsClearHistoryTitle(),
+				Message: locales.ConnDnsClearHistoryMessage(),
+				Confirm: locales.ConnDnsClearHistoryConfirm(), Danger: true, Run: m.clear,
 			})
 		})
 	})
@@ -221,7 +223,7 @@ func (m *dnsMonitor) filterPane(c *ui.Context, d *dnsDerived, filtered bool) {
 	width, _, _ := kit.FilterPaneSize(c, kit.FilterConnection, &m.filterWidth)
 	names := m.names.get()
 	kit.SizedFilterPane(c, kit.FilterConnection, width, filtered, m.resetFilters, func() {
-		for _, f := range dnsFacets {
+		for _, f := range dnsFacets() {
 			options := withSelected(d.facets[f.key], m.filter[f.key])
 			if len(options) == 0 {
 				continue
@@ -230,7 +232,7 @@ func (m *dnsMonitor) filterPane(c *ui.Context, d *dnsDerived, filtered bool) {
 				func(i int) string {
 					switch f.key {
 					case "status":
-						return lookup(dnsStatus, options[i].value)
+						return lookup(dnsStatus(), options[i].value)
 					case "source":
 						return names.Text(options[i].value)
 					}
@@ -241,7 +243,7 @@ func (m *dnsMonitor) filterPane(c *ui.Context, d *dnsDerived, filtered bool) {
 					option := options[i]
 					label := option.value
 					if f.key == "status" {
-						label = lookup(dnsStatus, option.value)
+						label = lookup(dnsStatus(), option.value)
 					}
 					key := c.Key(string(f.key) + "\x00" + option.value)
 					var o ui.Element
@@ -269,13 +271,13 @@ func (m *dnsMonitor) notice(c *ui.Context, state *dnsState) {
 		text = m.cap.Reason
 	}
 	if text == "" && !enabled {
-		text = "等待核心启动 DNS 监控"
+		text = locales.ConnDnsWaitingCore()
 	}
 	if state.gap {
-		text += " · 历史有淘汰，已恢复最近快照"
+		text += locales.ConnDnsHistoryEvicted()
 	}
 	if state.stats.Dropped != 0 {
-		text += " · 采集丢弃 " + countUint(state.stats.Dropped) + " 条"
+		text += locales.ConnDnsCaptureDropped(countUint(state.stats.Dropped))
 	}
 	tone := kit.Neutral
 	if m.err != "" {
@@ -284,18 +286,20 @@ func (m *dnsMonitor) notice(c *ui.Context, state *dnsState) {
 	ui.Row(c).Padding(8, 12).Shrink(0).Children(func() { kit.Notice(c, tone, "", strings.TrimPrefix(text, " · "), nil).Grow(1) })
 }
 
-var dnsColumns = []kit.Column{
-	{ID: "domain", Title: "域名", MinWidth: 220, Grow: 2, Sortable: true},
-	{ID: "type", Title: "类型", Width: 53},
-	{ID: "status", Title: "结果", Width: 87, Sortable: true},
-	{ID: "resolver", Title: "解析器", Width: 140, Sortable: true},
-	{ID: "protocol", Title: "协议", Width: 116},
-	{ID: "outbound", Title: "出口链", Width: 175, Sortable: true},
-	{ID: "addresses", Title: "解析地址", Width: 146},
-	{ID: "duration", Title: "耗时", Width: 90, Align: ui.End},
-	{ID: "started_at", Title: "查询时间", Width: 114, Sortable: true},
-	{ID: "source", Title: "来源", Width: 155},
-}
+var dnsColumns = locales.Lazy(func() []kit.Column {
+	return []kit.Column{
+		{ID: "domain", Title: locales.CommonDomain(), MinWidth: 220, Grow: 2, Sortable: true},
+		{ID: "type", Title: locales.CommonType(), Width: 53},
+		{ID: "status", Title: locales.ConnDnsResult(), Width: 87, Sortable: true},
+		{ID: "resolver", Title: locales.CommonResolver(), Width: 140, Sortable: true},
+		{ID: "protocol", Title: locales.CommonProtocol(), Width: 116},
+		{ID: "outbound", Title: locales.CommonOutboundChain(), Width: 175, Sortable: true},
+		{ID: "addresses", Title: locales.CommonResolvedAddresses(), Width: 146},
+		{ID: "duration", Title: locales.CommonDuration(), Width: 90, Align: ui.End},
+		{ID: "started_at", Title: locales.ConnDnsColTime(), Width: 114, Sortable: true},
+		{ID: "source", Title: locales.CommonSource(), Width: 155},
+	}
+})
 
 func (m *dnsMonitor) list(c *ui.Context, d *dnsDerived, rows []*api.DNSQuery, filtered bool) {
 	if m.page != m.lastPage {
@@ -303,16 +307,18 @@ func (m *dnsMonitor) list(c *ui.Context, d *dnsDerived, rows []*api.DNSQuery, fi
 		m.table.List.ScrollTo(0, ui.Start)
 	}
 	if len(d.rows) == 0 {
-		title, description := "尚无 DNS 查询", "启动核心后在此查看解析请求。"
+		title, description := locales.ConnDnsEmptyTitle(), locales.ConnDnsEmptyHint()
 		switch {
 		case len(d.queries) > 0:
-			title, description = "没有符合筛选条件的查询", "调整搜索或左侧筛选查看记录。"
+			title, description = locales.ConnDnsEmptyFilteredTitle(), locales.ConnDnsEmptyFilteredHint()
 		case m.cap != nil && m.cap.Enabled:
-			description = "新的解析请求会实时显示在这里。"
+			description = locales.ConnDnsEmptyLiveHint()
 		}
 		var action func()
 		if filtered {
-			action = func() { kit.Button(c, "清除筛选", kit.ButtonOptions{Small: true}).OnClick(m.resetFilters) }
+			action = func() {
+				kit.Button(c, locales.CommonClearFilters(), kit.ButtonOptions{Small: true}).OnClick(m.resetFilters)
+			}
 		}
 		kit.EmptyState(c, kit.SymFileSearch, title, description, action)
 		return
@@ -331,13 +337,13 @@ func (m *dnsMonitor) list(c *ui.Context, d *dnsDerived, rows []*api.DNSQuery, fi
 			m.table.Selected = i
 		}
 	}
-	list := kit.Table(c, &m.table, dnsColumns, len(rows), kit.TableOptions{
+	list := kit.Table(c, &m.table, dnsColumns(), len(rows), kit.TableOptions{
 		Resizable: true, OnResize: func() { m.env.Prefs.Save(prefDNSColumnWidths, m.table.Widths) },
-		Label: "DNS 查询记录", Density: density, Striped: true, KeepOffset: true,
+		Label: locales.ConnDnsQueryRecords(), Density: density, Striped: true, KeepOffset: true,
 		Key:     func(row int) any { return rows[row].ID },
 		Menu:    m.freeze.Menu(func(menu *ui.Menu, row int) { m.exitTests(menu, rows[row]) }),
 		HasMenu: func(row int) bool { return m.exitTest(rows[row]) != "" },
-	}, func(row, col int) { m.cell(c, rows[row], dnsColumns[col].ID) })
+	}, func(row, col int) { m.cell(c, rows[row], dnsColumns()[col].ID) })
 	m.freeze.End(c)
 	if m.table.Sort.Column != m.sortCol {
 		m.sortCol = m.table.Sort.Column
@@ -406,7 +412,7 @@ func (m *dnsMonitor) cell(c *ui.Context, q *api.DNSQuery, col string) {
 		}
 		return ""
 	}
-	role := firstNonEmpty(q.Source.Process, lookup(dnsRole, q.Role))
+	role := firstNonEmpty(q.Source.Process, lookup(dnsRole(), q.Role))
 	switch col {
 	case "domain":
 		size := float32(17)
@@ -418,9 +424,9 @@ func (m *dnsMonitor) cell(c *ui.Context, q *api.DNSQuery, col string) {
 	case "type":
 		kit.Badge(c, firstNonEmpty(dnsTypes(q, "/"), "DNS"), kit.Neutral)
 	case "status":
-		text := lookup(dnsStatus, q.Status)
+		text := lookup(dnsStatus(), q.Status)
 		if q.Status == "negative" {
-			text = "负响应"
+			text = locales.ConnDnsNegative()
 			if q.Response != nil && q.Response.Rcode != "" {
 				text = q.Response.Rcode
 			}
@@ -439,21 +445,21 @@ func (m *dnsMonitor) cell(c *ui.Context, q *api.DNSQuery, col string) {
 			}
 		})
 	case "resolver":
-		kit.Cell(c, firstNonEmpty(dnsResolver(q), "本地策略"), secondary(firstNonEmpty(dnsCache[q.Cache], "—")))
+		kit.Cell(c, firstNonEmpty(dnsResolver(q), locales.CommonLocalPolicy()), secondary(firstNonEmpty(dnsCache()[q.Cache], "—")))
 	case "protocol":
 		kit.Cell(c, dnsProtocol(q), "")
 	case "outbound":
-		detail := lookup(dnsRole, q.Role)
+		detail := lookup(dnsRole(), q.Role)
 		switch {
 		case len(q.Attempts) > 0:
-			detail = "新建连接"
+			detail = locales.CommonNewConnection()
 			for _, a := range q.Attempts {
 				if a.Reused {
-					detail = "复用连接"
+					detail = locales.ConnDnsReusedConnection()
 				}
 			}
 		case dnsCached(q):
-			detail = "缓存结果"
+			detail = locales.ConnDnsCachedResult()
 		}
 		kit.Cell(c, dnsOutbound(q), secondary(detail))
 	case "addresses":
@@ -471,37 +477,37 @@ func (m *dnsMonitor) cell(c *ui.Context, q *api.DNSQuery, col string) {
 		if detail == "" && q.Source.PID != 0 {
 			detail = fmt.Sprintf("PID %d", q.Source.PID)
 		}
-		kit.NamedCell(c, firstNonEmpty(q.Source.Address, "核心内部"), sourceName(m.names.get(), q.Source.Address), secondary(firstNonEmpty(detail, "—")))
+		kit.NamedCell(c, firstNonEmpty(q.Source.Address, locales.CommonCoreInternal()), sourceName(m.names.get(), q.Source.Address), secondary(firstNonEmpty(detail, "—")))
 	}
 }
 
 func (m *dnsMonitor) statusBar(c *ui.Context, d *dnsDerived, state *dnsState, pages int) {
-	total, unit := len(d.rows), "条查询"
+	total, unit := len(d.rows), locales.ConnDnsUnitQueries()
 	if m.groups.grouped() {
-		total, unit = len(m.groups.groups), "个分组"
+		total, unit = len(m.groups.groups), locales.ConnUnitGroups()
 	}
 	first := 0
 	if total > 0 {
 		first = m.page*dnsPageSize + 1
 	}
-	left := fmt.Sprintf("显示 %d–%d / %s %s", first, min((m.page+1)*dnsPageSize, total), kit.Count(total), unit)
+	left := fmt.Sprintf(locales.ConnShowingRange(), first, min((m.page+1)*dnsPageSize, total), kit.Count(total), unit)
 	if m.groups.grouped() {
-		left += fmt.Sprintf(" · %s 条查询", kit.Count(len(d.rows)))
+		left += fmt.Sprintf(locales.ConnDnsStatusQueryCount(), kit.Count(len(d.rows)))
 	}
-	status := "连接中"
+	status := locales.CommonConnecting()
 	switch {
 	case m.paused:
-		status = "已暂停显示"
+		status = locales.CommonDisplayPaused()
 	case m.connected:
-		status = "实时更新"
+		status = locales.CommonLive()
 	}
-	center := fmt.Sprintf("%s · 错误 %s · 超时 %s · %.1f MB", status, countUint(state.stats.Errors), countUint(state.stats.Timeouts), state.stats.Bytes/1048576)
+	center := fmt.Sprintf(locales.ConnDnsStatusTotals(), status, countUint(state.stats.Errors), countUint(state.stats.Timeouts), state.stats.Bytes/1048576)
 	kit.StatusBar(c, left, center, func() {
 		ui.Row(c).Gap(8).Children(func() {
 			if state.stats.Retained > len(state.queries) {
-				label := "加载更早查询"
+				label := locales.ConnDnsLoadEarlier()
 				if m.loading {
-					label = "加载中…"
+					label = locales.CommonLoading()
 				}
 				kit.Button(c, label, kit.ButtonOptions{Variant: kit.TextButton, Small: true, Disabled: m.loading}).OnClick(m.loadHistory)
 			}

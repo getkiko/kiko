@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 )
 
@@ -49,7 +51,7 @@ func FacetGroup(c *ui.Context, title string, s *FacetState, n int, label func(i 
 		ui.Text(c, title).FontSize(10).FontWeight(700).TextColor(k.Label3).Padding(0, 3, 4)
 		query := strings.ToLower(strings.TrimSpace(s.Search))
 		if n >= FacetSearchFrom {
-			Search(c, "facet-search:"+title, &s.Search, SearchOptions{Placeholder: "搜索" + title}).Label("搜索" + title)
+			Search(c, "facet-search:"+title, &s.Search, SearchOptions{Placeholder: locales.KitSearchTitle(title)}).Label(locales.KitSearchTitle(title))
 			ui.Box(c).Height(4).Shrink(0)
 		} else {
 			query = ""
@@ -69,11 +71,11 @@ func FacetGroup(c *ui.Context, title string, s *FacetState, n int, label func(i 
 		}
 		switch {
 		case query != "" && matched == 0:
-			ui.Text(c, "无匹配项").FontSize(FontCaption).TextColor(k.Label3).Padding(4, 7)
+			ui.Text(c, locales.KitNoMatchItems()).FontSize(FontCaption).TextColor(k.Label3).Padding(4, 7)
 		case query == "" && n > FacetPreview:
-			text := fmt.Sprintf("显示全部 %d 项", n)
+			text := fmt.Sprintf(locales.KitShowAll(), n)
 			if s.All {
-				text = "收起"
+				text = locales.KitShowLess()
 			}
 			more := ui.ButtonBase(c).MinHeight(24).PaddingX(7).Radius(7).Justify(ui.Start).
 				FontSize(FontCaption).TextColor(k.AccentText).Label(text).Transition(HoverMotion)

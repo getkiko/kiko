@@ -6,6 +6,8 @@ import (
 	"math/rand/v2"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -266,6 +268,6 @@ func (w *Workspace) hitLight(c *ui.Context, key string, tone ui.Color) {
 		square(3, 1, k.Label4.Alpha(0.6).Mix(tone, lit))
 	})
 	if n := w.hits.total(key, time.Now()); n > 0 {
-		kit.Hint(c, box, fmt.Sprintf("最近 1 分钟 %d 个连接", n))
+		kit.Hint(c, box, fmt.Sprintf(locales.RoutesRecentConns(), n))
 	}
 }

@@ -11,6 +11,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -294,13 +296,13 @@ type RuleSetsPages interface {
 
 // ruleSetsSummary is Settings › Rule Sets on its row: how many there are.
 func ruleSetsSummary(doc *model.Doc) string {
-	n := len(model.BuiltinRuleSets)
+	n := len(model.BuiltinRuleSets())
 	for _, r := range doc.Route.RuleSets {
 		if _, builtin := model.BuiltinRuleSetForEntry(r); !builtin {
 			n++
 		}
 	}
-	return fmt.Sprintf("%d 个规则集", n)
+	return fmt.Sprintf(locales.SettingsRuleSetCount(), n)
 }
 
 // View builds the workspace.

@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -78,35 +80,35 @@ func (g *guideView) view(c *ui.Context, e *editor, doc *model.Doc, service *mode
 		}
 		patch(applyPath(doc, service.Type, next, endpointID))
 	}
-	copied := func() { s.env.Toast("已复制命令") }
+	copied := func() { s.env.Toast(locales.CommonCommandCopied()) }
 
 	ui.Column(c.Key("usbip-guide")).Gap(12).Margin(0, 0, 8).Shrink(0).Children(func() {
-		side := "这是使用设备一侧（Client）：在需要挂载远程 USB 设备的那台机器上使用这份配置。"
+		side := locales.EndpointClientSideNote()
 		if isServer {
-			side = "这是共享设备一侧（Server）：在插着 USB 设备的那台机器上使用这份配置。"
+			side = locales.EndpointServerSideNote()
 		}
-		note(c, kit.Neutral, side+"Server 和 Client 是两台不同的机器，各自配置。")
+		note(c, kit.Neutral, locales.EndpointTwoMachinesNote(side))
 
 		ui.Column(c).Gap(8).Shrink(0).Children(func() {
-			subHeading(c, "连接途径", "", nil)
+			subHeading(c, locales.EndpointConnMethod(), "", nil)
 			selected := 0
-			for i, p := range usbIPPaths {
+			for i, p := range usbIPPaths() {
 				if p.ID == path {
 					selected = i
 				}
 			}
-			segments := make([]kit.Segment, len(usbIPPaths))
-			for i, p := range usbIPPaths {
+			segments := make([]kit.Segment, len(usbIPPaths()))
+			for i, p := range usbIPPaths() {
 				segments[i] = kit.Segment{Label: p.Short}
 			}
-			if kit.Segmented(c, "path", &selected, segments...).Label("连接途径").Changed() {
-				choosePath(usbIPPaths[selected].ID)
+			if kit.Segmented(c, "path", &selected, segments...).Label(locales.EndpointConnMethod()).Changed() {
+				choosePath(usbIPPaths()[selected].ID)
 			}
 			sideName := "Client"
 			if isServer {
 				sideName = "Server"
 			}
-			collapsible(c, info.Title+"："+sideName+" 这一侧要做什么", nil, &g.pathOpen, func() {
+			collapsible(c, locales.EndpointSideTodo(info.Title, sideName), nil, &g.pathOpen, func() {
 				ui.Text(c, info.Summary).Wrap().TextColor(k.Label2)
 				steps := info.Client
 				if isServer {
@@ -115,11 +117,11 @@ func (g *guideView) view(c *ui.Context, e *editor, doc *model.Doc, service *mode
 				bulletList(c, steps, kit.Neutral)
 				ui.Grid(c).Columns(2).Gap(12).Margin(6, 0, 0).Children(func() {
 					ui.Column(c).Gap(4).MinWidth(0).Children(func() {
-						ui.Text(c, "优点").FontSize(kit.FontTable).TextColor(k.Label3)
+						ui.Text(c, locales.EndpointPros()).FontSize(kit.FontTable).TextColor(k.Label3)
 						bulletList(c, info.Pros, kit.SuccessTone)
 					})
 					ui.Column(c).Gap(4).MinWidth(0).Children(func() {
-						ui.Text(c, "要注意").FontSize(kit.FontTable).TextColor(k.Label3)
+						ui.Text(c, locales.EndpointCaveats()).FontSize(kit.FontTable).TextColor(k.Label3)
 						bulletList(c, info.Cons, kit.WarningTone)
 					})
 				})
@@ -128,36 +130,36 @@ func (g *guideView) view(c *ui.Context, e *editor, doc *model.Doc, service *mode
 
 		if path == pathTailscale && len(enabledTS) == 0 {
 			if existing := model.TailscaleEndpoint(doc); existing != nil {
-				note(c, kit.WarningTone, "Tailscale 途径需要启用 Tailscale 端点。")
+				note(c, kit.WarningTone, locales.EndpointTailscaleNeedsEnabled())
 			} else {
-				kit.Notice(c, kit.WarningTone, "", "Tailscale 途径需要一个已启用的 Tailscale 端点，当前还没有。", func() {
-					kit.Button(c, "添加 Tailscale 端点", kit.ButtonOptions{Small: true, Icon: kit.SymPlus}).OnClick(func() { choosePath(pathTailscale) })
+				kit.Notice(c, kit.WarningTone, "", locales.EndpointTailscaleNoneYet(), func() {
+					kit.Button(c, locales.EndpointAddTailscale(), kit.ButtonOptions{Small: true, Icon: kit.SymPlus}).OnClick(func() { choosePath(pathTailscale) })
 				})
 			}
 		}
 
 		if !isServer && path == pathTailscale && len(enabledTS) > 0 {
 			ui.Column(c).Gap(8).Shrink(0).Children(func() {
-				subHeading(c, "通过哪个 Tailscale 端点连接", "", nil)
+				subHeading(c, locales.EndpointWhichTailscale(), "", nil)
 				options := make([]kit.Option, len(enabledTS))
 				for i, ep := range enabledTS {
 					options[i] = kit.Option{Value: ep.ID, Label: ep.Tag}
 				}
 				value := detourID
-				if kit.Select(c, "detour", &value, options, kit.SelectOptions{Placeholder: "选择 Tailscale 端点", Label: "选择 Tailscale 端点"}).FillWidth().Changed() {
+				if kit.Select(c, "detour", &value, options, kit.SelectOptions{Placeholder: locales.EndpointChooseTailscale(), Label: locales.EndpointChooseTailscale()}).FillWidth().Changed() {
 					patch(map[string]any{"detour": value})
 				}
 				ui.Row(c).Gap(8).Wrap().Children(func() {
-					kit.Button(c, "从 Tailscale 对端选择服务器", kit.ButtonOptions{Small: true, Icon: kit.SymUsers, Disabled: detourEndpoint == nil}).
+					kit.Button(c, locales.EndpointChooseServerFromPeers(), kit.ButtonOptions{Small: true, Icon: kit.SymUsers, Disabled: detourEndpoint == nil}).
 						OnClick(func() { g.peerPicker = true })
-					ui.Text(c, "也可以直接在下面手填 100.x.x.x 或 MagicDNS 名称。").FontSize(kit.FontTable).TextColor(k.Label3).Wrap()
+					ui.Text(c, locales.EndpointManualAddressHint()).FontSize(kit.FontTable).TextColor(k.Label3).Wrap()
 				})
 			})
 		}
 
 		if isServer {
 			ui.Column(c).Gap(8).Shrink(0).Children(func() {
-				subHeading(c, "告诉 Client 连接到哪里", "", nil)
+				subHeading(c, locales.EndpointTellClient(), "", nil)
 				ui.Column(c).Radius(14).Border(1, k.HairlineSoft).Background(k.Surface).Padding(12).Gap(6).Shrink(0).Children(func() {
 					if len(addresses) > 0 {
 						for _, option := range addresses {
@@ -166,19 +168,19 @@ func (g *guideView) view(c *ui.Context, e *editor, doc *model.Doc, service *mode
 									ui.Text(c, option.Label).FontSize(kit.FontTable).TextColor(k.Label3)
 									ui.Text(c, option.Address+":"+port).FontSize(15).Selectable().Wrap().FontFeatures("tnum")
 								})
-								kit.IconButton(c, kit.SymCopy, "复制 "+option.Address, kit.IconButtonOptions{Size: 32, IconSize: 15}).
-									OnClick(func() { s.copy(c, option.Address, "已复制地址") })
+								kit.IconButton(c, kit.SymCopy, locales.EndpointCopyAddress(option.Address), kit.IconButtonOptions{Size: 32, IconSize: 15}).
+									OnClick(func() { s.copy(c, option.Address, locales.EndpointAddressCopied()) })
 							})
 						}
 					} else {
 						var message string
 						switch path {
 						case pathTailscale:
-							message = "启动核心并登录 Tailscale 后，这里会显示本机的 Tailscale 地址（100.x.x.x）和 MagicDNS 名称，把它填到 Client 的「服务器地址」。"
+							message = locales.EndpointTailscaleAddressAppears()
 						case pathLAN:
-							message = "在 Client 的「服务器地址」里填这台机器的局域网 IP（例如 192.168.1.20），端口 " + port + "。"
+							message = locales.EndpointLanAddressHint(port)
 						default:
-							message = "在 Client 的「服务器地址」里填这台机器的VPN 地址或公网地址，端口 " + port + "。"
+							message = locales.EndpointVpnAddressHint(port)
 						}
 						ui.Text(c, message).FontSize(kit.FontBody).TextColor(k.Label2).Wrap()
 					}
@@ -194,11 +196,11 @@ func (g *guideView) view(c *ui.Context, e *editor, doc *model.Doc, service *mode
 								break
 							}
 						}
-						kit.Button(c, "复制连接信息", kit.ButtonOptions{Small: true}).OnClick(func() {
-							s.copy(c, clientConnectionText(path, first, port, dnsName), "已复制连接信息")
+						kit.Button(c, locales.EndpointCopyConnInfo(), kit.ButtonOptions{Small: true}).OnClick(func() {
+							s.copy(c, clientConnectionText(path, first, port, dnsName), locales.EndpointConnInfoCopied())
 						})
-						kit.Button(c, "复制 Client 配置片段", kit.ButtonOptions{Small: true}).OnClick(func() {
-							s.copy(c, clientConfigSnippet(path, first, port), "已复制 Client 配置片段")
+						kit.Button(c, locales.EndpointCopyClientSnippet(), kit.ButtonOptions{Small: true}).OnClick(func() {
+							s.copy(c, clientConfigSnippet(path, first, port), locales.EndpointClientSnippetCopied())
 						})
 					})
 				})
@@ -209,22 +211,22 @@ func (g *guideView) view(c *ui.Context, e *editor, doc *model.Doc, service *mode
 			status := worstLevel(items)
 			count := ""
 			if status == "" && len(items) > 0 {
-				count = "全部通过"
+				count = locales.EndpointAllPassed()
 			}
-			subHeading(c, "检查清单", count, func() {
+			subHeading(c, locales.EndpointChecklist(), count, func() {
 				if status != "" {
 					tone := kit.WarningTone
 					if status == levelError {
 						tone = kit.DangerTone
 					}
-					kit.Badge(c, fmt.Sprintf("%d 项待处理", len(important)), tone)
+					kit.Badge(c, fmt.Sprintf(locales.EndpointPendingCount(), len(important)), tone)
 				}
-				kit.IconButton(c, kit.SymRefreshCw, "重新检查环境", kit.IconButtonOptions{Size: 28, IconSize: 15, Disabled: s.rt.preflightLoading}).
+				kit.IconButton(c, kit.SymRefreshCw, locales.EndpointRecheckEnv(), kit.IconButtonOptions{Size: 28, IconSize: 15, Disabled: s.rt.preflightLoading}).
 					OnClick(s.rt.refreshPreflight)
 			})
-			ui.Column(c).Radius(14).Border(1, k.HairlineSoft).Background(k.Surface).PaddingX(12).Label("检查清单").Shrink(0).Children(func() {
+			ui.Column(c).Radius(14).Border(1, k.HairlineSoft).Background(k.Surface).PaddingX(12).Label(locales.EndpointChecklist()).Shrink(0).Children(func() {
 				if len(important) == 0 {
-					ui.Text(c, "没有需要处理的问题。").FontSize(kit.FontBody).TextColor(k.Label2).PaddingY(12)
+					ui.Text(c, locales.EndpointNoIssues()).FontSize(kit.FontBody).TextColor(k.Label2).PaddingY(12)
 				}
 				for _, item := range important {
 					checkRow(c, item, copied)
@@ -232,15 +234,15 @@ func (g *guideView) view(c *ui.Context, e *editor, doc *model.Doc, service *mode
 			})
 			switch {
 			case s.rt.preflight == nil && !s.rt.preflightLoading:
-				ui.Text(c, "没有取到环境检查结果（Kiko 服务端版本较旧或接口不可用），上面只显示静态提示。").FontSize(kit.FontTable).TextColor(k.Label3).Wrap().PaddingX(4)
+				ui.Text(c, locales.EndpointNoPreflight()).FontSize(kit.FontTable).TextColor(k.Label3).Wrap().PaddingX(4)
 			case s.rt.preflight != nil:
 				ui.Row(c).Gap(6).PaddingX(4).Children(func() {
 					statusDot(c, toneOK)
-					ui.Text(c, "环境检查针对运行 Kiko 服务端的这台机器（"+s.rt.preflight.OS+"/"+s.rt.preflight.Arch+"）。").FontSize(kit.FontTable).TextColor(k.Label3).Wrap()
+					ui.Text(c, locales.EndpointPreflightTarget(s.rt.preflight.OS, s.rt.preflight.Arch)).FontSize(kit.FontTable).TextColor(k.Label3).Wrap()
 				})
 			}
 			if len(others) > 0 {
-				collapsible(c, "更多检查与说明", func() { kit.Badge(c, fmt.Sprint(len(others)), kit.Neutral) }, &g.moreOpen, func() {
+				collapsible(c, locales.EndpointMoreChecks(), func() { kit.Badge(c, fmt.Sprint(len(others)), kit.Neutral) }, &g.moreOpen, func() {
 					for _, item := range others {
 						checkRow(c, item, copied)
 					}
@@ -249,18 +251,18 @@ func (g *guideView) view(c *ui.Context, e *editor, doc *model.Doc, service *mode
 		})
 
 		usage := []string{
-			"连接成功后，远程设备会出现在本机的 USB 设备列表里：Linux 用 lsusb 查看，macOS 看「系统信息 → USB」，Windows 看设备管理器。",
-			"Kiko 目前不显示 Client 的挂载状态，可以在日志里查看核心的输出。",
-			"停止核心会断开已挂载的设备。",
+			locales.EndpointUsageRemoteDevice(),
+			locales.EndpointUsageNoMountStatus(),
+			locales.EndpointUsageStopDetaches(),
 		}
 		if isServer {
 			usage = []string{
-				"Server 启动后在 " + port + " 端口等待 Client 连接。",
-				"被导出的设备会从本机系统里「让出」，Client 挂载期间本机不能再使用它。",
-				"停止核心会断开所有 Client 的连接。",
+				locales.EndpointUsageServerWaits(port),
+				locales.EndpointUsageDeviceYielded(),
+				locales.EndpointUsageStopDisconnects(),
 			}
 		}
-		collapsible(c, "使用说明", nil, &g.usageOpen, func() { bulletList(c, usage, kit.Neutral) })
+		collapsible(c, locales.EndpointUsageNotes(), nil, &g.usageOpen, func() { bulletList(c, usage, kit.Neutral) })
 	})
 
 	g.peerPickerView(c, s, service, detourEndpoint)
@@ -276,9 +278,9 @@ func (g *guideView) peerPickerView(c *ui.Context, s *Section, service *model.Ser
 	if detour != nil {
 		peers = tailnetPeers(s.rt.tailscaleStatus(detour.Tag))
 	}
-	kit.Dialog(c, &g.peerPicker, "选择 Server 设备", 0, func() {
+	kit.Dialog(c, &g.peerPicker, locales.EndpointChooseServerDevice(), 0, func() {
 		if len(peers) == 0 {
-			note(c, kit.WarningTone, "还没有可选的设备。请先启动核心并登录 Tailscale，且确保 Server 那台机器也在同一个 tailnet 里；也可以直接手填 100.x.x.x 或 MagicDNS 名称。")
+			note(c, kit.WarningTone, locales.EndpointNoPeersHint())
 			return
 		}
 		listCard(c, func() {
@@ -300,7 +302,7 @@ func (g *guideView) peerPickerView(c *ui.Context, s *Section, service *model.Ser
 							detail += " · " + peer.OS
 						}
 						if !peer.Online {
-							detail += " · 离线"
+							detail += locales.EndpointOfflineSuffix()
 						}
 						ui.Text(c, detail).FontSize(kit.FontTable).TextColor(k.Label3).SingleLine().FontFeatures("tnum")
 					})

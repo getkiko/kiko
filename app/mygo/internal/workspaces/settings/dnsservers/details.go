@@ -5,6 +5,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // detailsDialog shows a server's details: state, references and TLS.
@@ -14,7 +15,7 @@ func (s *Section) detailsDialog(c *ui.Context, doc *model.Doc) {
 		s.detailsOpen = false
 	}
 	wasOpen := s.detailsOpen
-	title := "DNS 服务器详情"
+	title := locales.DnsServerDetails()
 	if server != nil && server.Tag != "" {
 		title = server.Tag
 	}
@@ -22,56 +23,56 @@ func (s *Section) detailsDialog(c *ui.Context, doc *model.Doc) {
 		if server == nil {
 			return
 		}
-		kit.Section(c, "服务器", nil, func() {
-			kit.PropertyWith(c, "状态", func() {
+		kit.Section(c, locales.CommonServer(), nil, func() {
+			kit.PropertyWith(c, locales.CommonStatus(), func() {
 				if server.Enabled {
-					kit.Status(c, "已启用", kit.SuccessTone)
+					kit.Status(c, locales.CommonEnabled(), kit.SuccessTone)
 				} else {
-					kit.Status(c, "已停用", kit.Neutral)
+					kit.Status(c, locales.CommonDisabled(), kit.Neutral)
 				}
 			})
-			kit.Property(c, "名称", server.Tag)
-			kit.Property(c, "协议", protocolLabel(server.Type))
-			kit.Property(c, "地址", serverEndpoint(server))
+			kit.Property(c, locales.CommonName(), server.Tag)
+			kit.Property(c, locales.CommonProtocol(), protocolLabel(server.Type))
+			kit.Property(c, locales.CommonAddress(), serverEndpoint(server))
 		}).Margin(0, 0, 6)
-		kit.Section(c, "引用", nil, func() {
-			kit.Property(c, "分流规则", itoa(ruleCount(doc, server.ID))+" 条")
-			final := "由 DNS 分流配置"
+		kit.Section(c, locales.DnsReferences(), nil, func() {
+			kit.Property(c, locales.DnsRoutingRules(), locales.DnsRuleCount(itoa(ruleCount(doc, server.ID))))
+			final := locales.DnsSetByRouting()
 			if doc.DNS.Final.ID() == server.ID {
-				final = "当前服务器"
+				final = locales.DnsCurrentServer()
 			}
-			kit.Property(c, "兜底 DNS", final)
-			resolver := "核心默认"
+			kit.Property(c, locales.CommonFallbackDns(), final)
+			resolver := locales.CommonCoreDefault()
 			if server.DomainResolver.Valid() {
-				resolver = "需修正引用"
+				resolver = locales.CommonRefNeedsFix()
 				if target := model.DNSServerByID(doc, server.DomainResolver.ID()); target != nil && target.Tag != "" {
 					resolver = target.Tag
 				}
 			}
-			kit.Property(c, "域名解析器", resolver)
+			kit.Property(c, locales.CommonDomainResolver(), resolver)
 		}).Margin(0, 0, 6)
 		if model.IsTLSDNS(server.Type) {
 			tls := tlsMap(server)
-			kit.Section(c, "安全连接", nil, func() {
-				kit.Property(c, "加密传输", protocolLabel(server.Type))
-				name := "使用服务器地址"
+			kit.Section(c, locales.DnsSecureConnection(), nil, func() {
+				kit.Property(c, locales.DnsEncryptedTransport(), protocolLabel(server.Type))
+				name := locales.DnsUseServerAddress()
 				if jsv.Truthy(tls["server_name"]) {
 					name = jsv.String(tls["server_name"])
 				}
 				kit.Property(c, "Server Name", name)
-				verify := "启用"
+				verify := locales.CommonEnabledState()
 				if jsv.Truthy(tls["insecure"]) {
-					verify = "已跳过"
+					verify = locales.CommonSkipped()
 				}
-				kit.Property(c, "证书验证", verify)
+				kit.Property(c, locales.DnsCertVerification(), verify)
 			})
 		}
 	}, func() {
 		if server == nil {
 			return
 		}
-		kit.Button(c, "复制地址", kit.ButtonOptions{Icon: kit.SymCopy}).OnClick(func() { s.copyAddress(c, server) })
-		kit.Button(c, "编辑", kit.ButtonOptions{Icon: kit.SymSlidersHorizontal, Variant: kit.Primary}).OnClick(func() {
+		kit.Button(c, locales.CommonCopyAddress(), kit.ButtonOptions{Icon: kit.SymCopy}).OnClick(func() { s.copyAddress(c, server) })
+		kit.Button(c, locales.CommonEdit(), kit.ButtonOptions{Icon: kit.SymSlidersHorizontal, Variant: kit.Primary}).OnClick(func() {
 			s.detailsOpen = false
 			s.editor.openExisting(doc, server.ID)
 		})

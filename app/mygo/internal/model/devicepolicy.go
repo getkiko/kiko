@@ -1,10 +1,11 @@
 package model
 
 import (
-	"errors"
 	"slices"
 	"sort"
 	"strconv"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // This file holds the per-device route and DNS policies, their defaults,
@@ -98,7 +99,7 @@ func CanCopyPolicyDefault(source, target string) bool {
 }
 
 // ErrPreDeviceDefault is returned when setting a default of the pre scope.
-var ErrPreDeviceDefault = errors.New("前置规则仅按规则匹配，剩余查询继续匹配后续设备")
+var ErrPreDeviceDefault = locales.Err("前置规则仅按规则匹配，剩余查询继续匹配后续设备")
 
 // DNSFinalFor is a scope's default DNS server: null for pre, dns.final for
 // other, the scope's own otherwise.
@@ -248,7 +249,7 @@ func MigrateDeviceDNS(doc *Doc) DNS {
 	}
 	for _, owner := range owners {
 		if !slices.ContainsFunc(groups, func(g *RouteGroup) bool { return DeviceOwner(g.DeviceID) == owner }) {
-			groups = append(groups, &RouteGroup{ID: stable("dg", owner, "default"), Name: "默认分组", DeviceID: owner})
+			groups = append(groups, &RouteGroup{ID: stable("dg", owner, "default"), Name: locales.CommonDefaultGroup(), DeviceID: owner})
 		}
 		if owner != PreDeviceID && owner != OtherDeviceID {
 			if _, ok := finals[owner]; !ok {
@@ -402,9 +403,9 @@ func uniqueGroupName(name string, groups []*RouteGroup) string {
 	if !taken(name) {
 		return name
 	}
-	candidate := name + " 副本"
+	candidate := locales.CommonNameCopy(name)
 	for n := 2; taken(candidate); n++ {
-		candidate = name + " 副本 " + strconv.Itoa(n)
+		candidate = locales.ModelNameCopyN(name, strconv.Itoa(n))
 	}
 	return candidate
 }
@@ -421,10 +422,10 @@ type CopyPolicyOptions struct {
 
 // Errors of copying and moving policies.
 var (
-	ErrPolicyScope    = errors.New("请选择有效的来源和目标设备")
-	ErrPolicyRuleGone = errors.New("来源规则已更新，请重新选择")
-	ErrNoDefaultOut   = errors.New("请先配置可用的默认出口")
-	ErrFixedScope     = errors.New("前置规则与其他设备为固定作用域")
+	ErrPolicyScope    = locales.Err("请选择有效的来源和目标设备")
+	ErrPolicyRuleGone = locales.Err("来源规则已更新，请重新选择")
+	ErrNoDefaultOut   = locales.Err("请先配置可用的默认出口")
+	ErrFixedScope     = locales.Err("前置规则与其他设备为固定作用域")
 )
 
 func policyGroups(doc *Doc, section PolicySection) []*RouteGroup {
@@ -537,7 +538,7 @@ func CopyDevicePolicy(doc *Doc, options CopyPolicyOptions) (*Doc, error) {
 			}
 		}
 		if fallback == nil {
-			fallback = &RouteGroup{ID: NewID("pg"), Name: "默认分组", DeviceID: target}
+			fallback = &RouteGroup{ID: NewID("pg"), Name: locales.CommonDefaultGroup(), DeviceID: target}
 			groups = append(groups, fallback)
 		}
 		for _, r := range selected {
@@ -682,7 +683,7 @@ func MoveDevicePolicy(doc *Doc, options MovePolicyOptions) (*Doc, error) {
 		return doc, nil
 	}
 	groups := slices.Clone(policyGroups(doc, section))
-	name := "默认分组"
+	name := locales.CommonDefaultGroup()
 	for _, g := range groups {
 		if g.ID == groupID && DeviceOwner(g.DeviceID) == source {
 			name = g.Name

@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
@@ -79,9 +81,9 @@ func (w *Workspace) Busy() bool { return len(w.updates.queued) > 0 || len(w.upda
 
 // Errors the queue answers a job with before it runs.
 var (
-	errBusy    = errors.New("模块正在更新")
-	errMissing = errors.New("模块已不存在")
-	errNoFetch = errors.New("无法下载")
+	errBusy    = locales.Err("模块正在更新")
+	errMissing = locales.Err("模块已不存在")
+	errNoFetch = locales.Err("无法下载")
 )
 
 func (w *Workspace) reportManual(o Outcome, err error) {
@@ -89,13 +91,13 @@ func (w *Workspace) reportManual(o Outcome, err error) {
 	case errors.Is(err, errBusy):
 		// The card shows the update that runs.
 	case err != nil:
-		w.env.Toast("更新失败：" + shorten(err.Error(), 120))
+		w.env.Toast(locales.ModulesUpdateFailedMsg(shorten(err.Error(), 120)))
 	case o == Awaiting:
-		w.env.Toast("有新内容待确认")
+		w.env.Toast(locales.ModulesNewContentPending())
 	case o == Changed:
-		w.env.Toast("已更新")
+		w.env.Toast(locales.ModulesUpdated())
 	default:
-		w.env.Toast("已是最新")
+		w.env.Toast(locales.ModulesUpToDate())
 	}
 }
 
@@ -156,7 +158,7 @@ func (w *Workspace) run(j job, m *model.HTTPModule) {
 		in := Input{BaseURL: base, Arguments: args}
 		if j.raw {
 			if raw == "" {
-				return nil, errors.New("模块没有可转换的原文")
+				return nil, errors.New(locales.ModulesErrNoSource())
 			}
 			in.Text = raw
 		} else {
@@ -187,9 +189,9 @@ func (w *Workspace) run(j job, m *model.HTTPModule) {
 
 // failureError names the first failed download and how many failed.
 func failureError(list []Failure) error {
-	msg := "下载失败：" + list[0].String()
+	msg := locales.ModulesDownloadFailed(list[0].String())
 	if len(list) > 1 {
-		msg += fmt.Sprintf("（共 %d 个）", len(list))
+		msg += fmt.Sprintf(locales.ModulesTotalCount(), len(list))
 	}
 	return errors.New(msg)
 }

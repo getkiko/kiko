@@ -6,6 +6,8 @@ import (
 	"reflect"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 )
 
@@ -46,22 +48,26 @@ type appliedState struct {
 // edits it. Parts of route and dns are keyed "route.rules" and so on.
 type unappliedPart struct{ name, page string }
 
-var unappliedParts = map[string]unappliedPart{
-	"route.rules":    {"路由规则", env.PageRoute},
-	"route.rule_set": {"规则集", env.PageRoute},
-	"route.final":    {"默认出口", env.PageRoute},
-	"dns.rules":      {"DNS 分流", env.PageRoute},
-	"dns.final":      {"DNS 分流", env.PageRoute},
-	"outbounds":      {"出站", env.PageSubscriptions},
-	"endpoints":      {"端点", env.PageSubscriptions},
-	"inbounds":       {"入站", env.PageSubscriptions},
-	"dns.servers":    {"DNS 服务器", env.PageSettings},
-	// The scripts (user and module) belong to the Rewrites workspace.
-	"scripts": {"改写", env.PageRewrites},
-}
+var unappliedParts = locales.Lazy(func() map[string]unappliedPart {
+	return map[string]unappliedPart{
+		"route.rules":    {locales.CommonRouteRule(), env.PageRoute},
+		"route.rule_set": {locales.CommonRuleSet(), env.PageRoute},
+		"route.final":    {locales.CommonDefaultOutbound(), env.PageRoute},
+		"dns.rules":      {locales.StoreDnsRouting(), env.PageRoute},
+		"dns.final":      {locales.StoreDnsRouting(), env.PageRoute},
+		"outbounds":      {locales.CommonOutbound(), env.PageSubscriptions},
+		"endpoints":      {locales.CommonEndpoint(), env.PageSubscriptions},
+		"inbounds":       {locales.CommonInbound(), env.PageSubscriptions},
+		"dns.servers":    {locales.CommonDnsServers(), env.PageSettings},
+		// The scripts (user and module) belong to the Rewrites workspace.
+		"scripts": {locales.CommonRewrites(), env.PageRewrites},
+	}
+})
 
 // partOrder is the order parts are listed in.
-var partOrder = []string{"路由规则", "规则集", "默认出口", "DNS 分流", "出站", "端点", "入站", "DNS 服务器", "改写", "设置"}
+var partOrder = locales.Lazy(func() []string {
+	return []string{locales.CommonRouteRule(), locales.CommonRuleSet(), locales.CommonDefaultOutbound(), locales.StoreDnsRouting(), locales.CommonOutbound(), locales.CommonEndpoint(), locales.CommonInbound(), locales.CommonDnsServers(), locales.CommonRewrites(), locales.CommonSettings()}
+})
 
 // splitParts flattens a configuration into its parts: route and dns by
 // their keys, everything else by its top-level key. The rule sets leave
@@ -154,9 +160,9 @@ func classifyUnapplied(current, applied map[string]any) Unapplied {
 		if reflect.DeepEqual(a[key], b[key]) {
 			return
 		}
-		part, ok := unappliedParts[key]
+		part, ok := unappliedParts()[key]
 		if !ok {
-			part = unappliedPart{"设置", env.PageSettings}
+			part = unappliedPart{locales.CommonSettings(), env.PageSettings}
 		}
 		names[part.name] = true
 		u.Pages[part.page] = true
@@ -169,7 +175,7 @@ func classifyUnapplied(current, applied map[string]any) Unapplied {
 			visit(key)
 		}
 	}
-	for _, name := range partOrder {
+	for _, name := range partOrder() {
 		if names[name] {
 			u.Parts = append(u.Parts, name)
 		}

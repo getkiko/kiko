@@ -170,7 +170,7 @@ func TestWriteRuleSetOverridesConfig(t *testing.T) {
 		t.Skip("EMIT_CHECK_OUT is not set")
 	}
 	var all []model.RuleSetEntry
-	for _, f := range model.RuleSetFields {
+	for _, f := range model.RuleSetFields() {
 		value := "x.example"
 		switch f.Field {
 		case "ip_cidr", "source_ip_cidr":

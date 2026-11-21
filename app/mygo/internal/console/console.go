@@ -3,7 +3,11 @@
 package console
 
 import (
+	"github.com/egoist/mygo/i18n"
+	"strings"
 	"time"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -37,23 +41,25 @@ type navGroup struct {
 // navigation is the sidebar's order: the workspaces Overview, Routing, Connections,
 // Usage, Processes and Rewrites, the network group entered through Components, then Logs
 // and Settings.
-var navigation = []navGroup{
-	{"工作区", []navItem{
-		{env.PageOverview, "概览", kit.SymHouse},
-		{env.PageRoute, "路由", kit.SymRoute},
-		{env.PageConnections, "连接", kit.SymActivity},
-		{env.PageUsage, "用量", kit.SymChartNoAxesCombined},
-		{env.PageProcesses, "进程", kit.SymCpu},
-		{env.PageRewrites, "改写", kit.SymWandSparkles},
-	}},
-	{"网络分组", []navItem{
-		{env.PageSubscriptions, "组件", kit.SymRss},
-	}},
-	{"", []navItem{
-		{env.PageLogs, "日志", kit.SymFileText},
-		{env.PageSettings, "设置", kit.SymSettings2},
-	}},
-}
+var navigation = locales.Lazy(func() []navGroup {
+	return []navGroup{
+		{locales.ConsoleWorkspace(), []navItem{
+			{env.PageOverview, locales.ConsoleOverview(), kit.SymHouse},
+			{env.PageRoute, locales.ConsoleRoute(), kit.SymRoute},
+			{env.PageConnections, locales.CommonConnections(), kit.SymActivity},
+			{env.PageUsage, locales.CommonUsage(), kit.SymChartNoAxesCombined},
+			{env.PageProcesses, locales.CommonProcesses(), kit.SymCpu},
+			{env.PageRewrites, locales.CommonRewrites(), kit.SymWandSparkles},
+		}},
+		{locales.ConsoleNetworkGroup(), []navItem{
+			{env.PageSubscriptions, locales.ConsoleComponents(), kit.SymRss},
+		}},
+		{"", []navItem{
+			{env.PageLogs, locales.CommonLogs(), kit.SymFileText},
+			{env.PageSettings, locales.CommonSettings(), kit.SymSettings2},
+		}},
+	}
+})
 
 // Console is the window's state: the environment, the document store,
 // every workspace (kept, so each keeps its state while hidden), and the
@@ -226,13 +232,13 @@ func (c *Console) View(ctx *ui.Context) {
 			ui.Column(ctx).Grow(1).MinHeight(0).Children(func() {
 				switch {
 				case c.Store.LoadError != "" && !c.Store.Loaded:
-					kit.EmptyState(ctx, kit.SymTriangleAlert, "无法读取配置", c.Store.LoadError, func() {
-						kit.Button(ctx, "重试", kit.ButtonOptions{Variant: kit.Primary}).OnClick(c.Store.Load)
+					kit.EmptyState(ctx, kit.SymTriangleAlert, locales.ConsoleCantReadConfig(), c.Store.LoadError, func() {
+						kit.Button(ctx, locales.CommonRetry(), kit.ButtonOptions{Variant: kit.Primary}).OnClick(c.Store.Load)
 					})
 				case !c.Store.Loaded && c.page != env.PageLogs:
 					ui.Column(ctx).Grow(1).Center().Gap(10).Children(func() {
 						ui.Spinner(ctx)
-						ui.Text(ctx, "正在载入配置…").TextColor(k.Label3)
+						ui.Text(ctx, locales.CommonLoadingConfig()).TextColor(k.Label3)
 					})
 				default:
 					ui.Column(ctx.Key(c.page)).Grow(1).MinHeight(0).Children(func() {
@@ -244,7 +250,7 @@ func (c *Console) View(ctx *ui.Context) {
 	})
 	// Ctrl/Cmd+1… switch among the workspaces in the navigation's order.
 	index := 0
-	for _, group := range navigation {
+	for _, group := range navigation() {
 		for _, item := range group.items {
 			if index < 9 && ctx.Shortcut(ui.Cmd, ui.Key1+ui.Key(index)) {
 				c.Navigate(item.page, nil)
@@ -256,10 +262,12 @@ func (c *Console) View(ctx *ui.Context) {
 
 // Sizes of the sidebar.
 const (
-	sidebarWidth   = 140
-	sidebarFolded  = 68
-	sidebarToggle  = 24 // the collapse button, beside the window controls
-	sidebarHeaderH = 40 // the header holding it where no title bar is drawn
+	sidebarWidth = 140
+	// sidebarWidthLatin fits "Connections" and "Components".
+	sidebarWidthLatin = 168
+	sidebarFolded     = 68
+	sidebarToggle     = 24 // the collapse button, beside the window controls
+	sidebarHeaderH    = 40 // the header holding it where no title bar is drawn
 )
 
 // sidebarMotion is the sidebar's folding.
@@ -275,12 +283,21 @@ func sidebarInset(bar ui.TitleBar) float32 {
 	return 15
 }
 
+// sidebarWidthIn is the unfolded sidebar's width in a language: Chinese
+// names its pages in two characters, English in up to eleven letters.
+func sidebarWidthIn(locale string) float32 {
+	if strings.HasPrefix(locale, "zh") {
+		return sidebarWidth
+	}
+	return sidebarWidthLatin
+}
+
 // sidebarWidthOf is the sidebar's width, folded or not: folded, it keeps
 // room for the collapse button beside the window controls, so that the
 // button stays clear of the page.
 func sidebarWidthOf(bar ui.TitleBar, collapsed bool) float32 {
 	if !collapsed {
-		return max(sidebarWidth, sidebarInset(bar)+sidebarToggle+8)
+		return max(sidebarWidthIn(i18n.Locale()), sidebarInset(bar)+sidebarToggle+8)
 	}
 	return max(sidebarFolded, sidebarInset(bar)+sidebarToggle+8)
 }
@@ -297,7 +314,7 @@ func (c *Console) sidebar(ctx *ui.Context) {
 	c.unapplied = c.Store.Unapplied()
 	bar := ctx.TitleBar()
 	side := ui.Column(ctx).Shrink(0).Padding(0, 8, 10).Gap(10).Clip().
-		BorderWidth(0, 1, 0, 0).BorderColor(k.HairlineSoft).Label("侧边栏")
+		BorderWidth(0, 1, 0, 0).BorderColor(k.HairlineSoft).Label(locales.ConsoleSidebar())
 	// Folding and unfolding animate the width.
 	side.Width(side.AnimateTo("width", sidebarWidthOf(bar, c.collapsed), sidebarMotion))
 	if !ctx.Vibrancy() {
@@ -306,8 +323,8 @@ func (c *Console) sidebar(ctx *ui.Context) {
 	side.Children(func() {
 		// The title bar's row drags the window.
 		ui.Row(ctx).Height(max(bar.Height, sidebarHeaderH)).Shrink(0).DragWindow()
-		ui.Column(ctx).Grow(1).Gap(20).Label("主要导航").Children(func() {
-			for _, group := range navigation {
+		ui.Column(ctx).Grow(1).Gap(20).Label(locales.ConsoleMainNav()).Children(func() {
+			for _, group := range navigation() {
 				ui.Column(ctx).Gap(3).Children(func() {
 					if group.title != "" {
 						title := ui.Text(ctx, group.title).FontSize(kit.FontCaption).FontWeight(600).
@@ -364,13 +381,13 @@ func (c *Console) navButton(ctx *ui.Context, item navItem) {
 			kit.Icon(ctx, item.icon, 19)
 			if c.warnings[item.page] {
 				ui.Box(ctx).Size(8, 8).Radius(4).Background(k.Danger).Border(2, k.Sidebar).
-					Absolute().Top(-3).Right(-3).Label("有需要修正的配置")
+					Absolute().Top(-3).Right(-3).Label(locales.ConsoleNeedsFix())
 			}
 			if c.unapplied.Pages[item.page] {
 				// Beside a warning's red dot the blue one moves to the
 				// lower corner.
 				dot := ui.Box(ctx).Size(8, 8).Radius(4).Background(k.Accent).Border(1, k.Sidebar).
-					Absolute().Right(-3).Label("有未应用的更改")
+					Absolute().Right(-3).Label(locales.ConsoleUnappliedChanges())
 				if c.warnings[item.page] {
 					dot.Bottom(-3)
 				} else {
@@ -399,14 +416,14 @@ func (c *Console) connectionNotice(ctx *ui.Context) {
 		c.lockNotice(ctx)
 		return
 	}
-	message := "正在连接服务端，实时数据等待更新…"
+	message := locales.ConsoleConnectingServer()
 	if server.EverConnected {
-		message = "服务端连接已中断，实时数据已过期，正在自动重试。"
+		message = locales.ConsoleServerDisconnected()
 	}
 	if c.Env.Target.Remote {
-		message = "正在连接「" + c.Env.Target.Name + "」，实时数据等待更新…"
+		message = locales.ConsoleConnectingTarget(c.Env.Target.Name)
 		if server.EverConnected {
-			message = "与「" + c.Env.Target.Name + "」的连接已中断，实时数据已过期，正在自动重试。"
+			message = locales.ConsoleTargetDisconnected(c.Env.Target.Name)
 		}
 		if server.Failure != nil {
 			message += "\n" + server.Failure.Error()
@@ -414,7 +431,7 @@ func (c *Console) connectionNotice(ctx *ui.Context) {
 	}
 	ui.Box(ctx).Padding(6, 12, 4).Shrink(0).Role(ui.RoleStatus).Children(func() {
 		kit.Notice(ctx, kit.WarningTone, "", message, func() {
-			kit.Button(ctx, "立即重试", kit.ButtonOptions{Small: true}).OnClick(server.Retry)
+			kit.Button(ctx, locales.ConsoleRetryNow(), kit.ButtonOptions{Small: true}).OnClick(server.Retry)
 		})
 	})
 }

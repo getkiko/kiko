@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/schema"
 	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
 )
@@ -127,11 +129,11 @@ func FakeIPRangeError(server *DNSServer) string {
 	ipv6 := jsv.Text(server.Fields["inet6_range"])
 	switch {
 	case ipv4 == "" && ipv6 == "":
-		return "请至少填写一个 FakeIP 网段（IPv4 或 IPv6）"
+		return locales.ModelFakeIPRangeRequired()
 	case ipv4 != "" && (!schema.IsCIDR(ipv4) || strings.Contains(ipv4, ":")):
-		return "FakeIP IPv4 网段请填写有效的 IPv4 CIDR"
+		return locales.ModelFakeIPv4Invalid()
 	case ipv6 != "" && (!schema.IsCIDR(ipv6) || !strings.Contains(ipv6, ":")):
-		return "FakeIP IPv6 网段请填写有效的 IPv6 CIDR"
+		return locales.ModelFakeIPv6Invalid()
 	}
 	return ""
 }
@@ -150,7 +152,7 @@ func FakeIPServerError(servers []*DNSServer, final Ref) string {
 		}
 	}
 	if fakes > 1 {
-		return "仅支持启用一个 FakeIP 服务器"
+		return locales.ModelFakeIPOneServer()
 	}
 	var fallback *DNSServer
 	for _, s := range enabled {
@@ -163,7 +165,7 @@ func FakeIPServerError(servers []*DNSServer, final Ref) string {
 		fallback = enabled[0]
 	}
 	if fallback != nil && fallback.Type == "fakeip" {
-		return "FakeIP 用于 DNS 分流规则；请在路由中选择其他服务器作为兜底 DNS"
+		return locales.ModelFakeIPNotFallback()
 	}
 	return ""
 }
@@ -201,11 +203,11 @@ func ParseDNSAddress(input, selectedType string) (ParsedDNSAddress, string) {
 	raw := strings.TrimSpace(input)
 	switch {
 	case raw == "":
-		return ParsedDNSAddress{}, "请填写服务器地址"
+		return ParsedDNSAddress{}, locales.CommonEnterServerAddress()
 	case reSpace.MatchString(raw):
-		return ParsedDNSAddress{}, "地址中的空格请使用 URL 编码"
+		return ParsedDNSAddress{}, locales.ModelDnsAddrSpaces()
 	case strings.Contains(raw, "#"):
-		return ParsedDNSAddress{}, "DNS 地址中请移除 # 片段"
+		return ParsedDNSAddress{}, locales.ModelDnsAddrFragment()
 	}
 	typ, rest := "", raw
 	if m := reURLScheme.FindStringSubmatch(raw); m != nil {
@@ -215,20 +217,20 @@ func ParseDNSAddress(input, selectedType string) (ParsedDNSAddress, string) {
 		typ = selectedType
 	}
 	if typ == "" {
-		return ParsedDNSAddress{}, "支持 udp://、tcp://、tls://、https://、quic:// 和 h3://"
+		return ParsedDNSAddress{}, locales.ModelDnsAddrSchemes()
 	}
 	authority, suffix := rest, ""
 	if split := strings.IndexAny(rest, "/?"); split >= 0 {
 		authority, suffix = rest[:split], rest[split:]
 	}
 	if authority == "" || strings.Contains(authority, "@") {
-		return ParsedDNSAddress{}, "请填写有效域名或 IP；认证信息可填写在 HTTP 请求头中"
+		return ParsedDNSAddress{}, locales.ModelDnsAddrInvalidHost()
 	}
 	host, port, hasPort := authority, "", false
 	if strings.HasPrefix(authority, "[") {
 		m := reBracketHost.FindStringSubmatch(authority)
 		if m == nil {
-			return ParsedDNSAddress{}, "IPv6 地址请使用 [地址]:端口 格式"
+			return ParsedDNSAddress{}, locales.ModelDnsAddrIPv6Format()
 		}
 		host = m[1]
 		port, hasPort = m[2], strings.Contains(authority, "]:")
@@ -239,14 +241,14 @@ func ParseDNSAddress(input, selectedType string) (ParsedDNSAddress, string) {
 	if hasPort {
 		n := jsv.StringToNumber(port)
 		if !isDigits(port) || n < 1 || n > 65535 {
-			return ParsedDNSAddress{}, "端口范围为 1–65535"
+			return ParsedDNSAddress{}, locales.CommonPortRange()
 		}
 	}
 	bracket := host
 	if strings.Contains(host, ":") {
 		bracket = "[" + host + "]"
 	}
-	invalid := "请填写有效域名或 IP；IPv6 的端口写作 [地址]:端口"
+	invalid := locales.ModelDnsAddrInvalid()
 	if host == "" || strings.ContainsAny(host, `%\`) {
 		return ParsedDNSAddress{}, invalid
 	}
@@ -277,7 +279,7 @@ func ParseDNSAddress(input, selectedType string) (ParsedDNSAddress, string) {
 		}
 		value.Path = normalizeURLPath(pathInput)
 	} else if suffix != "" && suffix != "/" {
-		return ParsedDNSAddress{}, "当前协议使用主机和端口，请移除路径与查询参数"
+		return ParsedDNSAddress{}, locales.ModelDnsAddrNoPath()
 	}
 	return value, ""
 }

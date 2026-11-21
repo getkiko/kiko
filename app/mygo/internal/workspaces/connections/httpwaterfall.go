@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -48,12 +50,17 @@ type httpWaterfall struct {
 
 // waterPoints are the moments of an exchange in order, each ending the
 // stage named.
-var waterPoints = []struct {
+var waterPoints = locales.Lazy(func() []struct {
 	name string
 	kind waterKind
-}{
-	{"请求头", waterRequestHeaders}, {"请求体", waterRequestBody}, {"等待响应", waterWait}, {"响应头", waterResponseHeaders}, {"响应体", waterResponseBody},
-}
+} {
+	return []struct {
+		name string
+		kind waterKind
+	}{
+		{locales.CommonRequestHeadersFull(), waterRequestHeaders}, {locales.ConnHttpWaterRequestBody(), waterRequestBody}, {locales.ConnDnsAwaitingResponse(), waterWait}, {locales.CommonResponseHeaders(), waterResponseHeaders}, {locales.ConnHttpWaterResponseBody(), waterResponseBody},
+	}
+})
 
 // buildWaterfall turns the timing of an exchange into drawable stages.
 //
@@ -70,7 +77,7 @@ func buildWaterfall(t *api.HTTPTiming, live bool, now int64) httpWaterfall {
 		return w
 	}
 	var at time.Duration
-	for _, s := range []waterSeg{{Name: "DNS", Kind: waterDNS, Dur: time.Duration(t.DNS)}, {Name: "连接", Kind: waterConnect, Dur: time.Duration(t.Connect)}, {Name: "TLS", Kind: waterTLS, Dur: time.Duration(t.TLS)}} {
+	for _, s := range []waterSeg{{Name: "DNS", Kind: waterDNS, Dur: time.Duration(t.DNS)}, {Name: locales.CommonConnect(), Kind: waterConnect, Dur: time.Duration(t.Connect)}, {Name: "TLS", Kind: waterTLS, Dur: time.Duration(t.TLS)}} {
 		if s.Dur <= 0 {
 			continue
 		}
@@ -97,7 +104,7 @@ func buildWaterfall(t *api.HTTPTiming, live bool, now int64) httpWaterfall {
 		// A stage begins after the setup, whatever clock the moments came by.
 		from := min(max(prev, setupEnd), off)
 		if off > from {
-			w.Segs = append(w.Segs, waterSeg{Name: waterPoints[i].name, Kind: waterPoints[i].kind, Start: from, Dur: off - from})
+			w.Segs = append(w.Segs, waterSeg{Name: waterPoints()[i].name, Kind: waterPoints()[i].kind, Start: from, Dur: off - from})
 		}
 		prev, last = off, i
 	}
@@ -110,12 +117,12 @@ func buildWaterfall(t *api.HTTPTiming, live bool, now int64) httpWaterfall {
 		w.Total = setupEnd + time.Duration(now-t.Start)
 		reach = w.Total
 		// The stage after the last moment reached is the one running.
-		next := waterPoints[0]
+		next := waterPoints()[0]
 		switch {
 		case last == 0 || last == 1:
-			next = waterPoints[2]
+			next = waterPoints()[2]
 		case last >= 2 && last < 4:
-			next = waterPoints[last+1]
+			next = waterPoints()[last+1]
 		case last == 4:
 			next.name = ""
 		}
@@ -168,9 +175,9 @@ func waterBar(s waterSeg, span time.Duration, width float32) (left, w float32) {
 // waterTip is the hover text of a stage.
 func waterTip(s waterSeg) string {
 	if s.Open {
-		return fmt.Sprintf("%s · 起 %s · 进行中", s.Name, httpDuration(s.Start))
+		return fmt.Sprintf(locales.ConnHttpWaterTipRunning(), s.Name, httpDuration(s.Start))
 	}
-	return fmt.Sprintf("%s · 起 %s · 止 %s", s.Name, httpDuration(s.Start), httpDuration(s.End()))
+	return fmt.Sprintf(locales.ConnHttpWaterTipDone(), s.Name, httpDuration(s.Start), httpDuration(s.End()))
 }
 
 // timing shows the stages of the exchange as a waterfall: a bar on a
@@ -181,7 +188,7 @@ func (m *httpMonitor) timing(c *ui.Context, r *httpRow) {
 		return
 	}
 	k := kit.T(c)
-	kit.Section(c, "计时", nil, func() {
+	kit.Section(c, locales.ConnHttpTiming(), nil, func() {
 		for _, s := range w.Segs {
 			s := s
 			kit.PropertyWith(c, s.Name, func() {
@@ -198,7 +205,7 @@ func (m *httpMonitor) timing(c *ui.Context, r *httpRow) {
 			})
 		}
 		if w.Total >= 0 {
-			kit.PropertyWith(c, "总计", func() {
+			kit.PropertyWith(c, locales.ConnHttpTotalTime(), func() {
 				ui.Text(c, httpDuration(w.Total)).FontSize(kit.FontTable).FontWeight(600).FontFeatures("tnum")
 			})
 		}

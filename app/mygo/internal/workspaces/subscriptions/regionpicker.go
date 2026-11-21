@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/forms"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -129,7 +131,7 @@ func (e *outEditor) regionPicker(c *ui.Context, anchor ui.Element, idx *nodeInde
 	k := kit.T(c)
 	ui.PopoverBase(c, anchor, &g.regionMenu, func(panel ui.Element) {
 		kit.Popup(c, panel).Margin(6, 0, 0, 0).Width(340).MaxHeight(min(500, kit.PopoverRoom(c, anchor, 6))).
-			Radius(16).Clip().Label("选择地区")
+			Radius(16).Clip().Label(locales.SubChooseRegion())
 		panel.AttachTo(anchor, ui.AnchorBottomStart, ui.AnchorTopStart)
 		counts := idx.regionCounts(f.KeepInfo)
 		chosen := map[string]bool{}
@@ -172,10 +174,10 @@ func (e *outEditor) regionPicker(c *ui.Context, anchor ui.Element, idx *nodeInde
 			}
 			rest := slices.Clone(top[n:])
 			model.SortRegionsByName(rest)
-			sections = append(sections, section{"节点最多", top[:n]}, section{"其他 · 按名称", rest})
+			sections = append(sections, section{locales.SubMostNodes(), top[:n]}, section{locales.SubOthersByName(), rest})
 		}
 		ui.Column(c).Padding(10, 10, 6).Shrink(0).Children(func() {
-			kit.Input(c, "region-search", &g.regionQuery, "搜索地区：中文、英文或代码").AutoFocus()
+			kit.Input(c, "region-search", &g.regionQuery, locales.SubSearchRegionHint()).AutoFocus()
 		})
 		ui.Scroll(c.Key("region-list")).Grow(1).Shrink(1).MinHeight(0).Padding(0, 6, 6).Children(func() {
 			any := false
@@ -200,7 +202,7 @@ func (e *outEditor) regionPicker(c *ui.Context, anchor ui.Element, idx *nodeInde
 				}
 			}
 			if !any {
-				ui.Text(c, "没有匹配的地区").FontSize(kit.FontBody).TextColor(k.Label3).Padding(18, 12).
+				ui.Text(c, locales.SubNoMatchingRegions()).FontSize(kit.FontBody).TextColor(k.Label3).Padding(18, 12).
 					TextAlign(ui.Center).FillWidth()
 			}
 		})
@@ -209,9 +211,9 @@ func (e *outEditor) regionPicker(c *ui.Context, anchor ui.Element, idx *nodeInde
 			nodes += counts[id]
 		}
 		ui.Row(c).Padding(8, 14).Gap(8).Shrink(0).BorderWidth(1, 0, 0, 0).BorderColor(k.HairlineSoft).Children(func() {
-			ui.Text(c, fmt.Sprintf("已选 %d 个地区 · %d 个节点", len(f.Regions), nodes)).FontSize(kit.FontTable).
+			ui.Text(c, fmt.Sprintf(locales.SubRegionsNodesSelected(), len(f.Regions), nodes)).FontSize(kit.FontTable).
 				TextColor(k.Label2).FontFeatures("tnum").SingleLine().Grow(1)
-			if len(f.Regions) > 0 && linkButton(c, "clear-regions", "清除").Clicked() {
+			if len(f.Regions) > 0 && linkButton(c, "clear-regions", locales.CommonClear()).Clicked() {
 				f.Regions = nil
 			}
 		})

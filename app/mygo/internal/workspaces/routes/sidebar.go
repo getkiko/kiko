@@ -5,6 +5,8 @@ import (
 	"reflect"
 	"slices"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -28,22 +30,22 @@ func deviceIcon(icon string) kit.Symbol {
 func (w *Workspace) sidebarView(c *ui.Context, doc *model.Doc, narrow bool, width float32) {
 	k := kit.T(c)
 	ui.Column(c).Width(width).Shrink(0).Background(k.Surface2).BorderWidth(0, 1, 0, 0).
-		BorderColor(k.HairlineSoft).Label("设备").Children(func() {
+		BorderColor(k.HairlineSoft).Label(locales.CommonDevices()).Children(func() {
 		ui.Row(c).Height(kit.ToolbarHeight).Padding(0, 10, 0, 16).Gap(2).Shrink(0).DragWindow().Children(func() {
-			ui.Text(c, "设备").FontSize(kit.FontCaption).FontWeight(700).TextColor(k.Label3).Grow(1)
+			ui.Text(c, locales.CommonDevices()).FontSize(kit.FontCaption).FontWeight(700).TextColor(k.Label3).Grow(1)
 			if w.canScan() {
-				kit.IconButton(c, kit.SymSearch, "扫描局域网", kit.IconButtonOptions{Size: 26, IconSize: 15}).OnClick(func() { w.startScan() })
+				kit.IconButton(c, kit.SymSearch, locales.RoutesScanLan(), kit.IconButtonOptions{Size: 26, IconSize: 15}).OnClick(func() { w.startScan() })
 			}
-			kit.IconButton(c, kit.SymPlus, "添加设备", kit.IconButtonOptions{Size: 26, IconSize: 15}).OnClick(func() { w.addDevice(doc) })
+			kit.IconButton(c, kit.SymPlus, locales.CommonAddDevice(), kit.IconButtonOptions{Size: 26, IconSize: 15}).OnClick(func() { w.addDevice(doc) })
 			if model.IsLocalScope(w.owner) || findDevice(doc, w.owner) != nil {
-				kit.IconButton(c, kit.SymSettings, "设备设置", kit.IconButtonOptions{Size: 26, IconSize: 15}).OnClick(func() { w.editDevice(doc, w.owner) })
+				kit.IconButton(c, kit.SymSettings, locales.RoutesDeviceSettings(), kit.IconButtonOptions{Size: 26, IconSize: 15}).OnClick(func() { w.editDevice(doc, w.owner) })
 			}
 			if narrow {
-				kit.IconButton(c, kit.SymX, "关闭设备分栏", kit.IconButtonOptions{Size: 26, IconSize: 14}).OnClick(func() { w.sidebar = false })
+				kit.IconButton(c, kit.SymX, locales.RoutesCloseDeviceSidebar(), kit.IconButtonOptions{Size: 26, IconSize: 14}).OnClick(func() { w.sidebar = false })
 			}
 		})
 		ui.Scroll(c).Grow(1).MinHeight(0).Padding(0, 10, 16).Gap(2).Children(func() {
-			w.deviceItem(c, doc, model.PreDeviceID, "前置规则", kit.SymRoute, nil, narrow)
+			w.deviceItem(c, doc, model.PreDeviceID, locales.CommonPreRules(), kit.SymRoute, nil, narrow)
 			if model.LocalEnabled(doc) {
 				local := model.LocalDevice(doc)
 				w.deviceItem(c, doc, model.ActiveScope(local), local.Name, kit.SymRouter, local, narrow)
@@ -51,10 +53,10 @@ func (w *Workspace) sidebarView(c *ui.Context, doc *model.Doc, narrow bool, widt
 			for _, d := range doc.Route.Devices {
 				w.deviceItem(c, doc, model.ActiveScope(d), d.Name, deviceIcon(d.Icon), d, narrow)
 			}
-			w.deviceItem(c, doc, model.OtherDeviceID, "其他设备", kit.SymGlobe2, nil, narrow)
+			w.deviceItem(c, doc, model.OtherDeviceID, locales.CommonOtherDevice(), kit.SymGlobe2, nil, narrow)
 			if !model.LocalEnabled(doc) {
 				ui.Column(c).Margin(12, 0, 0).Padding(8, 0, 0).BorderWidth(1, 0, 0, 0).BorderColor(k.HairlineSoft).Children(func() {
-					kit.Button(c, "添加本机 / 网关", kit.ButtonOptions{Variant: kit.TextButton, Small: true, Icon: kit.SymPlus}).OnClick(func() {
+					kit.Button(c, locales.RoutesAddLocalOrGateway(), kit.ButtonOptions{Variant: kit.TextButton, Small: true, Icon: kit.SymPlus}).OnClick(func() {
 						if w.save(func(doc *model.Doc) error { *doc = *model.AddLocalPolicyDevice(doc); return nil }) {
 							w.owner, w.search, w.notice = model.LocalDeviceID, "", ""
 						}
@@ -148,13 +150,13 @@ func (w *Workspace) deviceItem(c *ui.Context, doc *model.Doc, scope, name string
 					TextColor(k.Warning).PopoverMenuButton(func(m *ui.Menu) { w.pendingMenu(m, dev) })
 			}
 			if dev != nil {
-				more := kit.IconButton(c.Key("more:"+id), kit.SymEllipsis, "更多："+name, kit.IconButtonOptions{Size: 22, IconSize: 14})
+				more := kit.IconButton(c.Key("more:"+id), kit.SymEllipsis, locales.RoutesMoreName(name), kit.IconButtonOptions{Size: 22, IconSize: 14})
 				more.PopoverMenuButton(menu)
 				w.noteDeleteAnchor("device:"+id, more)
 			}
 		})
 		if over {
-			ui.Text(c, "移动到 "+name).FontSize(kit.FontCaption).TextColor(k.AccentText).Padding(0, 8, 4, sidebarTextInset)
+			ui.Text(c, locales.RoutesMoveToName(name)).FontSize(kit.FontCaption).TextColor(k.AccentText).Padding(0, 8, 4, sidebarTextInset)
 		}
 	})
 	if listed {
@@ -187,7 +189,7 @@ func (w *Workspace) deviceMenu(c *ui.Context, m *ui.Menu, doc *model.Doc, scope 
 	if dev != nil {
 		scope = w.menuProfile(dev).Scope
 	}
-	m.Submenu("复制到…", func(sub *ui.Menu) {
+	m.Submenu(locales.RoutesCopyTo(), func(sub *ui.Menu) {
 		for _, target := range model.AllPolicyScopes(doc) {
 			if target == scope {
 				continue
@@ -202,14 +204,14 @@ func (w *Workspace) deviceMenu(c *ui.Context, m *ui.Menu, doc *model.Doc, scope 
 	if dev != nil && dev.ID != model.LocalDeviceID {
 		m.Separator()
 		if dev.Image == "" {
-			if m.Item("选择图片…").Chosen() {
+			if m.Item(locales.RoutesChooseImage2()).Chosen() {
 				w.chooseImage(dev.ID)
 			}
 		} else {
-			if m.Item("更换图片…").Chosen() {
+			if m.Item(locales.RoutesChangeImage()).Chosen() {
 				w.chooseImage(dev.ID)
 			}
-			if m.Item("移除图片").Chosen() {
+			if m.Item(locales.RoutesRemoveImage()).Chosen() {
 				w.requestRemoveImage(from, dev.ID)
 			}
 		}
@@ -294,7 +296,7 @@ func (w *Workspace) profileItem(c *ui.Context, doc *model.Doc, dev *model.RouteD
 			w.profileSwitchPopover(c, item, dev.ID, p.ID)
 		}
 		if over {
-			ui.Text(c, "移动到 "+model.ScopeName(doc, p.Scope)).FontSize(kit.FontCaption).TextColor(k.AccentText).Padding(0, 8, 4, sidebarTextInset)
+			ui.Text(c, locales.RoutesMoveToScope(model.ScopeName(doc, p.Scope))).FontSize(kit.FontCaption).TextColor(k.AccentText).Padding(0, 8, 4, sidebarTextInset)
 		}
 	})
 }
@@ -304,12 +306,12 @@ func (w *Workspace) profileItem(c *ui.Context, doc *model.Doc, dev *model.RouteD
 // confirmation shows at the device's More button.
 func (w *Workspace) profileRowMenu(c *ui.Context, m *ui.Menu, doc *model.Doc, dev *model.RouteDevice, p model.DeviceProfile) {
 	if model.ActiveProfileOf(dev).ID != p.ID {
-		if m.Item("切换到此配置").Chosen() {
+		if m.Item(locales.RoutesSwitchToThisProfile()).Chosen() {
 			w.requestProfileSwitch(dev.ID, p.ID)
 		}
 		m.Separator()
 	}
-	m.Submenu("复制到…", func(sub *ui.Menu) {
+	m.Submenu(locales.RoutesCopyTo(), func(sub *ui.Menu) {
 		for _, target := range model.AllPolicyScopes(doc) {
 			if target == p.Scope {
 				continue
@@ -407,7 +409,7 @@ func (w *Workspace) moveToDevice(doc *model.Doc, ruleID, target string) {
 		next, err := model.MoveDevicePolicy(doc, options)
 		return replace(doc, next, err)
 	}) {
-		w.notice = fmt.Sprintf("已将“%s”移动到 %s", displayName(name), model.PolicyOwnerName(w.doc(), target))
+		w.notice = fmt.Sprintf(locales.RoutesMovedNotice(), displayName(name), model.PolicyOwnerName(w.doc(), target))
 	}
 	w.pressed = ""
 }

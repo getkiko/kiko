@@ -7,6 +7,8 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/deviceimg"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -152,7 +154,9 @@ func (w *Workspace) deviceAvatar(c *ui.Context, d *model.RouteDevice, icon kit.S
 
 // ---- custom picture ----
 
-var imageFilter = env.FileFilter{Name: "图片", Extensions: []string{"jpg", "jpeg", "png", "webp", "gif"}}
+var imageFilter = locales.Lazy(func() env.FileFilter {
+	return env.FileFilter{Name: locales.RoutesImage(), Extensions: []string{"jpg", "jpeg", "png", "webp", "gif"}}
+})
 
 // pickImage asks for a picture, compresses it and hands the data URL to
 // done on the UI thread; done gets "" and a short message on failure. A
@@ -163,7 +167,7 @@ func (w *Workspace) pickImage(done func(image string, problem string)) {
 	}
 	shell := w.env.Shell
 	if shell == nil {
-		done("", "无法选择文件")
+		done("", locales.CommonCannotChooseFile())
 		return
 	}
 	w.picking = true
@@ -172,7 +176,7 @@ func (w *Workspace) pickImage(done func(image string, problem string)) {
 		ok    bool
 	}
 	env.Go(w.env, func(context.Context) (result, error) {
-		data, _, ok, err := shell.OpenFile(imageFilter)
+		data, _, ok, err := shell.OpenFile(imageFilter())
 		if err != nil || !ok {
 			return result{}, err
 		}
@@ -182,7 +186,7 @@ func (w *Workspace) pickImage(done func(image string, problem string)) {
 		w.picking = false
 		switch {
 		case err != nil:
-			done("", "无法使用该图片")
+			done("", locales.RoutesImageUnusable())
 		case r.ok:
 			done(r.image, "")
 		}
@@ -242,7 +246,7 @@ func (w *Workspace) imageRemoveView(c *ui.Context, doc *model.Doc) {
 	}
 	id := rm.deviceID
 	kit.ConfirmPopover(c, rm.anchor, &rm.state, kit.ConfirmOptions{
-		Title: "移除「" + d.Name + "」的图片？", Confirm: "移除", Danger: true,
+		Title: locales.RoutesRemoveImageConfirm(d.Name), Confirm: locales.CommonRemove(), Danger: true,
 		Run: func(done func(error)) {
 			if w.removeImage(id) {
 				done(nil)
@@ -266,7 +270,7 @@ func (w *Workspace) setDeviceImage(deviceID, image string) bool {
 	return w.save(func(doc *model.Doc) error {
 		d := findDevice(doc, deviceID)
 		if d == nil {
-			return errors.New("设备不存在")
+			return errors.New(locales.CommonErrDeviceNotFound())
 		}
 		d.Image = image
 		return nil
@@ -277,7 +281,7 @@ func (w *Workspace) setDeviceImage(deviceID, image string) bool {
 // "Save device" saves.
 func (w *Workspace) imageRow(c *ui.Context, d *deviceDialog) {
 	dev := d.draft
-	dialogRow(c, "设备图片", func() {
+	dialogRow(c, locales.RoutesDeviceImage(), func() {
 		ui.Row(c).Gap(10).Children(func() {
 			if b := w.avatarBitmap(c.Theme().Dark, &dev); b != nil {
 				ui.Image(c, b).Size(40, 40).Radius(9).Shrink(0)
@@ -286,9 +290,9 @@ func (w *Workspace) imageRow(c *ui.Context, d *deviceDialog) {
 					kit.Icon(c, deviceIcon(dev.Icon), 20)
 				})
 			}
-			label := "选择图片"
+			label := locales.RoutesChooseImage()
 			if dev.Image != "" {
-				label = "更换"
+				label = locales.RoutesChange()
 			}
 			kit.Button(c, label, kit.ButtonOptions{Small: true, Disabled: w.picking}).OnClick(func() {
 				w.pickImage(func(image, problem string) {
@@ -305,7 +309,7 @@ func (w *Workspace) imageRow(c *ui.Context, d *deviceDialog) {
 				})
 			})
 			if dev.Image != "" {
-				kit.Button(c, "移除", kit.ButtonOptions{Variant: kit.TextButton, Small: true}).OnClick(func() { d.draft.Image = "" })
+				kit.Button(c, locales.CommonRemove(), kit.ButtonOptions{Variant: kit.TextButton, Small: true}).OnClick(func() { d.draft.Image = "" })
 			}
 		})
 	})
@@ -326,18 +330,18 @@ func pendingText(d *model.RouteDevice) string {
 		if from := d.PendingFrom[p]; from != "" {
 			parts = append(parts, hostText(from)+" → "+hostText(p))
 		} else {
-			parts = append(parts, "新增 "+hostText(p))
+			parts = append(parts, locales.RoutesNewHost(hostText(p)))
 		}
 	}
-	return "IP 已变更：" + strings.Join(parts, "、")
+	return locales.RoutesIpChanged(strings.Join(parts, locales.CommonListSep()))
 }
 
 // pendingMenu offers "Update address" and "Ignore" for a device's detected new address.
 func (w *Workspace) pendingMenu(m *ui.Menu, d *model.RouteDevice) {
-	if m.Item("更新地址").Chosen() {
+	if m.Item(locales.RoutesUpdateAddress()).Chosen() {
 		w.confirmPending(d.ID)
 	}
-	if m.Item("忽略").Chosen() {
+	if m.Item(locales.RoutesIgnore()).Chosen() {
 		w.dismissPending(d.ID)
 	}
 }

@@ -4,6 +4,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -90,7 +92,7 @@ func (m *httpMonitor) saveAsLocalMapping(r *httpRow) {
 	for i, h := range r.ResponseHeaders {
 		headers[i] = model.HeaderField{Name: h.Name, Value: h.Value}
 	}
-	const incomplete = "正文不完整，请手动填写"
+	incomplete := locales.ConnHttpBodyIncomplete()
 	open := func(body []byte, notice string) {
 		rule, err := rewrites.MapLocalFromResponse(r.URL, r.Status, headers, body)
 		if err != nil {
@@ -109,7 +111,7 @@ func (m *httpMonitor) saveAsLocalMapping(r *httpRow) {
 	}
 	m.fetchBody(r.ID, api.HTTPSideResponse, 0, int64(model.MaxMapLocalBody)+1, true, func(body api.HTTPBody, err error) {
 		if err != nil {
-			m.env.Toast("读取正文失败：" + err.Error())
+			m.env.Toast(locales.ConnHttpReadBodyFailed(err.Error()))
 			open(nil, incomplete)
 			return
 		}
@@ -124,13 +126,13 @@ func (m *httpMonitor) saveAsLocalMapping(r *httpRow) {
 // rewriteMenu adds the rewrite actions to a record's context menu.
 func (m *httpMonitor) rewriteMenu(menu *ui.Menu, r *httpRow) {
 	menu.Separator()
-	if menu.Item("保存为本地映射").Disabled(m.doc == nil || r.live()).Chosen() {
+	if menu.Item(locales.ConnHttpSaveLocalMapping()).Disabled(m.doc == nil || r.live()).Chosen() {
 		m.saveAsLocalMapping(r)
 	}
-	if menu.Item("为此 URL 添加改写").Disabled(m.doc == nil).Chosen() {
+	if menu.Item(locales.ConnHttpAddUrlRewrite()).Disabled(m.doc == nil).Chosen() {
 		m.addRewrite(r, rewrites.KindURL)
 	}
-	if menu.Item("为此请求添加脚本").Disabled(m.doc == nil).Chosen() {
+	if menu.Item(locales.ConnHttpAddScript()).Disabled(m.doc == nil).Chosen() {
 		m.addScript(r)
 	}
 }
@@ -138,11 +140,11 @@ func (m *httpMonitor) rewriteMenu(menu *ui.Menu, r *httpRow) {
 // rewriteButtons are the inspector's rewrite actions.
 func (m *httpMonitor) rewriteButtons(c *ui.Context, r *httpRow) {
 	ui.Column(c).Gap(8).AlignItems(ui.Start).Shrink(0).Children(func() {
-		kit.Button(c, "保存为本地映射", kit.ButtonOptions{Small: true, Icon: kit.SymFileDown, Disabled: m.doc == nil || r.live()}).
+		kit.Button(c, locales.ConnHttpSaveLocalMapping(), kit.ButtonOptions{Small: true, Icon: kit.SymFileDown, Disabled: m.doc == nil || r.live()}).
 			OnClick(func() { m.saveAsLocalMapping(r) })
-		kit.Button(c, "为此 URL 添加改写", kit.ButtonOptions{Small: true, Icon: kit.SymWandSparkles, Disabled: m.doc == nil}).
+		kit.Button(c, locales.ConnHttpAddUrlRewrite(), kit.ButtonOptions{Small: true, Icon: kit.SymWandSparkles, Disabled: m.doc == nil}).
 			OnClick(func() { m.addRewrite(r, rewrites.KindURL) })
-		kit.Button(c, "为此请求添加脚本", kit.ButtonOptions{Small: true, Icon: kit.SymFileCode, Disabled: m.doc == nil}).
+		kit.Button(c, locales.ConnHttpAddScript(), kit.ButtonOptions{Small: true, Icon: kit.SymFileCode, Disabled: m.doc == nil}).
 			OnClick(func() { m.addScript(r) })
 	})
 }
@@ -157,9 +159,9 @@ type changeMark struct {
 // tip is the hover text of a changed header.
 func (c changeMark) tip() string {
 	if !c.had {
-		return "新增 · " + c.rule
+		return locales.ConnHttpChangeAdded(c.rule)
 	}
-	return "原值：" + c.before + " · " + c.rule
+	return locales.ConnHttpChangeOriginal(c.before, c.rule)
 }
 
 // headerMarks are the headers a record's rewrites changed on one side
@@ -187,29 +189,29 @@ func headerMarks(doc *model.Doc, r *httpRow, side string) map[string]changeMark 
 func rewriteKindLabel(h api.HTTPRewriteHit) string {
 	switch h.Kind {
 	case "url":
-		return "URL 重写"
+		return locales.CommonUrlRewrite()
 	case "map_local":
-		return "本地映射"
+		return locales.CommonLocalMapping()
 	case "connect":
-		return "连接拒绝"
+		return locales.ConnHttpRejectConnection()
 	case "body":
 		if h.Side == api.HTTPSideResponse {
-			return "响应正文"
+			return locales.CommonResponseBody()
 		}
-		return "请求正文"
+		return locales.CommonRequestBody()
 	case "header":
 		if h.Side == api.HTTPSideResponse {
-			return "响应头"
+			return locales.CommonResponseHeaders()
 		}
-		return "请求头"
+		return locales.CommonRequestHeadersFull()
 	case "script":
 		switch h.Side {
 		case api.HTTPSideResponse:
-			return "响应脚本"
+			return locales.ConnHttpResponseScript()
 		case api.HTTPSideRequest:
-			return "请求脚本"
+			return locales.ConnHttpRequestScript()
 		}
-		return "脚本"
+		return locales.CommonScript()
 	}
 	return h.Kind
 }
@@ -226,12 +228,12 @@ func rewriteDetail(h api.HTTPRewriteHit) string {
 		parts = append(parts, action)
 	case "body":
 		if h.Action == "skipped" {
-			parts = append(parts, "未改写 · "+bodySkipLabel(h.Target))
+			parts = append(parts, locales.ConnHttpNotRewritten(bodySkipLabel(h.Target)))
 		} else {
-			parts = append(parts, "已改写")
+			parts = append(parts, locales.CommonRewritten())
 		}
 	case "connect":
-		parts = append(parts, "拒绝")
+		parts = append(parts, locales.CommonRejectedChain())
 	case "script":
 		label := scriptActionLabel(h.Action)
 		if reason := scriptSkipReason(h); reason != "" {
@@ -243,7 +245,7 @@ func rewriteDetail(h api.HTTPRewriteHit) string {
 		}
 	}
 	if h.Status > 0 {
-		parts = append(parts, "状态 "+strconv.Itoa(h.Status))
+		parts = append(parts, locales.ConnHttpStatusN(strconv.Itoa(h.Status)))
 	}
 	return strings.Join(parts, " · ")
 }
@@ -301,7 +303,7 @@ func (m *httpMonitor) rewritesSection(c *ui.Context, r *httpRow) {
 	}
 	k := kit.T(c)
 	doc := m.docOf()
-	kit.Disclosure(c, "改写 · "+strconv.Itoa(len(r.Rewrites)), m.insp.disclosure("rewrites", true), func() {
+	kit.Disclosure(c, locales.ConnHttpRewritesCount(strconv.Itoa(len(r.Rewrites))), m.insp.disclosure("rewrites", true), func() {
 		for i, h := range r.Rewrites {
 			ui.Column(c.Key(i)).Gap(3).PaddingY(4).Shrink(0).Children(func() {
 				ui.Row(c).Gap(8).Children(func() {
@@ -310,7 +312,7 @@ func (m *httpMonitor) rewritesSection(c *ui.Context, r *httpRow) {
 					if o, ok := moduleOfHit(doc, h); ok {
 						moduleButton(c, m.env, o)
 					} else if h.Kind == "script" {
-						kit.Button(c, "编辑脚本", kit.ButtonOptions{Small: true, Variant: kit.TextButton,
+						kit.Button(c, locales.ConnHttpEditScript(), kit.ButtonOptions{Small: true, Variant: kit.TextButton,
 							Disabled: m.doc == nil || scripts.Find(doc, hitTag(h)) == nil}).
 							OnClick(func() { m.editScript(h) })
 					}
@@ -384,7 +386,7 @@ func bodyChangeLine(c *ui.Context, ch api.HTTPRewriteChange) {
 		ui.Text(c, rewrites.BodyActionLabel(ch.Op)).FontSize(kit.FontCaption).TextColor(k.Label3).Width(56).Shrink(0)
 		ui.Text(c, ch.Name).FontSize(kit.FontTable).Font(kit.MonoFont).Wrap().Selectable().TextColor(k.Label2).Grow(1).MinWidth(0)
 		if ch.HasAfter {
-			ui.Text(c, ch.After+" 处").FontSize(kit.FontTable).FontFeatures("tnum").TextColor(k.AccentText).Shrink(0)
+			ui.Text(c, locales.ConnHttpChangeOccurrences(ch.After)).FontSize(kit.FontTable).FontFeatures("tnum").TextColor(k.AccentText).Shrink(0)
 		}
 	})
 }
@@ -396,7 +398,7 @@ func isBodyEdit(op string) bool { return model.ValidBodyAction(op) }
 // changeOpLabel names a header change's operation.
 func changeOpLabel(op string) string {
 	if op == "trailer-dropped" {
-		return "丢弃"
+		return locales.ConnHttpOpDropped()
 	}
 	return rewrites.HeaderActionLabel(op)
 }

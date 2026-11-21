@@ -4,6 +4,8 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -37,7 +39,9 @@ type profileDelete struct {
 }
 
 // newProfileName is the default name of a new profile of d.
-func newProfileName(d *model.RouteDevice) string { return model.UniqueProfileName(d, "新配置") }
+func newProfileName(d *model.RouteDevice) string {
+	return model.UniqueProfileName(d, locales.RoutesNewProfile())
+}
 
 // startNewProfile opens the dialog naming a new profile of a device.
 func (w *Workspace) startNewProfile(deviceID string) {
@@ -101,7 +105,7 @@ func (w *Workspace) duplicateProfile(deviceID, profileID string) {
 		}
 		for _, p := range model.DeviceProfiles(d) {
 			if p.ID == profileID {
-				w.addProfile(d.ID, model.UniqueProfileName(d, p.Name+" 副本"), p.Scope)
+				w.addProfile(d.ID, model.UniqueProfileName(d, locales.CommonNameCopy(p.Name)), p.Scope)
 			}
 		}
 	})
@@ -136,7 +140,7 @@ func (w *Workspace) profileDeleteView(c *ui.Context, doc *model.Doc) {
 	}
 	deviceID, profileID := del.deviceID, del.profile
 	kit.ConfirmPopover(c, del.anchor, &del.state, kit.ConfirmOptions{
-		Title: "删除配置「" + name + "」？", Message: "该配置的规则与分组会一并删除。", Confirm: "删除", Danger: true,
+		Title: locales.RoutesDeleteProfileTitle(name), Message: locales.RoutesDeleteProfileMsg(), Confirm: locales.CommonDelete(), Danger: true,
 		Run: func(done func(error)) {
 			if w.update(func(doc *model.Doc) (*model.Doc, error) { return model.DeleteProfile(doc, deviceID, profileID) }) {
 				done(nil)
@@ -153,9 +157,9 @@ func (w *Workspace) profileDeleteView(c *ui.Context, doc *model.Doc) {
 // profileDialogView is the dialog naming a new profile or renaming one.
 func (w *Workspace) profileDialogView(c *ui.Context, doc *model.Doc) {
 	d := w.profile
-	title := "新建配置"
+	title := locales.CommonNewProfile()
 	if d.profileID != "" {
-		title = "重命名配置"
+		title = locales.RoutesRenameProfile()
 	}
 	disabled := strings.TrimSpace(d.name) == ""
 	save := func() {
@@ -175,15 +179,15 @@ func (w *Workspace) profileDialogView(c *ui.Context, doc *model.Doc) {
 		}
 	}
 	kit.Dialog(c, &d.open, title, 0, func() {
-		dialogRow(c, "名称", func() {
-			kit.Input(c, "profile-name", &d.name, "配置名称").Label("配置名称")
+		dialogRow(c, locales.CommonName(), func() {
+			kit.Input(c, "profile-name", &d.name, locales.CommonProfileName()).Label(locales.CommonProfileName())
 		})
 		if w.err != "" {
 			kit.Notice(c, kit.DangerTone, "", w.err, nil)
 		}
 	}, func() {
-		kit.Button(c, "取消", kit.ButtonOptions{}).OnClick(func() { d.open = false })
-		kit.Button(c, "保存", kit.ButtonOptions{Variant: kit.Primary, Disabled: disabled}).OnClick(save)
+		kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).OnClick(func() { d.open = false })
+		kit.Button(c, locales.CommonSave(), kit.ButtonOptions{Variant: kit.Primary, Disabled: disabled}).OnClick(save)
 	})
 	if w.profile == d && !d.open {
 		w.profile = nil
@@ -196,20 +200,20 @@ func (w *Workspace) profileDialogView(c *ui.Context, doc *model.Doc) {
 // only while the device keeps another. from names the button the delete
 // confirmation anchors to, the device's More.
 func (w *Workspace) profileMenu(c *ui.Context, m *ui.Menu, d *model.RouteDevice, p model.DeviceProfile, from string) {
-	if m.Item("新建配置…").Chosen() {
+	if m.Item(locales.RoutesNewProfileMenu()).Chosen() {
 		w.startNewProfile(d.ID)
 	}
-	if m.Item("重命名配置「" + p.Name + "」…").Chosen() {
+	if m.Item(locales.RoutesRenameProfileMenu(p.Name)).Chosen() {
 		w.startRenameProfile(d.ID, p.ID)
 	}
-	if m.Item("复制配置「" + p.Name + "」").Chosen() {
+	if m.Item(locales.RoutesDuplicateProfile(p.Name)).Chosen() {
 		w.duplicateProfile(d.ID, p.ID)
 	}
 	if len(model.DeviceProfiles(d)) < 2 {
 		return
 	}
 	m.Separator()
-	if m.Item("删除配置「" + p.Name + "」…").Chosen() {
+	if m.Item(locales.RoutesDeleteProfileMenu(p.Name)).Chosen() {
 		w.requestDeleteProfile(from, d.ID, p.ID)
 	}
 }

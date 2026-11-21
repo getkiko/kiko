@@ -6,6 +6,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -53,7 +55,7 @@ func (d *diagnostics) load(s *Section, refresh bool) {
 			}
 			d.busy, d.refreshing, d.fetchedAt = false, false, time.Now()
 			if err != nil {
-				d.err = firstOf(err.Error(), "读取失败")
+				d.err = firstOf(err.Error(), locales.CommonLoadFailed())
 				return
 			}
 			d.err, d.data = "", &data
@@ -92,13 +94,13 @@ func relativeTime(ms int64, now time.Time) string {
 	d := now.Sub(time.UnixMilli(ms))
 	switch {
 	case d < 5*time.Second:
-		return "刚刚"
+		return locales.CommonJustNow()
 	case d < time.Minute:
-		return fmt.Sprintf("%d 秒前", int(d.Seconds()))
+		return fmt.Sprintf(locales.EndpointSecondsAgo(), int(d.Seconds()))
 	case d < time.Hour:
-		return fmt.Sprintf("%d 分钟前", int(d.Minutes()))
+		return fmt.Sprintf(locales.CommonMinutesAgo(), int(d.Minutes()))
 	case d < 24*time.Hour:
-		return fmt.Sprintf("%d 小时前", int(d.Hours()))
+		return fmt.Sprintf(locales.SettingsHoursAgoFmt(), int(d.Hours()))
 	}
 	return timefmt.FormatMilli(ms, "2006-01-02 15:04")
 }
@@ -115,9 +117,9 @@ func natLabel(n *api.TailscaleNetcheck) (string, stateTone) {
 	case !set:
 		return "", toneIdle
 	case varies:
-		return "随目的地变化", toneWarn
+		return locales.EndpointNatVaries(), toneWarn
 	}
-	return "固定映射", toneOK
+	return locales.EndpointNatFixed(), toneOK
 }
 
 // portMappings lists the port mapping protocols found on the LAN: "None"
@@ -134,9 +136,9 @@ func portMappings(n *api.TailscaleNetcheck) string {
 	}
 	switch {
 	case len(found) > 0:
-		return strings.Join(found, "、")
+		return strings.Join(found, locales.CommonListSep())
 	case checked:
-		return "无"
+		return locales.CommonNone()
 	}
 	return ""
 }
@@ -145,9 +147,9 @@ func portMappings(n *api.TailscaleNetcheck) string {
 func peerRoute(peer api.TailscalePeer, diag *api.TailscalePeerDiagnostic) (label, where string) {
 	switch {
 	case diag != nil && diag.PeerRelay != "":
-		return "对端中继", diag.PeerRelay
+		return locales.EndpointPeerRelay(), diag.PeerRelay
 	case peer.CurAddr != "":
-		label = "直连"
+		label = locales.CommonDirect()
 		if peer.UDPPath != "" {
 			label = udpPathLabel(peer.UDPPath)
 		}
@@ -178,22 +180,22 @@ func describeChange(change api.TailscalePathChange) (string, string) {
 	switch {
 	case what == "handlePongConnLocked-bestAddr-update":
 		address, latency := changeAddress(change.To)
-		return "切换路径", strings.TrimSpace(address + " " + latency)
+		return locales.EndpointChangePath(), strings.TrimSpace(address + " " + latency)
 	case strings.HasPrefix(what, "deleteEndpointLocked-bestAddr-"):
 		address, _ := changeAddress(change.From)
-		return "当前路径失效", address
+		return locales.EndpointPathLost(), address
 	case strings.HasPrefix(what, "deleteEndpointLocked-"):
-		return "移除候选地址", change.From
+		return locales.EndpointCandidateRemoved(), change.From
 	case what == "updateFromNode-new-Endpoints":
-		return "更新候选地址", strings.Trim(change.To, "[]")
+		return locales.EndpointCandidateUpdated(), strings.Trim(change.To, "[]")
 	case what == "handleCallMeMaybe-new-endpoints":
-		return "对端请求打洞", strings.Trim(change.To, "[]")
+		return locales.EndpointPeerHolePunch(), strings.Trim(change.To, "[]")
 	case what == "updateFromNode-DERP":
-		return "更换 DERP 区域", change.To
+		return locales.EndpointDerpRegionChanged(), change.To
 	case what == "updateFromNode-remove-DERP":
-		return "移除 DERP 区域", change.From
+		return locales.EndpointDerpRegionRemoved(), change.From
 	case strings.HasSuffix(what, "resetLocked"):
-		return "重置连接", ""
+		return locales.EndpointConnReset(), ""
 	}
 	return what, strings.TrimSpace(change.From + " " + change.To)
 }
@@ -205,16 +207,16 @@ func (d *diagnostics) view(c *ui.Context, t *tailscaleSheet, tag string, status 
 	now := time.Now()
 	d.keep(t.s, tag, now)
 	open := true
-	kit.Dialog(c, &open, "网络诊断", 520, func() {
+	kit.Dialog(c, &open, locales.EndpointNetDiagnostics(), 520, func() {
 		ui.Row(c).Gap(8).Shrink(0).Children(func() {
 			checked := ""
 			if d.data != nil && d.data.Netcheck != nil && d.data.Netcheck.CheckedAt > 0 {
-				checked = "检测于 " + timefmt.FormatMilli(int64(d.data.Netcheck.CheckedAt), "15:04:05")
+				checked = locales.EndpointCheckedAt(timefmt.FormatMilli(int64(d.data.Netcheck.CheckedAt), "15:04:05"))
 			}
 			ui.Text(c, checked).FontSize(kit.FontCaption).TextColor(k.Label3).FontFeatures("tnum").Grow(1)
-			label := "重新检测"
+			label := locales.EndpointRecheck()
 			if d.refreshing {
-				label = "检测中…"
+				label = locales.EndpointChecking()
 			}
 			kit.Button(c, label, kit.ButtonOptions{Small: true, Icon: kit.SymRotateCcw, Disabled: d.busy}).OnClick(func() {
 				d.load(t.s, true)
@@ -225,7 +227,7 @@ func (d *diagnostics) view(c *ui.Context, t *tailscaleSheet, tag string, status 
 		}
 		if d.data == nil {
 			if d.err == "" {
-				ui.Text(c, "读取中…").FontSize(kit.FontBody).TextColor(k.Label3)
+				ui.Text(c, locales.CommonReading()).FontSize(kit.FontBody).TextColor(k.Label3)
 			}
 			return
 		}
@@ -242,57 +244,57 @@ func (d *diagnostics) view(c *ui.Context, t *tailscaleSheet, tag string, status 
 
 func (d *diagnostics) networkView(c *ui.Context, n *api.TailscaleNetcheck) {
 	k := kit.T(c)
-	detailSection(c, "本机网络", nil, func() {
+	detailSection(c, locales.EndpointLocalNetwork(), nil, func() {
 		card(c, func() {
 			infoRow(c, "UDP", func() {
-				tone, label := toneOK, "可用"
+				tone, label := toneOK, locales.EndpointAvailable()
 				if !n.UDP {
-					tone, label = toneError, "不可用"
+					tone, label = toneError, locales.CommonUnavailable()
 				}
 				if n.CheckedAt == 0 {
-					tone, label = toneIdle, "尚未检测"
+					tone, label = toneIdle, locales.EndpointNotChecked()
 				}
 				statusDot(c, tone)
 				ui.Text(c, label)
 			})
 			if n.STUNPath != "" {
-				infoText(c, "检测路径", udpPathLabel(n.STUNPath))
+				infoText(c, locales.EndpointCheckPath(), udpPathLabel(n.STUNPath))
 			}
 			ipv4 := n.GlobalV4
 			if ipv4 == "" && n.CheckedAt > 0 {
-				ipv4 = "不可用"
+				ipv4 = locales.CommonUnavailable()
 			}
 			if ipv4 != "" {
-				infoText(c, "公网 IPv4", ipv4)
+				infoText(c, locales.EndpointPublicIpv4(), ipv4)
 			}
 			ipv6 := n.GlobalV6
 			switch {
 			case ipv6 != "":
 			case n.CheckedAt > 0 && !n.OSHasIPv6:
-				ipv6 = "本机没有 IPv6"
+				ipv6 = locales.EndpointNoIpv6()
 			case n.CheckedAt > 0:
-				ipv6 = "不可用"
+				ipv6 = locales.CommonUnavailable()
 			}
 			if ipv6 != "" {
-				infoText(c, "公网 IPv6", ipv6)
+				infoText(c, locales.EndpointPublicIpv6(), ipv6)
 			}
 			if label, tone := natLabel(n); label != "" {
-				infoRow(c, "NAT 映射", func() {
+				infoRow(c, locales.EndpointNatMapping(), func() {
 					statusDot(c, tone)
 					ui.Text(c, label)
 				})
 			}
 			if mappings := portMappings(n); mappings != "" {
-				infoText(c, "端口映射", mappings)
+				infoText(c, locales.EndpointPortMapping(), mappings)
 			}
 			if _, captive := triState(n.CaptivePortal); captive {
-				infoRow(c, "强制门户", func() {
+				infoRow(c, locales.EndpointCaptivePortal(), func() {
 					statusDot(c, toneWarn)
-					ui.Text(c, "检测到")
+					ui.Text(c, locales.EndpointDetected())
 				})
 			}
 			if len(n.SelfEndpoints) > 0 {
-				infoRow(c, "通告地址", func() {
+				infoRow(c, locales.EndpointAdvertisedAddresses(), func() {
 					ui.Column(c).Gap(2).AlignItems(ui.End).MinWidth(0).Children(func() {
 						for _, address := range n.SelfEndpoints {
 							ui.Text(c.Key(address), address).Font(kit.MonoFont).FontSize(kit.FontTable).Selectable().TextColor(k.Label2)
@@ -309,7 +311,7 @@ func (d *diagnostics) regionsView(c *ui.Context, n *api.TailscaleNetcheck) {
 		return
 	}
 	k := kit.T(c)
-	detailSection(c, "DERP 中继", nil, func() {
+	detailSection(c, locales.EndpointDerpRelays(), nil, func() {
 		listCard(c, func() {
 			for _, region := range n.Regions {
 				preferred := region.ID == n.PreferredDERP
@@ -326,7 +328,7 @@ func (d *diagnostics) regionsView(c *ui.Context, n *api.TailscaleNetcheck) {
 					}
 					ui.Text(c, latency).FontSize(kit.FontBody).FontFeatures("tnum").TextColor(k.Label2).Shrink(0)
 					if preferred {
-						kit.Icon(c, kit.SymCheck, 14).TextColor(k.AccentText).Label("首选 DERP")
+						kit.Icon(c, kit.SymCheck, 14).TextColor(k.AccentText).Label(locales.EndpointPreferredDerp())
 					} else {
 						ui.Box(c).Size(14, 14).Shrink(0)
 					}
@@ -352,7 +354,7 @@ func (d *diagnostics) peersView(c *ui.Context, t *tailscaleSheet, status *api.Ta
 	if len(online) == 0 {
 		return
 	}
-	detailSection(c, "设备连接", nil, func() {
+	detailSection(c, locales.EndpointDeviceConnections(), nil, func() {
 		listCard(c, func() {
 			for _, peer := range online {
 				key := peerKey(peer)
@@ -394,22 +396,22 @@ func (d *diagnostics) connectionView(c *ui.Context, peer api.TailscalePeer, line
 	k := kit.T(c)
 	diag := d.peer(peer.StableID)
 	label, where := peerRoute(peer, diag)
-	detailSection(c, "连接", nil, func() {
+	detailSection(c, locales.CommonConnection(), nil, func() {
 		card(c, func() {
-			line("路径", label, false)
+			line(locales.CommonPath(), label, false)
 			if label == "DERP" {
-				line("当前中继", where, false)
+				line(locales.EndpointCurrentRelay(), where, false)
 			} else {
-				line("当前地址", where, where != "")
+				line(locales.EndpointCurrentAddress(), where, where != "")
 			}
 			if peer.CurAddr != "" || (diag != nil && diag.PeerRelay != "") {
-				line("备用中继", derpLabel(peer.Relay), false)
+				line(locales.EndpointFallbackRelay(), derpLabel(peer.Relay), false)
 			}
 			if diag != nil {
-				line("最近握手", relativeTime(int64(diag.LastHandshake), now), false)
+				line(locales.EndpointLastHandshake(), relativeTime(int64(diag.LastHandshake), now), false)
 			}
 			if peer.RxBytes > 0 || peer.TxBytes > 0 {
-				line("收 / 发", formatBytes(int64(peer.RxBytes))+" / "+formatBytes(int64(peer.TxBytes)), false)
+				line(locales.EndpointRxTx(), formatBytes(int64(peer.RxBytes))+" / "+formatBytes(int64(peer.TxBytes)), false)
 			}
 		})
 	})
@@ -417,14 +419,14 @@ func (d *diagnostics) connectionView(c *ui.Context, peer api.TailscalePeer, line
 		return
 	}
 	if len(diag.Endpoints) > 0 {
-		detailSection(c, "候选地址", nil, func() {
+		detailSection(c, locales.EndpointCandidates(), nil, func() {
 			listCard(c, func() {
 				for _, endpoint := range diag.Endpoints {
 					ui.Row(c.Key(endpoint.Address)).MinHeight(40).PaddingX(14).Gap(8).Shrink(0).Children(func() {
 						ui.Text(c, endpoint.Address).Font(kit.MonoFont).FontSize(kit.FontTable).Selectable().Grow(1).MinWidth(0).
 							SingleLine().Ellipsis("…")
 						if endpoint.Address == peer.CurAddr {
-							kit.Icon(c, kit.SymCheck, 14).TextColor(k.AccentText).Label("当前地址")
+							kit.Icon(c, kit.SymCheck, 14).TextColor(k.AccentText).Label(locales.EndpointCurrentAddress())
 						}
 						if endpoint.Path != "" {
 							udpPathBadge(c, endpoint.Path)
@@ -435,7 +437,7 @@ func (d *diagnostics) connectionView(c *ui.Context, peer api.TailscalePeer, line
 		})
 	}
 	if len(diag.Changes) > 0 {
-		detailSection(c, "路径变化", nil, func() {
+		detailSection(c, locales.EndpointPathChanges(), nil, func() {
 			listCard(c, func() {
 				for i, change := range diag.Changes {
 					title, detail := describeChange(change)

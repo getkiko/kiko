@@ -3,6 +3,8 @@ package kit
 import (
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 )
 
@@ -27,7 +29,7 @@ func Dialog(c *ui.Context, open *bool, title string, width float32, fn func(), f
 			// Closed while building, not by OnClick, which runs after the
 			// build: the caller reads *open once Dialog returns, and many
 			// pass a variable of the build.
-			if IconButton(c, SymX, "关闭", IconButtonOptions{Size: 26, IconSize: 14}).Clicked() {
+			if IconButton(c, SymX, locales.CommonClose(), IconButtonOptions{Size: 26, IconSize: 14}).Clicked() {
 				*open = false
 			}
 		})
@@ -148,13 +150,13 @@ func confirmBody(c *ui.Context, s *ConfirmState, o ConfirmOptions) {
 		ui.Text(c, s.Error).FontSize(FontTable).TextColor(k.Danger).Selectable()
 	}
 	ui.Row(c).Gap(8).Justify(ui.End).Margin(4, 0, 0).Children(func() {
-		Button(c, "取消", ButtonOptions{Small: true}).OnClick(func() { s.Open = false })
+		Button(c, locales.CommonCancel(), ButtonOptions{Small: true}).OnClick(func() { s.Open = false })
 		label := o.Confirm
 		if label == "" {
-			label = "确认"
+			label = locales.KitConfirm()
 		}
 		if s.Error != "" {
-			label = "重试"
+			label = locales.CommonRetry()
 		}
 		variant := Primary
 		if o.Danger {
@@ -283,7 +285,7 @@ func EditorSidebarGuarded(c *ui.Context, open *bool, keep bool, g *EditorGuard, 
 				if header != nil {
 					header()
 				}
-				if IconButton(c, SymX, "关闭编辑器", IconButtonOptions{Size: 26, IconSize: 14}).Clicked() {
+				if IconButton(c, SymX, locales.KitCloseEditor(), IconButtonOptions{Size: 26, IconSize: 14}).Clicked() {
 					g.Discard(open)
 				}
 			})
@@ -327,11 +329,11 @@ func discardBar(c *ui.Context, g *EditorGuard, open *bool) {
 	k := T(c)
 	ui.Row(c.Key("editor-discard")).Margin(12, 16, 0).Padding(10, 10, 10, 14).Gap(8).Radius(12).
 		Background(k.WarningWeak).Border(0.5, k.Warning.Alpha(0.45)).
-		Transition(discardMotion).Label("放弃更改？").Children(func() {
+		Transition(discardMotion).Label(locales.KitDiscardChangesQ()).Children(func() {
 		Icon(c, SymTriangleAlert, 16).TextColor(k.Warning).Shrink(0)
-		ui.Text(c, "放弃更改？").FontSize(FontBody).FontWeight(600).SingleLine().Ellipsis("…").Grow(1).MinWidth(0)
-		Button(c, "继续编辑", ButtonOptions{}).AutoFocus().OnClick(g.Keep)
-		Button(c, "放弃更改", ButtonOptions{Variant: Danger}).OnClick(func() { g.discard(open) })
+		ui.Text(c, locales.KitDiscardChangesQ()).FontSize(FontBody).FontWeight(600).SingleLine().Ellipsis("…").Grow(1).MinWidth(0)
+		Button(c, locales.KitKeepEditing(), ButtonOptions{}).AutoFocus().OnClick(g.Keep)
+		Button(c, locales.KitDiscardChanges(), ButtonOptions{Variant: Danger}).OnClick(func() { g.discard(open) })
 	})
 }
 

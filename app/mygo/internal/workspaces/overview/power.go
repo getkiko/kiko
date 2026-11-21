@@ -6,6 +6,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/emit"
@@ -15,7 +17,7 @@ import (
 
 // blockingMessage is why a configuration with broken references does not
 // start.
-const blockingMessage = "配置存在需要修正的引用，请先处理侧边栏红点标记"
+func blockingMessage() string { return locales.OverviewBlockingRefs() }
 
 // blockingProblem is why the document cannot be applied, "" when it can:
 // more than one Tailscale endpoint, or a broken reference.
@@ -24,7 +26,7 @@ func blockingProblem(doc *model.Doc, library []*model.NetworkConfig) string {
 		return problem
 	}
 	if model.HasBlockingReferenceWarnings(doc, library) {
-		return blockingMessage
+		return blockingMessage()
 	}
 	return ""
 }
@@ -62,7 +64,7 @@ func (w *Workspace) emitForApply(ctx context.Context, doc *model.Doc, library []
 	}
 	result := emit.Emit(doc, emit.Options{NetworkConfigs: library, LocalAddresses: addresses})
 	if len(result.Errors) > 0 {
-		return nil, api.ApplyOptions{}, errors.New(strings.Join(result.Errors, "；"))
+		return nil, api.ApplyOptions{}, errors.New(strings.Join(result.Errors, locales.CommonSemicolonSep()))
 	}
 	return result.JSON, api.ApplyOptions{DisableTailscaleUDPDirect: tailscaleUDPDirectDisabled(doc), RuleMap: result.RuleMap, DNSRuleMap: result.DNSRuleMap}, nil
 }
@@ -134,7 +136,7 @@ func (w *Workspace) reloadThen(done func(error)) {
 	p := &w.power
 	if p.busy || p.reloading {
 		if done != nil {
-			done(errors.New("配置正在应用，请稍后重试"))
+			done(errors.New(locales.OverviewApplyBusy()))
 		}
 		return
 	}
@@ -247,9 +249,9 @@ func (w *Workspace) powerControl(c *ui.Context, runtime api.Runtime, known bool)
 				Clip().Children(func() {
 				disabled := p.busy || reloading || !canReload
 				b := ui.ButtonBase(c.Key("reload")).Size(reloadSize, reloadSize).Radius(reloadSize/2).Center().
-					Shrink(0).Margin(0, 0, 0, (powerSize-reloadSize)/2).Label("重载配置").Disabled(disabled).
+					Shrink(0).Margin(0, 0, 0, (powerSize-reloadSize)/2).Label(locales.OverviewReloadConfig()).Disabled(disabled).
 					TextColor(k.Label2).Transition(kit.HoverMotion)
-				kit.Hint(c, b, "重载配置")
+				kit.Hint(c, b, locales.OverviewReloadConfig())
 				switch {
 				case disabled:
 				case b.Pressed():
@@ -295,14 +297,14 @@ func (w *Workspace) powerButton(c *ui.Context, runtime api.Runtime, known bool) 
 	power := runtimePowerState(runtime.State, runtime.DesiredRunning)
 	label := power.label
 	if !known {
-		label = "正在读取状态"
+		label = locales.OverviewReadingStatus()
 	}
 	waiting := w.power.busy || power.stopping || !known
 	b := ui.ButtonBase(c.Key("power")).Size(powerSize, powerSize).Radius(powerSize / 2).Center().Shrink(0).
 		Label(label).Disabled(waiting).Transition(kit.HoverMotion)
 	hint := label
 	if !waiting {
-		hint = label + "核心"
+		hint = locales.OverviewCoreAction(label)
 	}
 	kit.Hint(c, b, hint)
 	tint, fill := k.Success, k.SuccessWeak

@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -96,11 +98,11 @@ func (d *copyDialog) plan(doc *model.Doc) copyPlan {
 		if s := model.DNSServerByID(doc, defaultID); s != nil {
 			p.defaultName = s.Tag
 		}
-		p.detourName = "协议默认"
+		p.detourName = locales.CommonProtocolDefault()
 		if detour := model.DNSFinalDetourFor(doc, p.source).ID(); detour != "" {
 			p.detourName = refTag(doc, detour)
 			if p.detourName == "" {
-				p.detourName = "需修正引用"
+				p.detourName = locales.CommonRefNeedsFix()
 			}
 		}
 	} else {
@@ -110,9 +112,9 @@ func (d *copyDialog) plan(doc *model.Doc) copyPlan {
 		}
 	}
 	if p.defaultName == "" {
-		p.defaultName = "核心默认"
+		p.defaultName = locales.CommonCoreDefault()
 		if defaultID != "" {
-			p.defaultName = "需修正引用"
+			p.defaultName = locales.CommonRefNeedsFix()
 		}
 	}
 	return p
@@ -123,14 +125,14 @@ func (w *Workspace) copyDialogView(c *ui.Context, doc *model.Doc) {
 	d := w.copy
 	p := d.plan(doc)
 	choices := d.choices(doc)
-	sectionName := "流量"
+	sectionName := locales.RoutesTraffic()
 	if d.req.sec == sectionDNS {
 		sectionName = " DNS"
 	}
-	title := "复制" + sectionName + "规则"
-	label := "来源设备"
+	title := locales.RoutesCopySectionRules(sectionName)
+	label := locales.RoutesSourceDevice()
 	if p.single {
-		title, label = "复制规则到设备", "目标设备"
+		title, label = locales.RoutesCopyRulesToDevice(), locales.RoutesTargetDevice()
 	}
 	name := func(id string) string { return model.PolicyOwnerName(doc, id) }
 	kit.Dialog(c, &d.open, title, 0, func() {
@@ -139,46 +141,46 @@ func (w *Workspace) copyDialogView(c *ui.Context, doc *model.Doc) {
 			for _, id := range choices {
 				options = append(options, kit.Option{Value: id, Label: name(id)})
 			}
-			kit.SearchSelect(c, "device", &d.selected, options, kit.SearchSelectOptions{Label: label, Placeholder: "搜索设备"})
+			kit.SearchSelect(c, "device", &d.selected, options, kit.SearchSelectOptions{Label: label, Placeholder: locales.RoutesSearchDevices()})
 		})
-		scope := fmt.Sprintf("%d 个分组 · %d 条规则", p.groups, p.rules)
+		scope := fmt.Sprintf(locales.RoutesGroupsRules(), p.groups, p.rules)
 		if p.single {
-			scope = "1 条规则"
+			scope = locales.RoutesOneRule()
 		}
-		help(c, fmt.Sprintf("从「%s」复制到「%s」：%s，按原顺序追加。", name(p.source), name(p.target), scope))
+		help(c, fmt.Sprintf(locales.RoutesCopyHelp(), name(p.source), name(p.target), scope))
 		if !p.single && p.hasDefault {
-			dialogRow(c, "默认项", func() {
-				text := "同时复制默认出口"
+			dialogRow(c, locales.RoutesDefaults(), func() {
+				text := locales.RoutesAlsoCopyDefault()
 				if d.req.sec == sectionDNS {
-					text = "同时复制兜底 DNS"
+					text = locales.RoutesAlsoCopyFallbackDns()
 				}
 				kit.Checkbox(c, &d.includeDefault, text)
 			})
 		}
 		if !p.hasDefault {
-			help(c, "前置规则仅复制规则与分组，剩余请求继续后续设备规则。")
+			help(c, locales.RoutesPreRulesHelp())
 		}
 		if p.copyDefault {
-			what := "默认出口"
+			what := locales.CommonDefaultOutbound()
 			if d.req.sec == sectionDNS {
-				what = "兜底 DNS"
+				what = locales.CommonFallbackDns()
 			}
-			text := fmt.Sprintf("「%s」的%s将更新为「%s」", name(p.target), what, p.defaultName)
+			text := fmt.Sprintf(locales.RoutesWillUpdateTo(), name(p.target), what, p.defaultName)
 			if d.req.sec == sectionDNS {
-				text += fmt.Sprintf("，查询出口为「%s」", p.detourName)
+				text += fmt.Sprintf(locales.RoutesQueryDetourIs(), p.detourName)
 			}
-			help(c, text+"。")
+			help(c, locales.RoutesSentenceEnd(text))
 		}
 		if p.explicitSource {
-			kit.Notice(c, kit.Neutral, "", "规则包含显式来源 IP 条件，副本会保留这些条件。", nil)
+			kit.Notice(c, kit.Neutral, "", locales.RoutesSourceIpKept(), nil)
 		}
 		if w.err != "" {
 			kit.Notice(c, kit.DangerTone, "", w.err, nil)
 		}
 	}, func() {
-		kit.Button(c, "取消", kit.ButtonOptions{}).OnClick(func() { d.open = false })
+		kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).OnClick(func() { d.open = false })
 		disabled := d.selected == "" || !slices.Contains(choices, d.selected) || p.rules == 0 && !p.copyDefault && p.groups == 0
-		kit.Button(c, "复制", kit.ButtonOptions{Variant: kit.Primary, Disabled: disabled}).OnClick(func() {
+		kit.Button(c, locales.CommonCopy(), kit.ButtonOptions{Variant: kit.Primary, Disabled: disabled}).OnClick(func() {
 			if disabled {
 				return
 			}
@@ -187,7 +189,7 @@ func (w *Workspace) copyDialogView(c *ui.Context, doc *model.Doc) {
 				next, err := model.CopyDevicePolicy(doc, options)
 				return replace(doc, next, err)
 			}) {
-				w.notice = fmt.Sprintf("已复制 %d 条规则至「%s」", p.rules, name(p.target))
+				w.notice = fmt.Sprintf(locales.RoutesCopiedRules(), p.rules, name(p.target))
 				w.copy = nil
 			}
 		})

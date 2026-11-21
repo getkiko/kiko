@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -18,8 +20,10 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/timefmt"
 )
 
-var modeTitles = map[groupMode]string{groupNone: "平铺显示", groupApp: "按 App 分组", groupParent: "按父子进程分组",
-	groupRootDomain: "按主域名", groupDomain: "按域名"}
+var modeTitles = locales.Lazy(func() map[groupMode]string {
+	return map[groupMode]string{groupNone: locales.CommonFlatView(), groupApp: locales.ConnGroupByApp(), groupParent: locales.ConnGroupByProcessTree(),
+		groupRootDomain: locales.ConnGroupByRootDomain(), groupDomain: locales.ConnGroupByDomain()}
+})
 
 // view builds the connection monitor under the workspace's tabs.
 func (m *connMonitor) view(c *ui.Context) {
@@ -43,7 +47,7 @@ func (m *connMonitor) view(c *ui.Context) {
 		if message := firstNonEmpty(m.err, m.streamErr, m.exportErr); message != "" {
 			ui.Row(c).PaddingX(16).PaddingY(6).Shrink(0).Children(func() {
 				kit.Notice(c, kit.DangerTone, "", message, func() {
-					kit.IconButton(c, kit.SymX, "关闭提示", kit.IconButtonOptions{Size: 22, IconSize: 13}).OnClick(func() {
+					kit.IconButton(c, kit.SymX, locales.ConnDismissHint(), kit.IconButtonOptions{Size: 22, IconSize: 13}).OnClick(func() {
 						m.err, m.streamErr, m.exportErr = "", "", ""
 					})
 				}).Grow(1)
@@ -51,7 +55,7 @@ func (m *connMonitor) view(c *ui.Context) {
 		}
 		if m.connID != "" {
 			ui.Row(c).PaddingX(16).PaddingY(6).Gap(8).Shrink(0).Children(func() {
-				kit.Tag(c, "连接 "+m.connID, func() { m.connID = ""; m.page = 0 })
+				kit.Tag(c, locales.ConnTagConnection(m.connID), func() { m.connID = ""; m.page = 0 })
 			})
 		}
 		ui.Row(c).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() {
@@ -64,7 +68,7 @@ func (m *connMonitor) view(c *ui.Context) {
 			}
 			if showFilters && !narrow {
 				width, lo, hi := kit.FilterPaneSize(c, kit.FilterConnection, &m.filterWidth)
-				if kit.ResizeHandle(c, &m.filterWidth, width, lo, hi, kit.FilterResizeLabel) {
+				if kit.ResizeHandle(c, &m.filterWidth, width, lo, hi, kit.FilterResizeLabel()) {
 					m.env.Prefs.Save(prefConnFilterWidth, m.filterWidth.Width)
 				}
 			}
@@ -105,58 +109,58 @@ func (m *connMonitor) selection(d *connDerived) *Row {
 func (m *connMonitor) toolbar(c *ui.Context, d *connDerived, hasFilters bool) {
 	m.header(c, "", func() {
 		seg := kit.Segmented(c, "conn-tab", &m.tab,
-			kit.Segment{Label: "全部", Count: kit.Count(d.counts.All)},
-			kit.Segment{Label: "活动", Count: kit.Count(d.counts.Active)},
-			kit.Segment{Label: "已关闭", Count: kit.Count(d.counts.Closed)},
-			kit.Segment{Label: "已拒绝", Count: kit.Count(d.counts.Rejected)})
-		seg.Label("连接状态")
+			kit.Segment{Label: locales.CommonAll(), Count: kit.Count(d.counts.All)},
+			kit.Segment{Label: locales.ConnTabActive(), Count: kit.Count(d.counts.Active)},
+			kit.Segment{Label: locales.CommonClosed(), Count: kit.Count(d.counts.Closed)},
+			kit.Segment{Label: locales.CommonRejected(), Count: kit.Count(d.counts.Rejected)})
+		seg.Label(locales.ConnStateLabel())
 		if seg.Changed() {
 			m.setTab(m.tab)
 		}
-		if kit.Search(c, "conn-search", &m.search, kit.SearchOptions{Placeholder: "搜索主机、进程、地址、链路…", Toolbar: true, Width: 260}).Changed() {
+		if kit.Search(c, "conn-search", &m.search, kit.SearchOptions{Placeholder: locales.ConnSearchPlaceholder(), Toolbar: true, Width: 260}).Changed() {
 			m.page = 0
 		}
 	}, func() {
 		kit.ToolbarGroup(c, func() {
-			kit.IconButton(c, kit.SymSlidersHorizontal, "筛选", kit.IconButtonOptions{Active: *m.sidebar && hasFilters, Disabled: !hasFilters}).
+			kit.IconButton(c, kit.SymSlidersHorizontal, locales.KitFilter(), kit.IconButtonOptions{Active: *m.sidebar && hasFilters, Disabled: !hasFilters}).
 				OnClick(func() { *m.sidebar = !*m.sidebar; m.env.Prefs.Save(prefConnSidebar, *m.sidebar) })
-			pause, label := kit.SymPause, "暂停"
+			pause, label := kit.SymPause, locales.ConnPause()
 			if m.paused {
-				pause, label = kit.SymPlay, "继续"
+				pause, label = kit.SymPlay, locales.CommonResume()
 			}
 			kit.IconButton(c, pause, label, kit.IconButtonOptions{Active: m.paused}).OnClick(m.togglePause)
-			kit.IconButton(c, kit.SymLayers, modeTitles[m.mode], kit.IconButtonOptions{Active: m.mode != groupNone}).PopoverMenuButton(func(menu *ui.Menu) {
-				menu.Item("连接分组").Disabled(true)
+			kit.IconButton(c, kit.SymLayers, modeTitles()[m.mode], kit.IconButtonOptions{Active: m.mode != groupNone}).PopoverMenuButton(func(menu *ui.Menu) {
+				menu.Item(locales.ConnGroupingMenu()).Disabled(true)
 				for _, mode := range groupModes {
-					if menu.Item(modeTitles[mode]).Checked(m.mode == mode).Chosen() {
+					if menu.Item(modeTitles()[mode]).Checked(m.mode == mode).Chosen() {
 						m.setMode(mode)
 					}
 				}
 				if m.mode != groupNone {
 					menu.Separator()
-					if menu.Item("展开全部").Chosen() {
+					if menu.Item(locales.ConnExpandAll()).Chosen() {
 						m.expansions[m.scope()] = map[string]bool{"*": true}
 					}
-					if menu.Item("折叠全部").Chosen() {
+					if menu.Item(locales.ConnCollapseAll()).Chosen() {
 						m.expansions[m.scope()] = map[string]bool{}
 					}
 				}
 			})
-			kit.IconButton(c, kit.SymColumns3, "列设置", kit.IconButtonOptions{}).OnClick(func() { m.settings = true })
+			kit.IconButton(c, kit.SymColumns3, locales.ConnColumnSettings(), kit.IconButtonOptions{}).OnClick(func() { m.settings = true })
 			// Export, closing every connection and clearing the records share
 			// the More menu; their confirmations anchor to it.
 			closeDisabled, listDisabled := m.closeDisabled(d), m.closeListDisabled(d)
 			clearDisabled := d.totals.All == 0 || !m.loaded || m.streamErr != "" || m.busy && !m.clearConfirm.Busy
-			more := kit.IconButton(c, kit.SymEllipsis, "更多操作", kit.IconButtonOptions{})
+			more := kit.IconButton(c, kit.SymEllipsis, locales.CommonMoreActions(), kit.IconButtonOptions{})
 			more.PopoverMenuButton(func(menu *ui.Menu) {
-				menu.Submenu("导出全部历史", func(sub *ui.Menu) {
+				menu.Submenu(locales.ConnExportAllHistory(), func(sub *ui.Menu) {
 					for _, kind := range []string{"csv", "json"} {
 						if sub.Item(kindLabel(kind)).Chosen() {
 							m.exportHistory(kind)
 						}
 					}
 				})
-				menu.Submenu("导出当前筛选结果", func(sub *ui.Menu) {
+				menu.Submenu(locales.ConnExportFiltered(), func(sub *ui.Menu) {
 					for _, kind := range []string{"csv", "json"} {
 						if sub.Item(kindLabel(kind)).Chosen() {
 							m.exportRows(kind)
@@ -164,19 +168,19 @@ func (m *connMonitor) toolbar(c *ui.Context, d *connDerived, hasFilters bool) {
 					}
 				})
 				menu.Separator()
-				if menu.Item("关闭全部连接").Disabled(closeDisabled).Chosen() {
+				if menu.Item(locales.ConnCloseAll()).Disabled(closeDisabled).Chosen() {
 					m.confirm.Open = true
 				}
-				if menu.Item("关闭当前列表连接").Disabled(listDisabled).Chosen() {
+				if menu.Item(locales.ConnCloseListed()).Disabled(listDisabled).Chosen() {
 					m.listConfirm.Open = true
 				}
 				counts := clearCounts(d)
-				menu.Submenu("清空记录", func(sub *ui.Menu) {
+				menu.Submenu(locales.ConnClearRecords(), func(sub *ui.Menu) {
 					for _, scope := range []struct {
 						tab   int
 						label string
-					}{{tabAll, "全部"}, {tabActive, "已连接"}, {tabClosed, "已关闭"}} {
-						label := fmt.Sprintf("%s（%s 条）", scope.label, kit.Count(counts[scope.tab]))
+					}{{tabAll, locales.CommonAll()}, {tabActive, locales.CommonConnected()}, {tabClosed, locales.CommonClosed()}} {
+						label := fmt.Sprintf(locales.ConnScopeCount(), scope.label, kit.Count(counts[scope.tab]))
 						if sub.Item(label).Disabled(clearDisabled || counts[scope.tab] == 0).Chosen() {
 							m.clearScope, m.clearConfirm.Open = scope.tab, true
 						}
@@ -184,16 +188,16 @@ func (m *connMonitor) toolbar(c *ui.Context, d *connDerived, hasFilters bool) {
 				})
 			})
 			kit.ConfirmPopover(c, more, &m.confirm, kit.ConfirmOptions{
-				Title:   "关闭全部连接",
-				Message: "核心会立即关闭当前全部活动连接。应用可能自动重新建立连接。",
-				Confirm: fmt.Sprintf("关闭 %s 条连接", kit.Count(d.totals.Active)),
+				Title:   locales.ConnCloseAll(),
+				Message: locales.ConnCloseAllMessage(),
+				Confirm: fmt.Sprintf(locales.ConnCloseCount(), kit.Count(d.totals.Active)),
 				Danger:  true,
 				Run:     m.closeAll,
 			})
 			kit.ConfirmPopover(c, more, &m.listConfirm, kit.ConfirmOptions{
-				Title:   "关闭当前列表连接",
-				Message: "核心会立即关闭筛选结果中的活动连接。应用可能自动重新建立连接。",
-				Confirm: fmt.Sprintf("关闭 %s 条连接", kit.Count(d.matchedActive)),
+				Title:   locales.ConnCloseListed(),
+				Message: locales.ConnCloseFilteredMessage(),
+				Confirm: fmt.Sprintf(locales.ConnCloseCount(), kit.Count(d.matchedActive)),
 				Danger:  true,
 				Run:     m.closeList,
 			})
@@ -250,14 +254,14 @@ func clearCounts(d *connDerived) [3]int {
 // active or the closed connections; connections keep running.
 func (m *connMonitor) clearConfirmPopover(c *ui.Context, anchor ui.Element, d *connDerived) {
 	counts := clearCounts(d)
-	message := "仅从记录中移除，连接继续运行。清空的活动连接直到关闭前不再显示，新连接照常记录。"
+	message := locales.ConnClearActiveMessage()
 	if m.clearScope == tabClosed {
-		message = "已关闭连接的记录将从服务端历史中移除，活动连接继续显示。"
+		message = locales.ConnClearClosedMessage()
 	}
 	kit.ConfirmPopover(c, anchor, &m.clearConfirm, kit.ConfirmOptions{
-		Title:   "清空连接记录",
+		Title:   locales.ConnClearTitle(),
 		Message: message,
-		Confirm: fmt.Sprintf("清空 %s 条记录", kit.Count(counts[m.clearScope])),
+		Confirm: fmt.Sprintf(locales.ConnClearCount(), kit.Count(counts[m.clearScope])),
 		Danger:  true,
 		Run:     m.clearHistory,
 	})
@@ -265,9 +269,9 @@ func (m *connMonitor) clearConfirmPopover(c *ui.Context, anchor ui.Element, d *c
 
 func kindLabel(kind string) string {
 	if kind == "csv" {
-		return "CSV 文件"
+		return locales.ConnCsvFile()
 	}
-	return "JSON 文件"
+	return locales.ConnJsonFile()
 }
 
 func (m *connMonitor) filterPane(c *ui.Context, d *connDerived) {
@@ -279,7 +283,7 @@ func (m *connMonitor) filterPane(c *ui.Context, d *connDerived) {
 			if len(options) == 0 {
 				continue
 			}
-			kit.FacetGroup(c, facetLabels[f], m.facets.Of(string(f)), len(options),
+			kit.FacetGroup(c, facetLabels()[f], m.facets.Of(string(f)), len(options),
 				func(i int) string {
 					switch f {
 					case facetSource:
@@ -342,14 +346,14 @@ func (m *connMonitor) list(c *ui.Context, d *connDerived, now time.Time) {
 	names := m.sourceNames()
 	columns := make([]kit.Column, len(m.columns))
 	for i, col := range m.columns {
-		column := kit.Column{ID: string(col), Title: columnLabels[col], Sortable: true, Width: columnWidths[col]}
+		column := kit.Column{ID: string(col), Title: columnLabels()[col], Sortable: true, Width: columnWidths[col]}
 		if col == colHost || col == colRule {
 			column.Width, column.MinWidth, column.Grow = 0, columnWidths[col], columnWidths[col]/300
 		}
 		columns[i] = column
 	}
 	list := kit.Table(c, &m.table, columns, len(visible), kit.TableOptions{
-		Label: "连接", Density: kit.TwoLine, Striped: true, KeepOffset: true, Flat: true,
+		Label: locales.CommonConnections(), Density: kit.TwoLine, Striped: true, KeepOffset: true, Flat: true,
 		Resizable: true, OnResize: func() { m.env.Prefs.Save(prefConnColumnWidths, m.table.Widths) },
 		// Group titles are as short as the rows of the process list.
 		RowHeight: func(row int) float32 {
@@ -403,18 +407,18 @@ func (m *connMonitor) list(c *ui.Context, d *connDerived, now time.Time) {
 }
 
 func (m *connMonitor) empty(c *ui.Context) {
-	message := "暂无连接"
+	message := locales.ConnEmpty()
 	switch {
 	case !m.loaded:
-		message = firstNonEmpty(m.streamErr, "正在读取连接…")
+		message = firstNonEmpty(m.streamErr, locales.ConnLoading())
 	case m.search != "" || len(m.filter) > 0 || m.connID != "":
-		message = "当前筛选条件下暂无连接"
+		message = locales.ConnEmptyFiltered()
 	case m.tab == tabActive:
-		message = "暂无活动连接"
+		message = locales.ConnEmptyActive()
 	case m.tab == tabClosed:
-		message = "暂无已关闭连接"
+		message = locales.ConnEmptyClosed()
 	case m.tab == tabRejected:
-		message = "暂无已拒绝连接"
+		message = locales.ConnEmptyRejected()
 	}
 	kit.EmptyState(c, kit.SymCable, message, "", nil)
 }
@@ -499,8 +503,8 @@ func (m *connMonitor) cell(c *ui.Context, d *connDerived, names *srcname.Names, 
 	if v.Node == nil {
 		if col == m.columns[0] {
 			ui.Row(c).Gap(8).PaddingStart(float32(min(v.Depth, 8))*18 + 26).TextColor(k.AccentText).FontSize(kit.FontCaption).Children(func() {
-				ui.Text(c, fmt.Sprintf("再显示 %d 项", min(50, v.Remaining)))
-				ui.Text(c, fmt.Sprintf("剩余 %s 项", kit.Count(v.Remaining))).TextColor(k.Label3)
+				ui.Text(c, fmt.Sprintf(locales.ConnShowMore(), min(50, v.Remaining)))
+				ui.Text(c, fmt.Sprintf(locales.ConnRemaining(), kit.Count(v.Remaining))).TextColor(k.Label3)
 			})
 		}
 		return
@@ -535,7 +539,7 @@ func (m *connMonitor) cell(c *ui.Context, d *connDerived, names *srcname.Names, 
 					if m.sites() && m.hasProcess(conn) {
 						m.connectionIcon(c, d, conn, 13)
 					}
-					kit.Clipped(c, firstNonEmpty(processName(conn), conn.Protocol, conn.Destination, "未知进程"), kit.FontCaption, 400).
+					kit.Clipped(c, firstNonEmpty(processName(conn), conn.Protocol, conn.Destination, locales.CommonUnknownProcess()), kit.FontCaption, 400).
 						TextColor(k.Label3)
 				})
 			})
@@ -592,9 +596,9 @@ func (m *connMonitor) groupCell(c *ui.Context, v visibleNode, col Column) {
 	case colHost:
 		open := m.isExpanded(group.Key)
 		ui.Row(c).Grow(1).MinWidth(0).Gap(6).PaddingStart(float32(min(v.Depth, 8)) * 18).Children(func() {
-			verb := "展开"
+			verb := locales.ConnExpand()
 			if open {
-				verb = "折叠"
+				verb = locales.ConnCollapse()
 			}
 			disclosure := ui.ButtonBase(c.Key("disclosure")).Size(20, 24).Radius(5).Center().TextColor(k.Label3).Label(verb + " " + group.Label)
 			disclosure.Children(func() {
@@ -638,26 +642,26 @@ func (m *connMonitor) statusBar(c *ui.Context, d *connDerived) {
 	if total > 0 {
 		first = m.page*connPageSize + 1
 	}
-	unit := "条连接"
+	unit := locales.ConnUnitConnections()
 	if m.mode != groupNone {
-		unit = "个分组"
+		unit = locales.ConnUnitGroups()
 	}
-	left := fmt.Sprintf("显示 %d–%d / %s %s", first, min((m.page+1)*connPageSize, total), kit.Count(total), unit)
+	left := fmt.Sprintf(locales.ConnShowingRange(), first, min((m.page+1)*connPageSize, total), kit.Count(total), unit)
 	if m.mode != groupNone {
-		left += fmt.Sprintf(" · %s 条连接", kit.Count(d.matched))
+		left += fmt.Sprintf(locales.ConnStatusConnCount(), kit.Count(d.matched))
 	}
-	status := "连接中"
+	status := locales.CommonConnecting()
 	switch {
 	case m.paused:
-		status = "已暂停显示"
+		status = locales.CommonDisplayPaused()
 	case m.streamErr != "":
-		status = "连接中断"
+		status = locales.ConnDisconnected()
 	case m.loaded:
-		status = "实时更新"
+		status = locales.CommonLive()
 	}
-	center := fmt.Sprintf("%s · 活动 %s · 已关闭 %s", status, kit.Count(d.totals.Active), kit.Count(d.totals.Closed))
+	center := fmt.Sprintf(locales.ConnStatusTotals(), status, kit.Count(d.totals.Active), kit.Count(d.totals.Closed))
 	if d.totals.Rejected > 0 {
-		center += " · 已拒绝 " + kit.Count(d.totals.Rejected)
+		center += locales.ConnStatusRejected(kit.Count(d.totals.Rejected))
 	}
 	pages := max(1, (total+connPageSize-1)/connPageSize)
 	kit.StatusBar(c, left, center, func() { kit.Pagination(c, &m.page, pages) })
@@ -725,8 +729,8 @@ func (m *connMonitor) exportHistory(kind string) {
 // columns and their order, dragged by their rows.
 func (m *connMonitor) columnSettings(c *ui.Context) {
 	k := kit.T(c)
-	kit.Dialog(c, &m.settings, "连接列表列设置", 0, func() {
-		ui.Text(c, "选择显示的列，并调整排列顺序。").FontSize(kit.FontTable).TextColor(k.Label2)
+	kit.Dialog(c, &m.settings, locales.ConnColumnsDialogTitle(), 0, func() {
+		ui.Text(c, locales.ConnColumnsDialogHint()).FontSize(kit.FontTable).TextColor(k.Label2)
 		m.columnList.Reorder = func(rows []int, to int) {
 			var moved []Column
 			for _, i := range rows {
@@ -752,15 +756,15 @@ func (m *connMonitor) columnSettings(c *ui.Context) {
 			}
 			m.setColumns(shown)
 		}
-		ui.List(c, &m.columnList, len(m.columnOrder)).Height(float32(len(m.columnOrder)) * 34).Label("列").Rows(func(r ui.ListRow) {
+		ui.List(c, &m.columnList, len(m.columnOrder)).Height(float32(len(m.columnOrder)) * 34).Label(locales.ConnColumns()).Rows(func(r ui.ListRow) {
 			col := m.columnOrder[r.Index]
 			rc := r.Context
 			ui.Row(rc).Height(34).PaddingX(4).Gap(8).Children(func() {
 				checked := slices.Contains(m.columns, col)
 				locked := col == colHost && m.mode != groupNone
-				box := kit.Checkbox(rc, &checked, columnLabels[col]).Disabled(locked)
+				box := kit.Checkbox(rc, &checked, columnLabels()[col]).Disabled(locked)
 				if locked {
-					kit.Hint(rc, box, "分组显示需要主机 / 进程列")
+					kit.Hint(rc, box, locales.ConnGroupingNeedsHost())
 				}
 				if box.Changed() {
 					var next []Column
@@ -776,7 +780,7 @@ func (m *connMonitor) columnSettings(c *ui.Context) {
 			})
 		})
 	}, func() {
-		kit.Button(c, "恢复默认列", kit.ButtonOptions{}).OnClick(func() {
+		kit.Button(c, locales.KitResetColumns(), kit.ButtonOptions{}).OnClick(func() {
 			m.columnOrder = append(slices.Clone(defaultColumns), restColumns(defaultColumns)...)
 			m.setColumns(slices.Clone(defaultColumns))
 		})

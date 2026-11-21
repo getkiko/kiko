@@ -8,6 +8,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/servers"
@@ -32,7 +34,7 @@ type Directory struct {
 
 // NewDirectory returns a directory holding only the local server.
 func NewDirectory() *Directory {
-	return &Directory{list: []servers.Server{{ID: servers.LocalID, Name: "本机", URL: "http://127.0.0.1:9099"}},
+	return &Directory{list: []servers.Server{{ID: servers.LocalID, Name: locales.CommonThisDevice(), URL: "http://127.0.0.1:9099"}},
 		Pin: make([]byte, 32)}
 }
 
@@ -86,7 +88,7 @@ func (d *Directory) AddServer(_ context.Context, uri string) (servers.Server, er
 
 func (d *Directory) AddServerManual(_ context.Context, addr, code string, confirm func([]byte) bool) (servers.Server, error) {
 	if !confirm(d.Pin) {
-		return servers.Server{}, errors.New("证书指纹未确认")
+		return servers.Server{}, errors.New(locales.ServersErrFingerprintUnconfirmed())
 	}
 	d.record("manual " + addr + " " + code)
 	s := serverEntry(fmt.Sprintf("srv%d", len(d.Servers())), addr, "https://"+addr, "")
@@ -96,7 +98,7 @@ func (d *Directory) AddServerManual(_ context.Context, addr, code string, confir
 
 func (d *Directory) RepairServer(_ context.Context, id, input string, confirm func([]byte) bool) error {
 	if !servers.IsPairURI(input) && !confirm(d.Pin) {
-		return errors.New("证书指纹未确认")
+		return errors.New(locales.ServersErrFingerprintUnconfirmed())
 	}
 	d.record("repair " + id + " " + input)
 	return nil
@@ -149,6 +151,6 @@ var _ env.ServerDirectory = (*DirectoryShell)(nil)
 func NewDirectoryEnv(srv *Server) (*env.Env, *DirectoryShell) {
 	shell := &DirectoryShell{Shell: &Shell{}, Directory: NewDirectory()}
 	e := env.New(api.New(srv.URL), shell)
-	e.Target = env.Target{ID: servers.LocalID, Name: "本机", URL: srv.URL}
+	e.Target = env.Target{ID: servers.LocalID, Name: locales.CommonThisDevice(), URL: srv.URL}
 	return e, shell
 }

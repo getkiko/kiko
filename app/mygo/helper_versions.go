@@ -8,6 +8,8 @@ import (
 	"os/exec"
 	"strings"
 	"time"
+
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // Revisions change only when the corresponding privileged component changes.
@@ -28,7 +30,7 @@ func readHelperVersions(path string) (helperVersions, error) {
 		return versions, err
 	}
 	if versions.Helper <= 0 || versions.Core <= 0 || versions.Installer <= 0 {
-		return versions, errors.New("特权组件版本清单无效")
+		return versions, errors.New(locales.AppErrHelperManifestInvalid())
 	}
 	return versions, nil
 }
@@ -36,7 +38,7 @@ func readHelperVersions(path string) (helperVersions, error) {
 func inspectHelperInstallation(cfg helperPaths, bundled helperVersions) (helperStatus, error) {
 	result := helperStatus{Changes: []helperChange{}}
 	if cfg.Socket == "" || cfg.ComponentVersions == "" || cfg.HelperExecutable == "" || cfg.CoreExecutable == "" || cfg.LaunchDaemon == "" {
-		return result, errors.New("缺少特权组件路径配置")
+		return result, errors.New(locales.AppErrHelperPathMissing())
 	}
 	// Installation state survives launchd restarts while the socket is recreated.
 	result.Installed = true
@@ -46,9 +48,9 @@ func inspectHelperInstallation(cfg helperPaths, bundled helperVersions) (helperS
 		current, desired int
 		executable       bool
 	}{
-		{"特权助手", cfg.HelperExecutable, installed.Helper, bundled.Helper, true},
-		{coreComponent, cfg.CoreExecutable, installed.Core, bundled.Core, true},
-		{"TUN 安装组件", cfg.LaunchDaemon, installed.Installer, bundled.Installer, false},
+		{locales.AppPrivilegedHelper(), cfg.HelperExecutable, installed.Helper, bundled.Helper, true},
+		{coreComponent(), cfg.CoreExecutable, installed.Core, bundled.Core, true},
+		{locales.AppTunInstaller(), cfg.LaunchDaemon, installed.Installer, bundled.Installer, false},
 	}
 	for _, component := range components {
 		file, err := os.Open(component.path)
@@ -80,7 +82,7 @@ func inspectHelperInstallation(cfg helperPaths, bundled helperVersions) (helperS
 }
 
 // coreComponent is the name of the core among the components.
-const coreComponent = "核心"
+func coreComponent() string { return locales.CommonCore() }
 
 // withCoreVersion adds the core to the changes of an installed helper when
 // the installed core reports another version than the app's, though their
@@ -93,7 +95,7 @@ func withCoreVersion(status helperStatus, bundled, installed string) helperStatu
 		return status
 	}
 	for _, change := range status.Changes {
-		if change.Name == coreComponent {
+		if change.Name == coreComponent() {
 			return status
 		}
 	}
@@ -105,7 +107,7 @@ func withCoreVersion(status helperStatus, bundled, installed string) helperStatu
 	if err != nil || want == have {
 		return status
 	}
-	status.Changes = append(status.Changes, helperChange{Name: coreComponent, Reason: "version"})
+	status.Changes = append(status.Changes, helperChange{Name: coreComponent(), Reason: "version"})
 	status.NeedsUpdate = true
 	return status
 }

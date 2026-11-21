@@ -1,6 +1,9 @@
 package kit
 
-import "github.com/egoist/mygo/ui"
+import (
+	"github.com/egoist/mygo/ui"
+	"github.com/getkiko/kiko/app/mygo/locales"
+)
 
 // ColumnWidths are the widths the user dragged a table's columns to with
 // ColumnGrip, by column ID. A Resizable Table keeps them in its TableState;
@@ -91,10 +94,10 @@ func ColumnGrip(c *ui.Context, w *ColumnWidths, col Column, box ui.Element, onRe
 	if title == "" {
 		title = id
 	}
-	label := "调整" + title + "列宽"
+	label := locales.KitResizeColumn(title)
 	h := ui.Box(c.Key("grip")).Absolute().Top(0).Bottom(0).Right(-grip / 2).Width(grip).
 		Cursor(ui.CursorResizeColumn).Focusable().Role(ui.RoleSplitter).Label(label)
-	Hint(c, h, label+"，双击恢复默认")
+	Hint(c, h, locales.KitDoubleClickReset(label))
 	done := false
 	dx, _, held := h.Dragged()
 	switch {

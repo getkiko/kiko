@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
@@ -145,7 +147,7 @@ func tailscaleMotion(live *api.TailscaleStatus, line stateLine) kit.MarkMotion {
 // state.
 func tailscaleLine(status *api.TailscaleStatus, now time.Time) stateLine {
 	if status == nil {
-		return stateLine{"未运行", toneIdle}
+		return stateLine{locales.CommonNotRunning(), toneIdle}
 	}
 	return tailscaleConnectionState(status, now)
 }
@@ -203,7 +205,7 @@ func summarize(live, last *api.TailscaleStatus, now time.Time) TailscaleSummary 
 		}
 	}
 	var parts []string
-	for _, o := range udpPathOptions {
+	for _, o := range udpPathOptions() {
 		if n := paths[o.Value]; n > 0 {
 			parts = append(parts, o.Label+" "+strconv.Itoa(n))
 		}
@@ -268,14 +270,14 @@ type tailscaleConfig struct {
 }
 
 func tailscaleFacts(f model.Fields) tailscaleConfig {
-	cfg := tailscaleConfig{hostname: text(f["hostname"]), login: "链接登录"}
+	cfg := tailscaleConfig{hostname: text(f["hostname"]), login: locales.EndpointLinkSignIn()}
 	control := text(f["control_url"])
 	if _, rest, ok := strings.Cut(control, "://"); ok {
 		control = rest
 	}
 	cfg.control = strings.TrimSuffix(control, "/")
 	if text(f["auth_key"]) != "" {
-		cfg.login = "已填 Auth Key"
+		cfg.login = locales.EndpointAuthKeySet()
 	}
 	var parts []string
 	if path := text(f["udp_path.default"]); path != "" {
@@ -284,7 +286,7 @@ func tailscaleFacts(f model.Fields) tailscaleConfig {
 	}
 	rules := slices.DeleteFunc(udpPathRules(f[udpPathPeersKey]), func(r udpPathRule) bool { return len(r.match) == 0 })
 	if len(rules) > 0 {
-		parts = append(parts, strconv.Itoa(len(rules))+" 条对端规则")
+		parts = append(parts, locales.EndpointPeerRuleCount(strconv.Itoa(len(rules))))
 	}
 	cfg.udpPath = strings.Join(parts, " · ")
 	cfg.systemInterface = jsv.Truthy(f["system_interface"])

@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -215,7 +217,7 @@ func (p *StorePage) loadDetail(item api.ScriptStoreItem) {
 			case err != nil:
 				p.detail.err = err.Error()
 			case !v.Found:
-				p.detail.err = "条目不存在"
+				p.detail.err = locales.ScriptsErrEntryMissing()
 			default:
 				p.detail.value, p.detail.ok = v.Value, true
 			}
@@ -268,7 +270,7 @@ func (p *StorePage) openEdit(item api.ScriptStoreItem) {
 			case err != nil:
 				p.edit.unreadable, p.edit.err = true, err.Error()
 			case !v.Found:
-				p.edit.unreadable, p.edit.err = true, "条目不存在"
+				p.edit.unreadable, p.edit.err = true, locales.ScriptsErrEntryMissing()
 			default:
 				p.edit.load(v.Value)
 				p.edit.code.Focus()
@@ -409,15 +411,15 @@ func (p *StorePage) View(c *ui.Context) {
 
 func (p *StorePage) toolbar(c *ui.Context) {
 	ui.Row(c).PaddingX(16).PaddingY(8).Gap(10).Shrink(0).DragWindow().Children(func() {
-		kit.Search(c, "store-search", &p.search, kit.SearchOptions{Placeholder: "搜索键、值", Toolbar: true, Width: 260})
+		kit.Search(c, "store-search", &p.search, kit.SearchOptions{Placeholder: locales.ScriptsSearchStore(), Toolbar: true, Width: 260})
 		ui.Spacer(c)
 		kit.ToolbarGroup(c, func() {
 			hasPane := len(p.namespaces) > 0 && !p.unavailable
-			kit.IconButton(c, kit.SymSlidersHorizontal, "切换命名空间筛选", kit.IconButtonOptions{Active: *p.sidebar && hasPane, Disabled: !hasPane}).
+			kit.IconButton(c, kit.SymSlidersHorizontal, locales.ScriptsToggleNamespaceFilter(), kit.IconButtonOptions{Active: *p.sidebar && hasPane, Disabled: !hasPane}).
 				OnClick(func() { *p.sidebar = !*p.sidebar })
-			kit.IconButton(c, kit.SymRefreshCw, "刷新存储", kit.IconButtonOptions{}).OnClick(p.refresh)
+			kit.IconButton(c, kit.SymRefreshCw, locales.ScriptsRefreshStore(), kit.IconButtonOptions{}).OnClick(p.refresh)
 		})
-		kit.Button(c, "添加", kit.ButtonOptions{Variant: kit.Primary, Icon: kit.SymPlus}).OnClick(p.openAdd)
+		kit.Button(c, locales.CommonAdd(), kit.ButtonOptions{Variant: kit.Primary, Icon: kit.SymPlus}).OnClick(p.openAdd)
 	})
 }
 
@@ -425,7 +427,7 @@ func (p *StorePage) toolbar(c *ui.Context) {
 func (p *StorePage) pane(c *ui.Context) {
 	kit.SizedFilterPane(c, kit.FilterConnection, 0, false, nil, func() {
 		n := len(p.namespaces)
-		kit.FacetGroup(c, "命名空间", p.facets.Of("ns"), n,
+		kit.FacetGroup(c, locales.ScriptsNamespace(), p.facets.Of("ns"), n,
 			func(i int) string { return p.namespaces[i].Name },
 			func(i int) bool { return p.namespaces[i].Name == p.nsSel },
 			func(i int) {
@@ -441,49 +443,51 @@ func (p *StorePage) pane(c *ui.Context) {
 	})
 }
 
-var storeColumns = []kit.Column{
-	{ID: "key", Title: "键", MinWidth: 160, Grow: 1},
-	{ID: "value", Title: "值", MinWidth: 220, Grow: 2},
-	{ID: "size", Title: "大小", Width: 90, Align: ui.End},
-}
+var storeColumns = locales.Lazy(func() []kit.Column {
+	return []kit.Column{
+		{ID: "key", Title: locales.ScriptsKey(), MinWidth: 160, Grow: 1},
+		{ID: "value", Title: locales.CommonValue(), MinWidth: 220, Grow: 2},
+		{ID: "size", Title: locales.ConnHttpColSize(), Width: 90, Align: ui.End},
+	}
+})
 
 // body is the table, or the state that takes its place.
 func (p *StorePage) body(c *ui.Context, rows []api.ScriptStoreItem, selected int) {
 	switch {
 	case p.unavailable:
 		p.refocus = false
-		kit.EmptyState(c, kit.SymPowerOff, "核心未运行", "", func() {
-			kit.Button(c, "重试", kit.ButtonOptions{Small: true}).OnClick(p.refresh)
+		kit.EmptyState(c, kit.SymPowerOff, locales.CommonCoreNotRunning(), "", func() {
+			kit.Button(c, locales.CommonRetry(), kit.ButtonOptions{Small: true}).OnClick(p.refresh)
 		})
 		return
 	case !p.loaded:
 		return
 	case len(p.namespaces) == 0:
 		p.refocus = false
-		kit.EmptyState(c, kit.SymDatabase, "暂无存储", "", func() {
-			kit.Button(c, "添加", kit.ButtonOptions{Small: true, Icon: kit.SymPlus}).OnClick(p.openAdd)
+		kit.EmptyState(c, kit.SymDatabase, locales.ScriptsNoStorage(), "", func() {
+			kit.Button(c, locales.CommonAdd(), kit.ButtonOptions{Small: true, Icon: kit.SymPlus}).OnClick(p.openAdd)
 		})
 		return
 	case p.entriesNS != p.nsSel:
 		return
 	case len(p.entries) == 0:
 		p.refocus = false
-		kit.EmptyState(c, kit.SymDatabase, "此命名空间暂无条目", "", nil)
+		kit.EmptyState(c, kit.SymDatabase, locales.ScriptsNamespaceEmpty(), "", nil)
 		return
 	case len(rows) == 0:
 		p.refocus = false
-		kit.EmptyState(c, kit.SymFileSearch, "没有匹配的条目", "", func() {
-			kit.Button(c, "清除搜索", kit.ButtonOptions{Small: true}).OnClick(func() { p.search = "" })
+		kit.EmptyState(c, kit.SymFileSearch, locales.ScriptsNoMatchingEntries(), "", func() {
+			kit.Button(c, locales.CommonClearSearch(), kit.ButtonOptions{Small: true}).OnClick(func() { p.search = "" })
 		})
 		return
 	}
 	p.table.Selected = selected
-	list := kit.Table(c, &p.table, storeColumns, len(rows), kit.TableOptions{
-		Label: "存储条目", Striped: true, KeepOffset: true,
+	list := kit.Table(c, &p.table, storeColumns(), len(rows), kit.TableOptions{
+		Label: locales.ScriptsStoreEntries(), Striped: true, KeepOffset: true,
 		Key: func(row int) any { return rows[row].Key },
 	}, func(row, col int) {
 		item := rows[row]
-		switch storeColumns[col].ID {
+		switch storeColumns()[col].ID {
 		case "key":
 			kit.Clipped(c, item.Key, kit.FontTable, 500).Font(kit.MonoFont)
 		case "value":
@@ -529,37 +533,37 @@ func (p *StorePage) inspector(c *ui.Context, item api.ScriptStoreItem) {
 	subtitle := p.nsSel + " · " + kit.Bytes(float64(item.Size))
 	kit.ScrollingInspector(c.Key(p.nsSel+"\x00"+item.Key), item.Key, subtitle, nil, nil, func() { p.selKey = "" }, func() {
 		ui.Row(c).Gap(8).Shrink(0).Children(func() {
-			kit.Button(c, "编辑", kit.ButtonOptions{Small: true, Icon: kit.SymPencil}).OnClick(func() { p.openEdit(item) })
-			del := kit.Button(c, "删除", kit.ButtonOptions{Small: true, Icon: kit.SymTrash2})
+			kit.Button(c, locales.CommonEdit(), kit.ButtonOptions{Small: true, Icon: kit.SymPencil}).OnClick(func() { p.openEdit(item) })
+			del := kit.Button(c, locales.CommonDelete(), kit.ButtonOptions{Small: true, Icon: kit.SymTrash2})
 			del.OnClick(func() { p.confirm.Open = true })
 			kit.ConfirmPopover(c, del, &p.confirm, kit.ConfirmOptions{
-				Title: "删除此条目？", Message: item.Key, Confirm: "确认删除", Danger: true,
+				Title: locales.ScriptsDeleteEntryTitle(), Message: item.Key, Confirm: locales.ScriptsConfirmDelete(), Danger: true,
 				Run: func(done func(error)) { p.remove(item.Key, done) },
 			})
 		})
 		trailing := func() {
 			ui.Row(c).Gap(2).Children(func() {
 				if isJSON {
-					kit.IconButton(c, kit.SymWrapText, "格式化显示", kit.IconButtonOptions{Size: 24, IconSize: 14, Active: p.pretty}).
+					kit.IconButton(c, kit.SymWrapText, locales.ScriptsPrettyPrint(), kit.IconButtonOptions{Size: 24, IconSize: 14, Active: p.pretty}).
 						OnClick(func() { p.pretty = !p.pretty })
 				}
-				kit.IconButton(c, kit.SymCopy, "复制值", kit.IconButtonOptions{Size: 24, IconSize: 14, Disabled: loading || failure != ""}).
+				kit.IconButton(c, kit.SymCopy, locales.CommonCopyValue(), kit.IconButtonOptions{Size: 24, IconSize: 14, Disabled: loading || failure != ""}).
 					OnClick(func() { c.WriteClipboard(text) })
 			})
 		}
-		kit.Section(c, "值", trailing, func() {
+		kit.Section(c, locales.CommonValue(), trailing, func() {
 			switch {
 			case loading:
-				ui.Text(c, "加载中…").FontSize(kit.FontTable).TextColor(k.Label3)
+				ui.Text(c, locales.CommonLoading()).FontSize(kit.FontTable).TextColor(k.Label3)
 			case failure != "":
 				kit.Notice(c, kit.DangerTone, "", failure, nil)
 			default:
-				p.viewer.show(c, fmt.Sprint(p.idOf(item), p.pretty), text, language, "值", slViewerHeight(text))
+				p.viewer.show(c, fmt.Sprint(p.idOf(item), p.pretty), text, language, locales.CommonValue(), slViewerHeight(text))
 			}
 		})
 		kit.Section(c, "", nil, func() {
-			kit.Property(c, "命名空间", p.nsSel)
-			kit.Property(c, "大小", fmt.Sprintf("%s（%d 字节）", kit.Bytes(float64(item.Size)), item.Size))
+			kit.Property(c, locales.ScriptsNamespace(), p.nsSel)
+			kit.Property(c, locales.ConnHttpColSize(), fmt.Sprintf(locales.ScriptsSizeBytes(), kit.Bytes(float64(item.Size)), item.Size))
 		})
 	})
 }
@@ -568,20 +572,20 @@ func (p *StorePage) statusBar(c *ui.Context, rows []api.ScriptStoreItem) {
 	k := kit.T(c)
 	left := ""
 	if p.loaded && !p.unavailable {
-		left = fmt.Sprintf("%s 条", kit.Count(len(rows)))
+		left = fmt.Sprintf(locales.CommonCountRows(), kit.Count(len(rows)))
 		if len(rows) != len(p.entries) {
-			left = fmt.Sprintf("%s / %s 条", kit.Count(len(rows)), kit.Count(len(p.entries)))
+			left = fmt.Sprintf(locales.CommonCountRowsOfTotal(), kit.Count(len(rows)), kit.Count(len(p.entries)))
 		}
 	}
 	center := ""
 	if p.info != nil && !p.unavailable {
-		center = fmt.Sprintf("已用 %s / %s", kit.Bytes(float64(p.info.Bytes)), kit.Bytes(float64(p.info.Limit)))
+		center = fmt.Sprintf(locales.ScriptsUsedOfTotal(), kit.Bytes(float64(p.info.Bytes)), kit.Bytes(float64(p.info.Limit)))
 	}
 	kit.StatusBar(c, left, center, func() {
 		if p.info != nil && !p.unavailable && !p.info.Persistent {
 			ui.Row(c).Gap(4).Children(func() {
 				kit.Icon(c, kit.SymTriangleAlert, 13).TextColor(k.Warning)
-				ui.Text(c, "未持久化").SingleLine()
+				ui.Text(c, locales.ScriptsNotPersisted()).SingleLine()
 			})
 		}
 	})
@@ -591,17 +595,17 @@ func (p *StorePage) statusBar(c *ui.Context, rows []api.ScriptStoreItem) {
 func (p *StorePage) editDialog(c *ui.Context) {
 	e := &p.edit
 	k := kit.T(c)
-	title := "编辑条目"
+	title := locales.ScriptsEditEntry()
 	if e.isNew {
-		title = "添加条目"
+		title = locales.ScriptsAddEntry()
 	}
 	kit.Dialog(c, &e.open, title, 560, func() {
-		kit.FormRow(c, "命名空间", "", func() {
+		kit.FormRow(c, locales.ScriptsNamespace(), "", func() {
 			if !e.isNew {
 				ui.Text(c, e.ns).Font(kit.MonoFont).FontSize(kit.FontBody).Selectable().Wrap().Margin(0, 0, 0)
 				return
 			}
-			in := kit.Input(c, "store-ns", &e.ns, "命名空间").Label("命名空间").Font(kit.MonoFont)
+			in := kit.Input(c, "store-ns", &e.ns, locales.ScriptsNamespace()).Label(locales.ScriptsNamespace()).Font(kit.MonoFont)
 			if e.ns == "" {
 				in.AutoFocus()
 			}
@@ -610,35 +614,35 @@ func (p *StorePage) editDialog(c *ui.Context) {
 				for i, ns := range p.namespaces {
 					options[i] = kit.Option{Value: ns.Name, Label: ns.Name}
 				}
-				sel := kit.Select(c, "store-ns-pick", &e.pick, options, kit.SelectOptions{Placeholder: "选择已有命名空间", Label: "已有命名空间"})
+				sel := kit.Select(c, "store-ns-pick", &e.pick, options, kit.SelectOptions{Placeholder: locales.ScriptsPickNamespace(), Label: locales.ScriptsExistingNamespaces()})
 				if sel.Changed() {
 					e.ns, e.pick = e.pick, ""
 				}
 			}
 		})
-		kit.FormRow(c, "键", "", func() {
+		kit.FormRow(c, locales.ScriptsKey(), "", func() {
 			if !e.isNew {
 				ui.Text(c, e.key).Font(kit.MonoFont).FontSize(kit.FontBody).Selectable().Wrap()
 				return
 			}
-			in := kit.Input(c, "store-key", &e.key, "键").Label("键").Font(kit.MonoFont)
+			in := kit.Input(c, "store-key", &e.key, locales.ScriptsKey()).Label(locales.ScriptsKey()).Font(kit.MonoFont)
 			if e.ns != "" {
 				in.AutoFocus()
 			}
 			if p.exists(e.ns, e.key) {
-				ui.Text(c, "已存在，保存将覆盖").FontSize(kit.FontCaption).TextColor(k.Warning)
+				ui.Text(c, locales.ScriptsExistsWillOverwrite()).FontSize(kit.FontCaption).TextColor(k.Warning)
 			}
 		})
-		kit.FormRow(c, "值", "", func() {
+		kit.FormRow(c, locales.CommonValue(), "", func() {
 			if e.loading {
-				ui.Text(c, "加载中…").FontSize(kit.FontBody).TextColor(k.Label3)
+				ui.Text(c, locales.CommonLoading()).FontSize(kit.FontBody).TextColor(k.Label3)
 				return
 			}
-			kit.CodeEditor(c, &e.code, kit.CodeOptions{Language: e.lang, Label: "值", Wrap: true, MinHeight: 240, Placeholder: "值"}).Height(240)
+			kit.CodeEditor(c, &e.code, kit.CodeOptions{Language: e.lang, Label: locales.CommonValue(), Wrap: true, MinHeight: 240, Placeholder: locales.CommonValue()}).Height(240)
 		})
 		kit.FormError(c, e.err)
 	}, func() {
-		kit.Button(c, "取消", kit.ButtonOptions{}).OnClick(func() { e.open = false })
-		kit.Button(c, "保存", kit.ButtonOptions{Variant: kit.Primary, Disabled: e.loading || e.unreadable || e.saving}).OnClick(p.save)
+		kit.Button(c, locales.CommonCancel(), kit.ButtonOptions{}).OnClick(func() { e.open = false })
+		kit.Button(c, locales.CommonSave(), kit.ButtonOptions{Variant: kit.Primary, Disabled: e.loading || e.unreadable || e.saving}).OnClick(p.save)
 	})
 }

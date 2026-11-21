@@ -9,6 +9,8 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/procicon"
@@ -82,7 +84,7 @@ func newShell() *shell {
 // openDirectory reads the server list from the app's data directory. A
 // list that cannot be read is set aside so the app still starts.
 func openDirectory(paths *Paths) *servers.Directory {
-	local := servers.Server{Name: "本机", URL: paths.serverURL()}
+	local := servers.Server{Name: locales.CommonThisDevice(), URL: paths.serverURL()}
 	dir, err := servers.Open(paths.userData, local, serverSecrets(), deviceName())
 	if err == nil {
 		return dir
@@ -136,7 +138,7 @@ func (s *shell) start() {
 		return
 	}
 	if err := s.bootstrap(); err != nil {
-		mygo.Dialog.Error("Kiko 启动失败", err.Error())
+		mygo.Dialog.Error(locales.AppLaunchFailed(), err.Error())
 		mygo.App.Quit()
 		return
 	}
@@ -176,6 +178,11 @@ func (s *shell) bootstrap() error {
 	}
 	s.menu.install()
 	s.startTray()
+	// Another language: the menus, window titles and pages say it.
+	mygo.App.OnLocaleChanged(func(string) {
+		s.serversChanged()
+		s.appPrefsChanged()
+	})
 	restore, open := s.servers.Restore()
 	s.openServer(servers.LocalID)
 	if restore {
@@ -346,7 +353,7 @@ func (s *shell) OpenLogsDirectory() error {
 // matches the bundled one. Other platforms have none.
 func (s *shell) PrivilegedHelperStatus() (helperStatus, error) {
 	if !runtimeIsDarwin() {
-		return helperStatus{}, errors.New("仅 macOS 提供特权助手")
+		return helperStatus{}, errors.New(locales.TestkitHelperMacOnly())
 	}
 	return s.helper.status()
 }
@@ -355,7 +362,7 @@ func (s *shell) PrivilegedHelperStatus() (helperStatus, error) {
 // resulting status so the settings page can refresh in place.
 func (s *shell) InstallPrivilegedHelper() (helperInstallResult, error) {
 	if !runtimeIsDarwin() {
-		return helperInstallResult{}, errors.New("仅 macOS 提供特权助手")
+		return helperInstallResult{}, errors.New(locales.TestkitHelperMacOnly())
 	}
 	completed, err := s.helper.ensure(true)
 	if err != nil {

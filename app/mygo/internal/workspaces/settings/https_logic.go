@@ -5,6 +5,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/mitmpolicy"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -26,17 +28,17 @@ const (
 func mitmBlocker(s *api.MITMStatus) string {
 	switch {
 	case s == nil:
-		return "正在读取"
+		return locales.SettingsReading()
 	case !s.Supported:
-		return "核心不支持"
+		return locales.SettingsCoreUnsupported()
 	case s.CA.State == caBroken:
-		return "证书已损坏"
+		return locales.SettingsCertCorrupted()
 	case s.CA.State != caReady:
-		return "没有根证书"
+		return locales.SettingsNoRootCert()
 	case s.CA.TrustUnknown:
-		return "信任状态未知"
+		return locales.SettingsTrustUnknown()
 	case !s.CA.Trusted:
-		return "根证书未信任"
+		return locales.SettingsRootCertUntrusted()
 	}
 	return ""
 }
@@ -45,28 +47,28 @@ func mitmBlocker(s *api.MITMStatus) string {
 func mitmTrustText(ca api.MITMCA) string {
 	switch {
 	case !ca.TrustSupported:
-		return "不支持"
+		return locales.SettingsUnsupported()
 	case ca.TrustUnknown:
-		return "未知"
+		return locales.CommonUnknown()
 	case ca.Trusted:
-		return "已信任"
+		return locales.SettingsTrusted()
 	}
-	return "未信任"
+	return locales.SettingsUntrusted()
 }
 
 // mitmCoreText is the core's side of the certificate.
 func mitmCoreText(s *api.MITMStatus) string {
 	switch {
 	case !s.Supported:
-		return "不支持"
+		return locales.SettingsUnsupported()
 	case !s.Core.Connected:
-		return "未连接"
+		return locales.OverviewNotConnected()
 	case s.Core.Pending:
-		return "等待中"
+		return locales.SettingsWaiting()
 	case s.Core.AuthorityFingerprint != "" || s.Core.Enabled:
-		return "已生效"
+		return locales.SettingsInEffect()
 	}
-	return "未下发"
+	return locales.SettingsNotDelivered()
 }
 
 // mitmDate shows an RFC 3339 time as a local date.
@@ -124,13 +126,15 @@ type exportFormat struct {
 }
 
 // exportFormats are the formats of the export menu, in menu order.
-var exportFormats = []exportFormat{
-	{api.MITMFormatPEM, "PEM", "PEM"},
-	{api.MITMFormatCER, "CER", "CER"},
-	{api.MITMFormatCRT, "CRT（Android）", "CRT"},
-	{api.MITMFormatP12, "PKCS#12", "PKCS#12"},
-	{api.MITMFormatMobileConfig, "iOS 描述文件", "描述文件"},
-}
+var exportFormats = locales.Lazy(func() []exportFormat {
+	return []exportFormat{
+		{api.MITMFormatPEM, "PEM", "PEM"},
+		{api.MITMFormatCER, "CER", "CER"},
+		{api.MITMFormatCRT, locales.SettingsFormatCRT(), "CRT"},
+		{api.MITMFormatP12, "PKCS#12", "PKCS#12"},
+		{api.MITMFormatMobileConfig, locales.SettingsFormatIOSProfile(), locales.SettingsFormatProfile()},
+	}
+})
 
 // mitmExportName is the file name of an exported certificate.
 func mitmExportName(ca api.MITMCA, format string) string {
@@ -161,13 +165,13 @@ func skipReasonText(reason string) string {
 func skipRemaining(left time.Duration) string {
 	switch {
 	case left <= 0:
-		return "即将恢复"
+		return locales.SettingsResumingSoon()
 	case left < time.Minute:
-		return "剩余不足 1 分钟"
+		return locales.SettingsLessThanMinuteLeft()
 	case left < time.Hour:
-		return "剩余 " + strconv.Itoa(int((left+time.Minute-1)/time.Minute)) + " 分钟"
+		return locales.SettingsMinutesLeft(strconv.Itoa(int((left + time.Minute - 1) / time.Minute)))
 	}
-	return "剩余 " + strconv.Itoa(int((left+time.Hour-1)/time.Hour)) + " 小时"
+	return locales.SettingsHoursLeft(strconv.Itoa(int((left + time.Hour - 1) / time.Hour)))
 }
 
 // skipRows lists the skip table, then the failures it does not hold.
@@ -195,7 +199,7 @@ func skipRows(s *api.MITMStatus, now time.Time) []skipRow {
 			continue
 		}
 		seen[host] = true
-		parts := []string{strconv.Itoa(f.Count) + " 次"}
+		parts := []string{locales.SettingsTimesCount(strconv.Itoa(f.Count))}
 		if f.LastError != "" {
 			parts = append(parts, f.LastError)
 		}

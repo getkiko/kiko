@@ -3,6 +3,8 @@ package model
 import (
 	"slices"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/schema"
 )
 
@@ -23,19 +25,23 @@ var GroupModes = []string{ModeManual, ModeFastest, ModeFallback, ModeLoadBalance
 // need a core reporting the groupModes capability.
 var LegacyGroupModes = []string{ModeManual, ModeFastest}
 
-var groupModeLabels = map[string]string{
-	ModeManual: "手动", ModeFastest: "最快", ModeFallback: "故障转移", ModeLoadBalance: "负载均衡", ModeSmart: "智能",
-}
+var groupModeLabels = locales.Lazy(func() map[string]string {
+	return map[string]string{
+		ModeManual: locales.CommonModeManual(), ModeFastest: locales.CommonModeFastest(), ModeFallback: locales.CommonModeFallback(), ModeLoadBalance: locales.CommonModeLoadBalance(), ModeSmart: locales.CommonModeSmart(),
+	}
+})
 
-var groupModeNames = map[string]string{
-	ModeManual: "节点选择", ModeFastest: "自动选择", ModeFallback: "故障转移", ModeLoadBalance: "负载均衡", ModeSmart: "智能选择",
-}
+var groupModeNames = locales.Lazy(func() map[string]string {
+	return map[string]string{
+		ModeManual: locales.CommonModeSelectNode(), ModeFastest: locales.ModelModeAutoSelect(), ModeFallback: locales.CommonModeFallback(), ModeLoadBalance: locales.CommonModeLoadBalance(), ModeSmart: locales.ModelModeSmartSelect(),
+	}
+})
 
 // GroupModeLabel is the short name of a group's mode, "" for other types.
-func GroupModeLabel(typ string) string { return groupModeLabels[typ] }
+func GroupModeLabel(typ string) string { return groupModeLabels()[typ] }
 
 // GroupModeDefaultName is the name a new group of the mode gets.
-func GroupModeDefaultName(typ string) string { return groupModeNames[typ] }
+func GroupModeDefaultName(typ string) string { return groupModeNames()[typ] }
 
 // HasHealthCheck reports whether groups of the mode test their members
 // periodically.
@@ -49,11 +55,11 @@ func HasCurrentMember(typ string) bool { return IsGroup(typ) && typ != ModeLoadB
 func LoadBalanceStrategyLabel(strategy string) string {
 	switch strategy {
 	case "consistent_hashing":
-		return "按目标"
+		return locales.CommonLbByDestination()
 	case "sticky_sessions":
-		return "按来源"
+		return locales.CommonLbBySource()
 	default:
-		return "轮询"
+		return locales.CommonLbRoundRobin()
 	}
 }
 

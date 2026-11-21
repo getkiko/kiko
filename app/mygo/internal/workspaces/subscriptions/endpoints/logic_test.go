@@ -486,7 +486,7 @@ func TestClientInfo(t *testing.T) {
 			t.Errorf("message lacks %q:\n%s", want, message)
 		}
 	}
-	if len(usbIPPaths) != 3 || len(nextSteps("client", pathTailscale)) < 3 || len(nextSteps("server", pathLAN)) < 3 {
+	if len(usbIPPaths()) != 3 || len(nextSteps("client", pathTailscale)) < 3 || len(nextSteps("server", pathLAN)) < 3 {
 		t.Fatal("paths and steps")
 	}
 }

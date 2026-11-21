@@ -8,6 +8,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -326,7 +328,7 @@ func (w *Workspace) Open(arg any) {
 		return
 	}
 	known := func(value string) bool {
-		for _, d := range Dimensions {
+		for _, d := range Dimensions() {
 			if d.Value == value {
 				return true
 			}
@@ -457,7 +459,7 @@ func (w *Workspace) exportCSV(all bool) {
 		return err
 	}, func(err error) {
 		if err != nil && ctx.Err() == nil {
-			w.exportErr = "导出失败：" + err.Error()
+			w.exportErr = locales.CommonExportFailed(err.Error())
 		}
 		cancel()
 		w.exportCancel = nil
@@ -481,7 +483,7 @@ func (w *Workspace) clearHistory(done func(error)) {
 // availableFilters are the dimensions with options or a filter set.
 func (w *Workspace) availableFilters() []Dimension {
 	var out []Dimension
-	for _, d := range Dimensions {
+	for _, d := range Dimensions() {
 		if (w.data != nil && len(w.data.Facets[d.Value]) > 0) || len(w.filters[d.Value]) > 0 {
 			out = append(out, d)
 		}

@@ -12,6 +12,8 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/timefmt"
@@ -49,12 +51,17 @@ const (
 	hfSource  httpFacet = "source"
 )
 
-var httpFacets = []struct {
+var httpFacets = locales.Lazy(func() []struct {
 	key   httpFacet
 	label string
-}{
-	{hfHost, "主机"}, {hfMethod, "方法"}, {hfStatus, "状态码"}, {hfType, "内容类型"}, {hfProcess, "进程"}, {hfSource, "来源"},
-}
+} {
+	return []struct {
+		key   httpFacet
+		label string
+	}{
+		{hfHost, locales.CommonHost()}, {hfMethod, locales.CommonMethod()}, {hfStatus, locales.CommonStatusCode()}, {hfType, locales.CommonContentType()}, {hfProcess, locales.CommonProcess()}, {hfSource, locales.CommonSource()},
+	}
+})
 
 // httpRow is a record as the monitor keeps it, with the fields the list
 // filters and sorts by. A row is never changed once stored: an update
@@ -152,7 +159,7 @@ func httpStatusText(r *httpRow) string {
 	case httpClassLive:
 		return "—"
 	case httpClassFailed:
-		return httpClassFailed
+		return locales.T(httpClassFailed)
 	}
 	return strconv.Itoa(r.Status)
 }
@@ -207,19 +214,19 @@ type httpFlag struct {
 func httpFlags(r *httpRow) []httpFlag {
 	var flags []httpFlag
 	if r.live() {
-		flags = append(flags, httpFlag{"进行中", kit.AccentTone})
+		flags = append(flags, httpFlag{locales.CommonInProgress(), kit.AccentTone})
 	}
 	if r.Error != "" {
-		flags = append(flags, httpFlag{"错误", kit.DangerTone})
+		flags = append(flags, httpFlag{locales.CommonError(), kit.DangerTone})
 	}
 	if r.replayed() {
-		flags = append(flags, httpFlag{"重放", kit.AccentTone})
+		flags = append(flags, httpFlag{locales.ConnHttpReplay(), kit.AccentTone})
 	}
 	if r.Unverified {
-		flags = append(flags, httpFlag{"未验证", kit.WarningTone})
+		flags = append(flags, httpFlag{locales.ConnHttpUnverified(), kit.WarningTone})
 	}
 	if r.Rewritten {
-		flags = append(flags, httpFlag{"已改写", kit.AccentTone})
+		flags = append(flags, httpFlag{locales.CommonRewritten(), kit.AccentTone})
 	}
 	return flags
 }
@@ -266,7 +273,7 @@ func (s *httpStore) reset() {
 
 // account adds d (1 or -1) of a row to the counters.
 func (s *httpStore) account(r *httpRow, d int) {
-	for _, f := range httpFacets {
+	for _, f := range httpFacets() {
 		v := httpFacetValue(r, f.key)
 		if v == "" {
 			continue
@@ -547,7 +554,7 @@ func (f *httpFilter) conditions() *kit.FacetFilter[*httpRow] {
 	if conn := f.conn; conn != "" {
 		conds.Add("", func(r *httpRow) bool { return r.ConnectionID == conn })
 	}
-	for _, facet := range httpFacets {
+	for _, facet := range httpFacets() {
 		if chosen := f.facets.Match(facet.key); chosen != nil {
 			conds.Add(string(facet.key), func(r *httpRow) bool { return chosen(httpFacetValue(r, facet.key)) })
 		}

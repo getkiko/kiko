@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/locales"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
@@ -18,16 +20,18 @@ import (
 const pollEvery = 3 * time.Second
 
 // columns are the list's columns.
-var columns = []kit.Column{
-	{ID: "index", Title: "序号", Width: 52, Align: ui.End},
-	{ID: "enabled", Title: "启用", Width: 60},
-	{ID: "name", Title: "名称", Width: 160},
-	{ID: "type", Title: "类型", Width: 60},
-	{ID: "pattern", Title: "匹配模式", MinWidth: 200, Grow: 3},
-	{ID: "runs", Title: "运行", Width: 110},
-	{ID: "status", Title: "状态", Width: 150},
-	{ID: "ops", Title: "操作", Width: 152},
-}
+var columns = locales.Lazy(func() []kit.Column {
+	return []kit.Column{
+		{ID: "index", Title: locales.CommonIndex(), Width: 52, Align: ui.End},
+		{ID: "enabled", Title: locales.CommonEnabledState(), Width: 60},
+		{ID: "name", Title: locales.CommonName(), Width: 160},
+		{ID: "type", Title: locales.CommonType(), Width: 60},
+		{ID: "pattern", Title: locales.CommonPattern(), MinWidth: 200, Grow: 3},
+		{ID: "runs", Title: locales.ScriptsRuns(), Width: 110},
+		{ID: "status", Title: locales.CommonStatus(), Width: 150},
+		{ID: "ops", Title: locales.CommonActions(), Width: 152},
+	}
+})
 
 // NarrowWidth is the window width up to which the list drops columns and
 // the host stacks its toolbar.
@@ -39,21 +43,25 @@ const TinyWidth = 480
 
 // narrowColumns are the columns of a narrow window; its actions are edit
 // and More, whose menu holds the rest.
-var narrowColumns = []kit.Column{
-	{ID: "enabled", Title: "启用", Width: 56},
-	{ID: "name", Title: "名称", Width: 120},
-	{ID: "pattern", Title: "匹配模式", MinWidth: 80, Grow: 3},
-	{ID: "runs", Title: "运行", Width: 72},
-	{ID: "ops", Title: "操作", Width: 60},
-}
+var narrowColumns = locales.Lazy(func() []kit.Column {
+	return []kit.Column{
+		{ID: "enabled", Title: locales.CommonEnabledState(), Width: 56},
+		{ID: "name", Title: locales.CommonName(), Width: 120},
+		{ID: "pattern", Title: locales.CommonPattern(), MinWidth: 80, Grow: 3},
+		{ID: "runs", Title: locales.ScriptsRuns(), Width: 72},
+		{ID: "ops", Title: locales.CommonActions(), Width: 60},
+	}
+})
 
 // tinyColumns are the columns of a window up to TinyWidth.
-var tinyColumns = []kit.Column{
-	{ID: "enabled", Title: "启用", Width: 52},
-	{ID: "name", Title: "名称", MinWidth: 80, Grow: 1},
-	{ID: "runs", Title: "运行", Width: 56},
-	{ID: "ops", Title: "操作", Width: 60},
-}
+var tinyColumns = locales.Lazy(func() []kit.Column {
+	return []kit.Column{
+		{ID: "enabled", Title: locales.CommonEnabledState(), Width: 52},
+		{ID: "name", Title: locales.CommonName(), MinWidth: 80, Grow: 1},
+		{ID: "runs", Title: locales.ScriptsRuns(), Width: 56},
+		{ID: "ops", Title: locales.CommonActions(), Width: 60},
+	}
+})
 
 // Sub pages the toolbar opens.
 const (
@@ -197,19 +205,19 @@ func (w *Workspace) update(fn func(d *model.Doc)) {
 // Toolbar is the list's action group: add, store and log.
 func (w *Workspace) Toolbar(c *ui.Context) {
 	kit.ToolbarGroup(c, func() {
-		if kit.IconButton(c, kit.SymPlus, "添加脚本", kit.IconButtonOptions{}).Clicked() {
+		if kit.IconButton(c, kit.SymPlus, locales.ScriptsAddScript(), kit.IconButtonOptions{}).Clicked() {
 			w.Add(Seed{})
 		}
-		store := kit.IconButton(c, kit.SymDatabase, "存储", kit.IconButtonOptions{})
+		store := kit.IconButton(c, kit.SymDatabase, locales.ScriptsStorage(), kit.IconButtonOptions{})
 		if store.Clicked() {
 			w.openSub(subStore)
 		}
-		logs := kit.IconButton(c, kit.SymTerminal, "日志", kit.IconButtonOptions{})
+		logs := kit.IconButton(c, kit.SymTerminal, locales.CommonLogs(), kit.IconButtonOptions{})
 		if logs.Clicked() {
 			w.logs.SetTag("")
 			w.openSub(subLogs)
 		}
-		notes := kit.IconButton(c, kit.SymBell, "通知", kit.IconButtonOptions{})
+		notes := kit.IconButton(c, kit.SymBell, locales.ScriptsNotificationsButton(), kit.IconButtonOptions{})
 		if notes.Clicked() {
 			w.openSub(subNotes)
 		}
@@ -229,17 +237,17 @@ func (w *Workspace) Toolbar(c *ui.Context) {
 
 // SubView builds the open sub page under a row that returns to the list.
 func (w *Workspace) SubView(c *ui.Context) {
-	title := "存储"
+	title := locales.ScriptsStorage()
 	switch w.sub {
 	case subLogs:
-		title = "日志"
+		title = locales.CommonLogs()
 	case subNotes:
-		title = "通知"
+		title = locales.ScriptsNotificationsButton()
 	}
 	page := ui.Column(c).Grow(1).MinHeight(0)
 	page.Children(func() {
 		ui.Row(c).PaddingX(12).PaddingY(8).Gap(6).Shrink(0).DragWindow().Children(func() {
-			back := kit.Button(c, "脚本", kit.ButtonOptions{Variant: kit.TextButton, Icon: kit.SymChevronLeft})
+			back := kit.Button(c, locales.CommonScripts(), kit.ButtonOptions{Variant: kit.TextButton, Icon: kit.SymChevronLeft})
 			if w.focusUp {
 				back.Focus()
 				w.focusUp = false
@@ -334,12 +342,12 @@ func (w *Workspace) Body(c *ui.Context, search string, openSettings func(c *ui.C
 	}
 	if w.unsupported() {
 		ui.Row(c).PaddingX(16).PaddingY(6).Shrink(0).Children(func() {
-			kit.Notice(c, kit.WarningTone, "核心不支持脚本", "", nil).Grow(1)
+			kit.Notice(c, kit.WarningTone, locales.ScriptsCoreNoScripts(), "", nil).Grow(1)
 		})
 	}
 	if !MITMEnabled(doc) && len(all) > 0 {
 		ui.Row(c).PaddingX(16).PaddingY(6).Shrink(0).Children(func() {
-			kit.Notice(c, kit.WarningTone, "未开启 HTTPS 解密", "", func() { openSettings(c) }).Grow(1)
+			kit.Notice(c, kit.WarningTone, locales.CommonHttpsDecryptOff(), "", func() { openSettings(c) }).Grow(1)
 		})
 	}
 	switch {
@@ -347,7 +355,7 @@ func (w *Workspace) Body(c *ui.Context, search string, openSettings func(c *ui.C
 		w.empty(c, doc, openSettings)
 	case len(rows) == 0:
 		ui.Column(c).Grow(1).MinHeight(0).Children(func() {
-			kit.EmptyState(c, kit.SymFileSearch, "没有符合条件的脚本", "", nil)
+			kit.EmptyState(c, kit.SymFileSearch, locales.ScriptsNoMatchingScripts(), "", nil)
 		})
 		w.statusBar(c, len(rows), len(all))
 	default:
@@ -357,9 +365,9 @@ func (w *Workspace) Body(c *ui.Context, search string, openSettings func(c *ui.C
 }
 
 func (w *Workspace) statusBar(c *ui.Context, shown, all int) {
-	text := fmt.Sprintf("%s 个脚本", kit.Count(all))
+	text := fmt.Sprintf(locales.ScriptsCount(), kit.Count(all))
 	if shown != all {
-		text = fmt.Sprintf("%s / %s 个脚本", kit.Count(shown), kit.Count(all))
+		text = fmt.Sprintf(locales.ScriptsCountOfTotal(), kit.Count(shown), kit.Count(all))
 	}
 	kit.StatusBar(c, text, "", nil)
 }
@@ -368,11 +376,11 @@ func (w *Workspace) statusBar(c *ui.Context, shown, all int) {
 func (w *Workspace) empty(c *ui.Context, doc *model.Doc, openSettings func(c *ui.Context)) {
 	ui.Column(c).Grow(1).MinHeight(0).Children(func() {
 		add := func() {
-			kit.Button(c, "添加脚本", kit.ButtonOptions{Small: true, Variant: kit.Primary, Icon: kit.SymPlus}).
+			kit.Button(c, locales.ScriptsAddScript(), kit.ButtonOptions{Small: true, Variant: kit.Primary, Icon: kit.SymPlus}).
 				OnClick(func() { w.Add(Seed{}) })
 		}
 		if !MITMEnabled(doc) {
-			kit.EmptyState(c, kit.SymLock, "未开启 HTTPS 解密", "", func() {
+			kit.EmptyState(c, kit.SymLock, locales.CommonHttpsDecryptOff(), "", func() {
 				ui.Row(c).Gap(8).Children(func() {
 					openSettings(c)
 					add()
@@ -380,19 +388,19 @@ func (w *Workspace) empty(c *ui.Context, doc *model.Doc, openSettings func(c *ui
 			})
 			return
 		}
-		kit.EmptyState(c, kit.SymFileCode, "暂无脚本", "", add)
+		kit.EmptyState(c, kit.SymFileCode, locales.ScriptsNoScripts(), "", add)
 	})
 }
 
 // list is the table of the rows.
 func (w *Workspace) list(c *ui.Context, rows []scriptRow, filtered bool) {
 	state := &w.table
-	cols := columns
+	cols := columns()
 	w.narrow = false
 	if width, _ := c.Size(); width <= NarrowWidth {
-		cols, w.narrow = narrowColumns, true
+		cols, w.narrow = narrowColumns(), true
 		if width <= TinyWidth {
-			cols = tinyColumns
+			cols = tinyColumns()
 		}
 	}
 	if w.reveal != "" {
@@ -405,7 +413,7 @@ func (w *Workspace) list(c *ui.Context, rows []scriptRow, filtered bool) {
 		}
 	}
 	list := kit.Table(c, state, cols, len(rows), kit.TableOptions{
-		Label: "脚本", Density: kit.Compact, Striped: true,
+		Label: locales.CommonScripts(), Density: kit.Compact, Striped: true,
 		Key:    func(row int) any { return rows[row].ID },
 		Dimmed: func(row int) bool { return rows[row].Disabled },
 		Menu: func(menu *ui.Menu, row int) {
@@ -429,19 +437,19 @@ func (w *Workspace) total() int { return Count(w.doc.Doc()) }
 // menu.
 func (w *Workspace) menuItems(menu *ui.Menu, r scriptRow, filtered, context bool) {
 	id := r.ID
-	if menu.Item("编辑").Chosen() {
+	if menu.Item(locales.CommonEdit()).Chosen() {
 		w.editors.Edit(id)
 	}
-	if menu.Item("复制").Disabled(w.total() >= model.MaxScripts).Chosen() {
+	if menu.Item(locales.CommonCopy()).Disabled(w.total() >= model.MaxScripts).Chosen() {
 		w.update(func(d *model.Doc) {
 			if copied := duplicateScript(d, id); copied != "" {
 				w.reveal = copied
 			}
 		})
 	}
-	toggle := "停用"
+	toggle := locales.CommonDisable()
 	if r.Disabled {
-		toggle = "启用"
+		toggle = locales.CommonEnable()
 	}
 	if menu.Item(toggle).Chosen() {
 		disabled := !r.Disabled
@@ -449,23 +457,23 @@ func (w *Workspace) menuItems(menu *ui.Menu, r scriptRow, filtered, context bool
 	}
 	if r.IsRun() {
 		reason := w.runBlock(r)
-		if menu.Item("立即运行").Disabled(reason != "" || w.runOf(id).running).Chosen() {
+		if menu.Item(locales.ScriptsRunNow()).Disabled(reason != "" || w.runOf(id).running).Chosen() {
 			w.startRun(r, true)
 		}
 	}
-	if menu.Item("查看日志").Chosen() {
+	if menu.Item(locales.ScriptsViewLogs()).Chosen() {
 		w.OpenLogs(r.EffectiveTag())
 	}
 	if context {
-		if menu.Item("上移").Disabled(filtered || r.pos == 0).Chosen() {
+		if menu.Item(locales.RewritesMoveUp()).Disabled(filtered || r.pos == 0).Chosen() {
 			w.move(id, -1)
 		}
-		if menu.Item("下移").Disabled(filtered || r.pos >= w.total()-1).Chosen() {
+		if menu.Item(locales.RewritesMoveDown()).Disabled(filtered || r.pos >= w.total()-1).Chosen() {
 			w.move(id, 1)
 		}
 	}
 	menu.Separator()
-	if menu.Item("删除").Chosen() {
+	if menu.Item(locales.CommonDelete()).Chosen() {
 		w.target, w.confirm.Open = id, true
 	}
 }
@@ -484,7 +492,7 @@ func (w *Workspace) cell(c *ui.Context, r scriptRow, filtered bool, col string) 
 		kit.NumberCell(c, strconv.Itoa(r.pos+1)).TextColor(kit.Muted(c))
 	case "enabled":
 		on := !r.Disabled
-		sw := kit.Switch(c, &on, "启用 "+r.title())
+		sw := kit.Switch(c, &on, locales.CommonEnableTitle(r.title()))
 		if sw.Changed() {
 			id := r.ID
 			w.update(func(d *model.Doc) { disableScript(d, id, !on) })
@@ -519,7 +527,7 @@ func (w *Workspace) cell(c *ui.Context, r scriptRow, filtered bool, col string) 
 				kit.Clipped(c, r.issue, kit.FontTable, 400).TextColor(k.Danger)
 			})
 		case r.Disabled:
-			ui.Text(c, "已停用").SingleLine().TextColor(kit.Muted(c))
+			ui.Text(c, locales.CommonDisabled()).SingleLine().TextColor(kit.Muted(c))
 		default:
 			w.nextRun(c, r)
 		}
@@ -537,7 +545,7 @@ func (w *Workspace) runsCell(c *ui.Context, r scriptRow) {
 	case !w.statsOK || !ok:
 		ui.Text(c, "–").SingleLine().TextColor(kit.Muted(c))
 	case st.Paused:
-		ui.Text(c, "已暂停").SingleLine().TextColor(k.Warning)
+		ui.Text(c, locales.CommonPaused()).SingleLine().TextColor(k.Warning)
 	default:
 		ui.Row(c).Gap(8).Children(func() {
 			kit.NumberCell(c, strconv.FormatUint(uint64(st.Runs), 10))
@@ -556,7 +564,7 @@ func (w *Workspace) rowActions(c *ui.Context, r scriptRow, filtered bool) {
 	title := r.title()
 	small := kit.IconButtonOptions{Size: 24, IconSize: 14}
 	ui.Row(c).Gap(2).Shrink(0).Children(func() {
-		if kit.IconButton(c, kit.SymPencil, "编辑 "+title, small).Clicked() {
+		if kit.IconButton(c, kit.SymPencil, locales.CommonEditTitle(title), small).Clicked() {
 			w.editors.Edit(r.ID)
 		}
 		var run ui.Element
@@ -571,16 +579,16 @@ func (w *Workspace) rowActions(c *ui.Context, r scriptRow, filtered bool) {
 		if !w.narrow {
 			up := small
 			up.Disabled = filtered || r.pos == 0
-			if kit.IconButton(c, kit.SymArrowUp, "上移 "+title, up).Clicked() {
+			if kit.IconButton(c, kit.SymArrowUp, locales.RewritesMoveUpTitle(title), up).Clicked() {
 				w.move(r.ID, -1)
 			}
 			down := small
 			down.Disabled = filtered || r.pos >= w.total()-1
-			if kit.IconButton(c, kit.SymArrowDown, "下移 "+title, down).Clicked() {
+			if kit.IconButton(c, kit.SymArrowDown, locales.RewritesMoveDownTitle(title), down).Clicked() {
 				w.move(r.ID, 1)
 			}
 		}
-		more := kit.IconButton(c, kit.SymEllipsis, "更多 "+title, small)
+		more := kit.IconButton(c, kit.SymEllipsis, locales.RewritesMoreTitle(title), small)
 		more.PopoverMenuButton(func(menu *ui.Menu) { w.menuItems(menu, r, filtered, w.narrow) })
 		if r.IsRun() {
 			if w.narrow || w.runOf(r.ID).more {
@@ -591,7 +599,7 @@ func (w *Workspace) rowActions(c *ui.Context, r scriptRow, filtered bool) {
 		}
 		if w.confirm.Open && w.target == r.ID {
 			kit.ConfirmPopover(c, more, &w.confirm, kit.ConfirmOptions{
-				Title: "删除「" + title + "」？", Confirm: "删除", Danger: true,
+				Title: locales.CommonDeleteTitleConfirm(title), Confirm: locales.CommonDelete(), Danger: true,
 				Run: func(done func(error)) {
 					id := r.ID
 					done(w.doc.Update(func(d *model.Doc) { removeScript(d, id) }))
@@ -614,7 +622,7 @@ func (w *Workspace) nextRun(c *ui.Context, r scriptRow) {
 	ui.Row(c).Gap(5).Children(func() {
 		kit.Icon(c, kit.SymClock, 12).TextColor(kit.Muted(c))
 		ui.Text(c, text).SingleLine().FontFeatures("tnum").TextColor(kit.Muted(c))
-	}).Label("下次运行 " + text)
+	}).Label(locales.ScriptsNextRun(text))
 }
 
 // CloseConfirm closes the delete confirmation, as the host leaves the list.
