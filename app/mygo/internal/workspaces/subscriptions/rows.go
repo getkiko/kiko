@@ -17,12 +17,14 @@ const (
 	// rowSectionHead is a section's heading, pinned at the list's top
 	// while its section scrolls under it.
 	rowSectionHead rowKind = iota
-	// rowCardGrid is a grid of cards: the subscriptions, the inbounds or
-	// the manual outbounds, reordered by dragging within it and ending in
-	// an add card, which an empty section shows alone.
+	// rowCardGrid is a grid of cards: the subscriptions, the inbounds, the
+	// manual outbounds or a plugin's outbounds (its pageRow.plugin),
+	// reordered by dragging within it and ending in an add card, which an
+	// empty section shows alone (none for a plugin's).
 	rowCardGrid
-	// rowSubHeading heads the strategy groups (its key "sub:groups") or
-	// the manual outbounds.
+	// rowSubHeading heads the strategy groups (its key "sub:groups"), the
+	// manual outbounds ("sub:manual") or a plugin's outbounds (its
+	// pageRow.plugin).
 	rowSubHeading
 	// rowGroupGrid is the grid of the Selector and URLTest groups' cards,
 	// reordered by dragging within it and ending in "+ Add policy group".
@@ -55,6 +57,9 @@ type pageRow struct {
 	key  string
 	// top and bottom space it from the rows around it.
 	top, bottom float32
+	// plugin is the plugin's outbounds the row heads or shows, nil for
+	// none.
+	plugin *pluginItems
 }
 
 // pageRows are the rows of the page, kept between frames until the
@@ -77,7 +82,10 @@ type pageRows struct {
 	inbounds []*model.Inbound
 	groups   []groupView
 	manual   []model.TopLevelItem
-	subHits  map[string]int
+	// plugins are the outbounds of each plugin built in matching the
+	// search, by plugin ID, those without matches left out.
+	plugins []pluginItems
+	subHits map[string]int
 	// info is what the page works out of the document's version.
 	info *docInfo
 }
@@ -186,12 +194,22 @@ func (w *Workspace) rowsOf(doc *model.Doc, query string) *pageRows {
 		}
 	}
 
-	all, groups, manual := w.outbounds.items(doc)
+	all, groups, plugged, manual := w.outbounds.items(doc)
 	r.counts[secOutbounds] = len(all)
 	r.groups = w.outbounds.groupViews(doc, r.info, groups, query)
-	for _, item := range manual {
-		if contains(query, item.Outbound.Tag, item.Outbound.Type, outboundEndpoint(item.Outbound)) {
-			r.manual = append(r.manual, item)
+	matching := func(items []model.TopLevelItem) []model.TopLevelItem {
+		var out []model.TopLevelItem
+		for _, item := range items {
+			if contains(query, item.Outbound.Tag, item.Outbound.Type, outboundEndpoint(item.Outbound)) {
+				out = append(out, item)
+			}
+		}
+		return out
+	}
+	r.manual = matching(manual)
+	for _, kept := range plugged {
+		if items := matching(kept.items); len(items) > 0 {
+			r.plugins = append(r.plugins, pluginItems{plugin: kept.plugin, items: items})
 		}
 	}
 
@@ -226,23 +244,30 @@ func (w *Workspace) rowsOf(doc *model.Doc, query string) *pageRows {
 		body(pageRow{kind: rowCardGrid, sec: secInbounds, key: "grid:inbounds"})
 		end()
 	}
-	if query == "" || len(r.groups) > 0 || len(r.manual) > 0 {
+	if query == "" || len(r.groups) > 0 || len(r.manual) > 0 || len(r.plugins) > 0 {
 		head(secOutbounds)
 		// The groups' grid, ending in "+ Add policy group", and the manual
 		// outbounds' grid, ending in "+ Add outbound", each under its heading,
-		// show without cards too, unless searching.
-		groups := len(r.groups) > 0 || query == ""
-		if groups {
-			body(pageRow{kind: rowSubHeading, sec: secOutbounds, key: "sub:groups", bottom: subHeadBottom})
-			body(pageRow{kind: rowGroupGrid, sec: secOutbounds, key: "grid:groups"})
-		}
-		if len(r.manual) > 0 || query == "" {
+		// show without cards too, unless searching; then each plugin's
+		// outbounds under the plugin's name.
+		shown := false
+		sub := func(key string, grid rowKind, plugin *pluginItems) {
 			top := float32(0)
-			if groups {
+			if shown {
 				top = groupBottom
 			}
-			body(pageRow{kind: rowSubHeading, sec: secOutbounds, key: "sub:manual", top: top, bottom: subHeadBottom})
-			body(pageRow{kind: rowCardGrid, sec: secOutbounds, key: "grid:manual"})
+			shown = true
+			body(pageRow{kind: rowSubHeading, sec: secOutbounds, key: "sub:" + key, top: top, bottom: subHeadBottom, plugin: plugin})
+			body(pageRow{kind: grid, sec: secOutbounds, key: "grid:" + key, plugin: plugin})
+		}
+		if len(r.groups) > 0 || query == "" {
+			sub("groups", rowGroupGrid, nil)
+		}
+		if len(r.manual) > 0 || query == "" {
+			sub("manual", rowCardGrid, nil)
+		}
+		for i := range r.plugins {
+			sub("plugin:"+r.plugins[i].plugin.ID(), rowCardGrid, &r.plugins[i])
 		}
 		end()
 	}

@@ -228,12 +228,19 @@ func (w *Workspace) row(c *ui.Context, doc *model.Doc, rows *pageRows, i int) {
 			case secInbounds:
 				w.inbounds.grid(c, doc, rows.inbounds)
 			case secOutbounds:
-				w.outbounds.grid(c, doc, rows.manual)
+				if r.plugin != nil {
+					w.outbounds.pluginGrid(c, doc, *r.plugin)
+				} else {
+					w.outbounds.grid(c, doc, rows.manual)
+				}
 			}
 		case rowSubHeading:
-			if r.key == "sub:groups" {
+			switch {
+			case r.key == "sub:groups":
 				subHeading(c, locales.CommonGroups(), fmt.Sprintf(locales.CommonCountItems2(), len(rows.groups)))
-			} else {
+			case r.plugin != nil:
+				subHeading(c, r.plugin.plugin.Name(), fmt.Sprintf(locales.CommonCountItems2(), len(r.plugin.items)))
+			default:
 				subHeading(c, locales.SubManualOutbounds(), fmt.Sprintf(locales.CommonCountItems2(), len(rows.manual)))
 			}
 		case rowGroupGrid:

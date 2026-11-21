@@ -76,8 +76,10 @@ func (s *outboundsSection) init(w *Workspace) {
 }
 
 // items are the outbounds list's outbounds, in its order: all of them,
-// the Selector and URLTest groups, and the others.
-func (s *outboundsSection) items(doc *model.Doc) (all []model.TopLevelItem, groups []*model.Outbound, manual []model.TopLevelItem) {
+// the Selector and URLTest groups, the outbounds kept by plugins built in
+// (by plugin ID), and the others.
+func (s *outboundsSection) items(doc *model.Doc) (all []model.TopLevelItem, groups []*model.Outbound, plugged []pluginItems, manual []model.TopLevelItem) {
+	byPlugin := map[string]int{}
 	for _, item := range model.TopLevelOutboundItems(doc) {
 		o := item.Outbound
 		switch {
@@ -86,11 +88,42 @@ func (s *outboundsSection) items(doc *model.Doc) (all []model.TopLevelItem, grou
 		case model.IsGroup(o.Type):
 			groups = append(groups, o)
 		default:
-			manual = append(manual, item)
+			if p, ok := keptBy(o); ok {
+				i, seen := byPlugin[p.ID()]
+				if !seen {
+					i = len(plugged)
+					byPlugin[p.ID()] = i
+					plugged = append(plugged, pluginItems{plugin: p})
+				}
+				plugged[i].items = append(plugged[i].items, item)
+			} else {
+				manual = append(manual, item)
+			}
 		}
 		all = append(all, item)
 	}
-	return all, groups, manual
+	slices.SortFunc(plugged, func(a, b pluginItems) int { return strings.Compare(a.plugin.ID(), b.plugin.ID()) })
+	return all, groups, plugged, manual
+}
+
+// pluginItems are the outbounds a plugin built in keeps, in the list's
+// order.
+type pluginItems struct {
+	plugin plugin.Plugin
+	items  []model.TopLevelItem
+}
+
+// keptBy reports the plugin built in that keeps o, as its card shows it
+// (pluginCard): one the plugin does not own is an outbound as any other.
+func keptBy(o *model.Outbound) (plugin.Plugin, bool) {
+	p, _, ok := plugin.Of(o)
+	if !ok {
+		return nil, false
+	}
+	if _, ok := p.Outbound(o); !ok {
+		return nil, false
+	}
+	return p, true
 }
 
 // heading is the section's heading: its count, "Import from clipboard"
@@ -116,14 +149,26 @@ func (s *outboundsSection) heading(c *ui.Context, doc *model.Doc, count int) {
 // "+ Add outbound", opening the type picker as the heading's "Add
 // outbound" does.
 func (s *outboundsSection) grid(c *ui.Context, doc *model.Doc, items []model.TopLevelItem) {
+	s.cards(c, doc, "outbounds-other", items, func() {
+		s.add.Card(addManual, kit.AddCardHeight(c.Key("add-outbound"), locales.SubAddOutbound(), cardHeight))
+	})
+}
+
+// pluginGrid is the cards of the outbounds a plugin keeps, reordered by
+// dragging among themselves; the plugin adds them, so there is no add card.
+func (s *outboundsSection) pluginGrid(c *ui.Context, doc *model.Doc, kept pluginItems) {
+	s.cards(c, doc, "outbounds-plugin-"+kept.plugin.ID(), kept.items, nil)
+}
+
+// cards is a grid of outbounds' cards under key, reordered by dragging
+// within it, ending in tail when not nil.
+func (s *outboundsSection) cards(c *ui.Context, doc *model.Doc, key string, items []model.TopLevelItem, tail func()) {
 	keys := make([]string, len(items))
 	for i, item := range items {
 		keys[i] = item.Key()
 	}
 	regions := s.w.infoOf(doc).matcher
-	reorderGrid(c, "outbounds-other", keys, s.w.reorderTopLevel, func(i int) { s.card(c, doc, regions, items[i].Outbound) }, func() {
-		s.add.Card(addManual, kit.AddCardHeight(c.Key("add-outbound"), locales.SubAddOutbound(), cardHeight))
-	})
+	reorderGrid(c, key, keys, s.w.reorderTopLevel, func(i int) { s.card(c, doc, regions, items[i].Outbound) }, tail)
 }
 
 // overlays are the type picker of "Add outbound", the confirmations of
