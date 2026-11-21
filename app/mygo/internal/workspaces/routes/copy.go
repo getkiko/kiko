@@ -10,6 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
+	"github.com/getkiko/kiko/app/mygo/internal/plugin"
 )
 
 // copyRequest is what to copy: every rule of a device's section to owner
@@ -19,6 +20,12 @@ type copyRequest struct {
 	sec    section
 	owner  string
 	ruleID string
+}
+
+// keptRule tells that a plugin keeps r: the plugin's, it is not copied.
+func keptRule(r *model.RouteRule) bool {
+	_, _, ok := plugin.KeptRule(r)
+	return ok
 }
 
 // copyDialog copies rules between devices.
@@ -77,6 +84,9 @@ func (d *copyDialog) plan(doc *model.Doc) copyPlan {
 		groups := model.RouteGroupsOf(doc, p.source)
 		p.groups = len(groups)
 		for _, r := range model.OrderedDeviceRules(doc.Route.Rules, groups, p.source) {
+			if keptRule(r) {
+				continue
+			}
 			if !p.single || r.ID == d.req.ruleID {
 				p.rules++
 				trees = append(trees, model.RuleCondition(r.Match, r.ConditionTree, r.Logic))
@@ -184,7 +194,7 @@ func (w *Workspace) copyDialogView(c *ui.Context, doc *model.Doc) {
 			if disabled {
 				return
 			}
-			options := model.CopyPolicyOptions{Section: d.req.sec.policy(), Source: p.source, Target: p.target, RuleID: d.req.ruleID, IncludeDefault: p.copyDefault}
+			options := model.CopyPolicyOptions{Section: d.req.sec.policy(), Source: p.source, Target: p.target, RuleID: d.req.ruleID, IncludeDefault: p.copyDefault, SkipRoute: keptRule}
 			if w.save(func(doc *model.Doc) error {
 				next, err := model.CopyDevicePolicy(doc, options)
 				return replace(doc, next, err)

@@ -412,12 +412,14 @@ func uniqueGroupName(name string, groups []*RouteGroup) string {
 
 // CopyPolicyOptions selects what CopyDevicePolicy copies: every rule of
 // Source, or the one RuleID, to Target; IncludeDefault also copies the
-// default outbound or DNS.
+// default outbound or DNS. SkipRoute, when set, leaves out the traffic
+// rules it reports, as those a plugin keeps.
 type CopyPolicyOptions struct {
 	Section        PolicySection
 	Source, Target string
 	RuleID         string
 	IncludeDefault bool
+	SkipRoute      func(r *RouteRule) bool
 }
 
 // Errors of copying and moving policies.
@@ -494,6 +496,9 @@ func CopyDevicePolicy(doc *Doc, options CopyPolicyOptions) (*Doc, error) {
 	}
 	sourceGroups := GroupsOf(policyGroups(doc, section), source)
 	candidates := sectionRules(doc, section, source, sourceGroups)
+	if skip := options.SkipRoute; skip != nil {
+		candidates = slices.DeleteFunc(candidates, func(r policyRuleRef) bool { return r.route != nil && skip(r.route) })
+	}
 	selected := candidates
 	if ruleID != "" {
 		selected = nil

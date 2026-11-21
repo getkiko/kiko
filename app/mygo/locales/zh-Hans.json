@@ -2787,6 +2787,7 @@
   "routesLegacySource": "旧版来源条件 · 保留",
   "routesMacDiffers": "MAC 不同",
   "routesMacUnknown": "MAC 未识别",
+  "routesManagedBy": "由 {plugin} 管理",
   "routesManualDeviceHint": "当前 server 支持手动输入设备标识；自动发现适用于 Linux server。",
   "routesMatchAll": "全部满足",
   "routesMatchAny": "任一满足",

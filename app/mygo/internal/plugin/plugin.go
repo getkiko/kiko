@@ -7,9 +7,12 @@
 // An outbound or an inbound is kept by a plugin when its Fields hold
 // FieldPlugin (the plugin's ID) and FieldRef (the plugin's own reference
 // of it); a route rule when its Meta holds the same two keys. Neither
-// reaches the core's configuration. The user may still edit or delete
-// what a plugin keeps; the console marks it and offers to edit it in the
-// plugin's window, which opens with the reference (Plugin.Open).
+// reaches the core's configuration. The user may still edit or delete an
+// outbound or an inbound a plugin keeps; the console marks it and offers
+// to edit it in the plugin's window, which opens with the reference
+// (Plugin.Open). A route rule a plugin keeps (KeptRule) is the plugin's,
+// which sets it again as it syncs: the console shows it read-only and
+// edits it in the plugin's window.
 //
 // A plugin registers itself from an init function; the desktop shell
 // starts the plugins once the local server serves and stops them as the
@@ -61,6 +64,11 @@ type InboundKeeper interface {
 	// keeps (FieldPlugin is its ID); ok is false to show it as any other.
 	// It is called while drawing the console: keep it quick.
 	Inbound(in *model.Inbound) (info InboundInfo, ok bool)
+}
+
+// RuleKeeper is implemented by a plugin that keeps route rules: Rule reports whether r is one it keeps (e.g. made by this install).
+type RuleKeeper interface {
+	Rule(r *model.RouteRule) bool
 }
 
 // InboundInfo is what the console's card of an inbound kept by a plugin
@@ -117,6 +125,21 @@ func OfRule(r *model.RouteRule) (p Plugin, ref string, ok bool) {
 		return nil, "", false
 	}
 	return of(r.Meta[FieldPlugin], r.Meta[FieldRef])
+}
+
+// KeptRule reports the plugin keeping r and its reference as OfRule
+// does, unless that plugin is a RuleKeeper saying r is not one it keeps
+// (another install's), which is then a rule as any other. A rule a
+// plugin keeps is the plugin's: the console shows it read-only.
+func KeptRule(r *model.RouteRule) (p Plugin, ref string, ok bool) {
+	p, ref, ok = OfRule(r)
+	if !ok {
+		return nil, "", false
+	}
+	if keeper, is := p.(RuleKeeper); is && !keeper.Rule(r) {
+		return nil, "", false
+	}
+	return p, ref, true
 }
 
 // OfFields reports the plugin keeping the entity of fields (FieldPlugin)

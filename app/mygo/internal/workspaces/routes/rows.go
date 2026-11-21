@@ -41,11 +41,16 @@ type ruleView struct {
 	targetID, queryID string
 	Invalid           bool
 	search            string
-	// plugin is the plugin built in that keeps a traffic rule (its Meta),
-	// pluginRef its reference there.
+	// plugin is the plugin built in that keeps a traffic rule
+	// (plugin.KeptRule), pluginRef its reference there: such a rule is
+	// the plugin's, read-only here.
 	plugin    plugin.Plugin
 	pluginRef string
 }
+
+// kept tells that a plugin keeps the rule: it shows read-only, opens in
+// the plugin and does not move.
+func (v ruleView) kept() bool { return v.plugin != nil }
 
 // displayName is a rule's name, "Unnamed rule" without one.
 func displayName(name string) string {
@@ -254,7 +259,7 @@ func trafficViews(doc *model.Doc, owner string) []ruleView {
 		if r.Action == model.ActionRoute && refTag(doc, r.Outbound.ID()) != "" {
 			v.targetID = r.Outbound.ID()
 		}
-		v.plugin, v.pluginRef, _ = plugin.OfRule(r)
+		v.plugin, v.pluginRef, _ = plugin.KeptRule(r)
 		v.search = strings.ToLower(r.Name + " " + conditionJSON(r.ConditionTree, r.Match))
 		out = append(out, v)
 	}
@@ -504,6 +509,10 @@ func (t policyTable) planReorder(from, to int) (reorderPlan, bool) {
 		}
 		return plan, plan.beforeGroup != plan.group
 	case rowRule:
+		if src.rule.kept() {
+			// The plugin's: it keeps its own place.
+			return reorderPlan{}, false
+		}
 		plan := reorderPlan{rule: src.rule.ID}
 		var dst tableRow
 		if to >= 0 && to < len(t.rows) {

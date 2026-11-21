@@ -40306,6 +40306,22 @@ func (msgs Messages) RoutesMacUnknown() string {
 	return Catalog.Format(msgs.locale, "routesMacUnknown", nil)
 }
 
+// RoutesManagedBy says "Managed by {plugin}"
+// in the language the app shows.
+//
+// internal/workspaces/routes/table.go ruleRow: a traffic rule a plugin
+// keeps, read-only
+func RoutesManagedBy(plugin string) string { return In(i18n.Locale()).RoutesManagedBy(plugin) }
+
+// RoutesManagedBy says "Managed by {plugin}"
+// in the language of msgs.
+//
+// internal/workspaces/routes/table.go ruleRow: a traffic rule a plugin
+// keeps, read-only
+func (msgs Messages) RoutesManagedBy(plugin string) string {
+	return Catalog.Format(msgs.locale, "routesManagedBy", map[string]any{"plugin": plugin})
+}
+
 // RoutesManualDeviceHint says "This server supports entering device IDs manually; auto-discovery works on Linux servers."
 // in the language the app shows.
 //

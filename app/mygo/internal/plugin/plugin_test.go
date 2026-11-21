@@ -60,3 +60,25 @@ func TestRegistryAndOf(t *testing.T) {
 	}()
 	Register(fake{"alpha"})
 }
+
+// keeper is a plugin keeping only the rules of reference "mine".
+type keeper struct{ fake }
+
+func (keeper) Rule(r *model.RouteRule) bool { return r.Meta[FieldRef] == "mine" }
+
+// TestKeptRule runs after TestRegistryAndOf, which counts the plugins.
+func TestKeptRule(t *testing.T) {
+	Register(keeper{fake{"keeper"}})
+	mine, theirs := &model.RouteRule{}, &model.RouteRule{}
+	MarkRule(mine, "keeper", "mine")
+	MarkRule(theirs, "keeper", "theirs")
+	if p, ref, ok := KeptRule(mine); !ok || p.ID() != "keeper" || ref != "mine" {
+		t.Fatalf("KeptRule(mine) = %v %q %v", p, ref, ok)
+	}
+	if _, _, ok := KeptRule(theirs); ok {
+		t.Fatal("KeptRule kept another install's rule")
+	}
+	if _, _, ok := KeptRule(nil); ok {
+		t.Fatal("KeptRule(nil) found a plugin")
+	}
+}

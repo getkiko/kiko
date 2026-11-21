@@ -325,7 +325,9 @@ func (w *Workspace) moduleRuleRow(c *ui.Context, r tableRow) {
 }
 
 // ruleRow is a rule: a click opens its editor, a right click copies it to
-// another device, and it drags to another place or device.
+// another device, and it drags to another place or device. A rule a
+// plugin keeps is the plugin's: marked and muted, it opens in the plugin,
+// neither drags nor copies, and other rules may still move around it.
 func (w *Workspace) ruleRow(c *ui.Context, doc *model.Doc, t policyTable, r tableRow, dns bool) {
 	k := kit.T(c)
 	rule := r.rule
@@ -355,20 +357,24 @@ func (w *Workspace) ruleRow(c *ui.Context, doc *model.Doc, t policyTable, r tabl
 	case r.stripe:
 		b.Background(k.Stripe)
 	}
-	if !rule.Enabled && !selected {
+	kept := rule.kept()
+	switch {
+	case !rule.Enabled && !selected:
 		b.TextColor(k.Label4)
 		muted = k.Label4
+	case kept:
+		b.TextColor(k.Label2)
 	}
 	b.PopoverMenu(func(m *ui.Menu) {
 		if !dns && m.Item(locales.CommonViewInConnections()).Chosen() {
 			w.env.Navigate(env.PageConnections, env.ConnectionsView{Filter: map[string][]string{"rule": {ruleLabel(r.ordinal, name)}}})
 		}
-		if rule.plugin != nil {
-			if opener, ok := w.env.Shell.(env.PluginOpener); ok && m.Item(locales.SubEditInPlugin(rule.plugin.Name())).Chosen() {
-				go opener.OpenPlugin(rule.plugin.ID(), rule.pluginRef)
+		if kept {
+			if _, ok := w.env.Shell.(env.PluginOpener); ok && m.Item(locales.SubEditInPlugin(rule.plugin.Name())).Chosen() {
+				w.openPlugin(rule.plugin, rule.pluginRef)
 			}
-		}
-		if m.Item(locales.RoutesCopyToDevice()).Chosen() {
+			m.Item(locales.RoutesManagedBy(rule.plugin.Name())).Disabled(true)
+		} else if m.Item(locales.RoutesCopyToDevice()).Chosen() {
 			w.err = ""
 			w.copy = newCopyDialog(w.doc(), copyRequest{sec: w.sec, owner: w.owner, ruleID: rule.ID})
 		}
@@ -399,9 +405,11 @@ func (w *Workspace) ruleRow(c *ui.Context, doc *model.Doc, t policyTable, r tabl
 			case 2:
 				kit.Icon(c, kit.SymRoute, 14).TextColor(muted)
 				kit.Clipped(c, name, kit.FontTable, 400)
-				if rule.plugin != nil {
-					// Kept by a plugin: marked, still the user's to edit.
+				if kept {
+					// The plugin's: marked, read-only here.
+					managed := locales.RoutesManagedBy(rule.plugin.Name())
 					kit.Badge(c, rule.plugin.Name(), kit.Neutral)
+					kit.Hint(c, kit.Icon(c, kit.SymLock, 12).TextColor(k.Label3).Label(managed), managed)
 				}
 				if rule.Invalid {
 					kit.Hint(c, kit.Icon(c, kit.SymTriangleAlert, 13).TextColor(k.Warning).Label(locales.CommonFixConfig()), locales.CommonFixConfig())
@@ -425,11 +433,17 @@ func (w *Workspace) ruleRow(c *ui.Context, doc *model.Doc, t policyTable, r tabl
 			}
 		})
 	})
-	if b.Pressed() {
+	switch {
+	case b.Pressed() && kept:
+		// Nothing to drag onto a device.
+		w.pressed, w.rowHeld = "", true
+	case b.Pressed():
 		w.pressed, w.rowHeld = rule.ID, true
 		w.trackPress(b, "rule:"+rule.ID)
 	}
-	w.keyboardMove(b, t, r.index, "rule:"+rule.ID)
+	if !kept {
+		w.keyboardMove(b, t, r.index, "rule:"+rule.ID)
+	}
 	if b.Clicked() {
 		w.err = ""
 		w.fallback = nil

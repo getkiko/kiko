@@ -8,9 +8,11 @@ import (
 	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/egoist/mygo/ui"
+	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/forms"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
+	"github.com/getkiko/kiko/app/mygo/internal/plugin"
 )
 
 // ruleEditor is the floating editor of a traffic or DNS rule
@@ -123,9 +125,21 @@ func (w *Workspace) openRule(doc *model.Doc, id string) {
 	}
 	for _, r := range doc.Route.Rules {
 		if r.ID == id {
+			if p, ref, ok := plugin.KeptRule(r); ok {
+				// The plugin's: edited in its window.
+				w.openPlugin(p, ref)
+				return
+			}
 			draft := model.Clone(r)
 			w.showEditor(&ruleEditor{open: true, route: draft, action: r.Action, tree: editorTree(r.ConditionTree, r.Match, r.Logic)})
 		}
+	}
+}
+
+// openPlugin opens p's window with ref, a rule it keeps.
+func (w *Workspace) openPlugin(p plugin.Plugin, ref string) {
+	if opener, ok := w.env.Shell.(env.PluginOpener); ok {
+		go opener.OpenPlugin(p.ID(), ref)
 	}
 }
 

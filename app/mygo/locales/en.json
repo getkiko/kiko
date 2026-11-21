@@ -13494,6 +13494,15 @@
   "@routesMacUnknown": {
     "description": "internal/workspaces/routes/scan.go:522 *Workspace.scanRow"
   },
+  "routesManagedBy": "Managed by {plugin}",
+  "@routesManagedBy": {
+    "description": "internal/workspaces/routes/table.go ruleRow: a traffic rule a plugin keeps, read-only",
+    "placeholders": {
+      "plugin": {
+        "type": "String"
+      }
+    }
+  },
   "routesManualDeviceHint": "This server supports entering device IDs manually; auto-discovery works on Linux servers.",
   "@routesManualDeviceHint": {
     "description": "internal/workspaces/routes/dialogs.go:401 *Workspace.loadLAN"
