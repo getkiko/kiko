@@ -9,9 +9,11 @@ import (
 	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/egoist/mygo/ui"
+	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/forms"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
+	"github.com/getkiko/kiko/app/mygo/internal/plugin"
 	"github.com/getkiko/kiko/app/mygo/internal/schema"
 	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
 )
@@ -137,7 +139,10 @@ func (s *inboundsSection) card(c *ui.Context, doc *model.Doc, in *model.Inbound)
 		title = typeLabel(in.Type)
 	}
 	main, note, mono := inboundFacts(in)
-	more := kit.HeroCard(c, id, kit.HeroCardOptions{
+	// noteMono sets the bottom line's note in the monospaced font, as
+	// addresses are.
+	noteMono := in.Type != "tun" && in.Type != "burrow"
+	opts := kit.HeroCardOptions{
 		Label:     locales.CommonEditTitle(title),
 		Muted:     !in.Enabled,
 		Header:    func() { cardTitle(c, func() { kit.HeroDot(c, in.Enabled) }, title, invalid) },
@@ -151,7 +156,7 @@ func (s *inboundsSection) card(c *ui.Context, doc *model.Doc, in *model.Inbound)
 		},
 		Footer: func() {
 			t := ui.Text(c, note).SingleLine().Ellipsis("…").Shrink(1).MinWidth(0)
-			if in.Type != "tun" && in.Type != "burrow" {
+			if noteMono {
 				t.Font(kit.MonoFont)
 			}
 			ui.Spacer(c)
@@ -177,8 +182,59 @@ func (s *inboundsSection) card(c *ui.Context, doc *model.Doc, in *model.Inbound)
 		},
 		KeepMore: s.confirm.showing(id),
 		OnOpen:   func() { s.editor.openEdit(s.w.store.Doc(), id) },
-	})
+	}
+	if p, ref, ok := keptInbound(in); ok {
+		if detail := s.pluginCard(c, in, p, ref, &opts); detail != "" {
+			note, noteMono = detail, false
+		}
+	}
+	more := kit.HeroCard(c, id, opts)
 	s.confirm.track(id, in.Tag, more)
+}
+
+// keptInbound reports the plugin built in that keeps in and its
+// reference: one whose plugin says it does not keep it (another
+// install's) is an inbound as any other.
+func keptInbound(in *model.Inbound) (plugin.Plugin, string, bool) {
+	p, ref, ok := plugin.OfInbound(in)
+	if !ok {
+		return nil, "", false
+	}
+	if keeper, is := p.(plugin.InboundKeeper); is {
+		if _, ok := keeper.Inbound(in); !ok {
+			return nil, "", false
+		}
+	}
+	return p, ref, true
+}
+
+// pluginCard makes opts the card of an inbound plugin p keeps under ref:
+// the plugin's name tags it and it opens in the plugin's window, its menu
+// still opening Kiko's editor. It returns what the plugin says of the
+// inbound, to replace the bottom line's note, "" for the note as it is.
+func (s *inboundsSection) pluginCard(c *ui.Context, in *model.Inbound, p plugin.Plugin, ref string, opts *kit.HeroCardOptions) (detail string) {
+	opener, ok := s.w.env.Shell.(env.PluginOpener)
+	if !ok {
+		return ""
+	}
+	id, name, typ := in.ID, p.Name(), strings.ToUpper(in.Type)
+	if keeper, is := p.(plugin.InboundKeeper); is {
+		info, _ := keeper.Inbound(in)
+		detail = info.Detail
+	}
+	opts.HeaderEnd = func() {
+		ui.Row(c).Gap(4).Shrink(0).Children(func() {
+			kit.HeroTag(c, name)
+			kit.HeroTag(c, typ)
+		})
+	}
+	opts.Label = locales.SubEditInPlugin(name)
+	opts.OnOpen = func() { go opener.OpenPlugin(p.ID(), ref) }
+	opts.Menu = append([]kit.EntityMenuItem{
+		{Label: locales.SubEditInPlugin(name), Icon: kit.SymExternalLink, Run: func(ui.Element) { go opener.OpenPlugin(p.ID(), ref) }},
+		{Label: locales.CommonEdit(), Icon: kit.SymPencil, Run: func(ui.Element) { s.editor.openEdit(s.w.store.Doc(), id) }},
+	}, opts.Menu...)
+	return detail
 }
 
 // inboundFacts are what an inbound's card shows: its main value, the
@@ -226,11 +282,11 @@ func inboundConfirmPopover(c *ui.Context, anchor ui.Element, state *kit.ConfirmS
 }
 
 // resetInboundFields returns an inbound's fields to its type's defaults,
-// keeping its tag and state.
+// keeping its tag, state and "__" fields (as of the plugin keeping it).
 func resetInboundFields(doc *model.Doc, id string) {
 	for _, in := range doc.Inbounds {
 		if in.ID == id {
-			in.Fields = model.MakeInbound(in.Type, in.Tag, doc.Platform, doc.IPv6Enabled).Fields
+			in.Fields = model.KeepPrivateFields(model.MakeInbound(in.Type, in.Tag, doc.Platform, doc.IPv6Enabled).Fields, in.Fields)
 		}
 	}
 }
@@ -455,7 +511,7 @@ func (e *inEditor) view(c *ui.Context) {
 			}
 			if e.pending.reset {
 				inboundConfirmPopover(c, reset, &e.confirm, e.pending, func(done func(error)) {
-					in.Fields = model.MakeInbound(in.Type, in.Tag, platformOf(doc), doc.IPv6Enabled).Fields
+					in.Fields = model.KeepPrivateFields(model.MakeInbound(in.Type, in.Tag, platformOf(doc), doc.IPv6Enabled).Fields, in.Fields)
 					done(nil)
 				})
 			}

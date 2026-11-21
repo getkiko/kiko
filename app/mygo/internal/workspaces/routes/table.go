@@ -363,6 +363,11 @@ func (w *Workspace) ruleRow(c *ui.Context, doc *model.Doc, t policyTable, r tabl
 		if !dns && m.Item(locales.CommonViewInConnections()).Chosen() {
 			w.env.Navigate(env.PageConnections, env.ConnectionsView{Filter: map[string][]string{"rule": {ruleLabel(r.ordinal, name)}}})
 		}
+		if rule.plugin != nil {
+			if opener, ok := w.env.Shell.(env.PluginOpener); ok && m.Item(locales.SubEditInPlugin(rule.plugin.Name())).Chosen() {
+				go opener.OpenPlugin(rule.plugin.ID(), rule.pluginRef)
+			}
+		}
 		if m.Item(locales.RoutesCopyToDevice()).Chosen() {
 			w.err = ""
 			w.copy = newCopyDialog(w.doc(), copyRequest{sec: w.sec, owner: w.owner, ruleID: rule.ID})
@@ -394,6 +399,10 @@ func (w *Workspace) ruleRow(c *ui.Context, doc *model.Doc, t policyTable, r tabl
 			case 2:
 				kit.Icon(c, kit.SymRoute, 14).TextColor(muted)
 				kit.Clipped(c, name, kit.FontTable, 400)
+				if rule.plugin != nil {
+					// Kept by a plugin: marked, still the user's to edit.
+					kit.Badge(c, rule.plugin.Name(), kit.Neutral)
+				}
 				if rule.Invalid {
 					kit.Hint(c, kit.Icon(c, kit.SymTriangleAlert, 13).TextColor(k.Warning).Label(locales.CommonFixConfig()), locales.CommonFixConfig())
 				}

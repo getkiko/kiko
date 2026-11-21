@@ -9,6 +9,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/getkiko/kiko/app/mygo/internal/model"
+	"github.com/getkiko/kiko/app/mygo/internal/plugin"
 )
 
 // section is the page's tab: Traffic Rules or DNS Routing.
@@ -40,6 +41,10 @@ type ruleView struct {
 	targetID, queryID string
 	Invalid           bool
 	search            string
+	// plugin is the plugin built in that keeps a traffic rule (its Meta),
+	// pluginRef its reference there.
+	plugin    plugin.Plugin
+	pluginRef string
 }
 
 // displayName is a rule's name, "Unnamed rule" without one.
@@ -249,6 +254,7 @@ func trafficViews(doc *model.Doc, owner string) []ruleView {
 		if r.Action == model.ActionRoute && refTag(doc, r.Outbound.ID()) != "" {
 			v.targetID = r.Outbound.ID()
 		}
+		v.plugin, v.pluginRef, _ = plugin.OfRule(r)
 		v.search = strings.ToLower(r.Name + " " + conditionJSON(r.ConditionTree, r.Match))
 		out = append(out, v)
 	}

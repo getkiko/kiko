@@ -30,6 +30,18 @@ func (cardPlugin) Outbound(o *model.Outbound) (plugin.OutboundInfo, bool) {
 	return plugin.OutboundInfo{Detail: "US · AS7922 Comcast", Expired: ref == "gone"}, true
 }
 
+// Inbound keeps every inbound marked as the plugin's but "foreign"; its
+// detail names the reference.
+func (cardPlugin) Inbound(in *model.Inbound) (plugin.InboundInfo, bool) {
+	ref, _ := in.Fields[plugin.FieldRef].(string)
+	if ref == "foreign" {
+		return plugin.InboundInfo{}, false
+	}
+	return plugin.InboundInfo{Detail: "SOCKS5 · " + ref}, true
+}
+
+var _ plugin.InboundKeeper = cardPlugin{}
+
 func init() { plugin.Register(cardPlugin{}) }
 
 func pluginDoc() *model.Doc {
@@ -148,4 +160,84 @@ func TestNoPluginOutboundsManual(t *testing.T) {
 	if !slices.Contains(keys, "grid:manual") || slices.ContainsFunc(keys, func(k string) bool { return strings.Contains(k, "plugin") }) {
 		t.Fatalf("rows %q", keys)
 	}
+}
+
+func pluginInboundDoc() *model.Doc {
+	doc := model.EmptyDoc(model.PlatformLinux)
+	kept := model.MakeInbound("socks", "plugin-socks", "linux", false)
+	kept.ID = "in_kept"
+	kept.Fields["listen_port"] = 17001.0
+	plugin.MarkFields(kept.Fields, "cardtest", "card #1")
+	foreign := model.MakeInbound("socks", "foreign-socks", "linux", false)
+	foreign.ID = "in_foreign"
+	foreign.Fields["listen_port"] = 17002.0
+	plugin.MarkFields(foreign.Fields, "cardtest", "foreign")
+	doc.Inbounds = []*model.Inbound{kept, foreign}
+	return doc
+}
+
+// TestPluginInboundCard: an inbound a plugin keeps is tagged with the
+// plugin's name, shows what the plugin says of it and opens in the
+// plugin's window; one the plugin does not keep is an inbound as any other.
+func TestPluginInboundCard(t *testing.T) {
+	f := newFixture(t, pluginInboundDoc())
+	f.tt.Frame()
+	texts := strings.Join(f.tt.Texts(), "\n")
+	if !strings.Contains(texts, "SOCKS5 · card #1") {
+		t.Fatalf("no plugin detail in %q", texts)
+	}
+	tags := 0
+	for _, text := range f.tt.Texts() {
+		if text == "CardTest" {
+			tags++
+		}
+	}
+	if tags != 1 {
+		t.Fatalf("want one plugin tag (the foreign inbound has none): %q", texts)
+	}
+	if strings.Contains(texts, "SOCKS5 · foreign") {
+		t.Fatalf("foreign inbound shows the plugin's detail: %q", texts)
+	}
+	f.click("在 CardTest 中编辑")
+	shell := f.env.Shell.(*testkit.Shell)
+	testkit.Until(t, f.tt, func() bool { return len(shell.PluginsOpened()) > 0 })
+	if got := shell.PluginsOpened(); !slices.Contains(got, "cardtest card #1") {
+		t.Fatalf("opened %q, want cardtest card #1", got)
+	}
+	if f.w.inbounds.editor.open {
+		t.Fatal("Kiko's editor opened too")
+	}
+}
+
+// TestInboundEditorKeepsPluginFields: saving an inbound in Kiko's editor,
+// or restoring its defaults, keeps its "__" fields.
+func TestInboundEditorKeepsPluginFields(t *testing.T) {
+	f := newFixture(t, pluginInboundDoc())
+	f.w.inbounds.editor.openEdit(f.store.Doc(), "in_kept")
+	f.tt.Frame()
+	f.w.inbounds.editor.draft.Fields["listen_port"] = 17011.0
+	f.click("保存")
+	kept := func(d *model.Doc, port float64) bool {
+		for _, in := range d.Inbounds {
+			if in.ID == "in_kept" {
+				return in.Fields["listen_port"] == port && in.Fields[plugin.FieldPlugin] == "cardtest" && in.Fields[plugin.FieldRef] == "card #1"
+			}
+		}
+		return false
+	}
+	f.saved(func(d *model.Doc) bool { return kept(d, 17011.0) })
+	if f.w.inbounds.editor.open {
+		t.Fatal("editor still open")
+	}
+	if err := f.store.Update(func(d *model.Doc) { resetInboundFields(d, "in_kept") }); err != nil {
+		t.Fatal(err)
+	}
+	f.saved(func(d *model.Doc) bool {
+		for _, in := range d.Inbounds {
+			if in.ID == "in_kept" {
+				return in.Fields["listen_port"] != 17011.0 && in.Fields[plugin.FieldPlugin] == "cardtest" && in.Fields[plugin.FieldRef] == "card #1"
+			}
+		}
+		return false
+	})
 }
