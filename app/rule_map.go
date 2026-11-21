@@ -139,7 +139,7 @@ func (s *server) storeDNSRuleMap(refs []ruleRef, same bool) {
 	}
 	s.ruleMap.setDNS(dns)
 	if err := atomicJSON(s.dnsRuleMapPath(), dns); err != nil && s.logs != nil {
-		s.logs.add("[kiko] 保存 DNS 规则映射失败: " + err.Error())
+		s.logs.add(fmt.Sprintf("[kiko] Failed to save the DNS rule map: %s", err.Error()))
 	}
 }
 
@@ -166,13 +166,13 @@ func (m *ruleMapState) setDNS(dns dnsRuleMap) {
 func (s *server) storeRuleMap(refs []ruleRef) {
 	s.ruleMap.set(refs)
 	if s.logs != nil {
-		s.logs.add(fmt.Sprintf("[kiko] 规则映射：%d 条", len(refs)))
+		s.logs.add(fmt.Sprintf("[kiko] Rule map: %d rules", len(refs)))
 	}
 	if refs == nil {
 		refs = []ruleRef{}
 	}
 	if err := atomicJSON(s.ruleMapPath(), refs); err != nil && s.logs != nil {
-		s.logs.add("[kiko] 保存规则映射失败: " + err.Error())
+		s.logs.add(fmt.Sprintf("[kiko] Failed to save the rule map: %s", err.Error()))
 	}
 }
 

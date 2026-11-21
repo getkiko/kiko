@@ -111,8 +111,8 @@ func TestKeychainSecretStoreRoundTrip(t *testing.T) {
 }
 
 func TestKeychainErrorsCarryOnlyStatus(t *testing.T) {
-	err := osStatus("写入钥匙串", -25308)
-	if code, ok := osStatusCode(err); !ok || code != -25308 || err.Error() != "写入钥匙串失败（OSStatus -25308）" {
+	err := osStatus("write the keychain", -25308)
+	if code, ok := osStatusCode(err); !ok || code != -25308 || err.Error() != "Failed to write the keychain (OSStatus -25308)" {
 		t.Fatalf("err = %v", err)
 	}
 }

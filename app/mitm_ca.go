@@ -39,13 +39,13 @@ const (
 )
 
 var (
-	errMITMNoRoot       = errors.New("没有根证书")
-	errMITMRootBroken   = errors.New("根证书不可用")
-	errMITMRootExpired  = errors.New("根证书已过期")
-	errMITMRootMismatch = errors.New("根证书与私钥不匹配")
+	errMITMNoRoot       = errors.New("No root certificate")
+	errMITMRootBroken   = errors.New("The root certificate is unusable")
+	errMITMRootExpired  = errors.New("The root certificate has expired")
+	errMITMRootMismatch = errors.New("The root certificate does not match its private key")
 	// errMITMKeyUnavailable means reading the credential store failed (e.g. access was denied); retries pause.
-	errMITMKeyUnavailable = errors.New("读取根证书私钥失败")
-	errMITMRootChanged    = errors.New("根证书已变更")
+	errMITMKeyUnavailable = errors.New("Failed to read the root certificate private key")
+	errMITMRootChanged    = errors.New("The root certificate has changed")
 )
 
 // mitmCAFile is the content of <dataDir>/mitm/ca.json; it holds neither the private key nor the intermediate CA.
@@ -531,12 +531,12 @@ func (s *server) mitmGenerate() error {
 	s.mitmShareStop()
 	certDER, keyDER, err := generateMITMRoot(s.mitmNow())
 	if err != nil {
-		return errors.New("生成根证书失败")
+		return errors.New("Failed to create the root certificate")
 	}
 	defer clear(keyDER)
 	cert, err := x509.ParseCertificate(certDER)
 	if err != nil {
-		return errors.New("生成根证书失败")
+		return errors.New("Failed to create the root certificate")
 	}
 	s.mitm.signMu.Lock()
 	defer s.mitm.signMu.Unlock()
@@ -548,7 +548,7 @@ func (s *server) mitmGenerate() error {
 		CreatedAt:   createdAt,
 	}, "", "  ")
 	if err != nil {
-		return errors.New("保存根证书失败")
+		return errors.New("Failed to save the root certificate")
 	}
 	s.mitm.mu.Lock()
 	secrets, prepare := s.mitmSecretsLocked(), s.mitm.prepareCA
@@ -558,7 +558,7 @@ func (s *server) mitmGenerate() error {
 	}
 	tmp, err := prepare(s.mitmCAPath(), data)
 	if err != nil {
-		return errors.New("保存根证书失败")
+		return errors.New("Failed to save the root certificate")
 	}
 	defer os.Remove(tmp)
 	// Back up the old key before replacing it and write it back if replacing the certificate fails. An unreadable old key cannot be restored.
@@ -572,7 +572,7 @@ func (s *server) mitmGenerate() error {
 		}
 	}
 	if err := secrets.Save(keyDER); err != nil {
-		return errors.New("保存根证书私钥失败")
+		return errors.New("Failed to save the root certificate private key")
 	}
 	s.mitm.mu.Lock()
 	rename := s.mitm.renameCA
@@ -595,7 +595,7 @@ func (s *server) mitmGenerate() error {
 	if renameErr != nil {
 		// Re-read ca.json; if the key could not be restored, the signing path reports broken.
 		s.mitm.loaded = false
-		return errors.New("保存根证书失败")
+		return errors.New("Failed to save the root certificate")
 	}
 	s.mitm.loaded, s.mitm.root, s.mitm.state, s.mitm.createdAt = true, cert, mitmCAStateReady, createdAt
 	return nil
@@ -637,7 +637,7 @@ func (s *server) mitmRemoveFiles() error {
 	secrets := s.mitmSecretsLocked()
 	s.mitm.mu.Unlock()
 	if err := secrets.Delete(); err != nil {
-		return errors.New("删除根证书私钥失败")
+		return errors.New("Failed to delete the root certificate private key")
 	}
 	removeErr := os.Remove(s.mitmCAPath())
 	s.mitm.mu.Lock()
@@ -645,7 +645,7 @@ func (s *server) mitmRemoveFiles() error {
 	s.mitmResetLocked()
 	if removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
 		s.mitm.loaded = false
-		return errors.New("删除根证书失败")
+		return errors.New("Failed to delete the root certificate")
 	}
 	s.mitm.loaded, s.mitm.root, s.mitm.state, s.mitm.createdAt = true, nil, mitmCAStateAbsent, time.Time{}
 	return nil

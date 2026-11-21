@@ -181,7 +181,7 @@ func TestInjectRuntimePersistPath(t *testing.T) {
 	if capture == nil || capture["enabled"] != true {
 		t.Fatalf("capture lost: %v", older)
 	}
-	if _, ok := capture["persist"]; ok || !strings.Contains(log, "抓取存储") {
+	if _, ok := capture["persist"]; ok || !strings.Contains(log, "capture storage") {
 		t.Fatalf("persist kept on an older core: %v log %q", capture, log)
 	}
 	current, log, dataDir := run("exit 0\n")

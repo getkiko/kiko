@@ -20,8 +20,8 @@ import (
 var defaultProxyBypass = []string{"127.0.0.1", "192.168.0.0/16", "10.0.0.0/8", "172.16.0.0/12", "localhost", "*.local", "*.crashlytics.com", "<local>"}
 
 var (
-	errSysProxyTun     = errors.New("已启用 TUN 入站，系统代理不可用")
-	errSysProxyNoMixed = errors.New("尚未应用包含 Mixed 入站的配置")
+	errSysProxyTun     = errors.New("TUN inbound is enabled; system proxy is unavailable")
+	errSysProxyNoMixed = errors.New("No configuration with a Mixed inbound has been applied yet")
 	bypassPattern      = regexp.MustCompile(`^[A-Za-z0-9*._-]+$`)
 )
 
@@ -89,10 +89,10 @@ func (st *sysProxySettings) normalize() {
 
 func (st sysProxySettings) validate() error {
 	if st.Host != "" && net.ParseIP(st.Host) == nil && !bypassPattern.MatchString(st.Host) {
-		return fmt.Errorf("代理主机无效: %s", st.Host)
+		return fmt.Errorf("Invalid proxy host: %s", st.Host)
 	}
 	if st.GuardInterval > 3600 {
-		return errors.New("代理守卫间隔不能超过 3600 秒")
+		return errors.New("The proxy guard interval cannot exceed 3600 seconds")
 	}
 	if !st.ValidateBypass {
 		return nil
@@ -104,7 +104,7 @@ func (st sysProxySettings) validate() error {
 		}
 	}
 	if len(invalid) > 0 {
-		return fmt.Errorf("代理绕过格式无效: %s", strings.Join(invalid, ", "))
+		return fmt.Errorf("Invalid proxy bypass format: %s", strings.Join(invalid, ", "))
 	}
 	return nil
 }
@@ -242,7 +242,7 @@ func (s *server) getSysProxy(w http.ResponseWriter, r *http.Request) {
 
 func (s *server) putSysProxy(w http.ResponseWriter, r *http.Request) {
 	if !sysProxySupported() {
-		http.Error(w, "当前系统不支持设置系统代理", http.StatusNotImplemented)
+		http.Error(w, "Setting the system proxy is not supported on this system", http.StatusNotImplemented)
 		return
 	}
 	var in sysProxySettings
@@ -308,16 +308,16 @@ func (s *server) syncSysProxy() {
 	apply, err := s.buildSysProxyApply(st)
 	if err != nil {
 		if clearErr := clearSystemProxy(s.sysProxyRestorePath()); clearErr != nil {
-			s.logs.add("[kiko] 关闭系统代理失败: " + clearErr.Error())
+			s.logs.add(fmt.Sprintf("[kiko] Failed to turn off the system proxy: %s", clearErr.Error()))
 		}
 		s.sys.applied = false
 		s.sys.settings.Enabled = false
 		_ = atomicJSON(s.sysProxyPath(), s.sys.settings)
-		s.logs.add("[kiko] 系统代理已关闭: " + err.Error())
+		s.logs.add(fmt.Sprintf("[kiko] System proxy turned off: %s", err.Error()))
 		return
 	}
 	if err = setSystemProxy(apply, s.sysProxyRestorePath()); err != nil {
-		s.logs.add("[kiko] 设置系统代理失败: " + err.Error())
+		s.logs.add(fmt.Sprintf("[kiko] Failed to set the system proxy: %s", err.Error()))
 		return
 	}
 	s.sys.applied = true
@@ -330,7 +330,7 @@ func (s *server) releaseSysProxy() {
 		return
 	}
 	if err := clearSystemProxy(s.sysProxyRestorePath()); err != nil {
-		s.logs.add("[kiko] 恢复系统代理失败: " + err.Error())
+		s.logs.add(fmt.Sprintf("[kiko] Failed to restore the system proxy: %s", err.Error()))
 		return
 	}
 	s.sys.applied = false
@@ -372,10 +372,10 @@ func (s *server) guardSysProxyOnce() {
 		return
 	}
 	if err = setSystemProxy(apply, s.sysProxyRestorePath()); err != nil {
-		s.logs.add("[kiko] 系统代理守卫恢复失败: " + err.Error())
+		s.logs.add(fmt.Sprintf("[kiko] System proxy guard failed to restore: %s", err.Error()))
 		return
 	}
-	s.logs.add("[kiko] 系统代理被外部修改，已恢复")
+	s.logs.add("[kiko] System proxy was changed externally and has been restored")
 }
 
 func (s *server) sysProxyPAC(w http.ResponseWriter, r *http.Request) {

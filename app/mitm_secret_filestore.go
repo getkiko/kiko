@@ -24,7 +24,7 @@ type fileSecretStore struct {
 
 const secretPEMType = "PRIVATE KEY"
 
-var errSecretCorrupt = errors.New("根证书私钥文件格式无效")
+var errSecretCorrupt = errors.New("The root certificate private key file is invalid")
 
 func newPEMSecretStore(dataDir string) *fileSecretStore {
 	return &fileSecretStore{

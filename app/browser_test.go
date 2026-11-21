@@ -76,14 +76,14 @@ func TestBrowserOpensThroughOutbound(t *testing.T) {
 	go s.grpcWorker(t.Context(), "http://"+address, testSecret)
 	eventually(t, "grpc active", s.grpcActive)
 
-	if _, err := s.openBrowser(t.Context(), browserOpenRequest{Outbound: "gone"}); err == nil || !strings.Contains(err.Error(), "不在正在运行的配置中") {
+	if _, err := s.openBrowser(t.Context(), browserOpenRequest{Outbound: "gone"}); err == nil || !strings.Contains(err.Error(), "is not in the running configuration") {
 		t.Fatalf("missing outbound: %v", err)
 	}
 	result, err := s.openBrowser(t.Context(), browserOpenRequest{Outbound: "香港 01"})
-	if err != nil || result.URL != browserHome || result.Browser != "内置浏览器" {
+	if err != nil || result.URL != browserHome || result.Browser != "Built-in browser" {
 		t.Fatalf("open: %+v %v", result, err)
 	}
-	if _, err := s.openBrowser(t.Context(), browserOpenRequest{Outbound: "x", Home: "ftp://a"}); err == nil || !strings.Contains(err.Error(), "默认页面无效") {
+	if _, err := s.openBrowser(t.Context(), browserOpenRequest{Outbound: "x", Home: "ftp://a"}); err == nil || !strings.Contains(err.Error(), "default page is invalid") {
 		t.Fatalf("open: %+v %v", result, err)
 	}
 	args, _ := os.ReadFile(filepath.Join(dir, "args"))

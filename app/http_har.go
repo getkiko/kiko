@@ -783,7 +783,7 @@ func (s *server) exportHTTPHAR(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(in.IDs) > harMaxRecords {
-		httpBadRequest(w, "一次最多导出 5000 条记录")
+		httpBadRequest(w, "Export at most 5000 records at a time")
 		return
 	}
 	options := harOptions{sanitize: in.Sanitize, bodies: (in.Bodies == nil || *in.Bodies) && !in.Sanitize.Bodies}

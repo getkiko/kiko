@@ -69,22 +69,22 @@ func (s *server) replayHTTPCapture(w http.ResponseWriter, r *http.Request) {
 	}
 	target, err := url.Parse(in.URL)
 	if err != nil || (target.Scheme != "http" && target.Scheme != "https") || target.Hostname() == "" {
-		httpBadRequest(w, "URL 须为 http 或 https 地址")
+		httpBadRequest(w, "URL must be an http or https address")
 		return
 	}
 	var body []byte
 	if in.Body != "" {
 		if base64.StdEncoding.DecodedLen(len(in.Body)) > httpReplayMaxBody+3 {
-			httpBadRequest(w, "请求正文超过 8 MB")
+			httpBadRequest(w, "Request body exceeds 8 MB")
 			return
 		}
 		body, err = base64.StdEncoding.DecodeString(in.Body)
 		if err != nil {
-			httpBadRequest(w, "正文不是有效的 base64")
+			httpBadRequest(w, "Body is not valid base64")
 			return
 		}
 		if len(body) > httpReplayMaxBody {
-			httpBadRequest(w, "请求正文超过 8 MB")
+			httpBadRequest(w, "Request body exceeds 8 MB")
 			return
 		}
 	}

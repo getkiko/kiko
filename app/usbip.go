@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"os"
 	"os/exec"
@@ -18,7 +19,7 @@ import (
 // SIP, so Kiko disables the feature there.
 var usbipGOOS = runtime.GOOS
 
-const usbipMacOSBlocked = "导出设备需要关闭 SIP，Kiko 已禁用"
+const usbipMacOSBlocked = "Exporting devices requires turning off SIP; Kiko disables it"
 
 type usbipShareState struct {
 	Running    bool     `json:"running"`
@@ -135,18 +136,18 @@ func (s *server) startUSBIPShare(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, value := range append([]string{in.ServiceTag}, in.Devices...) {
 		if strings.HasPrefix(value, "-") {
-			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "参数不能以 - 开头: " + value})
+			writeJSON(w, http.StatusBadRequest, map[string]any{"error": fmt.Sprintf("Arguments cannot start with -: %s", value)})
 			return
 		}
 	}
 	for _, device := range in.Devices {
 		if device == "" {
-			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "设备选择器不能为空"})
+			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "The device selector cannot be empty"})
 			return
 		}
 	}
 	if s.grpcClient() == nil {
-		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": "gRPC API 未连接"})
+		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": "gRPC API not connected"})
 		return
 	}
 	s.rpc.mu.Lock()
@@ -182,7 +183,7 @@ func (s *server) startUSBIPShare(w http.ResponseWriter, r *http.Request) {
 	if s.usb.cmd != nil {
 		s.usb.mu.Unlock()
 		s.mu.Unlock()
-		writeJSON(w, http.StatusConflict, map[string]any{"error": "已在导出设备，请先停止"})
+		writeJSON(w, http.StatusConflict, map[string]any{"error": "Already exporting a device; stop it first"})
 		return
 	}
 	if err := cmd.Start(); err != nil {
@@ -196,7 +197,7 @@ func (s *server) startUSBIPShare(w http.ResponseWriter, r *http.Request) {
 	state := s.usb.state
 	s.usb.mu.Unlock()
 	s.mu.Unlock()
-	s.logs.add("[kiko] 开始导出 USB 设备")
+	s.logs.add("[kiko] Started exporting USB devices")
 	s.emit("usbipShare", state)
 	go s.waitUSBIPShare(cmd, logs)
 	writeJSON(w, http.StatusOK, state)
@@ -219,7 +220,7 @@ func (s *server) waitUSBIPShare(cmd *exec.Cmd, logs *prefixLogWriter) {
 	}
 	state := s.usb.state
 	s.usb.mu.Unlock()
-	s.logs.add("[kiko] USB 设备导出已结束")
+	s.logs.add("[kiko] USB device export ended")
 	s.emit("usbipShare", state)
 }
 

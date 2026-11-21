@@ -117,7 +117,7 @@ func restoreDNSServices(original map[string][]string) error {
 func getDNSServers(ctx context.Context, service string) ([]string, error) {
 	out, err := networksetupOutput(ctx, "-getdnsservers", service)
 	if err != nil {
-		return nil, fmt.Errorf("读取 %s DNS: %w: %s", service, err, strings.TrimSpace(string(out)))
+		return nil, fmt.Errorf("read %s DNS: %w: %s", service, err, strings.TrimSpace(string(out)))
 	}
 	text := strings.TrimSpace(string(out))
 	if text == "" || strings.Contains(strings.ToLower(text), "aren't any") {

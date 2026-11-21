@@ -70,19 +70,19 @@ func parseConnectionQuery(values url.Values) (connQuery, error) {
 		q.State = "all"
 	}
 	if q.State != "all" && q.State != "active" && q.State != "closed" && q.State != "rejected" {
-		return q, errors.New("state 必须是 all、active、closed 或 rejected")
+		return q, errors.New("state must be all, active, closed or rejected")
 	}
 	if q.Group == "" {
 		q.Group = groupNone
 	}
 	if !slices.Contains([]connGroupMode{groupNone, groupApp, groupParent, groupRootDomain, groupDomain}, q.Group) {
-		return q, errors.New("group 必须是 none、app、parent、rootDomain 或 domain")
+		return q, errors.New("group must be none, app, parent, rootDomain or domain")
 	}
 	if q.Sort == "" {
 		q.Sort = colCreated
 	}
 	if !slices.Contains(connColumns, q.Sort) {
-		return q, errors.New("sort 列无效")
+		return q, errors.New("Invalid sort column")
 	}
 	switch values.Get("order") {
 	case "":
@@ -91,12 +91,12 @@ func parseConnectionQuery(values url.Values) (connQuery, error) {
 	case "desc":
 		q.Descending = true
 	default:
-		return q, errors.New("order 必须是 asc 或 desc")
+		return q, errors.New("order must be asc or desc")
 	}
 	// filter.<facet> repeats for each chosen value of a facet.
 	for _, f := range append(slices.Clone(connFacets), facetID) {
 		if len(values["filter."+string(f)]) > 256 {
-			return q, errors.New("筛选值过多")
+			return q, errors.New("Too many filter values")
 		}
 		for _, value := range values["filter."+string(f)] {
 			if value != "" && !slices.Contains(q.Filter[f], value) {
@@ -125,31 +125,31 @@ func parseConnectionQuery(values url.Values) (connQuery, error) {
 		i := strings.LastIndex(more, "=")
 		n, err := strconv.Atoi(more[i+1:])
 		if i <= 0 || err != nil || n < 1 {
-			return q, errors.New("more 格式无效")
+			return q, errors.New("Invalid more format")
 		}
 		q.Expansion.limits[more[:i]] = n
 	}
 	var err error
 	if text := values.Get("pid"); text != "" {
 		if q.PID, err = strconv.Atoi(text); err != nil || q.PID < 0 {
-			return q, errors.New("pid 无效")
+			return q, errors.New("Invalid pid")
 		}
 	}
 	q.App = values.Get("app")
 	q.Rule = values.Get("rule")
 	if hide := values["hideInbound"]; len(hide) > 16 {
-		return q, errors.New("hideInbound 过多")
+		return q, errors.New("Too many hideInbound values")
 	} else {
 		q.HideInbounds = slices.DeleteFunc(slices.Clone(hide), func(v string) bool { return v == "" })
 	}
 	if text := values.Get("page"); text != "" {
 		if q.Page, err = strconv.Atoi(text); err != nil || q.Page < 0 {
-			return q, errors.New("page 无效")
+			return q, errors.New("Invalid page")
 		}
 	}
 	if text := values.Get("limit"); text != "" {
 		if q.Limit, err = strconv.Atoi(text); err != nil || q.Limit < 1 || q.Limit > 200 {
-			return q, errors.New("limit 必须在 1 到 200 之间")
+			return q, errors.New("limit must be between 1 and 200")
 		}
 	}
 	return q, nil
@@ -179,7 +179,7 @@ func (s *server) queryConnections(w http.ResponseWriter, r *http.Request) {
 func (s *server) getConnection(w http.ResponseWriter, r *http.Request) {
 	row := s.connections.queryRow(r.PathValue("id"), time.Now())
 	if row == nil {
-		writeJSON(w, http.StatusNotFound, map[string]string{"error": "连接不在记录中"})
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "Connection not in records"})
 		return
 	}
 	data, _ := json.Marshal(connRowOutput(row))
@@ -213,7 +213,7 @@ func writeConnectionJSON(w http.ResponseWriter, r *http.Request, data []byte) {
 func (s *server) exportConnections(w http.ResponseWriter, r *http.Request) {
 	format := r.URL.Query().Get("format")
 	if format != "csv" && format != "json" {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "format 必须是 csv 或 json"})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "format must be csv or json"})
 		return
 	}
 	rows := s.connections.snapshot()
@@ -264,13 +264,13 @@ func (s *server) clearConnectionHistory(w http.ResponseWriter, r *http.Request) 
 		Scope string `json:"scope"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "请求格式无效"})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid request format"})
 		return
 	}
 	switch body.Scope {
 	case clearAllConnections, clearActiveConnections, clearClosedConnections:
 	default:
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "scope 必须是 all、active 或 closed"})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "scope must be all, active or closed"})
 		return
 	}
 	s.connections.clear(body.Scope)
@@ -309,11 +309,11 @@ func (s *server) getConnectionSettings(w http.ResponseWriter, r *http.Request) {
 func (s *server) setConnectionSettings(w http.ResponseWriter, r *http.Request) {
 	var settings connectionSettings
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&settings); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "请求格式无效"})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid request format"})
 		return
 	}
 	if settings.ClosedLimit < 0 || settings.ClosedLimit > maxClosedConnectionLimit {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": fmt.Sprintf("closedLimit 必须在 0 到 %d 之间", maxClosedConnectionLimit)})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": fmt.Sprintf("closedLimit must be between 0 and %d", maxClosedConnectionLimit)})
 		return
 	}
 	if err := atomicJSON(s.connectionSettingsPath(), settings); err != nil {
@@ -327,7 +327,7 @@ func (s *server) setConnectionSettings(w http.ResponseWriter, r *http.Request) {
 func (s *server) closeConnection(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	if id == "" {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "缺少连接 ID"})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Missing connection ID"})
 		return
 	}
 	client := s.requireClient(w)
@@ -402,7 +402,7 @@ func (s *server) closeMatchingConnections(w http.ResponseWriter, r *http.Request
 	var body closeConnectionsRequest
 	if r.ContentLength != 0 {
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<20)).Decode(&body); err != nil && !errors.Is(err, io.EOF) {
-			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "请求格式无效"})
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid request format"})
 			return
 		}
 	}
@@ -429,7 +429,7 @@ func (s *server) closeMatchingConnections(w http.ResponseWriter, r *http.Request
 		// Closing everything must be asked for: a request that lost its
 		// limits (a misspelled key, an empty body) must not close all.
 		if r.URL.Query().Get("all") != "1" {
-			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "缺少筛选条件；关闭全部连接需要 all=1"})
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Missing filter; closing all connections needs all=1"})
 			return
 		}
 		unlimited = true
@@ -457,7 +457,7 @@ func (s *server) closeMatchingConnections(w http.ResponseWriter, r *http.Request
 		result.Closed++
 	}
 	if failure != nil {
-		writeRPCError(w, status.Errorf(status.Code(failure), "已关闭 %d / %d 条：%s", result.Closed, result.Matched, status.Convert(failure).Message()))
+		writeRPCError(w, status.Errorf(status.Code(failure), "Closed %d of %d: %s", result.Closed, result.Matched, status.Convert(failure).Message()))
 		return
 	}
 	writeJSON(w, http.StatusOK, result)

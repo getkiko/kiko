@@ -24,7 +24,7 @@ func syncFail(w http.ResponseWriter, status int, code, message string) {
 func syncFailErr(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, syncvault.ErrWrongPassword):
-		syncFail(w, http.StatusUnauthorized, "wrong-password", "密码错误")
+		syncFail(w, http.StatusUnauthorized, "wrong-password", "Wrong password")
 	case errors.Is(err, syncvault.ErrWrongKey):
 		syncFail(w, http.StatusConflict, "key-mismatch", err.Error())
 	case errors.Is(err, syncvault.ErrCorrupt):
@@ -50,7 +50,7 @@ func syncFailErr(w http.ResponseWriter, err error) {
 	case errors.Is(err, syncbackend.ErrNotFound):
 		syncFail(w, http.StatusNotFound, "not-found", err.Error())
 	case errors.Is(err, context.DeadlineExceeded):
-		syncFail(w, http.StatusGatewayTimeout, "timeout", "连接备份服务超时")
+		syncFail(w, http.StatusGatewayTimeout, "timeout", "Connection to the backup service timed out")
 	default:
 		syncFail(w, http.StatusBadGateway, "backend-error", err.Error())
 	}
@@ -59,7 +59,7 @@ func syncFailErr(w http.ResponseWriter, err error) {
 func syncPasswordProblem(w http.ResponseWriter, passwords ...string) bool {
 	for _, p := range passwords {
 		if utf8.RuneCountInString(p) > syncMaxPasswordRunes {
-			syncFail(w, http.StatusBadRequest, "password-too-long", "密码过长（最多 256 个字符）")
+			syncFail(w, http.StatusBadRequest, "password-too-long", "Password too long (up to 256 characters)")
 			return true
 		}
 	}
@@ -70,14 +70,14 @@ func (s *server) registerSyncRoutes(m *routeMux) {
 	m.get("GET /api/v1/sync/status", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, s.syncStatusView())
 	})
-	m.handle("PUT /api/v1/sync/config", routeWrite, "修改同步设置", s.syncPutConfig)
+	m.handle("PUT /api/v1/sync/config", routeWrite, "change sync settings", s.syncPutConfig)
 	m.handle("POST /api/v1/sync/test", routeRead, "", s.syncTest)
-	m.handle("POST /api/v1/sync/unlock", routeOwn, "解锁同步", s.syncUnlockHandler)
-	m.handle("POST /api/v1/sync/lock", routeWrite, "锁定同步", func(w http.ResponseWriter, r *http.Request) {
+	m.handle("POST /api/v1/sync/unlock", routeOwn, "unlock sync", s.syncUnlockHandler)
+	m.handle("POST /api/v1/sync/lock", routeWrite, "lock sync", func(w http.ResponseWriter, r *http.Request) {
 		s.syncLock()
 		writeJSON(w, http.StatusOK, s.syncStatusView())
 	})
-	m.handle("POST /api/v1/sync/now", routeOwn, "立即同步", func(w http.ResponseWriter, r *http.Request) {
+	m.handle("POST /api/v1/sync/now", routeOwn, "sync now", func(w http.ResponseWriter, r *http.Request) {
 		res, err := s.syncOnce(r.Context())
 		if err != nil {
 			syncFailErr(w, err)
@@ -85,9 +85,9 @@ func (s *server) registerSyncRoutes(m *routeMux) {
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"status": s.syncStatusView(), "result": res})
 	})
-	m.handle("POST /api/v1/sync/auto", routeWrite, "修改自动同步", s.syncSetAuto)
-	m.handle("POST /api/v1/sync/change-password", routeWrite, "修改同步密码", s.syncChangePasswordHandler)
-	m.handle("POST /api/v1/sync/reset", routeOwn, "重置远端备份", func(w http.ResponseWriter, r *http.Request) {
+	m.handle("POST /api/v1/sync/auto", routeWrite, "change auto sync", s.syncSetAuto)
+	m.handle("POST /api/v1/sync/change-password", routeWrite, "change the sync password", s.syncChangePasswordHandler)
+	m.handle("POST /api/v1/sync/reset", routeOwn, "reset the remote backup", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Confirm bool `json:"confirm"`
 		}
@@ -95,7 +95,7 @@ func (s *server) registerSyncRoutes(m *routeMux) {
 			return
 		}
 		if !body.Confirm {
-			syncFail(w, http.StatusBadRequest, "confirm-required", "重置远端备份需要确认")
+			syncFail(w, http.StatusBadRequest, "confirm-required", "Resetting the remote backup needs confirmation")
 			return
 		}
 		if err := s.syncReset(r.Context()); err != nil {
@@ -163,7 +163,7 @@ func (s *server) syncPutConfig(w http.ResponseWriter, r *http.Request) {
 	auto := sr.cfg.AutoSync
 	sr.mu.Unlock()
 	if err != nil {
-		syncFail(w, http.StatusInternalServerError, "save-failed", "保存备份配置失败")
+		syncFail(w, http.StatusInternalServerError, "save-failed", "Failed to save the backup configuration")
 		return
 	}
 	s.mu.Lock()
@@ -279,7 +279,7 @@ func (s *server) syncSetAuto(w http.ResponseWriter, r *http.Request) {
 	err := s.syncSaveConfigLocked()
 	sr.mu.Unlock()
 	if err != nil {
-		syncFail(w, http.StatusInternalServerError, "save-failed", "保存备份配置失败")
+		syncFail(w, http.StatusInternalServerError, "save-failed", "Failed to save the backup configuration")
 		return
 	}
 	if body.Enabled {

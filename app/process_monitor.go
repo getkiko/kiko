@@ -218,13 +218,13 @@ func registerProcessMonitor(mux *routeMux, bundledPaths ...string) *processMonit
 		w.Header().Set("Cache-Control", "no-store")
 		writeJSON(w, 200, snapshot)
 	})
-	mux.handle("POST /api/v1/process-monitor/{pid}/signal", routeWrite, "发送进程信号", signalMonitoredProcess)
+	mux.handle("POST /api/v1/process-monitor/{pid}/signal", routeWrite, "send a process signal", signalMonitoredProcess)
 	return monitor
 }
 func signalMonitoredProcess(w http.ResponseWriter, r *http.Request) {
 	pid, err := strconv.ParseInt(r.PathValue("pid"), 10, 32)
 	if err != nil || pid <= 1 || int(pid) == os.Getpid() {
-		http.Error(w, "受保护的进程或 PID 无效", 400)
+		http.Error(w, "Protected process or invalid PID", 400)
 		return
 	}
 	var body struct {
@@ -232,22 +232,22 @@ func signalMonitoredProcess(w http.ResponseWriter, r *http.Request) {
 		Force     bool  `json:"force"`
 	}
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body) != nil || body.StartedAt <= 0 {
-		http.Error(w, "需要进程启动时间", 400)
+		http.Error(w, "Process start time required", 400)
 		return
 	}
 	started, err := monitoredProcessStartedAt(r.Context(), int32(pid))
 	if err != nil {
-		http.Error(w, "进程已退出", 404)
+		http.Error(w, "The process has exited", 404)
 		return
 	}
 	if started != body.StartedAt {
-		http.Error(w, "进程身份已变更，请刷新后重试", 409)
+		http.Error(w, "The process identity changed; refresh and try again", 409)
 		return
 	}
 	err = sendMonitoredProcessSignal(r.Context(), int32(pid), body.Force)
 
 	if err != nil {
-		http.Error(w, fmt.Sprintf("结束进程失败：%v", err), 403)
+		http.Error(w, fmt.Sprintf("Failed to end the process: %v", err), 403)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)

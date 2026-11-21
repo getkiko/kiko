@@ -11,7 +11,7 @@ import (
 
 // errNonPublicAddress is what a publicOnly download answers when its target
 // (or a redirect's) resolves to an address outside the public internet.
-var errNonPublicAddress = errors.New("不允许访问内网地址")
+var errNonPublicAddress = errors.New("Private network addresses are not allowed")
 
 // cgnat is the shared address space (100.64.0.0/10) that Tailscale and
 // carrier-grade NAT use.

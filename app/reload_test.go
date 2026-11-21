@@ -671,7 +671,7 @@ func TestRealCoreReloadStartupFailureRestoresRunningInstance(t *testing.T) {
 	before := s.snapshot()
 	previous, _ := os.ReadFile(filepath.Join(s.dataDir, "runtime", "config.json"))
 	res := postJSON(s.apply, "POST", config(busy.Addr().(*net.TCPAddr).Port))
-	if res.Code != 500 || !strings.Contains(res.Body.String(), "已恢复原配置") {
+	if res.Code != 500 || !strings.Contains(res.Body.String(), "restored the previous one") {
 		t.Fatalf("rollback: %d %s logs=%s", res.Code, res.Body, strings.Join(s.logs.snapshot(), "\n"))
 	}
 	after := s.snapshot()

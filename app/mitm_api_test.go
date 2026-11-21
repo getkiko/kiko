@@ -221,7 +221,7 @@ func TestMITMSessionPushAndResync(t *testing.T) {
 	stop := startMITMSession(t, s, client, 7)
 	eventually(t, "first push", func() bool { return len(fake.sent()) == 1 })
 	first := checkPushed(t, s, fake.sent()[0])
-	if !strings.Contains(logLines(s), "[kiko] HTTPS 解密证书已下发 "+first[:16]) {
+	if !strings.Contains(logLines(s), "[kiko] HTTPS decryption certificate pushed "+first[:16]) {
 		t.Fatalf("log %s", logLines(s))
 	}
 	time.Sleep(100 * time.Millisecond)
@@ -322,7 +322,7 @@ func TestMITMSessionSkipsDisabledCore(t *testing.T) {
 	s.mitmSyncNow(t.Context())
 	fake.setStatus(func(st *mitmapi.Status) { st.Enabled = true; st.CertificateSource = "file" })
 	s.mitmSyncNow(t.Context())
-	if len(fake.sent()) != 0 || secrets.loadCount() != 0 || strings.Contains(logLines(s), "下发失败") {
+	if len(fake.sent()) != 0 || secrets.loadCount() != 0 || strings.Contains(logLines(s), "push failed") {
 		t.Fatalf("sent=%d loads=%d log=%s", len(fake.sent()), secrets.loadCount(), logLines(s))
 	}
 	fake.setStatus(func(st *mitmapi.Status) { st.CertificateSource = "managed" })
@@ -351,7 +351,7 @@ func TestMITMSessionPushFailureLoggedOnce(t *testing.T) {
 	_, client := startFakeMITM(t, fake, nil)
 	startMITMSession(t, s, client, 1)
 	eventually(t, "retries", func() bool { return fake.callCount() >= 6 })
-	if got := strings.Count(logLines(s), "[kiko] HTTPS 解密证书下发失败（InvalidArgument）"); got != 1 || strings.Contains(logLines(s), "chain rejected") {
+	if got := strings.Count(logLines(s), "[kiko] HTTPS decryption certificate push failed (InvalidArgument)"); got != 1 || strings.Contains(logLines(s), "chain rejected") {
 		t.Fatalf("failure logged %d times: %s", got, logLines(s))
 	}
 }
@@ -496,7 +496,7 @@ func TestMITMRESTLifecycle(t *testing.T) {
 		t.Fatalf("remove %+v", st.CA)
 	}
 	trust.installErr = errTrustCanceled
-	if body := r.do("POST", "/api/v1/mitm/trust", 409).Body.String(); !strings.Contains(body, "已取消授权") {
+	if body := r.do("POST", "/api/v1/mitm/trust", 409).Body.String(); !strings.Contains(body, "Authorization canceled") {
 		t.Fatal(body)
 	}
 	trust.installErr = nil
@@ -549,7 +549,7 @@ func TestMITMRESTLifecycle(t *testing.T) {
 	if len(last.CertChainPem) != 0 || len(last.KeyPkcs8) != 0 || last.RootFingerprint != "" || st.Core.AuthorityFingerprint != "" || !*st.Core.Pending {
 		t.Fatalf("delete must clear the core: %+v", st.Core)
 	}
-	if !strings.Contains(logLines(s), "[kiko] HTTPS 解密证书已清除") {
+	if !strings.Contains(logLines(s), "[kiko] HTTPS decryption certificate cleared") {
 		t.Fatal(logLines(s))
 	}
 	r.do("POST", "/api/v1/mitm/ca", 200)

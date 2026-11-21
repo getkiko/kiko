@@ -158,7 +158,7 @@ func TestRemoteAuthentication(t *testing.T) {
 		Capabilities map[string]bool
 	}
 	local := h.localJSON(http.MethodGet, "/api/v1/info", "")
-	if err := json.Unmarshal(local.Body.Bytes(), &info); err != nil || local.Code != 200 || !info.Client.Local || info.Client.Name != "本机" || info.ServerName == "" || !info.Capabilities["remoteAccess"] {
+	if err := json.Unmarshal(local.Body.Bytes(), &info); err != nil || local.Code != 200 || !info.Client.Local || info.Client.Name != "This device" || info.ServerName == "" || !info.Capabilities["remoteAccess"] {
 		t.Fatalf("loopback info: %d %s", local.Code, local.Body.String())
 	}
 
@@ -403,7 +403,7 @@ func TestPairCommand(t *testing.T) {
 		t.Fatalf("exit %d: %s", code, stderr.String())
 	}
 	fp := h.s.remote.status().Fingerprint
-	if !strings.Contains(stdout.String(), "配对字符串：kiko-pair://") || !strings.Contains(stdout.String(), "证书指纹："+fp[:8]+"\n") {
+	if !strings.Contains(stdout.String(), "Pairing string: kiko-pair://") || !strings.Contains(stdout.String(), "Certificate fingerprint: "+fp[:8]+"\n") {
 		t.Fatalf("output:\n%s", stdout.String())
 	}
 	h.s.remote.configure(remoteConfig{Enabled: false})

@@ -1,0 +1,2242 @@
+[
+ {
+  "en": "Failed to read installed apps: %s",
+  "zh-Hans": "读取已安装应用失败：%[1]s",
+  "zh-Hant": "讀取已安裝的 App 失敗：%[1]s"
+ },
+ {
+  "en": "Some app folders could not be read: %s",
+  "zh-Hans": "部分应用目录读取受限：%[1]s",
+  "zh-Hant": "部分 App 資料夾讀取受限：%[1]s"
+ },
+ {
+  "en": "The browser can only be opened on this computer",
+  "zh-Hans": "只能在本机打开浏览器",
+  "zh-Hant": "只能在本機開啟瀏覽器"
+ },
+ {
+  "en": "Enter an HTTP or HTTPS web address",
+  "zh-Hans": "请输入 HTTP 或 HTTPS 网页地址",
+  "zh-Hant": "請輸入 HTTP 或 HTTPS 網址"
+ },
+ {
+  "en": "Built-in browser",
+  "zh-Hans": "内置浏览器",
+  "zh-Hant": "內建瀏覽器"
+ },
+ {
+  "en": "Select an outbound",
+  "zh-Hans": "请选择出站",
+  "zh-Hant": "請選擇出站"
+ },
+ {
+  "en": "Unknown browser type",
+  "zh-Hans": "未知的浏览器类型",
+  "zh-Hant": "未知的瀏覽器類型"
+ },
+ {
+  "en": "The browser's default page is invalid; change it in Settings",
+  "zh-Hans": "浏览器默认页面无效，请在设置中修改",
+  "zh-Hant": "瀏覽器預設頁面無效，請在設定中修改"
+ },
+ {
+  "en": "The app is quitting",
+  "zh-Hans": "应用正在退出",
+  "zh-Hant": "App 正在結束"
+ },
+ {
+  "en": "Failed to start Chrome: %w",
+  "zh-Hans": "启动 Chrome 失败：%w",
+  "zh-Hant": "啟動 Chrome 失敗：%w"
+ },
+ {
+  "en": "The built-in browser was closed; open it again",
+  "zh-Hans": "内置浏览器已关闭，请重新打开",
+  "zh-Hant": "內建瀏覽器已關閉，請重新開啟"
+ },
+ {
+  "en": "Failed to open a Chrome window: %w",
+  "zh-Hans": "打开 Chrome 窗口失败：%w",
+  "zh-Hant": "開啟 Chrome 視窗失敗：%w"
+ },
+ {
+  "en": "The core is not running; start it first",
+  "zh-Hans": "核心未运行，请先启动",
+  "zh-Hant": "核心未執行，請先啟動"
+ },
+ {
+  "en": "Timed out waiting for the core proxy",
+  "zh-Hans": "等待核心代理超时",
+  "zh-Hant": "等待核心代理逾時"
+ },
+ {
+  "en": "This core cannot open a browser per outbound; update kiko-core",
+  "zh-Hans": "当前核心不支持按出站打开浏览器，请更新 kiko-core",
+  "zh-Hant": "目前的核心不支援依出站開啟瀏覽器，請更新 kiko-core"
+ },
+ {
+  "en": "Outbound “%s” is not in the running configuration; apply the configuration first",
+  "zh-Hans": "出站「%s」不在正在运行的配置中，请先应用配置",
+  "zh-Hant": "出站「%s」不在執行中的設定裡，請先套用設定"
+ },
+ {
+  "en": "Core proxy unavailable: %s",
+  "zh-Hans": "核心代理不可用：%s",
+  "zh-Hant": "核心代理無法使用：%s"
+ },
+ {
+  "en": "The built-in browser only supports macOS for now; use Chrome",
+  "zh-Hans": "内置浏览器目前只支持 macOS，请使用 Chrome 打开",
+  "zh-Hant": "內建瀏覽器目前只支援 macOS，請使用 Chrome 開啟"
+ },
+ {
+  "en": "The built-in browser component is missing; reinstall Kiko",
+  "zh-Hans": "缺少内置浏览器组件，请重新安装 Kiko",
+  "zh-Hant": "缺少內建瀏覽器元件，請重新安裝 Kiko"
+ },
+ {
+  "en": "Failed to start the built-in browser: %w",
+  "zh-Hans": "启动内置浏览器失败：%w",
+  "zh-Hant": "啟動內建瀏覽器失敗：%w"
+ },
+ {
+  "en": "The built-in browser failed to initialize",
+  "zh-Hans": "内置浏览器初始化失败",
+  "zh-Hant": "內建瀏覽器初始化失敗"
+ },
+ {
+  "en": "The built-in browser timed out initializing; try again",
+  "zh-Hans": "内置浏览器初始化超时，请重试",
+  "zh-Hant": "內建瀏覽器初始化逾時，請重試"
+ },
+ {
+  "en": "Google Chrome was not found; install it and try again",
+  "zh-Hans": "没有找到 Google Chrome，请安装后再试",
+  "zh-Hant": "找不到 Google Chrome，請安裝後再試"
+ },
+ {
+  "en": "state must be all, active, closed or rejected",
+  "zh-Hans": "state 必须是 all、active、closed 或 rejected",
+  "zh-Hant": "state 必須是 all、active、closed 或 rejected"
+ },
+ {
+  "en": "group must be none, app, parent, rootDomain or domain",
+  "zh-Hans": "group 必须是 none、app、parent、rootDomain 或 domain",
+  "zh-Hant": "group 必須是 none、app、parent、rootDomain 或 domain"
+ },
+ {
+  "en": "Invalid sort column",
+  "zh-Hans": "sort 列无效",
+  "zh-Hant": "sort 欄位無效"
+ },
+ {
+  "en": "order must be asc or desc",
+  "zh-Hans": "order 必须是 asc 或 desc",
+  "zh-Hant": "order 必須是 asc 或 desc"
+ },
+ {
+  "en": "Too many filter values",
+  "zh-Hans": "筛选值过多",
+  "zh-Hant": "篩選值過多"
+ },
+ {
+  "en": "Invalid more format",
+  "zh-Hans": "more 格式无效",
+  "zh-Hant": "more 格式無效"
+ },
+ {
+  "en": "Invalid pid",
+  "zh-Hans": "pid 无效",
+  "zh-Hant": "pid 無效"
+ },
+ {
+  "en": "Too many hideInbound values",
+  "zh-Hans": "hideInbound 过多",
+  "zh-Hant": "hideInbound 過多"
+ },
+ {
+  "en": "Invalid page",
+  "zh-Hans": "page 无效",
+  "zh-Hant": "page 無效"
+ },
+ {
+  "en": "limit must be between 1 and 200",
+  "zh-Hans": "limit 必须在 1 到 200 之间",
+  "zh-Hant": "limit 必須介於 1 到 200 之間"
+ },
+ {
+  "en": "Connection not in records",
+  "zh-Hans": "连接不在记录中",
+  "zh-Hant": "連線不在紀錄中"
+ },
+ {
+  "en": "format must be csv or json",
+  "zh-Hans": "format 必须是 csv 或 json",
+  "zh-Hant": "format 必須是 csv 或 json"
+ },
+ {
+  "en": "Invalid request format",
+  "zh-Hans": "请求格式无效",
+  "zh-Hant": "請求格式無效"
+ },
+ {
+  "en": "scope must be all, active or closed",
+  "zh-Hans": "scope 必须是 all、active 或 closed",
+  "zh-Hant": "scope 必須是 all、active 或 closed"
+ },
+ {
+  "en": "closedLimit must be between 0 and %d",
+  "zh-Hans": "closedLimit 必须在 0 到 %d 之间",
+  "zh-Hant": "closedLimit 必須介於 0 到 %d 之間"
+ },
+ {
+  "en": "Missing connection ID",
+  "zh-Hans": "缺少连接 ID",
+  "zh-Hant": "缺少連線 ID"
+ },
+ {
+  "en": "Missing filter; closing all connections needs all=1",
+  "zh-Hans": "缺少筛选条件；关闭全部连接需要 all=1",
+  "zh-Hant": "缺少篩選條件；關閉全部連線需要 all=1"
+ },
+ {
+  "en": "Closed %d of %d: %s",
+  "zh-Hans": "已关闭 %d / %d 条：%s",
+  "zh-Hant": "已關閉 %d / %d 條：%s"
+ },
+ {
+  "en": "IP addresses",
+  "zh-Hans": "IP 地址",
+  "zh-Hant": "IP 位址"
+ },
+ {
+  "en": "Unnamed device",
+  "zh-Hans": "未命名设备",
+  "zh-Hant": "未命名裝置"
+ },
+ {
+  "en": "DNS monitor is waiting for the core connection",
+  "zh-Hans": "DNS 监控等待核心连接",
+  "zh-Hant": "DNS 監控正在等待核心連線"
+ },
+ {
+  "en": "Waiting for the core to run and open its control connection",
+  "zh-Hans": "等待核心运行并建立控制连接",
+  "zh-Hant": "等待核心執行並建立控制連線"
+ },
+ {
+  "en": "This core needs the DNS monitor extension",
+  "zh-Hans": "当前核心需要 DNS 监控扩展",
+  "zh-Hant": "目前的核心需要 DNS 監控擴充"
+ },
+ {
+  "en": "Invalid cursor: %s",
+  "zh-Hans": "无效游标: %[1]s",
+  "zh-Hant": "無效的游標：%[1]s"
+ },
+ {
+  "en": "limit must be between 1 and 500",
+  "zh-Hans": "limit 范围为 1–500",
+  "zh-Hant": "limit 範圍為 1–500"
+ },
+ {
+  "en": "[kiko] gRPC %s unavailable: %s",
+  "zh-Hans": "[kiko] gRPC %[1]s 不可用: %[2]s",
+  "zh-Hant": "[kiko] gRPC %[1]s 無法使用：%[2]s"
+ },
+ {
+  "en": "Tailscale status",
+  "zh-Hans": "Tailscale 状态",
+  "zh-Hant": "Tailscale 狀態"
+ },
+ {
+  "en": "Taildrop inbox",
+  "zh-Hans": "Taildrop 收件箱",
+  "zh-Hant": "Taildrop 收件匣"
+ },
+ {
+  "en": "OpenConnect status",
+  "zh-Hans": "OpenConnect 状态",
+  "zh-Hant": "OpenConnect 狀態"
+ },
+ {
+  "en": "OpenVPN status",
+  "zh-Hans": "OpenVPN 状态",
+  "zh-Hant": "OpenVPN 狀態"
+ },
+ {
+  "en": "USB/IP status",
+  "zh-Hans": "USB/IP 状态",
+  "zh-Hant": "USB/IP 狀態"
+ },
+ {
+  "en": "gRPC API not connected",
+  "zh-Hans": "gRPC API 未连接",
+  "zh-Hant": "gRPC API 未連線"
+ },
+ {
+  "en": "Switch exit node",
+  "zh-Hans": "切换出口节点",
+  "zh-Hant": "切換出口節點"
+ },
+ {
+  "en": "Log out of Tailscale",
+  "zh-Hans": "退出 Tailscale",
+  "zh-Hant": "登出 Tailscale"
+ },
+ {
+  "en": "Reconnect Tailscale",
+  "zh-Hans": "重新连接 Tailscale",
+  "zh-Hant": "重新連線 Tailscale"
+ },
+ {
+  "en": "Open proxy browser",
+  "zh-Hans": "打开代理浏览器",
+  "zh-Hant": "開啟代理瀏覽器"
+ },
+ {
+  "en": "Clear site icons",
+  "zh-Hans": "清理网站图标",
+  "zh-Hant": "清除網站圖示"
+ },
+ {
+  "en": "OpenConnect sign-in",
+  "zh-Hans": "OpenConnect 认证",
+  "zh-Hant": "OpenConnect 驗證"
+ },
+ {
+  "en": "Cancel OpenConnect sign-in",
+  "zh-Hans": "取消 OpenConnect 认证",
+  "zh-Hant": "取消 OpenConnect 驗證"
+ },
+ {
+  "en": "OpenVPN verification",
+  "zh-Hans": "OpenVPN 验证",
+  "zh-Hant": "OpenVPN 驗證"
+ },
+ {
+  "en": "Cancel OpenVPN verification",
+  "zh-Hans": "取消 OpenVPN 验证",
+  "zh-Hant": "取消 OpenVPN 驗證"
+ },
+ {
+  "en": "Mark Taildrop as read",
+  "zh-Hans": "标记 Taildrop 已读",
+  "zh-Hant": "標記 Taildrop 為已讀"
+ },
+ {
+  "en": "Delete Taildrop file",
+  "zh-Hans": "删除 Taildrop 文件",
+  "zh-Hant": "刪除 Taildrop 檔案"
+ },
+ {
+  "en": "Cancel Taildrop receive",
+  "zh-Hans": "取消 Taildrop 接收",
+  "zh-Hant": "取消 Taildrop 接收"
+ },
+ {
+  "en": "Send Taildrop files",
+  "zh-Hans": "发送 Taildrop 文件",
+  "zh-Hant": "傳送 Taildrop 檔案"
+ },
+ {
+  "en": "Cancel Taildrop send",
+  "zh-Hans": "取消 Taildrop 发送",
+  "zh-Hant": "取消 Taildrop 傳送"
+ },
+ {
+  "en": "Open receive folder",
+  "zh-Hans": "打开接收目录",
+  "zh-Hant": "開啟接收資料夾"
+ },
+ {
+  "en": "Share USB device",
+  "zh-Hans": "共享 USB 设备",
+  "zh-Hant": "共用 USB 裝置"
+ },
+ {
+  "en": "Stop sharing USB device",
+  "zh-Hans": "停止共享 USB 设备",
+  "zh-Hant": "停止共用 USB 裝置"
+ },
+ {
+  "en": "This core version needs an update",
+  "zh-Hans": "当前核心版本需要更新",
+  "zh-Hant": "目前的核心版本需要更新"
+ },
+ {
+  "en": "Failed to encode the test result",
+  "zh-Hans": "测试结果编码失败",
+  "zh-Hant": "測試結果編碼失敗"
+ },
+ {
+  "en": "This core cannot reconnect Tailscale; update kiko-core",
+  "zh-Hans": "当前核心不支持重新连接 Tailscale，请更新 kiko-core",
+  "zh-Hant": "目前的核心不支援重新連線 Tailscale，請更新 kiko-core"
+ },
+ {
+  "en": "Ping timed out; try again",
+  "zh-Hans": "Ping 超时，请重试",
+  "zh-Hant": "Ping 逾時，請重試"
+ },
+ {
+  "en": "Ping returned no result",
+  "zh-Hans": "Ping 未返回结果",
+  "zh-Hant": "Ping 未傳回結果"
+ },
+ {
+  "en": "Only form sign-in is supported; browser (SSO) sign-in is not supported yet",
+  "zh-Hans": "仅支持表单认证，浏览器(SSO)认证暂不支持",
+  "zh-Hant": "僅支援表單驗證，暫不支援瀏覽器(SSO)驗證"
+ },
+ {
+  "en": "Missing name",
+  "zh-Hans": "缺少 name",
+  "zh-Hant": "缺少 name"
+ },
+ {
+  "en": "Missing peer",
+  "zh-Hans": "缺少 peer",
+  "zh-Hant": "缺少 peer"
+ },
+ {
+  "en": "The first part must be the manifest",
+  "zh-Hans": "第一个 part 必须是 manifest",
+  "zh-Hant": "第一個 part 必須是 manifest"
+ },
+ {
+  "en": "Invalid manifest",
+  "zh-Hans": "manifest 无效",
+  "zh-Hant": "manifest 無效"
+ },
+ {
+  "en": "Invalid file name or size in manifest: %s",
+  "zh-Hans": "manifest 文件名或大小无效: %[1]s",
+  "zh-Hant": "manifest 檔名或大小無效：%[1]s"
+ },
+ {
+  "en": "Send interrupted",
+  "zh-Hans": "发送中断",
+  "zh-Hant": "傳送中斷"
+ },
+ {
+  "en": "Missing file part: %s",
+  "zh-Hans": "缺少文件 part: %[1]s",
+  "zh-Hant": "缺少檔案 part：%[1]s"
+ },
+ {
+  "en": "Failed to read upload: %s",
+  "zh-Hans": "读取上传失败: %[1]s",
+  "zh-Hant": "讀取上傳失敗：%[1]s"
+ },
+ {
+  "en": "File %s size does not match the manifest",
+  "zh-Hans": "文件 %s 大小与 manifest 不符",
+  "zh-Hant": "檔案 %s 大小與 manifest 不符"
+ },
+ {
+  "en": "The first frame must be a start with peerAddress",
+  "zh-Hans": "首帧必须是包含 peerAddress 的 start",
+  "zh-Hant": "首個訊框必須是包含 peerAddress 的 start"
+ },
+ {
+  "en": "A domain and an outbound are required",
+  "zh-Hans": "需要域名和出站",
+  "zh-Hant": "需要網域和出站"
+ },
+ {
+  "en": "This site has no icon",
+  "zh-Hans": "该网站没有图标",
+  "zh-Hant": "此網站沒有圖示"
+ },
+ {
+  "en": "Can't get the site icon right now",
+  "zh-Hans": "暂时无法获取网站图标",
+  "zh-Hant": "暫時無法取得網站圖示"
+ },
+ {
+  "en": "The service is quitting",
+  "zh-Hans": "服务正在退出",
+  "zh-Hant": "服務正在結束"
+ },
+ {
+  "en": "Private network addresses are not allowed",
+  "zh-Hans": "不允许访问内网地址",
+  "zh-Hant": "不允許存取內網位址"
+ },
+ {
+  "en": "No file manager available on this system (%s)",
+  "zh-Hans": "当前系统（%s）没有可用的文件管理器",
+  "zh-Hant": "目前系統（%s）沒有可用的檔案管理員"
+ },
+ {
+  "en": "[kiko] gRPC status stream idle too long, reconnecting",
+  "zh-Hans": "[kiko] gRPC 状态流长时间无数据，重新连接",
+  "zh-Hant": "[kiko] gRPC 狀態串流長時間無資料，重新連線"
+ },
+ {
+  "en": "[kiko] gRPC session collectors did not exit in time, reconnecting early",
+  "zh-Hans": "[kiko] gRPC 会话的采集协程未及时退出，先行重连",
+  "zh-Hant": "[kiko] gRPC 工作階段的擷取協程未及時結束，先行重連"
+ },
+ {
+  "en": "[kiko] gRPC API connected",
+  "zh-Hans": "[kiko] gRPC API 已连接",
+  "zh-Hant": "[kiko] gRPC API 已連線"
+ },
+ {
+  "en": "HTTP capture is waiting for the core connection",
+  "zh-Hans": "HTTP 抓取等待核心连接",
+  "zh-Hant": "HTTP 擷取正在等待核心連線"
+ },
+ {
+  "en": "This core needs the HTTP capture extension",
+  "zh-Hans": "当前核心需要 HTTP 抓取扩展",
+  "zh-Hant": "目前的核心需要 HTTP 擷取擴充"
+ },
+ {
+  "en": "HTTPS decryption is not running",
+  "zh-Hans": "HTTPS 解密未运行",
+  "zh-Hant": "HTTPS 解密未執行"
+ },
+ {
+  "en": "side must be request or response",
+  "zh-Hans": "side 为 request 或 response",
+  "zh-Hant": "side 為 request 或 response"
+ },
+ {
+  "en": "Invalid parameter: %s",
+  "zh-Hans": "无效参数: %[1]s",
+  "zh-Hant": "無效的參數：%[1]s"
+ },
+ {
+  "en": "Invalid parameter: decoded",
+  "zh-Hans": "无效参数: decoded",
+  "zh-Hant": "無效的參數：decoded"
+ },
+ {
+  "en": "Couldn't delete saved data",
+  "zh-Hans": "无法删除已保存的数据",
+  "zh-Hant": "無法刪除已儲存的資料"
+ },
+ {
+  "en": "Export at most 5000 records at a time",
+  "zh-Hans": "一次最多导出 5000 条记录",
+  "zh-Hant": "一次最多匯出 5000 筆紀錄"
+ },
+ {
+  "en": "URL must be an http or https address",
+  "zh-Hans": "URL 须为 http 或 https 地址",
+  "zh-Hant": "URL 須為 http 或 https 位址"
+ },
+ {
+  "en": "Request body exceeds 8 MB",
+  "zh-Hans": "请求正文超过 8 MB",
+  "zh-Hant": "請求本文超過 8 MB"
+ },
+ {
+  "en": "Body is not valid base64",
+  "zh-Hans": "正文不是有效的 base64",
+  "zh-Hant": "本文不是有效的 base64"
+ },
+ {
+  "en": "Device discovery is for Linux servers",
+  "zh-Hans": "设备发现适用于 Linux server",
+  "zh-Hant": "裝置探索適用於 Linux 伺服器"
+ },
+ {
+  "en": "The DHCP lease file needs an absolute path",
+  "zh-Hans": "DHCP 租约文件需要绝对路径",
+  "zh-Hant": "DHCP 租約檔案需要絕對路徑"
+ },
+ {
+  "en": "Failed to read the neighbor table: %s",
+  "zh-Hans": "读取邻居表失败：%[1]s",
+  "zh-Hant": "讀取鄰居表失敗：%[1]s"
+ },
+ {
+  "en": "The DHCP lease must be a regular file: %s",
+  "zh-Hans": "DHCP 租约需要普通文件：%[1]s",
+  "zh-Hant": "DHCP 租約需要一般檔案：%[1]s"
+ },
+ {
+  "en": "Failed to read DHCP lease %s: %s",
+  "zh-Hans": "读取 DHCP 租约失败：%[1]s：%[2]s",
+  "zh-Hant": "讀取 DHCP 租約失敗：%[1]s：%[2]s"
+ },
+ {
+  "en": "Device discovery failed: %v",
+  "zh-Hans": "设备发现失败：%v",
+  "zh-Hant": "裝置探索失敗：%v"
+ },
+ {
+  "en": "Scan local network",
+  "zh-Hans": "扫描局域网",
+  "zh-Hant": "掃描區域網路"
+ },
+ {
+  "en": "Cancel scan",
+  "zh-Hans": "取消扫描",
+  "zh-Hant": "取消掃描"
+ },
+ {
+  "en": "Local network scans are only allowed on this computer",
+  "zh-Hans": "局域网扫描仅限本机",
+  "zh-Hant": "區域網路掃描僅限本機"
+ },
+ {
+  "en": "[kiko] Failed to stop the privileged process: %s",
+  "zh-Hans": "[kiko] 停止特权进程失败: %[1]s",
+  "zh-Hant": "[kiko] 停止特權處理程序失敗：%[1]s"
+ },
+ {
+  "en": "Couldn't confirm the core stopped: %s",
+  "zh-Hans": "无法确认核心已停止: %[1]s",
+  "zh-Hant": "無法確認核心已停止：%[1]s"
+ },
+ {
+  "en": "[kiko] Core took over 0.9 s to exit, forcing it to stop",
+  "zh-Hans": "[kiko] 核心退出超过 0.9 秒，正在强制结束",
+  "zh-Hant": "[kiko] 核心結束超過 0.9 秒，正在強制結束"
+ },
+ {
+  "en": "Failed to force the core to stop: %s",
+  "zh-Hans": "强制停止核心失败: %[1]s",
+  "zh-Hant": "強制停止核心失敗：%[1]s"
+ },
+ {
+  "en": "Timed out stopping the core",
+  "zh-Hans": "停止核心超时",
+  "zh-Hant": "停止核心逾時"
+ },
+ {
+  "en": "[kiko] Privileged core exited (waited %s)",
+  "zh-Hans": "[kiko] 特权核心已退出（等待 %s）",
+  "zh-Hant": "[kiko] 特權核心已結束（等待 %s）"
+ },
+ {
+  "en": "[kiko] Core exited (waited %s)",
+  "zh-Hans": "[kiko] 核心已退出（等待 %s）",
+  "zh-Hant": "[kiko] 核心已結束（等待 %s）"
+ },
+ {
+  "en": "This core version can't apply without stopping; reinstall the TUN component or restart the app",
+  "zh-Hans": "核心版本不支持不停机应用，请重装 TUN 组件或重启应用",
+  "zh-Hant": "核心版本不支援不停機套用，請重新安裝 TUN 元件或重新啟動 App"
+ },
+ {
+  "en": "The configuration is being applied; try again later",
+  "zh-Hans": "配置正在应用，请稍后重试",
+  "zh-Hant": "設定正在套用，請稍後再試"
+ },
+ {
+  "en": "[kiko] Applying configuration without stopping",
+  "zh-Hans": "[kiko] 开始不停机应用配置",
+  "zh-Hant": "[kiko] 開始不停機套用設定"
+ },
+ {
+  "en": "[kiko] Live apply needs a core restart: %s",
+  "zh-Hans": "[kiko] 不停机应用需要重启核心: %[1]s",
+  "zh-Hant": "[kiko] 不停機套用需要重新啟動核心：%[1]s"
+ },
+ {
+  "en": "The core is not running",
+  "zh-Hans": "核心未运行",
+  "zh-Hant": "核心未執行"
+ },
+ {
+  "en": "Tailscale direct UDP option changed; core restart required",
+  "zh-Hans": "Tailscale UDP 直连选项有改动，需要重启核心",
+  "zh-Hant": "Tailscale UDP 直連選項有變更，需要重新啟動核心"
+ },
+ {
+  "en": "Failed to connect to the core: %s",
+  "zh-Hans": "连接核心失败: %[1]s",
+  "zh-Hant": "連線核心失敗：%[1]s"
+ },
+ {
+  "en": "Failed to read core state: %s",
+  "zh-Hans": "读取核心状态失败: %[1]s",
+  "zh-Hant": "讀取核心狀態失敗：%[1]s"
+ },
+ {
+  "en": "[kiko] Configuration unchanged, keeping the running instance",
+  "zh-Hans": "[kiko] 配置内容相同，保留当前运行实例",
+  "zh-Hant": "[kiko] 設定內容相同，保留目前執行的實例"
+ },
+ {
+  "en": "[kiko] Live apply failed: %s",
+  "zh-Hans": "[kiko] 不停机应用失败: %[1]s",
+  "zh-Hant": "[kiko] 不停機套用失敗：%[1]s"
+ },
+ {
+  "en": "Live apply failed: %s",
+  "zh-Hans": "不停机应用失败: %[1]s",
+  "zh-Hant": "不停機套用失敗：%[1]s"
+ },
+ {
+  "en": "[kiko] Live apply failed, core kept the previous configuration: %s",
+  "zh-Hans": "[kiko] 不停机应用失败，核心保留原配置: %[1]s",
+  "zh-Hant": "[kiko] 不停機套用失敗，核心保留原設定：%[1]s"
+ },
+ {
+  "en": "Live apply failed, core kept the previous configuration: %s",
+  "zh-Hans": "不停机应用失败，核心保留原配置: %[1]s",
+  "zh-Hant": "不停機套用失敗，核心保留原設定：%[1]s"
+ },
+ {
+  "en": "[kiko] Failed to back up the configuration: %s",
+  "zh-Hans": "[kiko] 备份配置失败: %[1]s",
+  "zh-Hant": "[kiko] 備份設定失敗：%[1]s"
+ },
+ {
+  "en": "[kiko] Core applied the new configuration, but saving the configuration file failed: %s",
+  "zh-Hans": "[kiko] 核心已应用新配置，但保存配置文件失败: %[1]s",
+  "zh-Hant": "[kiko] 核心已套用新設定，但儲存設定檔失敗：%[1]s"
+ },
+ {
+  "en": "Core applied the new configuration, but saving the configuration file failed: %s",
+  "zh-Hans": "核心已应用新配置，但保存配置文件失败: %[1]s",
+  "zh-Hant": "核心已套用新設定，但儲存設定檔失敗：%[1]s"
+ },
+ {
+  "en": "[kiko] Live apply complete",
+  "zh-Hans": "[kiko] 不停机应用完成",
+  "zh-Hant": "[kiko] 不停機套用完成"
+ },
+ {
+  "en": "Inbounds or TUN changed; core restart required",
+  "zh-Hans": "入站或 TUN 有改动，需要重启核心",
+  "zh-Hant": "入站或 TUN 有變更，需要重新啟動核心"
+ },
+ {
+  "en": "Endpoints changed; core restart required",
+  "zh-Hans": "端点有改动，需要重启核心",
+  "zh-Hant": "端點有變更，需要重新啟動核心"
+ },
+ {
+  "en": "Services changed; core restart required",
+  "zh-Hans": "服务有改动，需要重启核心",
+  "zh-Hant": "服務有變更，需要重新啟動核心"
+ },
+ {
+  "en": "HTTP clients changed; core restart required",
+  "zh-Hans": "HTTP 客户端有改动，需要重启核心",
+  "zh-Hant": "HTTP 用戶端有變更，需要重新啟動核心"
+ },
+ {
+  "en": "Experimental options (cache, API and others) changed; core restart required",
+  "zh-Hans": "实验选项（缓存、API 等）有改动，需要重启核心",
+  "zh-Hant": "實驗選項（快取、API 等）有變更，需要重新啟動核心"
+ },
+ {
+  "en": "Log options changed; core restart required",
+  "zh-Hans": "日志选项有改动，需要重启核心",
+  "zh-Hant": "日誌選項有變更，需要重新啟動核心"
+ },
+ {
+  "en": "NTP options changed; core restart required",
+  "zh-Hans": "NTP 选项有改动，需要重启核心",
+  "zh-Hant": "NTP 選項有變更，需要重新啟動核心"
+ },
+ {
+  "en": "Certificate options changed; core restart required",
+  "zh-Hans": "证书选项有改动，需要重启核心",
+  "zh-Hant": "憑證選項有變更，需要重新啟動核心"
+ },
+ {
+  "en": "Certificate providers changed; core restart required",
+  "zh-Hans": "证书提供方有改动，需要重启核心",
+  "zh-Hant": "憑證提供者有變更，需要重新啟動核心"
+ },
+ {
+  "en": "Network namespaces changed; core restart required",
+  "zh-Hans": "网络命名空间有改动，需要重启核心",
+  "zh-Hant": "網路命名空間有變更，需要重新啟動核心"
+ },
+ {
+  "en": "Rule sets changed; core restart required",
+  "zh-Hans": "规则集有改动，需要重启核心",
+  "zh-Hant": "規則集有變更，需要重新啟動核心"
+ },
+ {
+  "en": "DHCP lease files changed; core restart required",
+  "zh-Hans": "DHCP 租约文件有改动，需要重启核心",
+  "zh-Hant": "DHCP 租約檔案有變更，需要重新啟動核心"
+ },
+ {
+  "en": "Global route options changed; core restart required",
+  "zh-Hans": "全局路由选项有改动，需要重启核心",
+  "zh-Hant": "全域路由選項有變更，需要重新啟動核心"
+ },
+ {
+  "en": "Global DNS options changed; core restart required",
+  "zh-Hans": "全局 DNS 选项有改动，需要重启核心",
+  "zh-Hant": "全域 DNS 選項有變更，需要重新啟動核心"
+ },
+ {
+  "en": "FakeIP servers changed; core restart required",
+  "zh-Hans": "FakeIP 服务器有改动，需要重启核心",
+  "zh-Hant": "FakeIP 伺服器有變更，需要重新啟動核心"
+ },
+ {
+  "en": "Default DNS server type changed; core restart required",
+  "zh-Hans": "默认 DNS 服务器类型有改动，需要重启核心",
+  "zh-Hant": "預設 DNS 伺服器類型有變更，需要重新啟動核心"
+ },
+ {
+  "en": "New rules need process matching; core restart required",
+  "zh-Hans": "新规则需要进程匹配，需要重启核心",
+  "zh-Hant": "新規則需要比對處理程序，需要重新啟動核心"
+ },
+ {
+  "en": "New rules need to identify local network devices; core restart required",
+  "zh-Hans": "新规则需要识别局域网设备，需要重启核心",
+  "zh-Hant": "新規則需要識別區域網路裝置，需要重新啟動核心"
+ },
+ {
+  "en": "Overrides of rule set “%s” changed; core restart required",
+  "zh-Hans": "规则集「%[1]s」的覆盖设置有改动，需要重启核心",
+  "zh-Hant": "規則集「%[1]s」的覆寫設定有變更，需要重新啟動核心"
+ },
+ {
+  "en": "The log cleanup preview has expired; preview again",
+  "zh-Hans": "日志清理预览已过期，请重新预览",
+  "zh-Hant": "日誌清理預覽已過期，請重新預覽"
+ },
+ {
+  "en": "clean up %s: %w",
+  "zh-Hans": "清理 %s: %w",
+  "zh-Hant": "清理 %s：%w"
+ },
+ {
+  "en": "No system logs to clear",
+  "zh-Hans": "没有可清空的系统日志",
+  "zh-Hant": "沒有可清除的系統日誌"
+ },
+ {
+  "en": "Service logs",
+  "zh-Hans": "服务日志",
+  "zh-Hant": "服務日誌"
+ },
+ {
+  "en": "Invalid configuration JSON: %w",
+  "zh-Hans": "配置 JSON 无效: %w",
+  "zh-Hant": "設定 JSON 無效：%w"
+ },
+ {
+  "en": "Save configuration",
+  "zh-Hans": "保存配置",
+  "zh-Hant": "儲存設定"
+ },
+ {
+  "en": "Apply configuration",
+  "zh-Hans": "应用配置",
+  "zh-Hant": "套用設定"
+ },
+ {
+  "en": "Apply without stopping",
+  "zh-Hans": "不停机应用",
+  "zh-Hant": "不停機套用"
+ },
+ {
+  "en": "Update rule set",
+  "zh-Hans": "更新规则集",
+  "zh-Hant": "更新規則集"
+ },
+ {
+  "en": "Quit service",
+  "zh-Hans": "退出服务",
+  "zh-Hant": "結束服務"
+ },
+ {
+  "en": "Start core",
+  "zh-Hans": "启动核心",
+  "zh-Hant": "啟動核心"
+ },
+ {
+  "en": "[kiko] Start request received",
+  "zh-Hans": "[kiko] 收到启动请求",
+  "zh-Hant": "[kiko] 收到啟動請求"
+ },
+ {
+  "en": "[kiko] Start request failed: %s",
+  "zh-Hans": "[kiko] 启动请求失败: %[1]s",
+  "zh-Hant": "[kiko] 啟動請求失敗：%[1]s"
+ },
+ {
+  "en": "[kiko] Start request complete",
+  "zh-Hans": "[kiko] 启动请求完成",
+  "zh-Hant": "[kiko] 啟動請求完成"
+ },
+ {
+  "en": "Stop core",
+  "zh-Hans": "停止核心",
+  "zh-Hant": "停止核心"
+ },
+ {
+  "en": "[kiko] Stop request received",
+  "zh-Hans": "[kiko] 收到停止请求",
+  "zh-Hant": "[kiko] 收到停止請求"
+ },
+ {
+  "en": "Restart core",
+  "zh-Hans": "重启核心",
+  "zh-Hant": "重新啟動核心"
+ },
+ {
+  "en": "Switch proxy mode",
+  "zh-Hans": "切换代理模式",
+  "zh-Hant": "切換代理模式"
+ },
+ {
+  "en": "Switch outbound",
+  "zh-Hans": "切换出站",
+  "zh-Hant": "切換出站"
+ },
+ {
+  "en": "Clear core logs",
+  "zh-Hans": "清空核心日志",
+  "zh-Hant": "清除核心日誌"
+ },
+ {
+  "en": "Clear connection history",
+  "zh-Hans": "清空连接记录",
+  "zh-Hant": "清除連線紀錄"
+ },
+ {
+  "en": "Change connection history settings",
+  "zh-Hans": "修改连接记录设置",
+  "zh-Hant": "修改連線紀錄設定"
+ },
+ {
+  "en": "Change usage settings",
+  "zh-Hans": "修改用量设置",
+  "zh-Hant": "修改用量設定"
+ },
+ {
+  "en": "Clear usage history",
+  "zh-Hans": "清空用量记录",
+  "zh-Hant": "清除用量紀錄"
+ },
+ {
+  "en": "Clear HTTP records",
+  "zh-Hans": "清空 HTTP 记录",
+  "zh-Hant": "清除 HTTP 紀錄"
+ },
+ {
+  "en": "Delete HTTP record",
+  "zh-Hans": "删除 HTTP 记录",
+  "zh-Hant": "刪除 HTTP 紀錄"
+ },
+ {
+  "en": "Delete saved HTTP records",
+  "zh-Hans": "删除已保存的 HTTP 记录",
+  "zh-Hant": "刪除已儲存的 HTTP 紀錄"
+ },
+ {
+  "en": "Replay HTTP request",
+  "zh-Hans": "重放 HTTP 请求",
+  "zh-Hant": "重送 HTTP 請求"
+ },
+ {
+  "en": "Test script",
+  "zh-Hans": "测试脚本",
+  "zh-Hant": "測試指令碼"
+ },
+ {
+  "en": "Run script",
+  "zh-Hans": "运行脚本",
+  "zh-Hant": "執行指令碼"
+ },
+ {
+  "en": "Change script storage",
+  "zh-Hans": "修改脚本存储",
+  "zh-Hant": "修改指令碼儲存空間"
+ },
+ {
+  "en": "Delete script storage",
+  "zh-Hans": "删除脚本存储",
+  "zh-Hant": "刪除指令碼儲存空間"
+ },
+ {
+  "en": "Clear DNS records",
+  "zh-Hans": "清空 DNS 记录",
+  "zh-Hant": "清除 DNS 紀錄"
+ },
+ {
+  "en": "Close all connections",
+  "zh-Hans": "关闭全部连接",
+  "zh-Hant": "關閉全部連線"
+ },
+ {
+  "en": "Close connection",
+  "zh-Hans": "关闭连接",
+  "zh-Hant": "關閉連線"
+ },
+ {
+  "en": "Close filtered connections",
+  "zh-Hans": "关闭筛选的连接",
+  "zh-Hant": "關閉篩選的連線"
+ },
+ {
+  "en": "Change system proxy",
+  "zh-Hans": "修改系统代理",
+  "zh-Hant": "修改系統代理"
+ },
+ {
+  "en": "Clear logs",
+  "zh-Hans": "清空日志",
+  "zh-Hant": "清除日誌"
+ },
+ {
+  "en": "Clear system logs",
+  "zh-Hans": "清空系统日志",
+  "zh-Hant": "清除系統日誌"
+ },
+ {
+  "en": "Clean up old logs",
+  "zh-Hans": "清理历史日志",
+  "zh-Hant": "清理歷史日誌"
+ },
+ {
+  "en": "Preview the log cleanup first",
+  "zh-Hans": "请先预览日志清理范围",
+  "zh-Hant": "請先預覽日誌清理範圍"
+ },
+ {
+  "en": "[kiko] Failed to generate the run configuration: %s",
+  "zh-Hans": "[kiko] 生成运行配置失败: %[1]s",
+  "zh-Hant": "[kiko] 產生執行設定失敗：%[1]s"
+ },
+ {
+  "en": "[kiko] Configuration check timed out (15 s)",
+  "zh-Hans": "[kiko] 配置校验超时（15秒）",
+  "zh-Hant": "[kiko] 設定檢查逾時（15 秒）"
+ },
+ {
+  "en": "Configuration check timed out (15 s)",
+  "zh-Hans": "配置校验超时（15秒）",
+  "zh-Hant": "設定檢查逾時（15 秒）"
+ },
+ {
+  "en": "[kiko] Configuration check failed: %s",
+  "zh-Hans": "[kiko] 配置校验失败: %[1]s",
+  "zh-Hant": "[kiko] 設定檢查失敗：%[1]s"
+ },
+ {
+  "en": "[kiko] Configuration check passed (took %s)",
+  "zh-Hans": "[kiko] 配置校验通过（耗时 %s）",
+  "zh-Hant": "[kiko] 設定檢查通過（耗時 %s）"
+ },
+ {
+  "en": "[kiko] Applying configuration",
+  "zh-Hans": "[kiko] 开始应用配置",
+  "zh-Hant": "[kiko] 開始套用設定"
+ },
+ {
+  "en": "[kiko] Apply request canceled",
+  "zh-Hans": "[kiko] 应用请求已取消",
+  "zh-Hant": "[kiko] 套用請求已取消"
+ },
+ {
+  "en": "[kiko] Failed to prepare the configuration reload: %s",
+  "zh-Hans": "[kiko] 配置重载准备失败: %[1]s",
+  "zh-Hant": "[kiko] 設定重新載入準備失敗：%[1]s"
+ },
+ {
+  "en": "Failed to apply the configuration, restored the previous one: %s",
+  "zh-Hans": "配置应用失败，已恢复原配置: %[1]s",
+  "zh-Hant": "設定套用失敗，已還原原設定：%[1]s"
+ },
+ {
+  "en": "Failed to apply the configuration: %s; restore status: %s",
+  "zh-Hans": "配置应用失败: %[1]s；恢复状态: %[2]s",
+  "zh-Hant": "設定套用失敗：%[1]s；還原狀態：%[2]s"
+ },
+ {
+  "en": "[kiko] Configuration applied",
+  "zh-Hans": "[kiko] 配置应用完成",
+  "zh-Hant": "[kiko] 設定套用完成"
+ },
+ {
+  "en": "[kiko] Core does not support HTTPS decryption, setting ignored",
+  "zh-Hans": "[kiko] 核心不支持 HTTPS 解密，已忽略该配置",
+  "zh-Hant": "[kiko] 核心不支援 HTTPS 解密，已忽略此設定"
+ },
+ {
+  "en": "[kiko] Built-in exclusion list lacks %s, ignored",
+  "zh-Hans": "[kiko] 内置排除表不含 %[1]s，已忽略",
+  "zh-Hant": "[kiko] 內建排除清單不含 %[1]s，已忽略"
+ },
+ {
+  "en": ", ",
+  "zh-Hans": "、",
+  "zh-Hant": "、"
+ },
+ {
+  "en": "[kiko] Core does not support HTTPS decryption intercept policy options, ignored",
+  "zh-Hans": "[kiko] 核心不支持 HTTPS 解密的拦截策略选项，已忽略",
+  "zh-Hant": "[kiko] 核心不支援 HTTPS 解密的攔截策略選項，已忽略"
+ },
+ {
+  "en": "[kiko] Core does not support upstream HTTP/2 fingerprint options, ignored",
+  "zh-Hans": "[kiko] 核心不支持上游 HTTP/2 指纹选项，已忽略",
+  "zh-Hant": "[kiko] 核心不支援上游 HTTP/2 指紋選項，已忽略"
+ },
+ {
+  "en": "[kiko] Core does not support HTTP capture, setting ignored",
+  "zh-Hans": "[kiko] 核心不支持 HTTP 抓取，已忽略该配置",
+  "zh-Hant": "[kiko] 核心不支援 HTTP 擷取，已忽略此設定"
+ },
+ {
+  "en": "[kiko] Core does not support capture storage, setting ignored",
+  "zh-Hans": "[kiko] 核心不支持抓取存储，已忽略该配置",
+  "zh-Hant": "[kiko] 核心不支援擷取儲存，已忽略此設定"
+ },
+ {
+  "en": "[kiko] Core does not support HTTP rewrite, setting ignored",
+  "zh-Hans": "[kiko] 核心不支持 HTTP 改写，已忽略该配置",
+  "zh-Hant": "[kiko] 核心不支援 HTTP 改寫，已忽略此設定"
+ },
+ {
+  "en": "[kiko] Core does not support %s, matching rules ignored",
+  "zh-Hans": "[kiko] 核心不支持%[1]s，已忽略相应规则",
+  "zh-Hant": "[kiko] 核心不支援%[1]s，已忽略相應規則"
+ },
+ {
+  "en": "/",
+  "zh-Hans": "与",
+  "zh-Hant": "與"
+ },
+ {
+  "en": "[kiko] Core does not support scripts, setting ignored",
+  "zh-Hans": "[kiko] 核心不支持脚本，已忽略该配置",
+  "zh-Hant": "[kiko] 核心不支援指令碼，已忽略此設定"
+ },
+ {
+  "en": "[kiko] The core does not support cron scripts; ignored %s cron scripts",
+  "zh-Hans": "[kiko] 核心不支持定时脚本，已忽略 %[1]s 个定时脚本",
+  "zh-Hant": "[kiko] 核心不支援定時腳本，已忽略 %[1]s 個定時腳本"
+ },
+ {
+  "en": "[kiko] The core does not support rule and DNS scripts; ignored %s scripts and %s related rules",
+  "zh-Hans": "[kiko] 核心不支持规则脚本与 DNS 脚本，已忽略 %[1]s 个脚本和 %[2]s 条相关规则",
+  "zh-Hant": "[kiko] 核心不支援規則腳本與 DNS 腳本，已忽略 %[1]s 個腳本和 %[2]s 條相關規則"
+ },
+ {
+  "en": "Start canceled",
+  "zh-Hans": "启动已取消",
+  "zh-Hant": "啟動已取消"
+ },
+ {
+  "en": "The service is shutting down",
+  "zh-Hans": "服务正在关闭",
+  "zh-Hant": "服務正在關閉"
+ },
+ {
+  "en": "The core is stopping; start it again later",
+  "zh-Hans": "核心正在停止，请稍后再启动",
+  "zh-Hant": "核心正在停止，請稍後再啟動"
+ },
+ {
+  "en": "The core process is still running; stop it before starting",
+  "zh-Hans": "核心进程仍在运行，请先停止后再启动",
+  "zh-Hant": "核心處理程序仍在執行，請先停止後再啟動"
+ },
+ {
+  "en": "Apply a configuration before starting the core",
+  "zh-Hans": "请先应用配置，再启动核心",
+  "zh-Hant": "請先套用設定，再啟動核心"
+ },
+ {
+  "en": "Configuration check failed: %s",
+  "zh-Hans": "配置检查失败: %s",
+  "zh-Hant": "設定檢查失敗: %s"
+ },
+ {
+  "en": "[kiko] Configuration reference check failed: %s",
+  "zh-Hans": "[kiko] 配置引用检查失败: %[1]s",
+  "zh-Hant": "[kiko] 設定參照檢查失敗: %[1]s"
+ },
+ {
+  "en": "Windows TUN needs administrator permission; restart Kiko or kiko-server as administrator",
+  "zh-Hans": "Windows TUN 需要管理员权限，请以管理员身份重新启动 Kiko 或 kiko-server",
+  "zh-Hant": "Windows TUN 需要系統管理員權限，請以系統管理員身分重新啟動 Kiko 或 kiko-server"
+ },
+ {
+  "en": "[kiko] Starting the core",
+  "zh-Hans": "[kiko] 正在启动核心",
+  "zh-Hant": "[kiko] 正在啟動核心"
+ },
+ {
+  "en": "macOS TUN needs the Kiko privileged helper; install it from the app menu",
+  "zh-Hans": "macOS TUN 需要 Kiko 特权助手，请从应用菜单安装",
+  "zh-Hant": "macOS TUN 需要 Kiko 特權輔助程式，請從應用程式選單安裝"
+ },
+ {
+  "en": "[kiko] Privileged helper failed to start: %s",
+  "zh-Hans": "[kiko] 特权助手启动失败: %[1]s",
+  "zh-Hant": "[kiko] 特權輔助程式啟動失敗: %[1]s"
+ },
+ {
+  "en": "[kiko] Core started by the privileged helper, PID %d",
+  "zh-Hans": "[kiko] 核心已由特权助手启动，PID %d",
+  "zh-Hant": "[kiko] 核心已由特權輔助程式啟動，PID %d"
+ },
+ {
+  "en": "[kiko] Core failed to start: %s",
+  "zh-Hans": "[kiko] 核心启动失败: %[1]s",
+  "zh-Hant": "[kiko] 核心啟動失敗: %[1]s"
+ },
+ {
+  "en": "[kiko] Core started, PID %d",
+  "zh-Hans": "[kiko] 核心已启动，PID %d",
+  "zh-Hant": "[kiko] 核心已啟動，PID %d"
+ },
+ {
+  "en": "[kiko] Core exited during a reload transaction: %s",
+  "zh-Hans": "[kiko] 重载事务中的核心已退出: %[1]s",
+  "zh-Hant": "[kiko] 重新載入交易中的核心已結束: %[1]s"
+ },
+ {
+  "en": "The core failed to start; check the logs for the fatal error",
+  "zh-Hans": "核心启动失败，请检查日志中的致命错误",
+  "zh-Hant": "核心啟動失敗，請檢查日誌中的嚴重錯誤"
+ },
+ {
+  "en": "[kiko] Fatal core startup error detected; automatic restart stopped",
+  "zh-Hans": "[kiko] 检测到核心致命启动错误，已停止自动重启",
+  "zh-Hant": "[kiko] 偵測到核心嚴重啟動錯誤，已停止自動重新啟動"
+ },
+ {
+  "en": "stop confirmed",
+  "zh-Hans": "已确认停止",
+  "zh-Hant": "已確認停止"
+ },
+ {
+  "en": "[kiko] Privileged core exited during a reload transaction: %s",
+  "zh-Hans": "[kiko] 重载事务中的特权核心已退出: %[1]s",
+  "zh-Hant": "[kiko] 重新載入交易中的特權核心已結束: %[1]s"
+ },
+ {
+  "en": "The privileged core process exited; check the logs",
+  "zh-Hans": "核心特权进程已退出，请检查日志",
+  "zh-Hant": "核心特權處理程序已結束，請檢查日誌"
+ },
+ {
+  "en": "[kiko] Core stopped",
+  "zh-Hans": "[kiko] 核心已停止",
+  "zh-Hant": "[kiko] 核心已停止"
+ },
+ {
+  "en": "[kiko] Failed to apply macOS system DNS: %s",
+  "zh-Hans": "[kiko] 应用 macOS 系统 DNS 失败: %[1]s",
+  "zh-Hant": "[kiko] 套用 macOS 系統 DNS 失敗: %[1]s"
+ },
+ {
+  "en": "[kiko] Applied TUN DNS to macOS network services",
+  "zh-Hans": "[kiko] 已应用 TUN DNS 到 macOS 网络服务",
+  "zh-Hant": "[kiko] 已將 TUN DNS 套用到 macOS 網路服務"
+ },
+ {
+  "en": "[kiko] Failed to restore macOS system DNS: %s",
+  "zh-Hans": "[kiko] 恢复 macOS 系统 DNS 失败: %[1]s",
+  "zh-Hant": "[kiko] 還原 macOS 系統 DNS 失敗: %[1]s"
+ },
+ {
+  "en": "[kiko] Restored macOS system DNS (took %s)",
+  "zh-Hans": "[kiko] 已恢复 macOS 系统 DNS（耗时 %s）",
+  "zh-Hant": "[kiko] 已還原 macOS 系統 DNS（耗時 %s）"
+ },
+ {
+  "en": "[kiko] Failed to save usage: %s",
+  "zh-Hans": "[kiko] 保存用量失败：%[1]s",
+  "zh-Hant": "[kiko] 儲存用量失敗：%[1]s"
+ },
+ {
+  "en": "[kiko] Selector “%s” switched to “%s”",
+  "zh-Hans": "[kiko] Selector「%s」已切换至「%s」",
+  "zh-Hant": "[kiko] Selector「%s」已切換至「%s」"
+ },
+ {
+  "en": "body rewrite",
+  "zh-Hans": "正文改写",
+  "zh-Hant": "內文改寫"
+ },
+ {
+  "en": "internal rewrite",
+  "zh-Hans": "内部改写",
+  "zh-Hant": "內部改寫"
+ },
+ {
+  "en": "(%s)",
+  "zh-Hans": "（%[1]s）",
+  "zh-Hant": "（%[1]s）"
+ },
+ {
+  "en": "[kiko] HTTPS decryption certificate pushed %s",
+  "zh-Hans": "[kiko] HTTPS 解密证书已下发 %[1]s",
+  "zh-Hant": "[kiko] HTTPS 解密憑證已下發 %[1]s"
+ },
+ {
+  "en": "[kiko] HTTPS decryption certificate cleared",
+  "zh-Hans": "[kiko] HTTPS 解密证书已清除",
+  "zh-Hant": "[kiko] HTTPS 解密憑證已清除"
+ },
+ {
+  "en": "(",
+  "zh-Hans": "（",
+  "zh-Hant": "（"
+ },
+ {
+  "en": "[kiko] HTTPS decryption certificate push failed %s",
+  "zh-Hans": "[kiko] HTTPS 解密证书下发失败%[1]s",
+  "zh-Hant": "[kiko] HTTPS 解密憑證下發失敗%[1]s"
+ },
+ {
+  "en": "[kiko] HTTPS decryption certificate push failed: %s",
+  "zh-Hans": "[kiko] HTTPS 解密证书下发失败: %[1]s",
+  "zh-Hant": "[kiko] HTTPS 解密憑證下發失敗: %[1]s"
+ },
+ {
+  "en": "open the certificate download page",
+  "zh-Hans": "开启证书下载页",
+  "zh-Hant": "開啟憑證下載頁"
+ },
+ {
+  "en": "close the certificate download page",
+  "zh-Hans": "关闭证书下载页",
+  "zh-Hant": "關閉憑證下載頁"
+ },
+ {
+  "en": "clear decryption skip records",
+  "zh-Hans": "清除解密跳过记录",
+  "zh-Hant": "清除解密略過紀錄"
+ },
+ {
+  "en": "create the root certificate",
+  "zh-Hans": "生成根证书",
+  "zh-Hant": "產生根憑證"
+ },
+ {
+  "en": "regenerate the root certificate",
+  "zh-Hans": "重新生成根证书",
+  "zh-Hant": "重新產生根憑證"
+ },
+ {
+  "en": "delete the root certificate",
+  "zh-Hans": "删除根证书",
+  "zh-Hant": "刪除根憑證"
+ },
+ {
+  "en": "trust the root certificate",
+  "zh-Hans": "信任根证书",
+  "zh-Hant": "信任根憑證"
+ },
+ {
+  "en": "untrust the root certificate",
+  "zh-Hans": "取消信任根证书",
+  "zh-Hant": "取消信任根憑證"
+ },
+ {
+  "en": "Malformed request",
+  "zh-Hans": "请求格式错误",
+  "zh-Hant": "請求格式錯誤"
+ },
+ {
+  "en": "Core not connected",
+  "zh-Hans": "核心未连接",
+  "zh-Hant": "核心未連線"
+ },
+ {
+  "en": "Clear failed",
+  "zh-Hans": "清除失败",
+  "zh-Hant": "清除失敗"
+ },
+ {
+  "en": "Authorization canceled",
+  "zh-Hans": "已取消授权",
+  "zh-Hant": "已取消授權"
+ },
+ {
+  "en": "Installing trust is not supported on this platform",
+  "zh-Hans": "当前平台不支持安装信任",
+  "zh-Hant": "目前平台不支援安裝信任"
+ },
+ {
+  "en": "Failed to %s",
+  "zh-Hans": "%[1]s失败",
+  "zh-Hant": "%[1]s失敗"
+ },
+ {
+  "en": "The root certificate already exists",
+  "zh-Hans": "根证书已存在",
+  "zh-Hant": "根憑證已存在"
+ },
+ {
+  "en": "remove trust",
+  "zh-Hans": "移除信任",
+  "zh-Hant": "移除信任"
+ },
+ {
+  "en": "No usable root certificate",
+  "zh-Hans": "没有可用的根证书",
+  "zh-Hant": "沒有可用的根憑證"
+ },
+ {
+  "en": "install trust",
+  "zh-Hans": "安装信任",
+  "zh-Hant": "安裝信任"
+ },
+ {
+  "en": "No root certificate",
+  "zh-Hans": "没有根证书",
+  "zh-Hant": "沒有根憑證"
+ },
+ {
+  "en": "The root certificate is unusable",
+  "zh-Hans": "根证书不可用",
+  "zh-Hant": "根憑證無法使用"
+ },
+ {
+  "en": "The root certificate has expired",
+  "zh-Hans": "根证书已过期",
+  "zh-Hant": "根憑證已過期"
+ },
+ {
+  "en": "The root certificate does not match its private key",
+  "zh-Hans": "根证书与私钥不匹配",
+  "zh-Hant": "根憑證與私密金鑰不相符"
+ },
+ {
+  "en": "Failed to read the root certificate private key",
+  "zh-Hans": "读取根证书私钥失败",
+  "zh-Hant": "讀取根憑證私密金鑰失敗"
+ },
+ {
+  "en": "The root certificate has changed",
+  "zh-Hans": "根证书已变更",
+  "zh-Hant": "根憑證已變更"
+ },
+ {
+  "en": "Failed to create the root certificate",
+  "zh-Hans": "生成根证书失败",
+  "zh-Hant": "產生根憑證失敗"
+ },
+ {
+  "en": "Failed to save the root certificate",
+  "zh-Hans": "保存根证书失败",
+  "zh-Hant": "儲存根憑證失敗"
+ },
+ {
+  "en": "Failed to save the root certificate private key",
+  "zh-Hans": "保存根证书私钥失败",
+  "zh-Hant": "儲存根憑證私密金鑰失敗"
+ },
+ {
+  "en": "Failed to delete the root certificate private key",
+  "zh-Hans": "删除根证书私钥失败",
+  "zh-Hant": "刪除根憑證私密金鑰失敗"
+ },
+ {
+  "en": "Failed to delete the root certificate",
+  "zh-Hans": "删除根证书失败",
+  "zh-Hant": "刪除根憑證失敗"
+ },
+ {
+  "en": "Failed to load the Security framework: %v",
+  "zh-Hans": "加载 Security 框架失败：%v",
+  "zh-Hant": "載入 Security 框架失敗：%v"
+ },
+ {
+  "en": "Failed to %s (OSStatus %d)",
+  "zh-Hans": "%s失败（OSStatus %d）",
+  "zh-Hant": "%s失敗（OSStatus %d）"
+ },
+ {
+  "en": "format must be pem, cer, crt, p12 or mobileconfig",
+  "zh-Hans": "format 必须是 pem、cer、crt、p12 或 mobileconfig",
+  "zh-Hant": "format 必須是 pem、cer、crt、p12 或 mobileconfig"
+ },
+ {
+  "en": "Failed to create p12",
+  "zh-Hans": "生成 p12 失败",
+  "zh-Hant": "產生 p12 失敗"
+ },
+ {
+  "en": "Failed to create the configuration profile",
+  "zh-Hans": "生成描述文件失败",
+  "zh-Hant": "產生描述檔失敗"
+ },
+ {
+  "en": "read the keychain",
+  "zh-Hans": "读取钥匙串",
+  "zh-Hant": "讀取鑰匙圈"
+ },
+ {
+  "en": "write the keychain",
+  "zh-Hans": "写入钥匙串",
+  "zh-Hant": "寫入鑰匙圈"
+ },
+ {
+  "en": "delete the keychain item",
+  "zh-Hans": "删除钥匙串项",
+  "zh-Hant": "刪除鑰匙圈項目"
+ },
+ {
+  "en": "The root certificate private key file is invalid",
+  "zh-Hans": "根证书私钥文件格式无效",
+  "zh-Hant": "根憑證私密金鑰檔案格式無效"
+ },
+ {
+  "en": "Address unavailable",
+  "zh-Hans": "地址不可用",
+  "zh-Hant": "位址無法使用"
+ },
+ {
+  "en": "Could not start the download server",
+  "zh-Hans": "无法启动下载服务",
+  "zh-Hant": "無法啟動下載服務"
+ },
+ {
+  "en": "Invalid request",
+  "zh-Hans": "请求无效",
+  "zh-Hant": "請求無效"
+ },
+ {
+  "en": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light dark\">\n<title>Kiko Root Certificate</title>\n<style>\n:root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--sub:#6e6e73;--line:#d2d2d7;--accent:#0a64d8;--onaccent:#fff;--code:#f0f0f3}\n@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--sub:#a1a1a6;--line:#3a3a3c;--accent:#4c9cff;--onaccent:#00122b;--code:#2c2c2e}}\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,\"PingFang SC\",\"Microsoft YaHei\",sans-serif}\nmain{max-width:640px;margin:0 auto;padding:20px 16px 40px}\nh1{font-size:22px;margin:8px 0 16px}\nsection,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}\nsummary{font-weight:600;cursor:pointer}\ndl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}\ndt{color:var(--sub)}dd{margin:0;min-width:0}\n.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}\n.files{display:flex;flex-wrap:wrap;gap:8px}\n.files a,.btn{display:inline-block;min-height:44px;line-height:44px;padding:0 18px;border-radius:22px;background:var(--accent);color:var(--onaccent);text-decoration:none;font-weight:600}\n.files a.alt{background:transparent;color:var(--accent);border:1px solid var(--accent);line-height:42px}\nol{margin:10px 0 0;padding-left:22px}li{margin:4px 0}\npre{margin:6px 0;padding:8px 10px;background:var(--code);border-radius:8px;overflow-x:auto;font-size:13px}\n.note{color:var(--sub);font-size:13px;margin:8px 0 0}\n</style></head><body><main>\n<h1>Kiko Root Certificate</h1>\n<section><dl>\n<dt>Name</dt><dd>{{.CommonName}}</dd>\n<dt>SHA-256</dt><dd class=\"mono\">{{.Fingerprint}}</dd>\n<dt>Valid</dt><dd>{{.NotBefore}} to {{.NotAfter}}</dd>\n</dl></section>\n<section><div class=\"files\">\n<a href=\"ca.mobileconfig\">iOS profile</a>\n<a href=\"ca.crt\">Android .crt</a>\n<a href=\"ca.cer\" class=\"alt\">.cer</a>\n<a href=\"ca.pem\" class=\"alt\">.pem</a>\n<a href=\"ca.p12\" class=\"alt\">.p12</a>\n</div></section>\n<details{{if eq .Open \"ios\"}} open{{end}}><summary>iPhone / iPad</summary><ol>\n<li>Download the profile and allow it.</li>\n<li>Settings &gt; General &gt; VPN &amp; Device Management, install “Kiko Root CA”.</li>\n<li>Settings &gt; General &gt; About &gt; Certificate Trust Settings, turn on full trust for “Kiko Root CA”.</li>\n</ol></details>\n<details{{if eq .Open \"android\"}} open{{end}}><summary>Android</summary><ol>\n<li>Download the .crt file.</li>\n<li>Settings &gt; Security &gt; Encryption &amp; credentials &gt; Install a certificate &gt; CA certificate, choose the file.</li>\n</ol>\n<p><a class=\"btn\" href=\"{{.AndroidIntent}}\">Open security settings</a></p>\n<p class=\"note\">Apps targeting API 24 or later do not trust user-installed CAs by default.</p></details>\n<details{{if eq .Open \"macos\"}} open{{end}}><summary>macOS</summary><ol>\n<li>Download the .cer, double-click to add it to the “System” keychain, and set it to Always Trust.</li>\n</ol>\n<pre>sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain \"Kiko Root CA.cer\"</pre></details>\n<details{{if eq .Open \"windows\"}} open{{end}}><summary>Windows</summary><ol>\n<li>Download the .cer and run as administrator:</li>\n</ol>\n<pre>certutil -addstore -f Root \"Kiko Root CA.cer\"</pre></details>\n<details{{if eq .Open \"linux\"}} open{{end}}><summary>Linux</summary><ol>\n<li>Download the .crt, then run:</li>\n</ol>\n<pre>sudo cp \"Kiko Root CA.crt\" /usr/local/share/ca-certificates/kiko-root-ca.crt\nsudo update-ca-certificates</pre>\n<pre>sudo cp \"Kiko Root CA.crt\" /etc/pki/ca-trust/source/anchors/kiko-root-ca.crt\nsudo update-ca-trust</pre></details>\n</main></body></html>\n",
+  "zh-Hans": "<!doctype html>\n<html lang=\"zh-CN\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light dark\">\n<title>Kiko 根证书</title>\n<style>\n:root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--sub:#6e6e73;--line:#d2d2d7;--accent:#0a64d8;--onaccent:#fff;--code:#f0f0f3}\n@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--sub:#a1a1a6;--line:#3a3a3c;--accent:#4c9cff;--onaccent:#00122b;--code:#2c2c2e}}\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,\"PingFang SC\",\"Microsoft YaHei\",sans-serif}\nmain{max-width:640px;margin:0 auto;padding:20px 16px 40px}\nh1{font-size:22px;margin:8px 0 16px}\nsection,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}\nsummary{font-weight:600;cursor:pointer}\ndl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}\ndt{color:var(--sub)}dd{margin:0;min-width:0}\n.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}\n.files{display:flex;flex-wrap:wrap;gap:8px}\n.files a,.btn{display:inline-block;min-height:44px;line-height:44px;padding:0 18px;border-radius:22px;background:var(--accent);color:var(--onaccent);text-decoration:none;font-weight:600}\n.files a.alt{background:transparent;color:var(--accent);border:1px solid var(--accent);line-height:42px}\nol{margin:10px 0 0;padding-left:22px}li{margin:4px 0}\npre{margin:6px 0;padding:8px 10px;background:var(--code);border-radius:8px;overflow-x:auto;font-size:13px}\n.note{color:var(--sub);font-size:13px;margin:8px 0 0}\n</style></head><body><main>\n<h1>Kiko 根证书</h1>\n<section><dl>\n<dt>名称</dt><dd>{{.CommonName}}</dd>\n<dt>SHA-256</dt><dd class=\"mono\">{{.Fingerprint}}</dd>\n<dt>有效期</dt><dd>{{.NotBefore}} 至 {{.NotAfter}}</dd>\n</dl></section>\n<section><div class=\"files\">\n<a href=\"ca.mobileconfig\">iOS 描述文件</a>\n<a href=\"ca.crt\">Android .crt</a>\n<a href=\"ca.cer\" class=\"alt\">.cer</a>\n<a href=\"ca.pem\" class=\"alt\">.pem</a>\n<a href=\"ca.p12\" class=\"alt\">.p12</a>\n</div></section>\n<details{{if eq .Open \"ios\"}} open{{end}}><summary>iPhone / iPad</summary><ol>\n<li>下载描述文件并允许。</li>\n<li>设置 &gt; 通用 &gt; VPN 与设备管理，安装「Kiko Root CA」。</li>\n<li>设置 &gt; 通用 &gt; 关于本机 &gt; 证书信任设置，打开「Kiko Root CA」的完全信任。</li>\n</ol></details>\n<details{{if eq .Open \"android\"}} open{{end}}><summary>Android</summary><ol>\n<li>下载 .crt 文件。</li>\n<li>设置 &gt; 安全 &gt; 加密与凭据 &gt; 安装证书 &gt; CA 证书，选择文件。</li>\n</ol>\n<p><a class=\"btn\" href=\"{{.AndroidIntent}}\">打开安全设置</a></p>\n<p class=\"note\">目标 API 24 及以上的应用默认不信任用户安装的 CA。</p></details>\n<details{{if eq .Open \"macos\"}} open{{end}}><summary>macOS</summary><ol>\n<li>下载 .cer，双击添加到「系统」钥匙串，设为始终信任。</li>\n</ol>\n<pre>sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain \"Kiko Root CA.cer\"</pre></details>\n<details{{if eq .Open \"windows\"}} open{{end}}><summary>Windows</summary><ol>\n<li>下载 .cer，以管理员身份运行：</li>\n</ol>\n<pre>certutil -addstore -f Root \"Kiko Root CA.cer\"</pre></details>\n<details{{if eq .Open \"linux\"}} open{{end}}><summary>Linux</summary><ol>\n<li>下载 .crt 后执行：</li>\n</ol>\n<pre>sudo cp \"Kiko Root CA.crt\" /usr/local/share/ca-certificates/kiko-root-ca.crt\nsudo update-ca-certificates</pre>\n<pre>sudo cp \"Kiko Root CA.crt\" /etc/pki/ca-trust/source/anchors/kiko-root-ca.crt\nsudo update-ca-trust</pre></details>\n</main></body></html>\n",
+  "zh-Hant": "<!doctype html>\n<html lang=\"zh-TW\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light dark\">\n<title>Kiko 根憑證</title>\n<style>\n:root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--sub:#6e6e73;--line:#d2d2d7;--accent:#0a64d8;--onaccent:#fff;--code:#f0f0f3}\n@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--sub:#a1a1a6;--line:#3a3a3c;--accent:#4c9cff;--onaccent:#00122b;--code:#2c2c2e}}\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,\"PingFang SC\",\"Microsoft YaHei\",sans-serif}\nmain{max-width:640px;margin:0 auto;padding:20px 16px 40px}\nh1{font-size:22px;margin:8px 0 16px}\nsection,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}\nsummary{font-weight:600;cursor:pointer}\ndl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}\ndt{color:var(--sub)}dd{margin:0;min-width:0}\n.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}\n.files{display:flex;flex-wrap:wrap;gap:8px}\n.files a,.btn{display:inline-block;min-height:44px;line-height:44px;padding:0 18px;border-radius:22px;background:var(--accent);color:var(--onaccent);text-decoration:none;font-weight:600}\n.files a.alt{background:transparent;color:var(--accent);border:1px solid var(--accent);line-height:42px}\nol{margin:10px 0 0;padding-left:22px}li{margin:4px 0}\npre{margin:6px 0;padding:8px 10px;background:var(--code);border-radius:8px;overflow-x:auto;font-size:13px}\n.note{color:var(--sub);font-size:13px;margin:8px 0 0}\n</style></head><body><main>\n<h1>Kiko 根憑證</h1>\n<section><dl>\n<dt>名稱</dt><dd>{{.CommonName}}</dd>\n<dt>SHA-256</dt><dd class=\"mono\">{{.Fingerprint}}</dd>\n<dt>有效期間</dt><dd>{{.NotBefore}} 至 {{.NotAfter}}</dd>\n</dl></section>\n<section><div class=\"files\">\n<a href=\"ca.mobileconfig\">iOS 描述檔</a>\n<a href=\"ca.crt\">Android .crt</a>\n<a href=\"ca.cer\" class=\"alt\">.cer</a>\n<a href=\"ca.pem\" class=\"alt\">.pem</a>\n<a href=\"ca.p12\" class=\"alt\">.p12</a>\n</div></section>\n<details{{if eq .Open \"ios\"}} open{{end}}><summary>iPhone / iPad</summary><ol>\n<li>下載描述檔並允許。</li>\n<li>設定 &gt; 一般 &gt; VPN 與裝置管理，安裝「Kiko Root CA」。</li>\n<li>設定 &gt; 一般 &gt; 關於本機 &gt; 憑證信任設定，開啟「Kiko Root CA」的完全信任。</li>\n</ol></details>\n<details{{if eq .Open \"android\"}} open{{end}}><summary>Android</summary><ol>\n<li>下載 .crt 檔案。</li>\n<li>設定 &gt; 安全性 &gt; 加密與憑證 &gt; 安裝憑證 &gt; CA 憑證，選擇檔案。</li>\n</ol>\n<p><a class=\"btn\" href=\"{{.AndroidIntent}}\">開啟安全性設定</a></p>\n<p class=\"note\">目標 API 24 以上的應用程式預設不信任使用者安裝的 CA。</p></details>\n<details{{if eq .Open \"macos\"}} open{{end}}><summary>macOS</summary><ol>\n<li>下載 .cer，按兩下加入「系統」鑰匙圈，設為永遠信任。</li>\n</ol>\n<pre>sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain \"Kiko Root CA.cer\"</pre></details>\n<details{{if eq .Open \"windows\"}} open{{end}}><summary>Windows</summary><ol>\n<li>下載 .cer，以系統管理員身分執行：</li>\n</ol>\n<pre>certutil -addstore -f Root \"Kiko Root CA.cer\"</pre></details>\n<details{{if eq .Open \"linux\"}} open{{end}}><summary>Linux</summary><ol>\n<li>下載 .crt 後執行：</li>\n</ol>\n<pre>sudo cp \"Kiko Root CA.crt\" /usr/local/share/ca-certificates/kiko-root-ca.crt\nsudo update-ca-certificates</pre>\n<pre>sudo cp \"Kiko Root CA.crt\" /etc/pki/ca-trust/source/anchors/kiko-root-ca.crt\nsudo update-ca-trust</pre></details>\n</main></body></html>\n"
+ },
+ {
+  "en": "Invalid certificate format",
+  "zh-Hans": "证书格式无效",
+  "zh-Hant": "憑證格式無效"
+ },
+ {
+  "en": "set certificate trust",
+  "zh-Hans": "设置证书信任",
+  "zh-Hant": "設定憑證信任"
+ },
+ {
+  "en": "remove certificate trust",
+  "zh-Hans": "移除证书信任",
+  "zh-Hant": "移除憑證信任"
+ },
+ {
+  "en": "add the certificate to the keychain",
+  "zh-Hans": "添加证书到钥匙串",
+  "zh-Hant": "新增憑證到鑰匙圈"
+ },
+ {
+  "en": "find the keychain certificate",
+  "zh-Hans": "查找钥匙串证书",
+  "zh-Hant": "尋找鑰匙圈憑證"
+ },
+ {
+  "en": "delete the keychain certificate",
+  "zh-Hans": "删除钥匙串证书",
+  "zh-Hant": "刪除鑰匙圈憑證"
+ },
+ {
+  "en": "The macOS privileged helper is unavailable; install Kiko Privileged Helper first: %w",
+  "zh-Hans": "macOS 特权助手不可用，请先安装 Kiko Privileged Helper: %w",
+  "zh-Hant": "macOS 特權輔助程式無法使用，請先安裝 Kiko Privileged Helper: %w"
+ },
+ {
+  "en": "The macOS privileged helper needs an update: choose “Reinstall TUN Privileged Helper” in the app menu, then apply the configuration again",
+  "zh-Hans": "macOS 特权助手需要更新，请在应用菜单选择“重新安装 TUN 特权助手”，完成后重新应用配置",
+  "zh-Hant": "macOS 特權輔助程式需要更新，請在應用程式選單選擇「重新安裝 TUN 特權輔助程式」，完成後重新套用設定"
+ },
+ {
+  "en": "TUN core logs",
+  "zh-Hans": "TUN 核心日志",
+  "zh-Hant": "TUN 核心日誌"
+ },
+ {
+  "en": "Privileged helper logs",
+  "zh-Hans": "特权助手日志",
+  "zh-Hant": "特權輔助程式日誌"
+ },
+ {
+  "en": "The TUN privileged helper is not running; system logs were not cleared",
+  "zh-Hans": "TUN 特权助手未运行，系统日志未清理",
+  "zh-Hant": "TUN 特權輔助程式未執行，系統日誌未清除"
+ },
+ {
+  "en": "System logs not cleared: %w",
+  "zh-Hans": "系统日志未清理: %w",
+  "zh-Hant": "系統日誌未清除: %w"
+ },
+ {
+  "en": "Reinstall the TUN privileged components to clear system logs",
+  "zh-Hans": "重新安装 TUN 特权组件后才能清理系统日志",
+  "zh-Hant": "重新安裝 TUN 特權元件後才能清除系統日誌"
+ },
+ {
+  "en": "System logs not fully cleared: %s",
+  "zh-Hans": "系统日志未完全清理: %s",
+  "zh-Hant": "系統日誌未完全清除: %s"
+ },
+ {
+  "en": "exit status unknown",
+  "zh-Hans": "退出状态未知",
+  "zh-Hant": "結束狀態不明"
+ },
+ {
+  "en": "send a process signal",
+  "zh-Hans": "发送进程信号",
+  "zh-Hant": "傳送處理程序訊號"
+ },
+ {
+  "en": "Protected process or invalid PID",
+  "zh-Hans": "受保护的进程或 PID 无效",
+  "zh-Hant": "受保護的處理程序或 PID 無效"
+ },
+ {
+  "en": "Process start time required",
+  "zh-Hans": "需要进程启动时间",
+  "zh-Hant": "需要處理程序啟動時間"
+ },
+ {
+  "en": "The process has exited",
+  "zh-Hans": "进程已退出",
+  "zh-Hant": "處理程序已結束"
+ },
+ {
+  "en": "The process identity changed; refresh and try again",
+  "zh-Hans": "进程身份已变更，请刷新后重试",
+  "zh-Hant": "處理程序身分已變更，請重新整理後再試"
+ },
+ {
+  "en": "Failed to end the process: %v",
+  "zh-Hans": "结束进程失败：%v",
+  "zh-Hant": "結束處理程序失敗：%v"
+ },
+ {
+  "en": "Invalid process identity",
+  "zh-Hans": "进程身份无效",
+  "zh-Hant": "處理程序身分無效"
+ },
+ {
+  "en": "The process identity changed",
+  "zh-Hans": "进程身份已变更",
+  "zh-Hant": "處理程序身分已變更"
+ },
+ {
+  "en": "show the process location",
+  "zh-Hans": "显示进程位置",
+  "zh-Hant": "顯示處理程序位置"
+ },
+ {
+  "en": "The process path is unavailable",
+  "zh-Hans": "进程路径暂不可用",
+  "zh-Hant": "處理程序路徑暫時無法使用"
+ },
+ {
+  "en": "The file manager is unavailable on this system",
+  "zh-Hans": "当前系统的文件管理器暂不可用",
+  "zh-Hant": "目前系統的檔案管理器暫時無法使用"
+ },
+ {
+  "en": "Failed to open the file location: %s",
+  "zh-Hans": "打开文件位置失败：%[1]s",
+  "zh-Hant": "開啟檔案位置失敗：%[1]s"
+ },
+ {
+  "en": "Per-process network counters unavailable: %s",
+  "zh-Hans": "每进程网络计数暂不可用：%[1]s",
+  "zh-Hant": "每個處理程序的網路計數暫時無法使用：%[1]s"
+ },
+ {
+  "en": "The core is stopping; apply the configuration later",
+  "zh-Hans": "核心正在停止，请稍后应用配置",
+  "zh-Hant": "核心正在停止，請稍後套用設定"
+ },
+ {
+  "en": "The Tailscale UDP direct option needs a new process environment; stop and start again to apply it",
+  "zh-Hans": "Tailscale UDP 直连选项需要更新进程环境，请停止后重新启动以应用此选项",
+  "zh-Hant": "Tailscale UDP 直連選項需要更新處理程序環境，請停止後重新啟動以套用此選項"
+ },
+ {
+  "en": "Configuration reload needs the core API; use the kiko-core shipped with the app",
+  "zh-Hans": "配置重载需要核心 API，请使用随应用提供的 kiko-core",
+  "zh-Hant": "設定重新載入需要核心 API，請使用隨應用程式提供的 kiko-core"
+ },
+ {
+  "en": "Waiting for the core to be ready failed; the running configuration was kept: %w",
+  "zh-Hans": "等待核心就绪失败，运行配置已保留: %w",
+  "zh-Hant": "等待核心就緒失敗，執行中的設定已保留: %w"
+ },
+ {
+  "en": "The core process state changed; configuration reload aborted",
+  "zh-Hans": "核心进程状态已变化，配置重载已中止",
+  "zh-Hant": "核心處理程序狀態已變化，設定重新載入已中止"
+ },
+ {
+  "en": "The core needs an update; reinstall the TUN privileged components and restart the core",
+  "zh-Hans": "核心需要更新，请重新安装 TUN 特权组件并重启核心",
+  "zh-Hant": "核心需要更新，請重新安裝 TUN 特權元件並重新啟動核心"
+ },
+ {
+  "en": "Failed to send the reload signal: %w",
+  "zh-Hans": "发送配置重载信号失败: %w",
+  "zh-Hant": "傳送設定重新載入訊號失敗: %w"
+ },
+ {
+  "en": "[kiko] Reload transaction %s PID=%d config=%s, waiting until fully ready",
+  "zh-Hans": "[kiko] 重载事务 %s PID=%d 配置=%s，等待完整就绪",
+  "zh-Hant": "[kiko] 重新載入交易 %s PID=%d 設定=%s，等待完整就緒"
+ },
+ {
+  "en": "The core process exited or stopped during configuration reload",
+  "zh-Hans": "配置重载期间核心进程已退出或停止",
+  "zh-Hant": "設定重新載入期間核心處理程序已結束或停止"
+ },
+ {
+  "en": "Configuration reload canceled",
+  "zh-Hans": "配置重载已取消",
+  "zh-Hant": "設定重新載入已取消"
+ },
+ {
+  "en": "[kiko] Core confirmed configuration reload instance=%d (took %s)",
+  "zh-Hans": "[kiko] 核心已确认配置重载 instance=%d（耗时 %s）",
+  "zh-Hant": "[kiko] 核心已確認設定重新載入 instance=%d（耗時 %s）"
+ },
+ {
+  "en": "The candidate configuration failed to start; the core restored the previous configuration: %s",
+  "zh-Hans": "候选配置启动失败，核心已恢复原配置: %s",
+  "zh-Hant": "候選設定啟動失敗，核心已還原原設定: %s"
+ },
+ {
+  "en": "Waiting for the core to be fully ready failed: %w",
+  "zh-Hans": "等待核心完整就绪失败: %w",
+  "zh-Hant": "等待核心完整就緒失敗: %w"
+ },
+ {
+  "en": "The core was stopped by the user; recovery start canceled",
+  "zh-Hans": "用户已停止核心，恢复启动已取消",
+  "zh-Hant": "使用者已停止核心，復原啟動已取消"
+ },
+ {
+  "en": "[kiko] Ending the unfinished reload and restoring the previous configuration (at most one start)",
+  "zh-Hans": "[kiko] 正在结束未完成的重载，准备恢复原配置（最多启动一次）",
+  "zh-Hant": "[kiko] 正在結束未完成的重新載入，準備還原原設定（最多啟動一次）"
+ },
+ {
+  "en": "Old core exit or DNS cleanup timed out; recovery start aborted",
+  "zh-Hans": "旧核心退出或 DNS 清理超时，恢复启动已中止",
+  "zh-Hant": "舊核心結束或 DNS 清理逾時，復原啟動已中止"
+ },
+ {
+  "en": "Recovery start canceled",
+  "zh-Hans": "恢复启动已取消",
+  "zh-Hant": "復原啟動已取消"
+ },
+ {
+  "en": "Waiting for readiness after restoring the previous configuration failed: %w",
+  "zh-Hans": "恢复原配置后等待就绪失败: %w",
+  "zh-Hant": "還原原設定後等待就緒失敗: %w"
+ },
+ {
+  "en": "Restored configuration revision check failed",
+  "zh-Hans": "恢复配置标识校验失败",
+  "zh-Hant": "還原設定識別碼驗證失敗"
+ },
+ {
+  "en": "[kiko] Previous configuration restored and confirmed fully ready",
+  "zh-Hans": "[kiko] 原配置已恢复并确认完整就绪",
+  "zh-Hant": "[kiko] 原設定已還原並確認完整就緒"
+ },
+ {
+  "en": "Unauthorized: pair this device again",
+  "zh-Hans": "未授权：请重新配对此设备",
+  "zh-Hant": "未授權：請重新配對此裝置"
+ },
+ {
+  "en": "This device",
+  "zh-Hans": "本机",
+  "zh-Hant": "本機"
+ },
+ {
+  "en": "--listen %q is invalid: %v",
+  "zh-Hans": "--listen %q 无效：%v",
+  "zh-Hant": "--listen %q 無效：%v"
+ },
+ {
+  "en": "--listen only accepts a loopback address (e.g. %s). For LAN or internet access, enable TLS remote access with --remote-listen, then pair devices with kiko-server pair",
+  "zh-Hans": "--listen 只能使用回环地址（例如 %s）。局域网或公网访问请使用 --remote-listen 开启 TLS 远程访问，再用 kiko-server pair 配对设备",
+  "zh-Hant": "--listen 只能使用回送位址（例如 %s）。區域網路或網際網路存取請使用 --remote-listen 開啟 TLS 遠端存取，再用 kiko-server pair 配對裝置"
+ },
+ {
+  "en": "Invalid listen address: %v",
+  "zh-Hans": "监听地址无效：%v",
+  "zh-Hant": "監聽位址無效：%v"
+ },
+ {
+  "en": "Invalid port: %s",
+  "zh-Hans": "端口无效：%s",
+  "zh-Hant": "連接埠無效：%s"
+ },
+ {
+  "en": "Failed to save remote access settings: %s",
+  "zh-Hans": "保存远程访问设置失败：%[1]s",
+  "zh-Hant": "儲存遠端存取設定失敗：%[1]s"
+ },
+ {
+  "en": "Failed to create the remote access certificate: %w",
+  "zh-Hans": "生成远程访问证书失败：%w",
+  "zh-Hant": "產生遠端存取憑證失敗：%w"
+ },
+ {
+  "en": "Cannot listen on %s: %w",
+  "zh-Hans": "无法监听 %s：%w",
+  "zh-Hant": "無法監聽 %s：%w"
+ },
+ {
+  "en": "[kiko] Remote access enabled: %s",
+  "zh-Hans": "[kiko] 远程访问已开启：%[1]s",
+  "zh-Hant": "[kiko] 遠端存取已開啟：%[1]s"
+ },
+ {
+  "en": "Use POST",
+  "zh-Hans": "请使用 POST",
+  "zh-Hant": "請使用 POST"
+ },
+ {
+  "en": "Too many attempts; try again later",
+  "zh-Hans": "尝试次数过多，请稍后再试",
+  "zh-Hant": "嘗試次數過多，請稍後再試"
+ },
+ {
+  "en": "The pairing code is invalid or has expired",
+  "zh-Hans": "配对码无效或已过期",
+  "zh-Hant": "配對碼無效或已過期"
+ },
+ {
+  "en": "Failed to save the device: %s",
+  "zh-Hans": "保存设备失败：%[1]s",
+  "zh-Hant": "儲存裝置失敗：%[1]s"
+ },
+ {
+  "en": "[kiko] Paired remote device “%s” (%s)",
+  "zh-Hans": "[kiko] 已配对远程设备「%s」（%s）",
+  "zh-Hant": "[kiko] 已配對遠端裝置「%s」（%s）"
+ },
+ {
+  "en": "change remote access",
+  "zh-Hans": "修改远程访问",
+  "zh-Hant": "修改遠端存取"
+ },
+ {
+  "en": "create a pairing code",
+  "zh-Hans": "生成配对码",
+  "zh-Hant": "產生配對碼"
+ },
+ {
+  "en": "revoke a device",
+  "zh-Hans": "吊销设备",
+  "zh-Hant": "撤銷裝置"
+ },
+ {
+  "en": "Remote access unavailable",
+  "zh-Hans": "远程访问不可用",
+  "zh-Hant": "遠端存取無法使用"
+ },
+ {
+  "en": "Remote access is off; turn it on first",
+  "zh-Hans": "远程访问未开启，请先开启远程访问",
+  "zh-Hant": "遠端存取未開啟，請先開啟遠端存取"
+ },
+ {
+  "en": "Device not found",
+  "zh-Hans": "设备不存在",
+  "zh-Hant": "裝置不存在"
+ },
+ {
+  "en": "[kiko] Revoked remote device “%s”",
+  "zh-Hans": "[kiko] 已吊销远程设备「%s」",
+  "zh-Hant": "[kiko] 已撤銷遠端裝置「%s」"
+ },
+ {
+  "en": "data folder (same as the server)",
+  "zh-Hans": "数据目录（与服务端一致）",
+  "zh-Hant": "資料資料夾（與伺服器端一致）"
+ },
+ {
+  "en": "server loopback listen address; defaults to the one recorded in the data folder",
+  "zh-Hans": "服务端回环监听地址，默认读取数据目录中的记录",
+  "zh-Hant": "伺服器端回送監聽位址，預設讀取資料資料夾中的紀錄"
+ },
+ {
+  "en": "cannot connect to the local kiko-server (%s): %v\n",
+  "zh-Hans": "无法连接本机 kiko-server（%s）：%v\n",
+  "zh-Hant": "無法連線本機 kiko-server（%s）：%v\n"
+ },
+ {
+  "en": "failed to create a pairing code: %s",
+  "zh-Hans": "生成配对码失败：%[1]s",
+  "zh-Hant": "產生配對碼失敗：%[1]s"
+ },
+ {
+  "en": "Start the server with --remote-listen, or turn on remote access in the client settings.",
+  "zh-Hans": "请使用 --remote-listen 启动服务端，或在客户端设置中开启远程访问。",
+  "zh-Hant": "請使用 --remote-listen 啟動伺服器端，或在用戶端設定中開啟遠端存取。"
+ },
+ {
+  "en": "Pairing string: %s\nPairing code: %s (valid until %s, single use)\nCertificate fingerprint: %s\n\nIn the client, paste the pairing string under “Settings → Servers → Add Server”, or enter the server address and pairing code, and verify the certificate fingerprint.\n",
+  "zh-Hans": "配对字符串：%s\n配对码：%s（%s 前有效，仅可使用一次）\n证书指纹：%s\n\n在客户端的「设置 → 服务器 → 添加服务器」中粘贴配对字符串，或填写服务器地址与配对码，并核对证书指纹。\n",
+  "zh-Hant": "配對字串：%s\n配對碼：%s（%s 前有效，僅可使用一次）\n憑證指紋：%s\n\n在用戶端的「設定 → 伺服器 → 新增伺服器」中貼上配對字串，或填寫伺服器位址與配對碼，並核對憑證指紋。\n"
+ },
+ {
+  "en": "[kiko] Failed to save the DNS rule map: %s",
+  "zh-Hans": "[kiko] 保存 DNS 规则映射失败: %[1]s",
+  "zh-Hant": "[kiko] 儲存 DNS 規則對應失敗: %[1]s"
+ },
+ {
+  "en": "[kiko] Rule map: %d rules",
+  "zh-Hans": "[kiko] 规则映射：%d 条",
+  "zh-Hant": "[kiko] 規則對應：%d 條"
+ },
+ {
+  "en": "[kiko] Failed to save the rule map: %s",
+  "zh-Hans": "[kiko] 保存规则映射失败: %[1]s",
+  "zh-Hant": "[kiko] 儲存規則對應失敗: %[1]s"
+ },
+ {
+  "en": "Script too large",
+  "zh-Hans": "脚本过大",
+  "zh-Hant": "腳本過大"
+ },
+ {
+  "en": "write script: %w",
+  "zh-Hans": "写入脚本失败: %w",
+  "zh-Hant": "寫入腳本失敗: %w"
+ },
+ {
+  "en": "Scripts are waiting for the core connection",
+  "zh-Hans": "脚本等待核心连接",
+  "zh-Hant": "腳本等待核心連線"
+ },
+ {
+  "en": "The request body is not valid base64",
+  "zh-Hans": "请求正文不是有效的 base64",
+  "zh-Hant": "請求內文不是有效的 base64"
+ },
+ {
+  "en": "The response body is not valid base64",
+  "zh-Hans": "响应正文不是有效的 base64",
+  "zh-Hant": "回應內文不是有效的 base64"
+ },
+ {
+  "en": "Specify a script ID",
+  "zh-Hans": "请指定脚本标识",
+  "zh-Hant": "請指定腳本識別碼"
+ },
+ {
+  "en": "Specify namespace and key",
+  "zh-Hans": "请指定 namespace 与 key",
+  "zh-Hant": "請指定 namespace 與 key"
+ },
+ {
+  "en": "No backup backend is configured yet",
+  "zh-Hans": "还没有配置备份后端",
+  "zh-Hant": "尚未設定備份後端"
+ },
+ {
+  "en": "The backup password has not been entered; unlock first",
+  "zh-Hans": "尚未输入备份密码，请先解锁",
+  "zh-Hant": "尚未輸入備份密碼，請先解鎖"
+ },
+ {
+  "en": "There is no remote backup yet; set a new backup password to create one",
+  "zh-Hans": "远端还没有备份，请设置一个新的备份密码来创建",
+  "zh-Hant": "遠端尚無備份，請設定新的備份密碼來建立"
+ },
+ {
+  "en": "The passwords do not match",
+  "zh-Hans": "两次输入的密码不一致",
+  "zh-Hant": "兩次輸入的密碼不一致"
+ },
+ {
+  "en": "Another device just created a remote backup; enter the password again to unlock",
+  "zh-Hans": "远端刚刚已被其他设备创建了备份，请重新输入密码解锁",
+  "zh-Hant": "遠端剛剛已由其他裝置建立備份，請重新輸入密碼解鎖"
+ },
+ {
+  "en": "The backup format is not supported; update Kiko",
+  "zh-Hans": "备份内容的格式不受支持，请升级 Kiko",
+  "zh-Hant": "備份內容的格式不受支援，請更新 Kiko"
+ },
+ {
+  "en": "A remote file with the same name exists but is not a valid Kiko backup",
+  "zh-Hans": "远端已有同名文件，但不是有效的 Kiko 备份",
+  "zh-Hant": "遠端已有同名檔案，但不是有效的 Kiko 備份"
+ },
+ {
+  "en": "%w: too many configuration profiles",
+  "zh-Hans": "%w：配置档案数量过多",
+  "zh-Hant": "%w：設定檔數量過多"
+ },
+ {
+  "en": "Still conflicting with the remote after several attempts; try again later",
+  "zh-Hans": "多次尝试后仍与远端冲突，请稍后重试",
+  "zh-Hant": "多次嘗試後仍與遠端衝突，請稍後重試"
+ },
+ {
+  "en": "[kiko] Backup format upgrade not finished; keeping the old format: %s",
+  "zh-Hans": "[kiko] 备份格式升级未完成，继续使用原格式: %[1]s",
+  "zh-Hant": "[kiko] 備份格式升級未完成，繼續使用原格式: %[1]s"
+ },
+ {
+  "en": "%s (conflict copy %s)",
+  "zh-Hans": "%[1]s (冲突副本 %[2]s)",
+  "zh-Hant": "%[1]s (衝突副本 %[2]s)"
+ },
+ {
+  "en": "Wrong password",
+  "zh-Hans": "密码错误",
+  "zh-Hant": "密碼錯誤"
+ },
+ {
+  "en": "Connection to the backup service timed out",
+  "zh-Hans": "连接备份服务超时",
+  "zh-Hant": "連線備份服務逾時"
+ },
+ {
+  "en": "Password too long (up to 256 characters)",
+  "zh-Hans": "密码过长（最多 256 个字符）",
+  "zh-Hant": "密碼過長（最多 256 個字元）"
+ },
+ {
+  "en": "change sync settings",
+  "zh-Hans": "修改同步设置",
+  "zh-Hant": "修改同步設定"
+ },
+ {
+  "en": "unlock sync",
+  "zh-Hans": "解锁同步",
+  "zh-Hant": "解鎖同步"
+ },
+ {
+  "en": "lock sync",
+  "zh-Hans": "锁定同步",
+  "zh-Hant": "鎖定同步"
+ },
+ {
+  "en": "sync now",
+  "zh-Hans": "立即同步",
+  "zh-Hant": "立即同步"
+ },
+ {
+  "en": "change auto sync",
+  "zh-Hans": "修改自动同步",
+  "zh-Hant": "修改自動同步"
+ },
+ {
+  "en": "change the sync password",
+  "zh-Hans": "修改同步密码",
+  "zh-Hant": "修改同步密碼"
+ },
+ {
+  "en": "reset the remote backup",
+  "zh-Hans": "重置远端备份",
+  "zh-Hant": "重設遠端備份"
+ },
+ {
+  "en": "Resetting the remote backup needs confirmation",
+  "zh-Hans": "重置远端备份需要确认",
+  "zh-Hant": "重設遠端備份需要確認"
+ },
+ {
+  "en": "Failed to save the backup configuration",
+  "zh-Hans": "保存备份配置失败",
+  "zh-Hant": "儲存備份設定失敗"
+ },
+ {
+  "en": "TUN inbound is enabled; system proxy is unavailable",
+  "zh-Hans": "已启用 TUN 入站，系统代理不可用",
+  "zh-Hant": "已啟用 TUN 入站，系統代理無法使用"
+ },
+ {
+  "en": "No configuration with a Mixed inbound has been applied yet",
+  "zh-Hans": "尚未应用包含 Mixed 入站的配置",
+  "zh-Hant": "尚未套用包含 Mixed 入站的設定"
+ },
+ {
+  "en": "Invalid proxy host: %s",
+  "zh-Hans": "代理主机无效: %s",
+  "zh-Hant": "代理主機無效: %s"
+ },
+ {
+  "en": "The proxy guard interval cannot exceed 3600 seconds",
+  "zh-Hans": "代理守卫间隔不能超过 3600 秒",
+  "zh-Hant": "代理守衛間隔不能超過 3600 秒"
+ },
+ {
+  "en": "Invalid proxy bypass format: %s",
+  "zh-Hans": "代理绕过格式无效: %s",
+  "zh-Hant": "代理略過格式無效: %s"
+ },
+ {
+  "en": "Setting the system proxy is not supported on this system",
+  "zh-Hans": "当前系统不支持设置系统代理",
+  "zh-Hant": "目前系統不支援設定系統代理"
+ },
+ {
+  "en": "[kiko] Failed to turn off the system proxy: %s",
+  "zh-Hans": "[kiko] 关闭系统代理失败: %[1]s",
+  "zh-Hant": "[kiko] 關閉系統代理失敗: %[1]s"
+ },
+ {
+  "en": "[kiko] System proxy turned off: %s",
+  "zh-Hans": "[kiko] 系统代理已关闭: %[1]s",
+  "zh-Hant": "[kiko] 系統代理已關閉: %[1]s"
+ },
+ {
+  "en": "[kiko] Failed to set the system proxy: %s",
+  "zh-Hans": "[kiko] 设置系统代理失败: %[1]s",
+  "zh-Hant": "[kiko] 設定系統代理失敗: %[1]s"
+ },
+ {
+  "en": "[kiko] Failed to restore the system proxy: %s",
+  "zh-Hans": "[kiko] 恢复系统代理失败: %[1]s",
+  "zh-Hant": "[kiko] 還原系統代理失敗: %[1]s"
+ },
+ {
+  "en": "[kiko] System proxy guard failed to restore: %s",
+  "zh-Hans": "[kiko] 系统代理守卫恢复失败: %[1]s",
+  "zh-Hant": "[kiko] 系統代理守衛還原失敗: %[1]s"
+ },
+ {
+  "en": "[kiko] System proxy was changed externally and has been restored",
+  "zh-Hans": "[kiko] 系统代理被外部修改，已恢复",
+  "zh-Hant": "[kiko] 系統代理被外部修改，已還原"
+ },
+ {
+  "en": "read %s DNS: %w: %s",
+  "zh-Hans": "读取 %s DNS: %w: %s",
+  "zh-Hant": "讀取 %s DNS: %w: %s"
+ },
+ {
+  "en": "Send task not found",
+  "zh-Hans": "发送任务不存在",
+  "zh-Hant": "傳送工作不存在"
+ },
+ {
+  "en": "Missing endpointTag or peer",
+  "zh-Hans": "缺少 endpointTag 或 peer",
+  "zh-Hant": "缺少 endpointTag 或 peer"
+ },
+ {
+  "en": "Invalid manifest file name or size",
+  "zh-Hans": "manifest 文件名或大小无效",
+  "zh-Hant": "manifest 檔名或大小無效"
+ },
+ {
+  "en": "Send failed (%d)",
+  "zh-Hans": "发送失败 (%d)",
+  "zh-Hant": "傳送失敗 (%d)"
+ },
+ {
+  "en": "Linux TUN needs root or CAP_NET_ADMIN: install the service with sudo ./install-service.sh, or run kiko-server as root",
+  "zh-Hans": "Linux TUN 需要 root 或 CAP_NET_ADMIN 权限：请用 sudo ./install-service.sh 安装服务，或以 root 运行 kiko-server",
+  "zh-Hant": "Linux TUN 需要 root 或 CAP_NET_ADMIN 權限：請用 sudo ./install-service.sh 安裝服務，或以 root 執行 kiko-server"
+ },
+ {
+  "en": "Usage collection waiting to reconnect: %s",
+  "zh-Hans": "用量采集等待重连：%[1]s",
+  "zh-Hant": "用量收集等待重新連線：%[1]s"
+ },
+ {
+  "en": "Failed to save usage: %s",
+  "zh-Hans": "保存用量失败：%[1]s",
+  "zh-Hant": "儲存用量失敗：%[1]s"
+ },
+ {
+  "en": "Invalid %s time",
+  "zh-Hans": "%s 时间无效",
+  "zh-Hant": "%s 時間無效"
+ },
+ {
+  "en": "Choose a valid time range",
+  "zh-Hans": "请选择有效时间范围",
+  "zh-Hant": "請選擇有效時間範圍"
+ },
+ {
+  "en": "Invalid grouping",
+  "zh-Hans": "分组条件无效",
+  "zh-Hant": "分組條件無效"
+ },
+ {
+  "en": "Filter value too long",
+  "zh-Hans": "筛选值过长",
+  "zh-Hant": "篩選值過長"
+ },
+ {
+  "en": "Search text too long",
+  "zh-Hans": "搜索内容过长",
+  "zh-Hant": "搜尋內容過長"
+ },
+ {
+  "en": "Invalid sort field",
+  "zh-Hans": "排序字段无效",
+  "zh-Hant": "排序欄位無效"
+ },
+ {
+  "en": "Invalid pagination",
+  "zh-Hans": "分页参数无效",
+  "zh-Hant": "分頁參數無效"
+ },
+ {
+  "en": "Usage history is kept in full",
+  "zh-Hans": "用量历史保持全部保留",
+  "zh-Hant": "用量歷史保持全部保留"
+ },
+ {
+  "en": "Exporting devices requires turning off SIP; Kiko disables it",
+  "zh-Hans": "导出设备需要关闭 SIP，Kiko 已禁用",
+  "zh-Hant": "匯出裝置需要關閉 SIP，Kiko 已停用"
+ },
+ {
+  "en": "Arguments cannot start with -: %s",
+  "zh-Hans": "参数不能以 - 开头: %[1]s",
+  "zh-Hant": "參數不能以 - 開頭: %[1]s"
+ },
+ {
+  "en": "The device selector cannot be empty",
+  "zh-Hans": "设备选择器不能为空",
+  "zh-Hant": "裝置選擇器不能為空"
+ },
+ {
+  "en": "Already exporting a device; stop it first",
+  "zh-Hans": "已在导出设备，请先停止",
+  "zh-Hant": "已在匯出裝置，請先停止"
+ },
+ {
+  "en": "[kiko] Started exporting USB devices",
+  "zh-Hans": "[kiko] 开始导出 USB 设备",
+  "zh-Hant": "[kiko] 開始匯出 USB 裝置"
+ },
+ {
+  "en": "[kiko] USB device export ended",
+  "zh-Hans": "[kiko] USB 设备导出已结束",
+  "zh-Hant": "[kiko] USB 裝置匯出已結束"
+ },
+ {
+  "en": "“%s” is busy (%s); try again later",
+  "zh-Hans": "「%s」正在%s，请稍后重试",
+  "zh-Hant": "「%s」正在%s，請稍後重試"
+ },
+ {
+  "en": "[kiko] Write operation “%s” held by “%s” for over %s",
+  "zh-Hans": "[kiko] 写操作「%s」由「%s」持有已超过 %s",
+  "zh-Hant": "[kiko] 寫入操作「%s」由「%s」持有已超過 %s"
+ },
+ {
+  "en": "[audit] %s (%s) %s %s %s → %d, took %s",
+  "zh-Hans": "[审计] %s（%s）%s %s %s → %d，耗时 %s",
+  "zh-Hant": "[稽核] %s（%s）%s %s %s → %d，耗時 %s"
+ }
+]

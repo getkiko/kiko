@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -132,7 +133,7 @@ func (s *server) httpCaptureClient() mitmapi.HTTPCaptureClient {
 func (s *server) requireHTTPCapture(w http.ResponseWriter) mitmapi.HTTPCaptureClient {
 	client := s.httpCaptureClient()
 	if client == nil {
-		writeJSON(w, 503, map[string]string{"error": "HTTP 抓取等待核心连接"})
+		writeJSON(w, 503, map[string]string{"error": "HTTP capture is waiting for the core connection"})
 	}
 	return client
 }
@@ -424,7 +425,7 @@ func httpFrame(p *mitmapi.CapturePayload) httpFrameJSON {
 func (s *server) httpCaptureCapabilities(w http.ResponseWriter, r *http.Request) {
 	client := s.httpCaptureClient()
 	if client == nil {
-		writeJSON(w, 200, map[string]any{"supported": s.httpCaptureSupported(), "enabled": false, "replay": false, "rewrite": s.httpRewriteSupported(), "persist": s.httpCapturePersistSupported(), "reason": "等待核心运行并建立控制连接"})
+		writeJSON(w, 200, map[string]any{"supported": s.httpCaptureSupported(), "enabled": false, "replay": false, "rewrite": s.httpRewriteSupported(), "persist": s.httpCapturePersistSupported(), "reason": "Waiting for the core to run and open its control connection"})
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), httpCaptureRPCTimeout)
@@ -434,9 +435,9 @@ func (s *server) httpCaptureCapabilities(w http.ResponseWriter, r *http.Request)
 	case codes.OK:
 		writeJSON(w, 200, map[string]any{"supported": true, "enabled": st.Enabled, "body_enabled": st.BodyEnabled, "status": httpStatus(st), "replay": httpReplaySupported(ctx, client), "rewrite": s.httpRewriteSupported(), "persist": s.httpCapturePersistSupported()})
 	case codes.Unimplemented:
-		writeJSON(w, 200, map[string]any{"supported": false, "enabled": false, "replay": false, "rewrite": false, "reason": "当前核心需要 HTTP 抓取扩展"})
+		writeJSON(w, 200, map[string]any{"supported": false, "enabled": false, "replay": false, "rewrite": false, "reason": "This core needs the HTTP capture extension"})
 	case codes.FailedPrecondition:
-		writeJSON(w, 200, map[string]any{"supported": true, "enabled": false, "replay": false, "rewrite": s.httpRewriteSupported(), "reason": "HTTPS 解密未运行"})
+		writeJSON(w, 200, map[string]any{"supported": true, "enabled": false, "replay": false, "rewrite": s.httpRewriteSupported(), "reason": "HTTPS decryption is not running"})
 	default:
 		writeRPCError(w, err)
 	}
@@ -456,7 +457,7 @@ func (s *server) httpCaptureRecords(w http.ResponseWriter, r *http.Request) {
 	if v := query.Get("limit"); v != "" {
 		n, err := strconv.ParseUint(v, 10, 32)
 		if err != nil || n == 0 || n > httpCaptureMaxLimit {
-			writeJSON(w, 400, map[string]string{"error": "limit 范围为 1–500"})
+			writeJSON(w, 400, map[string]string{"error": "limit must be between 1 and 500"})
 			return
 		}
 		limit = n
@@ -514,7 +515,7 @@ func (s *server) httpCaptureBody(w http.ResponseWriter, r *http.Request) {
 	case "response":
 		side = mitmapi.BodySide_BODY_SIDE_RESPONSE
 	default:
-		writeJSON(w, 400, map[string]string{"error": "side 为 request 或 response"})
+		writeJSON(w, 400, map[string]string{"error": "side must be request or response"})
 		return
 	}
 	var offset, length int64
@@ -522,7 +523,7 @@ func (s *server) httpCaptureBody(w http.ResponseWriter, r *http.Request) {
 		if v := query.Get(key); v != "" {
 			n, err := strconv.ParseInt(v, 10, 64)
 			if err != nil || n < 0 {
-				writeJSON(w, 400, map[string]string{"error": "无效参数: " + key})
+				writeJSON(w, 400, map[string]string{"error": fmt.Sprintf("Invalid parameter: %s", key)})
 				return
 			}
 			*target = n
@@ -532,7 +533,7 @@ func (s *server) httpCaptureBody(w http.ResponseWriter, r *http.Request) {
 	if v := query.Get("decoded"); v != "" {
 		parsed, err := strconv.ParseBool(v)
 		if err != nil {
-			writeJSON(w, 400, map[string]string{"error": "无效参数: decoded"})
+			writeJSON(w, 400, map[string]string{"error": "Invalid parameter: decoded"})
 			return
 		}
 		decoded = parsed
@@ -644,7 +645,7 @@ func (s *server) purgeHTTPPersisted(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if err := capture.PurgeDir(s.httpCapturePersistDir()); err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "无法删除已保存的数据"})
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "Couldn't delete saved data"})
 		return
 	}
 	writeJSON(w, 200, map[string]any{"status": httpStatus(st)})

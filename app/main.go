@@ -379,7 +379,7 @@ func validateOutboundReferences(path string) error {
 		} `json:"route"`
 	}
 	if err := json.Unmarshal(b, &config); err != nil {
-		return fmt.Errorf("配置 JSON 无效: %w", err)
+		return fmt.Errorf("Invalid configuration JSON: %w", err)
 	}
 	tags := make(map[string]struct{}, len(config.Outbounds))
 	for _, outbound := range config.Outbounds {
@@ -404,7 +404,7 @@ func readJSON(path string, v any) error {
 }
 func token() string { b := make([]byte, 24); _, _ = rand.Read(b); return hex.EncodeToString(b) }
 
-func (s *server) routes() http.Handler { return s.serveAPI(s.routeTable()) }
+func (s *server) routes() http.Handler { return s.serveAPI(translateResponses(s.routeTable())) }
 
 // routeTable registers every API route with its write-gate class.
 func (s *server) routeTable() *routeMux {
@@ -412,13 +412,13 @@ func (s *server) routeTable() *routeMux {
 	m.get("GET /api/v1/info", s.info)
 	m.get("GET /api/v1/lock", s.lockStatus)
 	m.get("GET /api/v1/store", s.getStore)
-	m.handle("PUT /api/v1/store", routeWrite, "保存配置", s.putStore)
-	m.handle("POST /api/v1/config/apply", routeWrite, "应用配置", s.apply)
-	m.handle("POST /api/v1/apply/live", routeWrite, "不停机应用", s.applyLive)
+	m.handle("PUT /api/v1/store", routeWrite, "Save configuration", s.putStore)
+	m.handle("POST /api/v1/config/apply", routeWrite, "Apply configuration", s.apply)
+	m.handle("POST /api/v1/apply/live", routeWrite, "Apply without stopping", s.applyLive)
 	m.get("GET /api/v1/config/applied", s.appliedConfig)
 	m.get("GET /api/v1/runtime", s.runtime)
 	m.get("GET /api/v1/rulesets/status", s.ruleSetStatus)
-	m.handle("POST /api/v1/rulesets/update", routeOwn, "更新规则集", s.updateRuleSet)
+	m.handle("POST /api/v1/rulesets/update", routeOwn, "Update rule set", s.updateRuleSet)
 	m.handle("POST /api/v1/rulesets/source", routeRead, "", s.ruleSetSource)
 	m.get("GET /api/v1/processes", listProcesses)
 	registerApplications(m)
@@ -426,84 +426,84 @@ func (s *server) routeTable() *routeMux {
 	m.get("GET /api/v1/lan-devices", listLANDevices)
 	registerLANScan(m)
 	m.get("GET /api/v1/local-addresses", localAddresses)
-	m.handle("POST /api/v1/shutdown", routeExempt, "退出服务", s.desktopShutdown)
-	m.handle("POST /api/v1/runtime/start", routeWrite, "启动核心", func(w http.ResponseWriter, r *http.Request) {
-		s.logs.add("[kiko] 收到启动请求")
+	m.handle("POST /api/v1/shutdown", routeExempt, "Quit service", s.desktopShutdown)
+	m.handle("POST /api/v1/runtime/start", routeWrite, "Start core", func(w http.ResponseWriter, r *http.Request) {
+		s.logs.add("[kiko] Start request received")
 		if err := s.start(); err != nil {
-			s.logs.add("[kiko] 启动请求失败: " + err.Error())
+			s.logs.add(fmt.Sprintf("[kiko] Start request failed: %s", err.Error()))
 			writeJSON(w, http.StatusConflict, map[string]any{"error": err.Error()})
 			return
 		}
-		s.logs.add("[kiko] 启动请求完成")
+		s.logs.add("[kiko] Start request complete")
 		writeJSON(w, 200, s.snapshot())
 	})
-	m.handle("POST /api/v1/runtime/stop", routeWrite, "停止核心", func(w http.ResponseWriter, r *http.Request) {
-		s.logs.add("[kiko] 收到停止请求")
+	m.handle("POST /api/v1/runtime/stop", routeWrite, "Stop core", func(w http.ResponseWriter, r *http.Request) {
+		s.logs.add("[kiko] Stop request received")
 		s.stopAsync(true, detachWriteGate(r))
 		writeJSON(w, 200, s.snapshot())
 	})
-	m.handle("POST /api/v1/runtime/restart", routeWrite, "重启核心", func(w http.ResponseWriter, r *http.Request) {
+	m.handle("POST /api/v1/runtime/restart", routeWrite, "Restart core", func(w http.ResponseWriter, r *http.Request) {
 		s.restartAsync(detachWriteGate(r))
 		writeJSON(w, 200, s.snapshot())
 	})
-	m.handle("PATCH /api/v1/runtime/mode", routeWrite, "切换代理模式", s.setMode)
+	m.handle("PATCH /api/v1/runtime/mode", routeWrite, "Switch proxy mode", s.setMode)
 	m.get("GET /api/v1/runtime/selectors", s.getSelectors)
-	m.handle("PATCH /api/v1/runtime/selector", routeWrite, "切换出站", s.setSelector)
+	m.handle("PATCH /api/v1/runtime/selector", routeWrite, "Switch outbound", s.setSelector)
 	m.get("GET /api/v1/logs/core", s.streamCoreLogs)
-	m.handle("DELETE /api/v1/logs/core", routeWrite, "清空核心日志", s.clearCoreLogs)
+	m.handle("DELETE /api/v1/logs/core", routeWrite, "Clear core logs", s.clearCoreLogs)
 	m.get("GET /api/v1/connections", s.queryConnections)
 	m.get("GET /api/v1/connections/{id}", s.getConnection)
 	m.get("GET /api/v1/connections/export", s.exportConnections)
-	m.handle("DELETE /api/v1/connections/history", routeWrite, "清空连接记录", s.clearConnectionHistory)
+	m.handle("DELETE /api/v1/connections/history", routeWrite, "Clear connection history", s.clearConnectionHistory)
 	m.get("GET /api/v1/connections/settings", s.getConnectionSettings)
-	m.handle("PATCH /api/v1/connections/settings", routeWrite, "修改连接记录设置", s.setConnectionSettings)
+	m.handle("PATCH /api/v1/connections/settings", routeWrite, "Change connection history settings", s.setConnectionSettings)
 	m.get("GET /api/v1/usage", s.getUsage)
 	m.get("GET /api/v1/usage/export", s.exportUsage)
-	m.handle("PATCH /api/v1/usage/settings", routeWrite, "修改用量设置", s.configureUsage)
-	m.handle("DELETE /api/v1/usage/history", routeWrite, "清空用量记录", s.clearUsage)
+	m.handle("PATCH /api/v1/usage/settings", routeWrite, "Change usage settings", s.configureUsage)
+	m.handle("DELETE /api/v1/usage/history", routeWrite, "Clear usage history", s.clearUsage)
 	m.get("GET /api/v1/metrics/history", s.metricsHistory)
 	m.get("GET /api/v1/http/capabilities", s.httpCaptureCapabilities)
 	m.get("GET /api/v1/http/stream", s.streamHTTPCapture)
 	m.get("GET /api/v1/http/records", s.httpCaptureRecords)
 	m.get("GET /api/v1/http/records/{id}", s.httpCaptureRecord)
 	m.get("GET /api/v1/http/records/{id}/body", s.httpCaptureBody)
-	m.handle("POST /api/v1/http/clear", routeWrite, "清空 HTTP 记录", s.clearHTTPCapture)
-	m.handle("DELETE /api/v1/http/records/{id}", routeWrite, "删除 HTTP 记录", s.deleteHTTPRecord)
-	m.handle("POST /api/v1/http/persist/purge", routeWrite, "删除已保存的 HTTP 记录", s.purgeHTTPPersisted)
-	m.handle("POST /api/v1/http/replay", routeWrite, "重放 HTTP 请求", s.replayHTTPCapture)
+	m.handle("POST /api/v1/http/clear", routeWrite, "Clear HTTP records", s.clearHTTPCapture)
+	m.handle("DELETE /api/v1/http/records/{id}", routeWrite, "Delete HTTP record", s.deleteHTTPRecord)
+	m.handle("POST /api/v1/http/persist/purge", routeWrite, "Delete saved HTTP records", s.purgeHTTPPersisted)
+	m.handle("POST /api/v1/http/replay", routeWrite, "Replay HTTP request", s.replayHTTPCapture)
 	m.handle("POST /api/v1/http/har", routeRead, "", s.exportHTTPHAR)
 	m.get("GET /api/v1/scripts/status", s.scriptStatus)
-	m.handle("POST /api/v1/scripts/evaluate", routeWrite, "测试脚本", s.scriptEvaluate)
-	m.handle("POST /api/v1/scripts/run", routeWrite, "运行脚本", s.scriptRun)
+	m.handle("POST /api/v1/scripts/evaluate", routeWrite, "Test script", s.scriptEvaluate)
+	m.handle("POST /api/v1/scripts/run", routeWrite, "Run script", s.scriptRun)
 	m.get("GET /api/v1/scripts/logs", s.scriptLogs)
 	m.get("GET /api/v1/scripts/notifications", s.scriptNotifications)
 	m.get("GET /api/v1/scripts/store", s.scriptStoreList)
 	m.get("GET /api/v1/scripts/store/value", s.scriptStoreGet)
-	m.handle("PUT /api/v1/scripts/store/value", routeWrite, "修改脚本存储", s.scriptStoreSet)
-	m.handle("DELETE /api/v1/scripts/store/value", routeWrite, "删除脚本存储", s.scriptStoreDelete)
+	m.handle("PUT /api/v1/scripts/store/value", routeWrite, "Change script storage", s.scriptStoreSet)
+	m.handle("DELETE /api/v1/scripts/store/value", routeWrite, "Delete script storage", s.scriptStoreDelete)
 	m.get("GET /api/v1/dns/capabilities", s.dnsCapabilities)
 	m.get("GET /api/v1/dns/stream", s.streamDNS)
 	m.get("GET /api/v1/dns/queries", s.dnsQueries)
 	m.get("GET /api/v1/dns/queries/{id}", s.dnsQuery)
 	m.get("GET /api/v1/dns/rule-map", s.dnsRuleMap)
-	m.handle("DELETE /api/v1/dns/history", routeWrite, "清空 DNS 记录", s.clearDNSHistory)
-	m.handle("DELETE /api/v1/connections", routeWrite, "关闭全部连接", s.closeAllConnections)
-	m.handle("DELETE /api/v1/connections/{id}", routeWrite, "关闭连接", s.closeConnection)
-	m.handle("POST /api/v1/connections/close", routeWrite, "关闭筛选的连接", s.closeMatchingConnections)
+	m.handle("DELETE /api/v1/dns/history", routeWrite, "Clear DNS records", s.clearDNSHistory)
+	m.handle("DELETE /api/v1/connections", routeWrite, "Close all connections", s.closeAllConnections)
+	m.handle("DELETE /api/v1/connections/{id}", routeWrite, "Close connection", s.closeConnection)
+	m.handle("POST /api/v1/connections/close", routeWrite, "Close filtered connections", s.closeMatchingConnections)
 	s.registerEndpointRoutes(m)
 	s.registerMITMRoutes(m)
 	s.registerSyncRoutes(m)
 	m.get("GET /api/v1/system-proxy", s.getSysProxy)
-	m.handle("PUT /api/v1/system-proxy", routeWrite, "修改系统代理", s.putSysProxy)
+	m.handle("PUT /api/v1/system-proxy", routeWrite, "Change system proxy", s.putSysProxy)
 	m.get("GET /api/v1/system-proxy/pac", s.sysProxyPAC)
 	m.get("GET /api/v1/logs", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]any{"lines": s.logs.snapshot()})
 	})
-	m.handle("DELETE /api/v1/logs", routeWrite, "清空日志", func(w http.ResponseWriter, r *http.Request) { s.logs.clear(); w.WriteHeader(204) })
+	m.handle("DELETE /api/v1/logs", routeWrite, "Clear logs", func(w http.ResponseWriter, r *http.Request) { s.logs.clear(); w.WriteHeader(204) })
 	m.get("GET /api/v1/logs/size", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, s.logs.sizes())
 	})
-	m.handle("DELETE /api/v1/logs/system", routeWrite, "清空系统日志", func(w http.ResponseWriter, r *http.Request) {
+	m.handle("DELETE /api/v1/logs/system", routeWrite, "Clear system logs", func(w http.ResponseWriter, r *http.Request) {
 		result, err := s.logs.clearSystem()
 		if err != nil {
 			status := http.StatusConflict
@@ -523,12 +523,12 @@ func (s *server) routeTable() *routeMux {
 		}
 		writeJSON(w, 200, result)
 	})
-	m.handle("POST /api/v1/logs/history", routeWrite, "清理历史日志", func(w http.ResponseWriter, r *http.Request) {
+	m.handle("POST /api/v1/logs/history", routeWrite, "Clean up old logs", func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
 			Token string `json:"token"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&in); err != nil || in.Token == "" {
-			writeJSON(w, 400, map[string]any{"error": "请先预览日志清理范围"})
+			writeJSON(w, 400, map[string]any{"error": "Preview the log cleanup first"})
 			return
 		}
 		result, err := s.logs.cleanupHistory(in.Token)
@@ -844,7 +844,7 @@ func (s *server) checkCandidate(w http.ResponseWriter, r *http.Request) (*applyC
 	}
 	runtimeConfig, err := s.injectRuntime(obj)
 	if err != nil {
-		s.logs.add("[kiko] 生成运行配置失败: " + err.Error())
+		s.logs.add(fmt.Sprintf("[kiko] Failed to generate the run configuration: %s", err.Error()))
 		http.Error(w, err.Error(), 500)
 		return nil, false
 	}
@@ -859,11 +859,11 @@ func (s *server) checkCandidate(w http.ResponseWriter, r *http.Request) (*applyC
 	cancelCheck()
 	if e != nil {
 		if errors.Is(checkCtx.Err(), context.DeadlineExceeded) {
-			s.logs.add("[kiko] 配置校验超时（15秒）")
-			writeJSON(w, http.StatusGatewayTimeout, map[string]any{"error": "配置校验超时（15秒）"})
+			s.logs.add("[kiko] Configuration check timed out (15 s)")
+			writeJSON(w, http.StatusGatewayTimeout, map[string]any{"error": "Configuration check timed out (15 s)"})
 			return nil, false
 		}
-		s.logs.add("[kiko] 配置校验失败: " + strings.TrimSpace(string(out)))
+		s.logs.add(fmt.Sprintf("[kiko] Configuration check failed: %s", strings.TrimSpace(string(out))))
 		writeJSON(w, 422, map[string]any{"error": string(out)})
 		return nil, false
 	}
@@ -871,7 +871,7 @@ func (s *server) checkCandidate(w http.ResponseWriter, r *http.Request) (*applyC
 		writeJSON(w, http.StatusUnprocessableEntity, map[string]any{"error": err.Error()})
 		return nil, false
 	}
-	s.logs.add(fmt.Sprintf("[kiko] 配置校验通过（耗时 %s）", time.Since(checkBegan).Round(time.Millisecond)))
+	s.logs.add(fmt.Sprintf("[kiko] Configuration check passed (took %s)", time.Since(checkBegan).Round(time.Millisecond)))
 	return &applyCandidate{clean: cleanConfig, runtime: runtimeConfig, disableUDP: runtimeOptions.DisableTailscaleUDPDirect, output: out,
 		ruleMap: runtimeOptions.RuleMap, dnsRuleMap: runtimeOptions.DNSRuleMap}, true
 }
@@ -880,14 +880,14 @@ func (s *server) apply(w http.ResponseWriter, r *http.Request) {
 	// The write gate already queues concurrent applies; configMu still
 	// excludes background starts and reload recovery.
 	if !s.lockConfig(r.Context(), 30*time.Second) {
-		writeJSON(w, http.StatusConflict, map[string]any{"error": "配置正在应用，请稍后重试"})
+		writeJSON(w, http.StatusConflict, map[string]any{"error": "The configuration is being applied; try again later"})
 		return
 	}
 	defer s.configMu.Unlock()
-	s.logs.add("[kiko] 开始应用配置")
+	s.logs.add("[kiko] Applying configuration")
 	defer func() {
 		if errors.Is(r.Context().Err(), context.Canceled) {
-			s.logs.add("[kiko] 应用请求已取消")
+			s.logs.add("[kiko] Apply request canceled")
 		}
 	}()
 	c, ok := s.checkCandidate(w, r)
@@ -897,7 +897,7 @@ func (s *server) apply(w http.ResponseWriter, r *http.Request) {
 	cleanConfig, runtimeConfig, out := c.clean, c.runtime, c.output
 	reload, err := s.prepareReload(r.Context(), c.disableUDP)
 	if err != nil {
-		s.logs.add("[kiko] 配置重载准备失败: " + err.Error())
+		s.logs.add(fmt.Sprintf("[kiko] Failed to prepare the configuration reload: %s", err.Error()))
 		writeJSON(w, http.StatusConflict, map[string]any{"error": err.Error()})
 		return
 	}
@@ -921,7 +921,7 @@ func (s *server) apply(w http.ResponseWriter, r *http.Request) {
 	}
 	unchanged := reload != nil && bytes.Equal(bytes.TrimSpace(files[1].data), bytes.TrimSpace(runtimeConfig))
 	if err == nil && unchanged {
-		s.logs.add("[kiko] 配置内容相同，保留当前运行实例")
+		s.logs.add("[kiko] Configuration unchanged, keeping the running instance")
 	}
 	if err == nil && reload != nil && !unchanged {
 		// Complete the transaction even if the browser disconnects after commit.
@@ -942,9 +942,9 @@ func (s *server) apply(w http.ResponseWriter, r *http.Request) {
 			}
 			s.mu.Unlock()
 		}
-		message := "配置应用失败，已恢复原配置: " + err.Error()
+		message := fmt.Sprintf("Failed to apply the configuration, restored the previous one: %s", err.Error())
 		if restoreErr != nil {
-			message = "配置应用失败: " + err.Error() + "；恢复状态: " + restoreErr.Error()
+			message = fmt.Sprintf("Failed to apply the configuration: %s; restore status: %s", err.Error(), restoreErr.Error())
 		}
 		s.logs.add("[kiko] " + message)
 		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": message})
@@ -967,7 +967,7 @@ func (s *server) apply(w http.ResponseWriter, r *http.Request) {
 	s.mitmSyncAfterApply()
 	s.syncSysProxy()
 	writeJSON(w, 200, map[string]any{"applied": true, "output": string(out), "runtime": s.snapshot()})
-	s.logs.add("[kiko] 配置应用完成")
+	s.logs.add("[kiko] Configuration applied")
 }
 
 // lockConfig waits for configMu until ctx ends or the timeout passes.
@@ -1023,38 +1023,38 @@ func (s *server) injectRuntime(config map[string]any) ([]byte, error) {
 		// Older cores reject unknown top-level keys.
 		delete(config, "mitm")
 		if s.logs != nil {
-			s.logs.add("[kiko] 核心不支持 HTTPS 解密，已忽略该配置")
+			s.logs.add("[kiko] Core does not support HTTPS decryption, setting ignored")
 		}
 	} else if section, ok := config["mitm"].(map[string]any); ok && s.mitmPolicySupported() {
 		if dropped := mitmDropUnknownBuiltin(section); len(dropped) > 0 && s.logs != nil {
-			s.logs.add("[kiko] 内置排除表不含 " + strings.Join(dropped, "、") + "，已忽略")
+			s.logs.add(fmt.Sprintf("[kiko] Built-in exclusion list lacks %s, ignored", strings.Join(dropped, ", ")))
 		}
 	} else if ok {
 		// A core with the base mitm option but without the interception
 		// policy options rejects those keys: drop only them.
 		if mitmStripPolicy(section) && s.logs != nil {
-			s.logs.add("[kiko] 核心不支持 HTTPS 解密的拦截策略选项，已忽略")
+			s.logs.add("[kiko] Core does not support HTTPS decryption intercept policy options, ignored")
 		}
 	}
 	if section, ok := config["mitm"].(map[string]any); ok && mitmUpstreamExtPresent(section) && !s.mitmUpstreamExtSupported() {
 		if mitmUpstreamExtStrip(section) && s.logs != nil {
-			s.logs.add("[kiko] 核心不支持上游 HTTP/2 指纹选项，已忽略")
+			s.logs.add("[kiko] Core does not support upstream HTTP/2 fingerprint options, ignored")
 		}
 	}
 	if section, ok := config["mitm"].(map[string]any); ok && !s.httpCaptureSupported() {
 		if httpCaptureStrip(section) && s.logs != nil {
-			s.logs.add("[kiko] 核心不支持 HTTP 抓取，已忽略该配置")
+			s.logs.add("[kiko] Core does not support HTTP capture, setting ignored")
 		}
 	} else if ok && s.httpCapturePersistPrepare(section) && s.logs != nil {
-		s.logs.add("[kiko] 核心不支持抓取存储，已忽略该配置")
+		s.logs.add("[kiko] Core does not support capture storage, setting ignored")
 	}
 	if section, ok := config["mitm"].(map[string]any); ok && !s.httpRewriteSupported() {
 		if httpRewriteStrip(section) && s.logs != nil {
-			s.logs.add("[kiko] 核心不支持 HTTP 改写，已忽略该配置")
+			s.logs.add("[kiko] Core does not support HTTP rewrite, setting ignored")
 		}
 	} else if ok && !s.httpRewriteBodySupported() {
 		if removed := httpRewriteBodyStrip(section); len(removed) > 0 && s.logs != nil {
-			s.logs.add("[kiko] 核心不支持" + strings.Join(removed, "与") + "，已忽略相应规则")
+			s.logs.add(fmt.Sprintf("[kiko] Core does not support %s, matching rules ignored", strings.Join(removed, " and ")))
 		}
 	}
 	if section, ok := config["mitm"].(map[string]any); ok {
@@ -1065,17 +1065,17 @@ func (s *server) injectRuntime(config map[string]any) ([]byte, error) {
 			scriptsStrip(config)
 			scriptsRuleStrip(config)
 			if s.logs != nil {
-				s.logs.add("[kiko] 核心不支持脚本，已忽略该配置")
+				s.logs.add("[kiko] Core does not support scripts, setting ignored")
 			}
 		} else {
 			if !s.scriptsCronSupported() {
 				if n := scriptsCronStrip(config); n > 0 && s.logs != nil {
-					s.logs.add("[kiko] 核心不支持定时脚本，已忽略 " + strconv.Itoa(n) + " 个定时脚本")
+					s.logs.add(fmt.Sprintf("[kiko] The core does not support cron scripts; ignored %s cron scripts", strconv.Itoa(n)))
 				}
 			}
 			if !s.scriptsRuleSupported() {
 				if n, r := scriptsRuleStrip(config); (n > 0 || r > 0) && s.logs != nil {
-					s.logs.add("[kiko] 核心不支持规则脚本与 DNS 脚本，已忽略 " + strconv.Itoa(n) + " 个脚本和 " + strconv.Itoa(r) + " 条相关规则")
+					s.logs.add(fmt.Sprintf("[kiko] The core does not support rule and DNS scripts; ignored %s scripts and %s related rules", strconv.Itoa(n), strconv.Itoa(r)))
 				}
 			}
 			if err = s.scriptsMaterialize(config); err != nil {
@@ -1191,15 +1191,15 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 	}
 	if generation == 0 && attempt != s.restartGeneration {
 		s.mu.Unlock()
-		return errors.New("启动已取消")
+		return errors.New("Start canceled")
 	}
 	if s.shuttingDown {
 		s.mu.Unlock()
-		return errors.New("服务正在关闭")
+		return errors.New("The service is shutting down")
 	}
 	if generation == 0 && s.stopping {
 		s.mu.Unlock()
-		return errors.New("核心正在停止，请稍后再启动")
+		return errors.New("The core is stopping; start it again later")
 	}
 	if generation != 0 && (generation != s.restartGeneration || !s.persisted.DesiredRunning || s.stopping) {
 		s.mu.Unlock()
@@ -1213,14 +1213,14 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 	if s.cmd != nil || s.helperPID > 0 {
 		if s.state.State == "failed" {
 			s.mu.Unlock()
-			return errors.New("核心进程仍在运行，请先停止后再启动")
+			return errors.New("The core process is still running; stop it before starting")
 		}
 		s.mu.Unlock()
 		return nil
 	}
 	configPath := filepath.Join(s.dataDir, "runtime", "config.json")
 	if info, err := os.Stat(configPath); err != nil || info.IsDir() {
-		message := "请先应用配置，再启动核心"
+		message := "Apply a configuration before starting the core"
 		s.startFailureLocked(message, "stopped", true)
 		s.mu.Unlock()
 		return errors.New(message)
@@ -1241,30 +1241,30 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 	s.startCancel = nil
 	if attempt != s.restartGeneration || s.stopping || s.shuttingDown {
 		s.mu.Unlock()
-		return errors.New("启动已取消")
+		return errors.New("Start canceled")
 	}
 	if checkErr != nil {
 		message := strings.TrimSpace(string(output))
 		if checkTimedOut {
-			message = "配置校验超时（15秒）"
+			message = "Configuration check timed out (15 s)"
 		} else if message == "" {
 			message = checkErr.Error()
 		}
 		s.startFailureLocked(message, "failed", true)
 		s.mu.Unlock()
-		s.logs.add("[kiko] 配置检查失败: " + message)
-		return fmt.Errorf("配置检查失败: %s", message)
+		s.logs.add(fmt.Sprintf("[kiko] Configuration check failed: %s", message))
+		return fmt.Errorf("Configuration check failed: %s", message)
 	}
 	if err := validateOutboundReferences(configPath); err != nil {
 		s.startFailureLocked(err.Error(), "failed", true)
 		s.mu.Unlock()
-		s.logs.add("[kiko] 配置引用检查失败: " + err.Error())
+		s.logs.add(fmt.Sprintf("[kiko] Configuration reference check failed: %s", err.Error()))
 		return err
 	}
 	if runtime.GOOS == "windows" && !isElevated() {
 		_, _, tun := s.proxyTarget()
 		if tun {
-			message := "Windows TUN 需要管理员权限，请以管理员身份重新启动 Kiko 或 kiko-server"
+			message := "Windows TUN needs administrator permission; restart Kiko or kiko-server as administrator"
 			s.startFailureLocked(message, "failed", true)
 			s.mu.Unlock()
 			return errors.New(message)
@@ -1280,7 +1280,7 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 			}
 		}
 	}
-	s.logs.add("[kiko] 正在启动核心")
+	s.logs.add("[kiko] Starting the core")
 	s.restartGeneration++
 	if s.activeReload != nil {
 		s.activeReload.epoch = s.restartGeneration
@@ -1300,7 +1300,7 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 	// starts kiko-core as root while this server keeps user-owned state.
 	if runtime.GOOS == "darwin" && s.usePrivilegedHelper {
 		if !helperInstalled() {
-			e := errors.New("macOS TUN 需要 Kiko 特权助手，请从应用菜单安装")
+			e := errors.New("macOS TUN needs the Kiko privileged helper; install it from the app menu")
 			s.startFailureLocked(e.Error(), "failed", true)
 			s.mu.Unlock()
 			s.logs.add("[kiko] " + e.Error())
@@ -1314,7 +1314,7 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 		if e != nil {
 			s.startFailureLocked(e.Error(), "failed", false)
 			s.mu.Unlock()
-			s.logs.add("[kiko] 特权助手启动失败: " + e.Error())
+			s.logs.add(fmt.Sprintf("[kiko] Privileged helper failed to start: %s", e.Error()))
 			return e
 		}
 		s.helperPID = pid
@@ -1326,7 +1326,7 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 		s.state.State = "running"
 		s.state.Error = ""
 		s.mu.Unlock()
-		s.logs.add(fmt.Sprintf("[kiko] 核心已由特权助手启动，PID %d", pid))
+		s.logs.add(fmt.Sprintf("[kiko] Core started by the privileged helper, PID %d", pid))
 		go func() { defer close(exited); s.waitPrivileged(pid, logOffset) }()
 		s.applySystemDNS(configPath)
 		s.emit("runtime", s.snapshot())
@@ -1346,7 +1346,7 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 	if e := cmd.Start(); e != nil {
 		s.startFailureLocked(e.Error(), "failed", false)
 		s.mu.Unlock()
-		s.logs.add("[kiko] 核心启动失败: " + e.Error())
+		s.logs.add(fmt.Sprintf("[kiko] Core failed to start: %s", e.Error()))
 		return e
 	}
 	s.cmd = cmd
@@ -1357,7 +1357,7 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 	s.state.State = "running"
 	s.state.Error = ""
 	s.mu.Unlock()
-	s.logs.add(fmt.Sprintf("[kiko] 核心已启动，PID %d", cmd.Process.Pid))
+	s.logs.add(fmt.Sprintf("[kiko] Core started, PID %d", cmd.Process.Pid))
 	go func() { defer close(exited); s.wait(cmd) }()
 	s.applySystemDNS(configPath)
 	s.emit("runtime", s.snapshot())
@@ -1420,7 +1420,7 @@ func (s *server) wait(cmd *exec.Cmd) {
 		s.state.State = "reloading"
 		s.mu.Unlock()
 		s.restoreSystemDNSConfig()
-		s.logs.add("[kiko] 重载事务中的核心已退出: " + fmt.Sprint(e))
+		s.logs.add(fmt.Sprintf("[kiko] Core exited during a reload transaction: %s", fmt.Sprint(e)))
 		s.emit("runtime", s.snapshot())
 		return
 	}
@@ -1435,20 +1435,20 @@ func (s *server) wait(cmd *exec.Cmd) {
 	}
 	if wanted && fatalConfig && !s.autoStart {
 		s.state.State = "failed"
-		s.state.Error = "核心启动失败，请检查日志中的致命错误"
+		s.state.Error = "The core failed to start; check the logs for the fatal error"
 		s.state.RestartIn = 0
 		s.state.DesiredRunning = false
 		s.persisted.DesiredRunning = false
 		_ = atomicJSON(filepath.Join(s.dataDir, "runtime-state.json"), s.persisted)
 		s.mu.Unlock()
 		s.restoreSystemDNSConfig()
-		s.logs.add("[kiko] 检测到核心致命启动错误，已停止自动重启")
+		s.logs.add("[kiko] Fatal core startup error detected; automatic restart stopped")
 		return
 	}
 	if wanted {
 		message := ""
 		if fatalConfig {
-			message = "核心启动失败，请检查日志中的致命错误"
+			message = "The core failed to start; check the logs for the fatal error"
 		}
 		s.scheduleRetryLocked(message)
 		s.mu.Unlock()
@@ -1467,7 +1467,7 @@ func (s *server) waitPrivileged(pid int, offset int64) {
 	s.mu.Unlock()
 	logPath := helperLogPath(s.dataDir)
 	writer := s.logs.writer()
-	exitDetail := "已确认停止"
+	exitDetail := "stop confirmed"
 	ticker := time.NewTicker(250 * time.Millisecond)
 	defer ticker.Stop()
 watch:
@@ -1519,13 +1519,13 @@ watch:
 		s.state.State = "reloading"
 		s.mu.Unlock()
 		s.restoreSystemDNSConfig()
-		s.logs.add("[kiko] 重载事务中的特权核心已退出: " + exitDetail)
+		s.logs.add(fmt.Sprintf("[kiko] Privileged core exited during a reload transaction: %s", exitDetail))
 		s.emit("runtime", s.snapshot())
 		return
 	}
 	wanted := s.persisted.DesiredRunning && !s.stopping
 	if wanted {
-		message := "核心特权进程已退出，请检查日志"
+		message := "The privileged core process exited; check the logs"
 		if s.autoStart {
 			s.scheduleRetryLocked(message)
 		} else {
@@ -1651,7 +1651,7 @@ func (s *server) stopAsync(persist bool, finished ...func()) {
 		defer runAll(finished)
 		s.finishStop(target, done)
 		if s.snapshot().State == "stopped" {
-			s.logs.add("[kiko] 核心已停止")
+			s.logs.add("[kiko] Core stopped")
 		}
 	}()
 }
@@ -1680,13 +1680,13 @@ func (s *server) applySystemDNSLocked(configPath string) {
 		s.mu.Unlock()
 	}
 	if err != nil {
-		s.logs.add("[kiko] 应用 macOS 系统 DNS 失败: " + err.Error())
+		s.logs.add(fmt.Sprintf("[kiko] Failed to apply macOS system DNS: %s", err.Error()))
 		return
 	}
 	if restore == nil {
 		return
 	}
-	s.logs.add("[kiko] 已应用 TUN DNS 到 macOS 网络服务")
+	s.logs.add("[kiko] Applied TUN DNS to macOS network services")
 }
 
 func (s *server) restoreSystemDNSConfig() {
@@ -1716,13 +1716,13 @@ func (s *server) restoreSystemDNSLocked() bool {
 	}
 	began := time.Now()
 	if err := restore(); err != nil {
-		s.logs.add("[kiko] 恢复 macOS 系统 DNS 失败: " + err.Error())
+		s.logs.add(fmt.Sprintf("[kiko] Failed to restore macOS system DNS: %s", err.Error()))
 		return false
 	}
 	s.mu.Lock()
 	s.restoreSystemDNS = nil
 	s.mu.Unlock()
-	s.logs.add(fmt.Sprintf("[kiko] 已恢复 macOS 系统 DNS（耗时 %s）", time.Since(began).Round(time.Millisecond)))
+	s.logs.add(fmt.Sprintf("[kiko] Restored macOS system DNS (took %s)", time.Since(began).Round(time.Millisecond)))
 	return true
 }
 func (s *server) restart() { s.restartAsync() }
@@ -1806,7 +1806,7 @@ func (s *server) shutdown() {
 		}
 		if s.usage != nil {
 			if err := s.usage.flush(); err != nil {
-				s.logs.add("[kiko] 保存用量失败：" + err.Error())
+				s.logs.add(fmt.Sprintf("[kiko] Failed to save usage: %s", err.Error()))
 			}
 		}
 		deadline := time.Now().Add(6 * time.Second)
@@ -2065,7 +2065,7 @@ func (s *server) setSelector(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.grpcSelect(r.Context(), value.Selector, value.Outbound) == nil {
-		s.logs.add(fmt.Sprintf("[kiko] Selector「%s」已切换至「%s」", value.Selector, value.Outbound))
+		s.logs.add(fmt.Sprintf("[kiko] Selector “%s” switched to “%s”", value.Selector, value.Outbound))
 		w.WriteHeader(http.StatusNoContent)
 		return
 	}
@@ -2090,7 +2090,7 @@ func (s *server) setSelector(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, strings.TrimSpace(string(responseBody)), http.StatusBadGateway)
 		return
 	}
-	s.logs.add(fmt.Sprintf("[kiko] Selector「%s」已切换至「%s」", value.Selector, value.Outbound))
+	s.logs.add(fmt.Sprintf("[kiko] Selector “%s” switched to “%s”", value.Selector, value.Outbound))
 	w.WriteHeader(http.StatusNoContent)
 }
 func (s *server) emit(kind string, value any) {

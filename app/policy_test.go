@@ -62,7 +62,7 @@ func TestPolicyAPIForwardsRuntimeResult(t *testing.T) {
 	fake.err = status.Error(codes.Unimplemented, "unknown method")
 	rec = httptest.NewRecorder()
 	s.testPolicy(rec, httptest.NewRequest(http.MethodPost, "/api/v1/policy/test", strings.NewReader(body)))
-	if rec.Code != http.StatusNotImplemented || !strings.Contains(rec.Body.String(), "核心版本需要更新") {
+	if rec.Code != http.StatusNotImplemented || !strings.Contains(rec.Body.String(), "core version needs an update") {
 		t.Fatalf("old core status=%d body=%s", rec.Code, rec.Body.String())
 	}
 	fake.err = status.Error(codes.FailedPrecondition, "core is not running")

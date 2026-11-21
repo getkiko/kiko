@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"net/http"
 	"runtime"
 	"sort"
@@ -67,7 +68,7 @@ func registerApplications(mux *routeMux) {
 		defer cancel()
 		items, warnings, err := catalog.snapshot(ctx, r.URL.Query().Get("refresh") == "1")
 		if err != nil {
-			http.Error(w, "读取已安装应用失败："+err.Error(), http.StatusInternalServerError)
+			http.Error(w, fmt.Sprintf("Failed to read installed apps: %s", err.Error()), http.StatusInternalServerError)
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"supported": runtime.GOOS == "darwin", "os": runtime.GOOS, "applications": items, "warnings": warnings})

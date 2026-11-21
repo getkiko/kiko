@@ -5,6 +5,7 @@ import (
 	"crypto/x509"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"strconv"
@@ -87,14 +88,14 @@ func (s *server) registerMITMRoutes(m *routeMux) {
 	m.get("GET /api/v1/mitm/status", s.mitmStatusHandler)
 	m.get("GET /api/v1/mitm/export", s.mitmExport)
 	m.get("GET /api/v1/mitm/share", s.mitmShareGet)
-	m.handle("POST /api/v1/mitm/share", routeWrite, "开启证书下载页", s.mitmSharePost)
-	m.handle("DELETE /api/v1/mitm/share", routeWrite, "关闭证书下载页", s.mitmShareDelete)
-	m.handle("POST /api/v1/mitm/skip", routeWrite, "清除解密跳过记录", s.mitmClearSkip)
-	m.handle("POST /api/v1/mitm/ca", routeWrite, "生成根证书", s.mitmCreateCA)
-	m.handle("POST /api/v1/mitm/ca/regenerate", routeWrite, "重新生成根证书", s.mitmRegenerateCA)
-	m.handle("DELETE /api/v1/mitm/ca", routeWrite, "删除根证书", s.mitmDeleteCA)
-	m.handle("POST /api/v1/mitm/trust", routeWrite, "信任根证书", s.mitmInstallTrust)
-	m.handle("DELETE /api/v1/mitm/trust", routeWrite, "取消信任根证书", s.mitmRemoveTrustHandler)
+	m.handle("POST /api/v1/mitm/share", routeWrite, "open the certificate download page", s.mitmSharePost)
+	m.handle("DELETE /api/v1/mitm/share", routeWrite, "close the certificate download page", s.mitmShareDelete)
+	m.handle("POST /api/v1/mitm/skip", routeWrite, "clear decryption skip records", s.mitmClearSkip)
+	m.handle("POST /api/v1/mitm/ca", routeWrite, "create the root certificate", s.mitmCreateCA)
+	m.handle("POST /api/v1/mitm/ca/regenerate", routeWrite, "regenerate the root certificate", s.mitmRegenerateCA)
+	m.handle("DELETE /api/v1/mitm/ca", routeWrite, "delete the root certificate", s.mitmDeleteCA)
+	m.handle("POST /api/v1/mitm/trust", routeWrite, "trust the root certificate", s.mitmInstallTrust)
+	m.handle("DELETE /api/v1/mitm/trust", routeWrite, "untrust the root certificate", s.mitmRemoveTrustHandler)
 }
 
 // mitmStatus summarizes the root certificate, trust and core state, fetching the
@@ -184,7 +185,7 @@ func (s *server) mitmClearSkip(w http.ResponseWriter, r *http.Request) {
 	if r.Body != nil && r.ContentLength != 0 {
 		r.Body = http.MaxBytesReader(w, r.Body, 1<<16)
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil && !errors.Is(err, io.EOF) {
-			mitmError(w, http.StatusBadRequest, "请求格式错误")
+			mitmError(w, http.StatusBadRequest, "Malformed request")
 			return
 		}
 	}
@@ -192,7 +193,7 @@ func (s *server) mitmClearSkip(w http.ResponseWriter, r *http.Request) {
 	client := s.mitm.client
 	s.mitm.mu.Unlock()
 	if client == nil {
-		mitmError(w, http.StatusConflict, "核心未连接")
+		mitmError(w, http.StatusConflict, "Core not connected")
 		return
 	}
 	callCtx, cancel := context.WithTimeout(r.Context(), mitmRPCTimeout)
@@ -200,10 +201,10 @@ func (s *server) mitmClearSkip(w http.ResponseWriter, r *http.Request) {
 	cancel()
 	if err != nil {
 		if status.Code(err) == codes.Unimplemented {
-			mitmError(w, http.StatusNotImplemented, "当前核心版本需要更新")
+			mitmError(w, http.StatusNotImplemented, "This core version needs an update")
 			return
 		}
-		mitmError(w, http.StatusBadGateway, "清除失败")
+		mitmError(w, http.StatusBadGateway, "Clear failed")
 		return
 	}
 	s.mitmStoreStatus(client, current)
@@ -218,11 +219,11 @@ func mitmError(w http.ResponseWriter, code int, message string) {
 func mitmTrustError(w http.ResponseWriter, err error, action string) {
 	switch {
 	case errors.Is(err, errTrustCanceled):
-		mitmError(w, http.StatusConflict, "已取消授权")
+		mitmError(w, http.StatusConflict, "Authorization canceled")
 	case errors.Is(err, errTrustUnsupported):
-		mitmError(w, http.StatusNotImplemented, "当前平台不支持安装信任")
+		mitmError(w, http.StatusNotImplemented, "Installing trust is not supported on this platform")
 	default:
-		mitmError(w, http.StatusInternalServerError, action+"失败")
+		mitmError(w, http.StatusInternalServerError, fmt.Sprintf("Failed to %s", action))
 	}
 }
 
@@ -230,7 +231,7 @@ func (s *server) mitmCreateCA(w http.ResponseWriter, r *http.Request) {
 	s.mitm.opMu.Lock()
 	defer s.mitm.opMu.Unlock()
 	if _, state := s.mitmRootSnapshot(); state != mitmCAStateAbsent {
-		mitmError(w, http.StatusConflict, "根证书已存在")
+		mitmError(w, http.StatusConflict, "The root certificate already exists")
 		return
 	}
 	if err := s.mitmGenerate(); err != nil {
@@ -249,7 +250,7 @@ func (s *server) mitmRegenerateCA(w http.ResponseWriter, r *http.Request) {
 	root, _ := s.mitmRootSnapshot()
 	wasTrusted := s.mitmWasTrusted()
 	if err := s.mitmRemoveTrust(root); err != nil {
-		mitmTrustError(w, err, "移除信任")
+		mitmTrustError(w, err, "remove trust")
 		return
 	}
 	if err := s.mitmGenerate(); err != nil {
@@ -269,7 +270,7 @@ func (s *server) mitmDeleteCA(w http.ResponseWriter, r *http.Request) {
 	root, _ := s.mitmRootSnapshot()
 	wasTrusted := s.mitmWasTrusted()
 	if err := s.mitmRemoveTrust(root); err != nil {
-		mitmTrustError(w, err, "移除信任")
+		mitmTrustError(w, err, "remove trust")
 		return
 	}
 	if err := s.mitmRemoveFiles(); err != nil {
@@ -309,18 +310,18 @@ func (s *server) mitmInstallTrust(w http.ResponseWriter, r *http.Request) {
 	defer s.mitm.opMu.Unlock()
 	trust := s.mitmTrustStore()
 	if !trust.Supported() {
-		mitmError(w, http.StatusNotImplemented, "当前平台不支持安装信任")
+		mitmError(w, http.StatusNotImplemented, "Installing trust is not supported on this platform")
 		return
 	}
 	root, state := s.mitmRootSnapshot()
 	if state != mitmCAStateReady {
-		mitmError(w, http.StatusConflict, "没有可用的根证书")
+		mitmError(w, http.StatusConflict, "No usable root certificate")
 		return
 	}
 	err := trust.Install(root)
 	s.mitmInvalidateTrust()
 	if err != nil {
-		mitmTrustError(w, err, "安装信任")
+		mitmTrustError(w, err, "install trust")
 		return
 	}
 	writeJSON(w, http.StatusOK, s.mitmStatusRead(r.Context(), true))
@@ -330,16 +331,16 @@ func (s *server) mitmRemoveTrustHandler(w http.ResponseWriter, r *http.Request) 
 	s.mitm.opMu.Lock()
 	defer s.mitm.opMu.Unlock()
 	if !s.mitmTrustStore().Supported() {
-		mitmError(w, http.StatusNotImplemented, "当前平台不支持安装信任")
+		mitmError(w, http.StatusNotImplemented, "Installing trust is not supported on this platform")
 		return
 	}
 	root, _ := s.mitmRootSnapshot()
 	if root == nil {
-		mitmError(w, http.StatusConflict, "没有根证书")
+		mitmError(w, http.StatusConflict, "No root certificate")
 		return
 	}
 	if err := s.mitmRemoveTrust(root); err != nil {
-		mitmTrustError(w, err, "移除信任")
+		mitmTrustError(w, err, "remove trust")
 		return
 	}
 	writeJSON(w, http.StatusOK, s.mitmStatusRead(r.Context(), true))
@@ -349,7 +350,7 @@ func (s *server) mitmRemoveTrustHandler(w http.ResponseWriter, r *http.Request) 
 func (s *server) mitmExport(w http.ResponseWriter, r *http.Request) {
 	root, _ := s.mitmRootSnapshot()
 	if root == nil {
-		mitmError(w, http.StatusNotFound, "没有根证书")
+		mitmError(w, http.StatusNotFound, "No root certificate")
 		return
 	}
 	body, contentType, name, err := mitmExportBody(root, r.URL.Query().Get("format"))

@@ -392,7 +392,7 @@ func TestMitmShareStopsOnDeleteRestartAndRoot(t *testing.T) {
 	}
 	w = httptest.NewRecorder()
 	mux.ServeHTTP(w, httptest.NewRequest("POST", "/api/v1/mitm/share", nil))
-	if w.Code != 409 || !strings.Contains(w.Body.String(), "没有根证书") {
+	if w.Code != 409 || !strings.Contains(w.Body.String(), "No root certificate") {
 		t.Fatalf("no root %d %s", w.Code, w.Body.String())
 	}
 }

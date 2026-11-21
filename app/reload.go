@@ -109,7 +109,7 @@ func (s *server) prepareReload(ctx context.Context, disableUDP bool) (*coreReloa
 	running := s.cmd != nil || s.helperPID > 0
 	if s.stopping || s.shuttingDown {
 		s.mu.Unlock()
-		return nil, errors.New("核心正在停止，请稍后应用配置")
+		return nil, errors.New("The core is stopping; apply the configuration later")
 	}
 	if !running {
 		s.mu.Unlock()
@@ -117,7 +117,7 @@ func (s *server) prepareReload(ctx context.Context, disableUDP bool) (*coreReloa
 	}
 	if disableUDP != s.disableTailscaleUDPDirect {
 		s.mu.Unlock()
-		return nil, errors.New("Tailscale UDP 直连选项需要更新进程环境，请停止后重新启动以应用此选项")
+		return nil, errors.New("The Tailscale UDP direct option needs a new process environment; stop and start again to apply it")
 	}
 	target := &coreReload{s: s, cmd: s.cmd, helperPID: s.helperPID, done: s.coreDone, startedAt: s.state.StartedAt, epoch: s.restartGeneration}
 	s.mu.Unlock()
@@ -133,11 +133,11 @@ func (s *server) prepareReload(ctx context.Context, disableUDP bool) (*coreReloa
 	port, secret := s.rpc.port, s.rpc.secret
 	s.rpc.mu.Unlock()
 	if port <= 0 || secret == "" {
-		return nil, errors.New("配置重载需要核心 API，请使用随应用提供的 kiko-core")
+		return nil, errors.New("Configuration reload needs the core API; use the kiko-core shipped with the app")
 	}
 	target.remote = daemon.RemoteClientOptions{ServerURL: "http://127.0.0.1:" + strconv.Itoa(port), Secret: secret}
 	if err := target.waitForReadiness(ctx); err != nil {
-		return nil, fmt.Errorf("等待核心就绪失败，运行配置已保留: %w", err)
+		return nil, fmt.Errorf("Waiting for the core to be ready failed; the running configuration was kept: %w", err)
 	}
 	return target, nil
 }
@@ -152,12 +152,12 @@ func (r *coreReload) waitForReadiness(ctx context.Context) error {
 		current := r.currentLocked()
 		r.s.mu.Unlock()
 		if !current {
-			return errors.New("核心进程状态已变化，配置重载已中止")
+			return errors.New("The core process state changed; configuration reload aborted")
 		}
 		value, err := r.instanceState(ctx)
 		if err == nil {
 			if value.ReloadProtocol != 1 {
-				return errors.New("核心需要更新，请重新安装 TUN 特权组件并重启核心")
+				return errors.New("The core needs an update; reinstall the TUN privileged components and restart the core")
 			}
 			if value.Ready && value.InstanceId > 0 {
 				r.generation, r.revision = value.InstanceId, value.ConfigRevision
@@ -229,7 +229,7 @@ func (r *coreReload) execute(ctx context.Context) error {
 	s.mu.Lock()
 	if !r.currentLocked() {
 		s.mu.Unlock()
-		return errors.New("核心进程状态已变化，配置重载已中止")
+		return errors.New("The core process state changed; configuration reload aborted")
 	}
 	r.ctx, r.cancel = context.WithCancel(ctx)
 	var err error
@@ -240,13 +240,13 @@ func (r *coreReload) execute(ctx context.Context) error {
 	}
 	if err != nil {
 		s.mu.Unlock()
-		return fmt.Errorf("发送配置重载信号失败: %w", err)
+		return fmt.Errorf("Failed to send the reload signal: %w", err)
 	}
 	r.signaled = true
 	s.activeReload = r
 	s.mu.Unlock()
 	r.phase("waiting-ready")
-	s.logs.add(fmt.Sprintf("[kiko] 重载事务 %s PID=%d 配置=%s，等待完整就绪", r.transactionID, s.snapshot().PID, r.expectedRevision))
+	s.logs.add(fmt.Sprintf("[kiko] Reload transaction %s PID=%d config=%s, waiting until fully ready", r.transactionID, s.snapshot().PID, r.expectedRevision))
 	ticker := time.NewTicker(40 * time.Millisecond)
 	defer ticker.Stop()
 	for {
@@ -254,7 +254,7 @@ func (r *coreReload) execute(ctx context.Context) error {
 		current := r.currentLocked()
 		s.mu.Unlock()
 		if !current {
-			return errors.New("配置重载期间核心进程已退出或停止")
+			return errors.New("The core process exited or stopped during configuration reload")
 		}
 		value, err := r.instanceState(r.ctx)
 		if err == nil && value.ReloadProtocol == 1 && value.Ready && value.InstanceId != r.generation {
@@ -262,24 +262,24 @@ func (r *coreReload) execute(ctx context.Context) error {
 				s.mu.Lock()
 				if !r.currentLocked() {
 					s.mu.Unlock()
-					return errors.New("配置重载已取消")
+					return errors.New("Configuration reload canceled")
 				}
 				s.state.State = "running"
 				s.state.Error = ""
 				s.activeReload = nil
 				s.state.Reload = nil
 				s.mu.Unlock()
-				s.logs.add(fmt.Sprintf("[kiko] 核心已确认配置重载 instance=%d（耗时 %s）", value.InstanceId, time.Since(began).Round(time.Millisecond)))
+				s.logs.add(fmt.Sprintf("[kiko] Core confirmed configuration reload instance=%d (took %s)", value.InstanceId, time.Since(began).Round(time.Millisecond)))
 				return nil
 			}
 			if value.ConfigRevision == r.revision && value.ReloadError != "" {
 				r.restored = true
-				return fmt.Errorf("候选配置启动失败，核心已恢复原配置: %s", value.ReloadError)
+				return fmt.Errorf("The candidate configuration failed to start; the core restored the previous configuration: %s", value.ReloadError)
 			}
 		}
 		select {
 		case <-r.ctx.Done():
-			return fmt.Errorf("等待核心完整就绪失败: %w", r.ctx.Err())
+			return fmt.Errorf("Waiting for the core to be fully ready failed: %w", r.ctx.Err())
 		case <-ticker.C:
 		}
 	}
@@ -325,7 +325,7 @@ func (r *coreReload) recover() (result error) {
 	allowed := r.recoveryAllowedLocked()
 	s.mu.Unlock()
 	if !allowed {
-		return errors.New("用户已停止核心，恢复启动已取消")
+		return errors.New("The core was stopped by the user; recovery start canceled")
 	}
 	if r.restored {
 		s.mu.Lock()
@@ -341,7 +341,7 @@ func (r *coreReload) recover() (result error) {
 		}
 	}
 	r.phase("recovering")
-	s.logs.add("[kiko] 正在结束未完成的重载，准备恢复原配置（最多启动一次）")
+	s.logs.add("[kiko] Ending the unfinished reload and restoring the previous configuration (at most one start)")
 	// Confirm process exit and DNS cleanup before acquiring the old resources.
 	s.mu.Lock()
 	same := s.cmd == r.cmd && s.helperPID == r.helperPID
@@ -374,14 +374,14 @@ func (r *coreReload) recover() (result error) {
 		}
 		s.mu.Unlock()
 		if !awaitCore(coreKillTimeout, gone) {
-			return errors.New("旧核心退出或 DNS 清理超时，恢复启动已中止")
+			return errors.New("Old core exit or DNS cleanup timed out; recovery start aborted")
 		}
 	}
 	s.mu.Lock()
 	allowed = r.recoveryAllowedLocked()
 	s.mu.Unlock()
 	if !allowed {
-		return errors.New("用户已停止核心，恢复启动已取消")
+		return errors.New("The core was stopped by the user; recovery start canceled")
 	}
 	if err := s.startForGenerationLocked(r.epoch, r.epoch); err != nil {
 		return err
@@ -389,7 +389,7 @@ func (r *coreReload) recover() (result error) {
 	s.mu.Lock()
 	if s.stopping || s.shuttingDown || !s.persisted.DesiredRunning || (s.cmd == nil && s.helperPID == 0) {
 		s.mu.Unlock()
-		return errors.New("恢复启动已取消")
+		return errors.New("Recovery start canceled")
 	}
 	r.epoch = s.restartGeneration
 	target := &coreReload{s: s, cmd: s.cmd, helperPID: s.helperPID, startedAt: s.state.StartedAt, epoch: r.epoch, remote: r.remote}
@@ -397,21 +397,21 @@ func (r *coreReload) recover() (result error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	if err := target.waitForReadiness(ctx); err != nil {
-		return fmt.Errorf("恢复原配置后等待就绪失败: %w", err)
+		return fmt.Errorf("Waiting for readiness after restoring the previous configuration failed: %w", err)
 	}
 	if target.revision != r.revision {
-		return errors.New("恢复配置标识校验失败")
+		return errors.New("Restored configuration revision check failed")
 	}
 	s.mu.Lock()
 	if !target.currentLocked() {
 		s.mu.Unlock()
-		return errors.New("恢复启动已取消")
+		return errors.New("Recovery start canceled")
 	}
 	s.state.State = "running"
 	s.activeReload = nil
 	s.state.Reload = nil
 	s.mu.Unlock()
-	s.logs.add("[kiko] 原配置已恢复并确认完整就绪")
+	s.logs.add("[kiko] Previous configuration restored and confirmed fully ready")
 	return nil
 }
 

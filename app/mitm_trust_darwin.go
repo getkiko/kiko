@@ -18,7 +18,7 @@ const (
 	secTrustSettingsResultTrustRoot  = 1
 	secTrustSettingsPolicyKey        = "kSecTrustSettingsPolicy"
 	secTrustSettingsResultKey        = "kSecTrustSettingsResult"
-	macTrustCertificateNotCreatedErr = "证书格式无效"
+	macTrustCertificateNotCreatedErr = "Invalid certificate format"
 )
 
 type keychainTrustStore struct{}
@@ -41,7 +41,7 @@ func (keychainTrustStore) Install(cert *x509.Certificate) error {
 		return err
 	}
 	status := macSec.secTrustSettingsSet(ref, secTrustSettingsDomainUser, macSSLRootTrustSettings(&b))
-	return macTrustError("设置证书信任", status)
+	return macTrustError("set certificate trust", status)
 }
 
 func (keychainTrustStore) Remove(cert *x509.Certificate) error {
@@ -56,7 +56,7 @@ func (keychainTrustStore) Remove(cert *x509.Certificate) error {
 	}
 	status := macSec.secTrustSettingsRm(ref, secTrustSettingsDomainUser)
 	if status != errSecItemNotFound {
-		if err := macTrustError("移除证书信任", status); err != nil {
+		if err := macTrustError("remove certificate trust", status); err != nil {
 			return err
 		}
 	}
@@ -92,7 +92,7 @@ func macAddCertificate(b *cfBag, ref uintptr) error {
 	if status == errSecDuplicateItem {
 		return nil
 	}
-	return macTrustError("添加证书到钥匙串", status)
+	return macTrustError("add the certificate to the keychain", status)
 }
 
 // macDeleteCertificate deletes only keychain certificates whose content matches
@@ -110,7 +110,7 @@ func macDeleteCertificate(der []byte) error {
 	if status == errSecItemNotFound {
 		return nil
 	}
-	if err := macTrustError("查找钥匙串证书", status); err != nil {
+	if err := macTrustError("find the keychain certificate", status); err != nil {
 		return err
 	}
 	b.keep(result)
@@ -126,7 +126,7 @@ func macDeleteCertificate(der []byte) error {
 		if status == errSecItemNotFound {
 			continue
 		}
-		if err := macTrustError("删除钥匙串证书", status); err != nil {
+		if err := macTrustError("delete the keychain certificate", status); err != nil {
 			return err
 		}
 	}

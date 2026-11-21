@@ -38,7 +38,7 @@ type gateBusyError struct {
 }
 
 func (e *gateBusyError) Error() string {
-	return fmt.Sprintf("「%s」正在%s，请稍后重试", e.Holder.Name, e.Op)
+	return fmt.Sprintf("“%s” is busy (%s); try again later", e.Holder.Name, e.Op)
 }
 
 type gateWaiter struct {
@@ -222,7 +222,7 @@ func (s *server) writeGate() *writeGate {
 	s.gateOnce.Do(func() {
 		s.gate = newWriteGate(func(state lockState) { s.emit("lock", state) }, func(h gateHolder, held time.Duration) {
 			if s.logs != nil {
-				s.logs.add(fmt.Sprintf("[kiko] 写操作「%s」由「%s」持有已超过 %s", h.Op, h.Client.Name, held.Round(time.Second)))
+				s.logs.add(fmt.Sprintf("[kiko] Write operation “%s” held by “%s” for over %s", h.Op, h.Client.Name, held.Round(time.Second)))
 			}
 		})
 	})
@@ -300,7 +300,7 @@ func (s *server) audit(client clientIdentity, r *http.Request, op string, status
 	if s.logs == nil {
 		return
 	}
-	s.logs.record(fmt.Sprintf("[审计] %s（%s）%s %s %s → %d，耗时 %s", client.Name, client.ID, op, r.Method, r.URL.Path, status, time.Since(began).Round(time.Millisecond)))
+	s.logs.record(fmt.Sprintf("[audit] %s (%s) %s %s %s → %d, took %s", client.Name, client.ID, op, r.Method, r.URL.Path, status, time.Since(began).Round(time.Millisecond)))
 }
 
 func (s *server) lockStatus(w http.ResponseWriter, r *http.Request) {

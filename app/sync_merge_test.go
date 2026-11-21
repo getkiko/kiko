@@ -75,13 +75,13 @@ func TestMergeProfiles(t *testing.T) {
 			name: "both changed keeps newer and saves a conflict copy",
 			in: mergeInput{Local: []mergeProfile{changedLocal}, Remote: []mergeProfile{changedRemote},
 				LastSynced: map[string]string{"a": base.Hash}},
-			wantNames:  map[string]string{"a": "A", "prof_copy": "A (冲突副本 " + now.Format("2006-01-02 15:04") + ")"},
+			wantNames:  map[string]string{"a": "A", "prof_copy": "A (conflict copy " + now.Format("2006-01-02 15:04") + ")"},
 			wantResult: syncResult{Conflicts: 1}, wantLocal: true, wantRemote: true,
 		},
 		{
 			name:       "never synced but different content is a conflict",
 			in:         mergeInput{Local: []mergeProfile{changedLocal}, Remote: []mergeProfile{changedRemote}},
-			wantNames:  map[string]string{"a": "A", "prof_copy": "A (冲突副本 " + now.Format("2006-01-02 15:04") + ")"},
+			wantNames:  map[string]string{"a": "A", "prof_copy": "A (conflict copy " + now.Format("2006-01-02 15:04") + ")"},
 			wantResult: syncResult{Conflicts: 1}, wantLocal: true, wantRemote: true,
 		},
 		{

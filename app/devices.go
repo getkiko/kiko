@@ -87,7 +87,7 @@ func randomID(n int) string {
 func cleanDeviceName(name string) string {
 	name = strings.Join(strings.Fields(name), " ")
 	if name == "" {
-		return "未命名设备"
+		return "Unnamed device"
 	}
 	for utf8.RuneCountInString(name) > 64 {
 		_, size := utf8.DecodeLastRuneInString(name)

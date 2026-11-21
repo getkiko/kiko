@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -14,7 +15,7 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
-const liveUnsupportedMessage = "核心版本不支持不停机应用，请重装 TUN 组件或重启应用"
+const liveUnsupportedMessage = "This core version can't apply without stopping; reinstall the TUN component or restart the app"
 
 // liveApplier is the part of the core API a live apply uses; tests replace it.
 type liveApplier interface {
@@ -55,17 +56,17 @@ func (s *server) applyLive(w http.ResponseWriter, r *http.Request) {
 	// The write gate already queues concurrent applies; configMu still
 	// excludes background starts and reload recovery.
 	if !s.lockConfig(r.Context(), 30*time.Second) {
-		writeJSON(w, http.StatusConflict, map[string]any{"error": "配置正在应用，请稍后重试"})
+		writeJSON(w, http.StatusConflict, map[string]any{"error": "The configuration is being applied; try again later"})
 		return
 	}
 	defer s.configMu.Unlock()
-	s.logs.add("[kiko] 开始不停机应用配置")
+	s.logs.add("[kiko] Applying configuration without stopping")
 	c, ok := s.checkCandidate(w, r)
 	if !ok {
 		return
 	}
 	restart := func(reason string) {
-		s.logs.add("[kiko] 不停机应用需要重启核心: " + reason)
+		s.logs.add(fmt.Sprintf("[kiko] Live apply needs a core restart: %s", reason))
 		writeJSON(w, http.StatusConflict, map[string]any{"error": reason, "restartRequired": true})
 	}
 	s.mu.Lock()
@@ -73,11 +74,11 @@ func (s *server) applyLive(w http.ResponseWriter, r *http.Request) {
 	udpChanged := c.disableUDP != s.disableTailscaleUDPDirect
 	s.mu.Unlock()
 	if !running {
-		restart("核心未运行")
+		restart("The core is not running")
 		return
 	}
 	if udpChanged {
-		restart("Tailscale UDP 直连选项有改动，需要重启核心")
+		restart("Tailscale direct UDP option changed; core restart required")
 		return
 	}
 	dial := s.liveDial
@@ -90,7 +91,7 @@ func (s *server) applyLive(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "连接核心失败: " + err.Error()})
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": fmt.Sprintf("Failed to connect to the core: %s", err.Error())})
 		return
 	}
 	defer closeClient()
@@ -98,7 +99,7 @@ func (s *server) applyLive(w http.ResponseWriter, r *http.Request) {
 	started, err := client.GetStartedAt(stateCtx, &emptypb.Empty{})
 	cancelState()
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "读取核心状态失败: " + err.Error()})
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": fmt.Sprintf("Failed to read core state: %s", err.Error())})
 		return
 	}
 	if started.LiveApplyProtocol < 1 {
@@ -110,15 +111,15 @@ func (s *server) applyLive(w http.ResponseWriter, r *http.Request) {
 	previous, _ := os.ReadFile(runtimePath)
 	same := bytes.Equal(bytes.TrimSpace(previous), bytes.TrimSpace(c.runtime))
 	if same {
-		s.logs.add("[kiko] 配置内容相同，保留当前运行实例")
+		s.logs.add("[kiko] Configuration unchanged, keeping the running instance")
 	} else {
 		// Finish the transaction even if the browser disconnects meanwhile.
 		ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 30*time.Second)
 		result, err := client.ApplyLiveConfig(ctx, &daemon.LiveConfigRequest{ConfigJson: string(c.runtime), Revision: time.Now().UnixNano()})
 		cancel()
 		if err != nil {
-			s.logs.add("[kiko] 不停机应用失败: " + err.Error())
-			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "不停机应用失败: " + err.Error()})
+			s.logs.add(fmt.Sprintf("[kiko] Live apply failed: %s", err.Error()))
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": fmt.Sprintf("Live apply failed: %s", err.Error())})
 			return
 		}
 		if result.RestartRequired {
@@ -126,8 +127,8 @@ func (s *server) applyLive(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if !result.Applied {
-			s.logs.add("[kiko] 不停机应用失败，核心保留原配置: " + result.Reason)
-			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "不停机应用失败，核心保留原配置: " + result.Reason})
+			s.logs.add(fmt.Sprintf("[kiko] Live apply failed, core kept the previous configuration: %s", result.Reason))
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": fmt.Sprintf("Live apply failed, core kept the previous configuration: %s", result.Reason)})
 			return
 		}
 	}
@@ -137,15 +138,15 @@ func (s *server) applyLive(w http.ResponseWriter, r *http.Request) {
 	s.refreshGRPCGroups(context.WithoutCancel(r.Context()))
 	// The core runs the new configuration now: the files follow it.
 	if _, err := backupConfigFiles(config, runtimePath); err != nil {
-		s.logs.add("[kiko] 备份配置失败: " + err.Error())
+		s.logs.add(fmt.Sprintf("[kiko] Failed to back up the configuration: %s", err.Error()))
 	}
 	err = atomicWrite(config, append(c.clean, '\n'), 0o600)
 	if err == nil {
 		err = atomicWrite(runtimePath, c.runtime, 0o600)
 	}
 	if err != nil {
-		s.logs.add("[kiko] 核心已应用新配置，但保存配置文件失败: " + err.Error())
-		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "核心已应用新配置，但保存配置文件失败: " + err.Error()})
+		s.logs.add(fmt.Sprintf("[kiko] Core applied the new configuration, but saving the configuration file failed: %s", err.Error()))
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": fmt.Sprintf("Core applied the new configuration, but saving the configuration file failed: %s", err.Error())})
 		return
 	}
 	s.storeRuleMap(c.ruleMap)
@@ -158,7 +159,7 @@ func (s *server) applyLive(w http.ResponseWriter, r *http.Request) {
 	s.syncSysProxy()
 	writeJSON(w, http.StatusOK, map[string]any{"applied": true, "live": true, "output": string(c.output), "runtime": s.snapshot()})
 	s.emit("runtime", s.snapshot())
-	s.logs.add("[kiko] 不停机应用完成")
+	s.logs.add("[kiko] Live apply complete")
 }
 
 // appliedConfig answers the configuration last applied (config.json), so

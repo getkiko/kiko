@@ -52,7 +52,7 @@ func (s *server) finishCoreStop(target stopTarget) {
 	if target.helperPID > 0 {
 		pid := target.helperPID
 		if err := privilegedStop(pid); err != nil {
-			s.logs.add("[kiko] 停止特权进程失败: " + err.Error())
+			s.logs.add(fmt.Sprintf("[kiko] Failed to stop the privileged process: %s", err.Error()))
 		}
 		var aliveErr error
 		gone := func() bool {
@@ -62,20 +62,20 @@ func (s *server) finishCoreStop(target stopTarget) {
 		}
 		if !awaitCore(coreGraceTimeout, gone) {
 			if aliveErr != nil {
-				fail("无法确认核心已停止: " + aliveErr.Error())
+				fail(fmt.Sprintf("Couldn't confirm the core stopped: %s", aliveErr.Error()))
 				return
 			}
-			s.logs.add("[kiko] 核心退出超过 0.9 秒，正在强制结束")
+			s.logs.add("[kiko] Core took over 0.9 s to exit, forcing it to stop")
 			if err := privilegedForceStop(pid); err != nil && !gone() {
-				fail("强制停止核心失败: " + err.Error())
+				fail(fmt.Sprintf("Failed to force the core to stop: %s", err.Error()))
 				return
 			}
 			if !awaitCore(coreKillTimeout, gone) {
-				fail("停止核心超时")
+				fail("Timed out stopping the core")
 				return
 			}
 		}
-		s.logs.add(fmt.Sprintf("[kiko] 特权核心已退出（等待 %s）", time.Since(began).Round(time.Millisecond)))
+		s.logs.add(fmt.Sprintf("[kiko] Privileged core exited (waited %s)", time.Since(began).Round(time.Millisecond)))
 		if target.stopped != nil {
 			close(target.stopped)
 		}
@@ -96,18 +96,18 @@ func (s *server) finishCoreStop(target stopTarget) {
 			_ = forceProcess(cmd)
 		}
 		if !awaitCore(coreGraceTimeout, gone) {
-			s.logs.add("[kiko] 核心退出超过 0.9 秒，正在强制结束")
+			s.logs.add("[kiko] Core took over 0.9 s to exit, forcing it to stop")
 			s.mu.Lock()
 			if s.cmd == cmd {
 				_ = forceProcess(cmd)
 			}
 			s.mu.Unlock()
 			if !awaitCore(coreKillTimeout, gone) {
-				fail("停止核心超时")
+				fail("Timed out stopping the core")
 				return
 			}
 		}
-		s.logs.add(fmt.Sprintf("[kiko] 核心已退出（等待 %s）", time.Since(began).Round(time.Millisecond)))
+		s.logs.add(fmt.Sprintf("[kiko] Core exited (waited %s)", time.Since(began).Round(time.Millisecond)))
 	}
 	if target.exited != nil {
 		<-target.exited

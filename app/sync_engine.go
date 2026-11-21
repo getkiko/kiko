@@ -24,13 +24,13 @@ const (
 )
 
 var (
-	errSyncNotConfigured = errors.New("还没有配置备份后端")
-	errSyncLocked        = errors.New("尚未输入备份密码，请先解锁")
-	errSyncVaultMissing  = errors.New("远端还没有备份，请设置一个新的备份密码来创建")
-	errSyncConfirm       = errors.New("两次输入的密码不一致")
-	errSyncVaultExists   = errors.New("远端刚刚已被其他设备创建了备份，请重新输入密码解锁")
-	errSyncUnsupported   = errors.New("备份内容的格式不受支持，请升级 Kiko")
-	errSyncNotAVault     = errors.New("远端已有同名文件，但不是有效的 Kiko 备份")
+	errSyncNotConfigured = errors.New("No backup backend is configured yet")
+	errSyncLocked        = errors.New("The backup password has not been entered; unlock first")
+	errSyncVaultMissing  = errors.New("There is no remote backup yet; set a new backup password to create one")
+	errSyncConfirm       = errors.New("The passwords do not match")
+	errSyncVaultExists   = errors.New("Another device just created a remote backup; enter the password again to unlock")
+	errSyncUnsupported   = errors.New("The backup format is not supported; update Kiko")
+	errSyncNotAVault     = errors.New("A remote file with the same name exists but is not a valid Kiko backup")
 )
 
 type syncPayloadProfile struct {
@@ -60,7 +60,7 @@ func parseSyncPayload(b []byte) (*syncPayload, error) {
 		return nil, errSyncUnsupported
 	}
 	if len(p.Profiles) > syncMaxProfiles || len(p.NetworkConfigs) > syncMaxProfiles {
-		return nil, fmt.Errorf("%w：配置档案数量过多", errSyncUnsupported)
+		return nil, fmt.Errorf("%w: too many configuration profiles", errSyncUnsupported)
 	}
 	return &p, nil
 }
@@ -292,7 +292,7 @@ func (s *server) syncOnceLocked(ctx context.Context) (syncResult, error) {
 		if !retry {
 			break
 		}
-		err = errors.New("多次尝试后仍与远端冲突，请稍后重试")
+		err = errors.New("Still conflicting with the remote after several attempts; try again later")
 	}
 	s.syncFinish(res, err)
 	return res, err
@@ -668,7 +668,7 @@ func (s *server) syncUpgradeVault(ctx context.Context, be syncbackend.Backend, p
 	newEtag, err := be.Put(ctx, env, syncbackend.Cond{IfMatch: etag})
 	if err != nil {
 		if s.logs != nil {
-			s.logs.add("[kiko] 备份格式升级未完成，继续使用原格式: " + err.Error())
+			s.logs.add(fmt.Sprintf("[kiko] Backup format upgrade not finished; keeping the old format: %s", err.Error()))
 		}
 		return keys, hdr, hdr.Revision, etag
 	}

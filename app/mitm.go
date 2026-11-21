@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/x509"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -215,7 +216,7 @@ func httpRewriteBodyStrip(section map[string]any) []string {
 	var removed []string
 	if _, ok := rewrite["body"]; ok {
 		delete(rewrite, "body")
-		removed = append(removed, "正文改写")
+		removed = append(removed, "body rewrite")
 	}
 	if _, ok := rewrite["max_body_size"]; ok {
 		delete(rewrite, "max_body_size")
@@ -241,7 +242,7 @@ func httpRewriteBodyStrip(section map[string]any) []string {
 		}
 	}
 	if dropped {
-		removed = append(removed, "内部改写")
+		removed = append(removed, "internal rewrite")
 		if len(kept) == 0 {
 			delete(rewrite, "url")
 		} else {
@@ -490,7 +491,7 @@ func (s *server) mitmSync(ctx context.Context, client mitmapi.MITMClient, runID 
 				s.mitmMarkUnsupported(runID)
 				return errMITMUnimplemented
 			}
-			s.mitmPushFailed("（" + status.Code(err).String() + "）")
+			s.mitmPushFailed(fmt.Sprintf("(%s)", status.Code(err).String()))
 			s.mitmStoreStatus(client, current)
 			return err
 		}
@@ -499,9 +500,9 @@ func (s *server) mitmSync(ctx context.Context, client mitmapi.MITMClient, runID 
 		s.mitm.mu.Unlock()
 		if s.logs != nil {
 			if authority != nil {
-				s.logs.add("[kiko] HTTPS 解密证书已下发 " + authority.fingerprint[:16])
+				s.logs.add(fmt.Sprintf("[kiko] HTTPS decryption certificate pushed %s", authority.fingerprint[:16]))
 			} else {
-				s.logs.add("[kiko] HTTPS 解密证书已清除")
+				s.logs.add("[kiko] HTTPS decryption certificate cleared")
 			}
 		}
 		current = updated
@@ -529,10 +530,10 @@ func (s *server) mitmPushFailed(reason string) {
 	if repeated || s.logs == nil {
 		return
 	}
-	if strings.HasPrefix(reason, "（") {
-		s.logs.add("[kiko] HTTPS 解密证书下发失败" + reason)
+	if strings.HasPrefix(reason, "(") {
+		s.logs.add(fmt.Sprintf("[kiko] HTTPS decryption certificate push failed %s", reason))
 	} else {
-		s.logs.add("[kiko] HTTPS 解密证书下发失败: " + reason)
+		s.logs.add(fmt.Sprintf("[kiko] HTTPS decryption certificate push failed: %s", reason))
 	}
 }
 

@@ -379,7 +379,7 @@ func TestInjectRuntimeStripsRewriteOnOlderCore(t *testing.T) {
 	if _, ok := older["http_rewrite"]; ok || older["quic"] != "allow" {
 		t.Fatalf("older core kept http_rewrite: %v", older)
 	}
-	if !strings.Contains(log, "HTTP 改写") {
+	if !strings.Contains(log, "HTTP rewrite") {
 		t.Fatalf("no strip log: %q", log)
 	}
 	current, _ := run("exit 0\n")
@@ -496,7 +496,7 @@ func TestInjectRuntimeStripsRewriteBodyOnOlderCore(t *testing.T) {
 	if rewrite == nil || rewrite["body"] != nil || rewrite["max_body_size"] != nil || len(urls) != 1 || urls[0].(map[string]any)["action"] != "reject" {
 		t.Fatalf("older core http_rewrite = %v", rewrite)
 	}
-	if !strings.Contains(log, "正文改写") || !strings.Contains(log, "内部改写") {
+	if !strings.Contains(log, "body rewrite") || !strings.Contains(log, "internal rewrite") {
 		t.Fatalf("no strip log: %q", log)
 	}
 	current, _ := run("exit 0\n")

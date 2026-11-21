@@ -139,7 +139,7 @@ func TestRuntimeStopRespondsBeforeProcessExits(t *testing.T) {
 	if w.Code != http.StatusOK || s.snapshot().State != "stopping" {
 		t.Fatalf("status=%d body=%s runtime=%+v", w.Code, w.Body.String(), s.snapshot())
 	}
-	if err = s.start(); err == nil || !strings.Contains(err.Error(), "正在停止") {
+	if err = s.start(); err == nil || !strings.Contains(err.Error(), "is stopping") {
 		t.Fatalf("start during stop error=%v", err)
 	}
 
@@ -192,7 +192,7 @@ func TestStartRejectsFailedManagedProcess(t *testing.T) {
 		state: runtimeState{State: "failed"},
 	}
 	err := s.start()
-	if err == nil || !strings.Contains(err.Error(), "进程仍在运行") {
+	if err == nil || !strings.Contains(err.Error(), "process is still running") {
 		t.Fatalf("start error=%v", err)
 	}
 }
@@ -706,7 +706,7 @@ func TestFetchPublicOnlyRefusesLoopbackAndPrivate(t *testing.T) {
 	}))
 	defer origin.Close()
 	recorder := fetchPublic(t, origin.URL)
-	if recorder.Code != http.StatusForbidden || !strings.Contains(recorder.Body.String(), "内网") {
+	if recorder.Code != http.StatusForbidden || !strings.Contains(recorder.Body.String(), "Private network") {
 		t.Fatalf("loopback: status = %d, body = %s", recorder.Code, recorder.Body.String())
 	}
 	for _, target := range []string{"http://192.168.1.10/m.sgmodule", "http://10.0.0.1:8080/", "http://[::1]:9/", "http://169.254.169.254/latest", "http://localhost:9/"} {
@@ -748,7 +748,7 @@ func TestFetchPublicOnlyChecksRedirectTargets(t *testing.T) {
 	if recorder := fetchPublic(t, origin.URL+"/ok"); recorder.Code != http.StatusOK || !strings.Contains(recorder.Body.String(), "public body") {
 		t.Fatalf("public: status = %d, body = %s", recorder.Code, recorder.Body.String())
 	}
-	if recorder := fetchPublic(t, origin.URL+"/redirect"); recorder.Code != http.StatusForbidden || !strings.Contains(recorder.Body.String(), "内网") {
+	if recorder := fetchPublic(t, origin.URL+"/redirect"); recorder.Code != http.StatusForbidden || !strings.Contains(recorder.Body.String(), "Private network") {
 		t.Fatalf("redirect: status = %d, body = %s", recorder.Code, recorder.Body.String())
 	}
 }
@@ -797,7 +797,7 @@ func TestFetchPublicRedirectsFreeFirstAddress(t *testing.T) {
 		t.Fatalf("first address: status = %d, body = %s", recorder.Code, recorder.Body.String())
 	}
 	for _, path := range []string{"/loopback", "/private"} {
-		if recorder := fetchPublicRedirects(t, origin.URL+path); recorder.Code != http.StatusForbidden || !strings.Contains(recorder.Body.String(), "内网") {
+		if recorder := fetchPublicRedirects(t, origin.URL+path); recorder.Code != http.StatusForbidden || !strings.Contains(recorder.Body.String(), "Private network") {
 			t.Errorf("%s: status = %d, body = %s", path, recorder.Code, recorder.Body.String())
 		}
 	}

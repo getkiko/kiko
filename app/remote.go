@@ -34,7 +34,7 @@ import (
 const (
 	defaultLocalListen  = "127.0.0.1:9099"
 	defaultRemoteListen = ":9443"
-	unauthorizedMessage = "未授权：请重新配对此设备"
+	unauthorizedMessage = "Unauthorized: pair this device again"
 )
 
 // clientIdentity names the caller of a request. Requests that arrive on the
@@ -47,7 +47,7 @@ type clientIdentity struct {
 
 type clientContextKey struct{}
 
-var localClient = clientIdentity{ID: "local", Name: "本机"}
+var localClient = clientIdentity{ID: "local", Name: "This device"}
 
 func requestClient(r *http.Request) clientIdentity {
 	if value, ok := r.Context().Value(clientContextKey{}).(clientIdentity); ok {
@@ -70,12 +70,12 @@ func validateLoopbackListen(address string) error {
 		_, err = strconv.ParseUint(port, 10, 16)
 	}
 	if err != nil {
-		return fmt.Errorf("--listen %q 无效：%v", address, err)
+		return fmt.Errorf("--listen %q is invalid: %v", address, err)
 	}
 	if ip := net.ParseIP(host); host == "localhost" || ip != nil && ip.IsLoopback() {
 		return nil
 	}
-	return fmt.Errorf("--listen 只能使用回环地址（例如 %s）。局域网或公网访问请使用 --remote-listen 开启 TLS 远程访问，再用 kiko-server pair 配对设备", defaultLocalListen)
+	return fmt.Errorf("--listen only accepts a loopback address (e.g. %s). For LAN or internet access, enable TLS remote access with --remote-listen, then pair devices with kiko-server pair", defaultLocalListen)
 }
 
 func normalizeRemoteListen(address string) (string, error) {
@@ -88,11 +88,11 @@ func normalizeRemoteListen(address string) (string, error) {
 	}
 	host, port, err := net.SplitHostPort(address)
 	if err != nil {
-		return "", fmt.Errorf("监听地址无效：%v", err)
+		return "", fmt.Errorf("Invalid listen address: %v", err)
 	}
 	number, err := strconv.ParseUint(port, 10, 16)
 	if err != nil || number == 0 && port != "0" {
-		return "", fmt.Errorf("端口无效：%s", port)
+		return "", fmt.Errorf("Invalid port: %s", port)
 	}
 	return net.JoinHostPort(host, port), nil
 }
@@ -218,7 +218,7 @@ func (m *remoteManager) apply(cfg remoteConfig) (remoteStatus, *remoteListener) 
 	cfg.Listen = listen
 	m.cfg = cfg
 	if err := atomicJSON(m.path("remote.json"), cfg); err != nil {
-		m.lastErr = "保存远程访问设置失败：" + err.Error()
+		m.lastErr = fmt.Sprintf("Failed to save remote access settings: %s", err.Error())
 		return m.statusLocked(), nil
 	}
 	m.lastErr = ""
@@ -260,7 +260,7 @@ func (m *remoteManager) close() {
 
 func (m *remoteManager) listenLocked(address string) (*remoteListener, error) {
 	if err := m.ensureCertLocked(); err != nil {
-		return nil, fmt.Errorf("生成远程访问证书失败：%w", err)
+		return nil, fmt.Errorf("Failed to create the remote access certificate: %w", err)
 	}
 	handler := m.handler
 	if handler == nil {
@@ -268,7 +268,7 @@ func (m *remoteManager) listenLocked(address string) (*remoteListener, error) {
 	}
 	tcp, err := net.Listen("tcp", address)
 	if err != nil {
-		return nil, fmt.Errorf("无法监听 %s：%w", address, err)
+		return nil, fmt.Errorf("Cannot listen on %s: %w", address, err)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	l := &remoteListener{requested: address, addr: tcp.Addr(), cancel: cancel, done: make(chan struct{})}
@@ -284,7 +284,7 @@ func (m *remoteManager) listenLocked(address string) (*remoteListener, error) {
 		close(l.done)
 	}()
 	if m.s.logs != nil {
-		m.s.logs.add("[kiko] 远程访问已开启：" + tcp.Addr().String())
+		m.s.logs.add(fmt.Sprintf("[kiko] Remote access enabled: %s", tcp.Addr().String()))
 	}
 	return l, nil
 }
@@ -418,7 +418,7 @@ func remoteIP(r *http.Request) string {
 
 func (m *remoteManager) pair(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "请使用 POST"})
+		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "Use POST"})
 		return
 	}
 	if mediaType, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); mediaType != "application/json" {
@@ -430,41 +430,41 @@ func (m *remoteManager) pair(w http.ResponseWriter, r *http.Request) {
 		DeviceName string `json:"deviceName"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&in); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "请求格式无效"})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid request format"})
 		return
 	}
 	ip := remoteIP(r)
 	switch err := m.pairing.redeem(ip, in.Code); {
 	case errors.Is(err, errPairRateLimited):
 		w.Header().Set("Retry-After", "60")
-		writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "尝试次数过多，请稍后再试"})
+		writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "Too many attempts; try again later"})
 		return
 	case err != nil:
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "配对码无效或已过期"})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "The pairing code is invalid or has expired"})
 		return
 	}
 	token, device, err := m.devices.add(in.DeviceName, ip)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "保存设备失败：" + err.Error()})
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": fmt.Sprintf("Failed to save the device: %s", err.Error())})
 		return
 	}
 	if m.s.logs != nil {
-		m.s.logs.add(fmt.Sprintf("[kiko] 已配对远程设备「%s」（%s）", device.Name, ip))
+		m.s.logs.add(fmt.Sprintf("[kiko] Paired remote device “%s” (%s)", device.Name, ip))
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"token": token, "deviceId": device.ID, "serverName": serverName()})
 }
 
 func (s *server) registerRemoteRoutes(m *routeMux) {
 	m.get("GET /api/v1/remote", s.getRemote)
-	m.handle("PUT /api/v1/remote", routeWrite, "修改远程访问", s.putRemote)
-	m.handle("POST /api/v1/remote/pairing", routeWrite, "生成配对码", s.remotePairing)
+	m.handle("PUT /api/v1/remote", routeWrite, "change remote access", s.putRemote)
+	m.handle("POST /api/v1/remote/pairing", routeWrite, "create a pairing code", s.remotePairing)
 	m.get("GET /api/v1/remote/devices", s.remoteDevices)
-	m.handle("DELETE /api/v1/remote/devices/{id}", routeWrite, "吊销设备", s.revokeRemoteDevice)
+	m.handle("DELETE /api/v1/remote/devices/{id}", routeWrite, "revoke a device", s.revokeRemoteDevice)
 }
 
 func (s *server) remoteAvailable(w http.ResponseWriter) bool {
 	if s.remote == nil {
-		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "远程访问不可用"})
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "Remote access unavailable"})
 		return false
 	}
 	return true
@@ -510,7 +510,7 @@ func (s *server) remotePairing(w http.ResponseWriter, r *http.Request) {
 	}
 	status := s.remote.status()
 	if !status.Running {
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "远程访问未开启，请先开启远程访问"})
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "Remote access is off; turn it on first"})
 		return
 	}
 	hostPort := ""
@@ -548,11 +548,11 @@ func (s *server) revokeRemoteDevice(w http.ResponseWriter, r *http.Request) {
 	}
 	device, ok := s.remote.devices.revoke(r.PathValue("id"))
 	if !ok {
-		writeJSON(w, http.StatusNotFound, map[string]string{"error": "设备不存在"})
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "Device not found"})
 		return
 	}
 	if s.logs != nil {
-		s.logs.add(fmt.Sprintf("[kiko] 已吊销远程设备「%s」", device.Name))
+		s.logs.add(fmt.Sprintf("[kiko] Revoked remote device “%s”", device.Name))
 	}
 	w.WriteHeader(http.StatusNoContent)
 }
@@ -602,8 +602,8 @@ func resolveDataDir(base string, migrate bool) (string, error) {
 func runPairCommand(args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("pair", flag.ContinueOnError)
 	flags.SetOutput(stderr)
-	data := flags.String("data-dir", "", "数据目录（与服务端一致）")
-	listen := flags.String("listen", "", "服务端回环监听地址，默认读取数据目录中的记录")
+	data := flags.String("data-dir", "", "data folder (same as the server)")
+	listen := flags.String("listen", "", "server loopback listen address; defaults to the one recorded in the data folder")
 	if err := flags.Parse(args); err != nil {
 		return 2
 	}
@@ -634,7 +634,7 @@ func runPairCommand(args []string, stdout, stderr io.Writer) int {
 	request.Header.Set("Content-Type", "application/json")
 	response, err := (&http.Client{Timeout: 10 * time.Second}).Do(request)
 	if err != nil {
-		fmt.Fprintf(stderr, "无法连接本机 kiko-server（%s）：%v\n", address, err)
+		fmt.Fprintf(stderr, "cannot connect to the local kiko-server (%s): %v\n", address, err)
 		return 1
 	}
 	defer response.Body.Close()
@@ -651,9 +651,9 @@ func runPairCommand(args []string, stdout, stderr io.Writer) int {
 		if message == "" {
 			message = response.Status
 		}
-		fmt.Fprintln(stderr, "生成配对码失败："+message)
+		fmt.Fprintln(stderr, fmt.Sprintf("failed to create a pairing code: %s", message))
 		if response.StatusCode == http.StatusConflict {
-			fmt.Fprintln(stderr, "请使用 --remote-listen 启动服务端，或在客户端设置中开启远程访问。")
+			fmt.Fprintln(stderr, "Start the server with --remote-listen, or turn on remote access in the client settings.")
 		}
 		return 1
 	}
@@ -665,6 +665,6 @@ func runPairCommand(args []string, stdout, stderr io.Writer) int {
 	if t, err := time.Parse(time.RFC3339, out.ExpiresAt); err == nil {
 		expires = t.Local().Format("15:04:05")
 	}
-	fmt.Fprintf(stdout, "配对字符串：%s\n配对码：%s（%s 前有效，仅可使用一次）\n证书指纹：%s\n\n在客户端的「设置 → 服务器 → 添加服务器」中粘贴配对字符串，或填写服务器地址与配对码，并核对证书指纹。\n", out.URI, out.Code, expires, short)
+	fmt.Fprintf(stdout, "Pairing string: %s\nPairing code: %s (valid until %s, single use)\nCertificate fingerprint: %s\n\nIn the client, paste the pairing string under “Settings → Servers → Add Server”, or enter the server address and pairing code, and verify the certificate fingerprint.\n", out.URI, out.Code, expires, short)
 	return 0
 }

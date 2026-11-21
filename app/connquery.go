@@ -687,7 +687,7 @@ const (
 // connections without a domain.
 const (
 	connIPGroupKey   = "ip"
-	connIPGroupLabel = "IP 地址"
+	connIPGroupLabel = "IP addresses"
 )
 
 // connDomainGroup is the key and label of a connection's domain group.

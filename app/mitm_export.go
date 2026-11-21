@@ -18,7 +18,7 @@ import (
 
 const (
 	mitmExportName         = "Kiko Root CA"
-	mitmExportFormatsError = "format 必须是 pem、cer、crt、p12 或 mobileconfig"
+	mitmExportFormatsError = "format must be pem, cer, crt, p12 or mobileconfig"
 )
 
 // mitmExportBody returns the exported root certificate body, content type and
@@ -36,13 +36,13 @@ func mitmExportBody(root *x509.Certificate, format string) ([]byte, string, stri
 		// encoding stays compatible with imports on Windows, macOS and Android.
 		data, err := pkcs12.LegacyDES.EncodeTrustStore([]*x509.Certificate{root}, "")
 		if err != nil {
-			return nil, "", "", fmt.Errorf("生成 p12 失败")
+			return nil, "", "", fmt.Errorf("Failed to create p12")
 		}
 		return data, "application/x-pkcs12", mitmExportName + ".p12", nil
 	case "mobileconfig":
 		data, err := mitmMobileConfig(root)
 		if err != nil {
-			return nil, "", "", fmt.Errorf("生成描述文件失败")
+			return nil, "", "", fmt.Errorf("Failed to create the configuration profile")
 		}
 		return data, "application/x-apple-aspen-config", mitmExportName + ".mobileconfig", nil
 	}

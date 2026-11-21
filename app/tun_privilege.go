@@ -9,7 +9,7 @@ import (
 // changing routes need it.
 const linuxCapNetAdmin = 12
 
-const linuxTUNPrivilegeMessage = "Linux TUN 需要 root 或 CAP_NET_ADMIN 权限：请用 sudo ./install-service.sh 安装服务，或以 root 运行 kiko-server"
+const linuxTUNPrivilegeMessage = "Linux TUN needs root or CAP_NET_ADMIN: install the service with sudo ./install-service.sh, or run kiko-server as root"
 
 // statusCapHas reports whether the capability set named field (CapAmb,
 // CapEff…) of a /proc/<pid>/status holds bit.

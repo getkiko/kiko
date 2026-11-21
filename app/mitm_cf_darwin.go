@@ -86,7 +86,7 @@ func loadMacSecurity() (err error) {
 		defer func() {
 			// RegisterLibFunc panics when a symbol is missing; convert that into an error.
 			if r := recover(); r != nil {
-				macSec.err = fmt.Errorf("加载 Security 框架失败：%v", r)
+				macSec.err = fmt.Errorf("Failed to load the Security framework: %v", r)
 			}
 		}()
 		cf, err := purego.Dlopen("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation", purego.RTLD_NOW|purego.RTLD_GLOBAL)
@@ -271,7 +271,7 @@ type macOSStatusError struct {
 }
 
 func (e *macOSStatusError) Error() string {
-	return fmt.Sprintf("%s失败（OSStatus %d）", e.op, e.status)
+	return fmt.Sprintf("Failed to %s (OSStatus %d)", e.op, e.status)
 }
 
 func osStatus(op string, status int32) error {

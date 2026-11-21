@@ -93,14 +93,14 @@ func TestMacSSLRootTrustSettings(t *testing.T) {
 
 func TestMacTrustErrorMapsCancel(t *testing.T) {
 	for _, status := range []int32{errSecAuthFailed, errSecUserCanceled, errAuthorizationDeny, errAuthorizationCancl} {
-		if err := macTrustError("设置证书信任", status); !errors.Is(err, errTrustCanceled) {
+		if err := macTrustError("set certificate trust", status); !errors.Is(err, errTrustCanceled) {
 			t.Fatalf("%d -> %v", status, err)
 		}
 	}
-	if err := macTrustError("设置证书信任", errSecSuccess); err != nil {
+	if err := macTrustError("set certificate trust", errSecSuccess); err != nil {
 		t.Fatal(err)
 	}
-	if code, ok := osStatusCode(macTrustError("设置证书信任", -25308)); !ok || code != -25308 {
+	if code, ok := osStatusCode(macTrustError("set certificate trust", -25308)); !ok || code != -25308 {
 		t.Fatal("status lost")
 	}
 }

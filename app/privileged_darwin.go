@@ -47,7 +47,7 @@ func privilegedStart(_, config, dataDir, _ string, disableTailscaleUDPDirect boo
 	var response helperResponse
 	err := helperCall(helperRequest{Op: "start", Config: config, DataDir: dataDir, DisableTailscaleUDPDirect: disableTailscaleUDPDirect}, &response)
 	if err != nil {
-		return 0, fmt.Errorf("macOS 特权助手不可用，请先安装 Kiko Privileged Helper: %w", err)
+		return 0, fmt.Errorf("The macOS privileged helper is unavailable; install Kiko Privileged Helper first: %w", err)
 	}
 	if !response.OK || response.PID <= 1 {
 		return 0, errors.New(response.Error)
@@ -116,7 +116,7 @@ func requireCurrentHelper() error {
 		return err
 	}
 	if !response.OK || response.ProtocolVersion < helperpaths.ProtocolVersion {
-		return errors.New("macOS 特权助手需要更新，请在应用菜单选择“重新安装 TUN 特权助手”，完成后重新应用配置")
+		return errors.New("The macOS privileged helper needs an update: choose “Reinstall TUN Privileged Helper” in the app menu, then apply the configuration again")
 	}
 	return nil
 }
@@ -151,8 +151,8 @@ func privilegedSystemLogs() *systemLogs {
 	return &systemLogs{
 		groups: func() []logFileGroup {
 			return []logFileGroup{
-				{Key: "core", Label: "TUN 核心日志", Paths: helperpaths.LogFiles(privilegedHelperPaths.CoreLog)},
-				{Key: "helper", Label: "特权助手日志", Paths: helperpaths.LogFiles(privilegedHelperPaths.HelperLog)},
+				{Key: "core", Label: "TUN core logs", Paths: helperpaths.LogFiles(privilegedHelperPaths.CoreLog)},
+				{Key: "helper", Label: "Privileged helper logs", Paths: helperpaths.LogFiles(privilegedHelperPaths.HelperLog)},
 			}
 		},
 		clear: clearPrivilegedLogs,
@@ -161,21 +161,21 @@ func privilegedSystemLogs() *systemLogs {
 
 func clearPrivilegedLogs() (int, int64, error) {
 	if !helperInstalled() {
-		return 0, 0, errors.New("TUN 特权助手未运行，系统日志未清理")
+		return 0, 0, errors.New("The TUN privileged helper is not running; system logs were not cleared")
 	}
 	var status helperResponse
 	if err := helperCall(helperRequest{Op: "status"}, &status); err != nil {
-		return 0, 0, fmt.Errorf("系统日志未清理: %w", err)
+		return 0, 0, fmt.Errorf("System logs not cleared: %w", err)
 	}
 	if !status.OK || status.ProtocolVersion < clearLogsProtocolVersion {
-		return 0, 0, errors.New("重新安装 TUN 特权组件后才能清理系统日志")
+		return 0, 0, errors.New("Reinstall the TUN privileged components to clear system logs")
 	}
 	var response helperResponse
 	if err := helperCall(helperRequest{Op: "clear-logs"}, &response); err != nil {
-		return 0, 0, fmt.Errorf("系统日志未清理: %w", err)
+		return 0, 0, fmt.Errorf("System logs not cleared: %w", err)
 	}
 	if !response.OK {
-		return response.Files, response.Bytes, fmt.Errorf("系统日志未完全清理: %s", response.Error)
+		return response.Files, response.Bytes, fmt.Errorf("System logs not fully cleared: %s", response.Error)
 	}
 	return response.Files, response.Bytes, nil
 }
@@ -222,7 +222,7 @@ func privilegedProcessStatus(pid int) (bool, string, error) {
 	if !response.OK {
 		return false, "", errors.New(response.Error)
 	}
-	detail := "退出状态未知"
+	detail := "exit status unknown"
 	if response.ExitedPID == pid {
 		detail = fmt.Sprintf("exit code=%d", response.ExitCode)
 		if response.Signal != "" {

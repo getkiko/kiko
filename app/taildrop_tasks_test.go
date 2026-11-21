@@ -145,7 +145,7 @@ func TestTaildropTaskFailureIsRetained(t *testing.T) {
 	task := beginTaildropTask(t, s, context.Background(), "ts", "node", `[{"name":"a","size":4}]`, [][2]string{{"a", "abc"}})
 	awaitTaildropState(t, s, task.ID, "failed")
 	tasks := readTaildropTasks(t, s, "ts")
-	if len(tasks) != 1 || !strings.Contains(tasks[0].Error, "大小") {
+	if len(tasks) != 1 || !strings.Contains(tasks[0].Error, "size does not match") {
 		t.Fatalf("failure: %+v", tasks)
 	}
 }

@@ -217,7 +217,7 @@ func (s *server) mitmShareExpire(c *mitmShareSession) {
 func (s *server) mitmShareStart(address string) (int, string) {
 	root, _ := s.mitmRootSnapshot()
 	if root == nil {
-		return http.StatusConflict, "没有根证书"
+		return http.StatusConflict, "No root certificate"
 	}
 	candidates := s.mitmShareCandidates()
 	if address == "" && len(candidates) > 0 {
@@ -230,11 +230,11 @@ func (s *server) mitmShareStart(address string) (int, string) {
 		}
 	}
 	if !found {
-		return http.StatusBadRequest, "地址不可用"
+		return http.StatusBadRequest, "Address unavailable"
 	}
 	buf := make([]byte, 16)
 	if _, err := rand.Read(buf); err != nil {
-		return http.StatusInternalServerError, "无法启动下载服务"
+		return http.StatusInternalServerError, "Could not start the download server"
 	}
 	sh := &s.mitm.share
 	sh.mu.Lock()
@@ -244,7 +244,7 @@ func (s *server) mitmShareStart(address string) (int, string) {
 	old.close()
 	ln, err := net.Listen("tcp", net.JoinHostPort(address, "0"))
 	if err != nil {
-		return http.StatusInternalServerError, "无法启动下载服务"
+		return http.StatusInternalServerError, "Could not start the download server"
 	}
 	port := ln.Addr().(*net.TCPAddr).Port
 	sess := &mitmShareSession{
@@ -334,12 +334,12 @@ func (s *server) mitmSharePost(w http.ResponseWriter, r *http.Request) {
 	}
 	data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<10))
 	if err != nil {
-		mitmError(w, http.StatusBadRequest, "请求无效")
+		mitmError(w, http.StatusBadRequest, "Invalid request")
 		return
 	}
 	if len(strings.TrimSpace(string(data))) > 0 {
 		if err := json.Unmarshal(data, &body); err != nil {
-			mitmError(w, http.StatusBadRequest, "请求无效")
+			mitmError(w, http.StatusBadRequest, "Invalid request")
 			return
 		}
 	}

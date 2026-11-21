@@ -30,7 +30,7 @@ func (s *server) scriptClient() mitmapi.ScriptClient {
 func (s *server) requireScript(w http.ResponseWriter) mitmapi.ScriptClient {
 	client := s.scriptClient()
 	if client == nil {
-		writeJSON(w, 503, map[string]string{"error": "脚本等待核心连接"})
+		writeJSON(w, 503, map[string]string{"error": "Scripts are waiting for the core connection"})
 	}
 	return client
 }
@@ -280,7 +280,7 @@ func (s *server) scriptEvaluate(w http.ResponseWriter, r *http.Request) {
 	if m := in.Request; m != nil {
 		body, ok := scriptBody(m.Body)
 		if !ok {
-			scriptBadRequest(w, "请求正文不是有效的 base64")
+			scriptBadRequest(w, "The request body is not valid base64")
 			return
 		}
 		req.Request = &mitmapi.ScriptRequestMessage{Url: m.URL, Method: m.Method, Headers: scriptHeadersIn(m.Headers), Body: body, HasBody: m.HasBody}
@@ -288,7 +288,7 @@ func (s *server) scriptEvaluate(w http.ResponseWriter, r *http.Request) {
 	if m := in.Response; m != nil {
 		body, ok := scriptBody(m.Body)
 		if !ok {
-			scriptBadRequest(w, "响应正文不是有效的 base64")
+			scriptBadRequest(w, "The response body is not valid base64")
 			return
 		}
 		req.Response = &mitmapi.ScriptResponseMessage{Status: m.Status, Headers: scriptHeadersIn(m.Headers), Body: body, HasBody: m.HasBody}
@@ -344,7 +344,7 @@ func (s *server) scriptRun(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.TrimSpace(in.Tag) == "" {
-		scriptBadRequest(w, "请指定脚本标识")
+		scriptBadRequest(w, "Specify a script ID")
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), scriptEvalTimeout)
@@ -499,7 +499,7 @@ func (s *server) scriptStoreList(w http.ResponseWriter, r *http.Request) {
 func scriptStoreKeyParams(w http.ResponseWriter, r *http.Request) (namespace, key string, ok bool) {
 	namespace, key = r.URL.Query().Get("namespace"), r.URL.Query().Get("key")
 	if namespace == "" || key == "" {
-		scriptBadRequest(w, "请指定 namespace 与 key")
+		scriptBadRequest(w, "Specify namespace and key")
 		return "", "", false
 	}
 	return namespace, key, true
@@ -535,7 +535,7 @@ func (s *server) scriptStoreSet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if in.Namespace == "" || in.Key == "" {
-		scriptBadRequest(w, "请指定 namespace 与 key")
+		scriptBadRequest(w, "Specify namespace and key")
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), scriptRPCTimeout)

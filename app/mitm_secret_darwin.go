@@ -60,7 +60,7 @@ func (s *keychainSecretStore) Load() ([]byte, error) {
 	if status == errSecItemNotFound {
 		return nil, errSecretNotFound
 	}
-	if err := osStatus("读取钥匙串", status); err != nil {
+	if err := osStatus("read the keychain", status); err != nil {
 		return nil, err
 	}
 	b.keep(result)
@@ -87,7 +87,7 @@ func (s *keychainSecretStore) Save(key []byte) error {
 	if status == errSecDuplicateItem {
 		status = macSec.secItemUpdate(s.query(&b), b.dict(macSec.kSecValueData, value))
 	}
-	return osStatus("写入钥匙串", status)
+	return osStatus("write the keychain", status)
 }
 
 func (s *keychainSecretStore) Delete() error {
@@ -100,5 +100,5 @@ func (s *keychainSecretStore) Delete() error {
 	if status == errSecItemNotFound {
 		return nil
 	}
-	return osStatus("删除钥匙串项", status)
+	return osStatus("delete the keychain item", status)
 }

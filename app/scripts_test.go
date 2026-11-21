@@ -71,7 +71,7 @@ func TestInjectRuntimeScripts(t *testing.T) {
 		t.Fatalf("stray files: %v", entries)
 	}
 	older, log := run("if grep -q '\"scripts\"' \"$3\"; then exit 1; fi\nexit 0\n", t.TempDir())
-	if older["scripts"] != nil || !strings.Contains(log, "不支持脚本") {
+	if older["scripts"] != nil || !strings.Contains(log, "does not support scripts") {
 		t.Fatalf("older core kept scripts: %v %q", older["scripts"], log)
 	}
 }
@@ -259,7 +259,7 @@ func TestInjectRuntimeStripsCronOnOlderCore(t *testing.T) {
 		t.Fatal(err)
 	}
 	items := got["scripts"].([]any)
-	if len(items) != 1 || items[0].(map[string]any)["tag"] != "a" || !strings.Contains(strings.Join(s.logs.snapshot(), "\n"), "不支持定时脚本") {
+	if len(items) != 1 || items[0].(map[string]any)["tag"] != "a" || !strings.Contains(strings.Join(s.logs.snapshot(), "\n"), "does not support cron scripts") {
 		t.Fatalf("scripts %v logs %v", items, s.logs.snapshot())
 	}
 }

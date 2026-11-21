@@ -187,7 +187,7 @@ func (s *server) handleFavicon(w http.ResponseWriter, r *http.Request) {
 	root, err := faviconRoot(r.URL.Query().Get("domain"))
 	outbound := strings.TrimSpace(r.URL.Query().Get("outbound"))
 	if err != nil || outbound == "" {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "需要域名和出站"})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "A domain and an outbound are required"})
 		return
 	}
 	icon, err := s.faviconService().icon(r.Context(), root, outbound)
@@ -196,16 +196,16 @@ func (s *server) handleFavicon(w http.ResponseWriter, r *http.Request) {
 	case errors.As(err, &proxyErr):
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": proxyErr.Error()})
 	case errors.Is(err, errNoFavicon):
-		writeJSON(w, http.StatusNotFound, map[string]string{"error": "该网站没有图标"})
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "This site has no icon"})
 	case errors.Is(err, errUnreachable):
 		// The site was out of reach, timed out or failed: not asked again
 		// for faviconWaitFor, which a client waits as well (502, as the
 		// proxy's own failure is 503).
-		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "暂时无法获取网站图标"})
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "Can't get the site icon right now"})
 	case err != nil:
 		// The site was not asked: no fetcher freed in time, or the request
 		// went away. Soon again.
-		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "暂时无法获取网站图标"})
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "Can't get the site icon right now"})
 	default:
 		w.Header().Set("Content-Type", "image/png")
 		w.Header().Set("Cache-Control", "private, max-age=3600")
@@ -270,7 +270,7 @@ func (f *favicons) fetch(ctx context.Context, root, outbound string) ([]byte, er
 	f.mu.Lock()
 	if f.closed {
 		f.mu.Unlock()
-		return nil, faviconProxyError{errors.New("服务正在退出")}
+		return nil, faviconProxyError{errors.New("The service is quitting")}
 	}
 	if call := f.inflight[key]; call != nil {
 		f.mu.Unlock()
@@ -452,7 +452,7 @@ func (f *favicons) httpClient(ctx context.Context, outbound string) (*http.Clien
 	f.mu.Lock()
 	if f.closed {
 		f.mu.Unlock()
-		return nil, errors.New("服务正在退出")
+		return nil, errors.New("The service is quitting")
 	}
 	p := f.proxies[outbound]
 	if p != nil && p.down.Load() {

@@ -90,7 +90,7 @@ func TestNetworkConfigConcurrentEditsPreserveConflictCopy(t *testing.T) {
 	if got[0].ID != "shared" || !strings.Contains(string(got[0].Fields), "8s") {
 		t.Fatalf("winner/reference ID: %v", got)
 	}
-	if got[1].ID == "shared" || !strings.Contains(got[1].Name, "冲突副本") {
+	if got[1].ID == "shared" || !strings.Contains(got[1].Name, "conflict copy") {
 		t.Fatalf("conflict lost: %v", got)
 	}
 	a.mu.Lock()

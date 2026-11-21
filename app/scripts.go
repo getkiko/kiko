@@ -232,17 +232,17 @@ func (s *server) scriptsMaterialize(config map[string]any) error {
 		}
 		delete(item, "source")
 		if len(text) > maxScriptSourceBytes {
-			return errors.New("脚本过大")
+			return errors.New("Script too large")
 		}
 		sum := sha256.Sum256([]byte(text))
 		name := hex.EncodeToString(sum[:]) + ".js"
 		path := filepath.Join(dir, name)
 		if existing, err := os.ReadFile(path); err != nil || !bytes.Equal(existing, []byte(text)) {
 			if err := os.MkdirAll(dir, 0o700); err != nil {
-				return fmt.Errorf("写入脚本失败: %w", err)
+				return fmt.Errorf("write script: %w", err)
 			}
 			if err := atomicWrite(path, []byte(text), 0o600); err != nil {
-				return fmt.Errorf("写入脚本失败: %w", err)
+				return fmt.Errorf("write script: %w", err)
 			}
 		}
 		item["source_path"] = scriptSourceDir + "/" + name

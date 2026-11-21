@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"time"
 )
 
@@ -109,7 +110,7 @@ func mergeProfiles(in mergeInput) mergeOutput {
 				_, inLocal := local[id]
 				_, inRemote := remote[id]
 				if !inLocal && !inRemote && !kept[id] {
-					name := loser.Name + " (冲突副本 " + at.Format("2006-01-02 15:04") + ")"
+					name := fmt.Sprintf("%s (conflict copy %s)", loser.Name, at.Format("2006-01-02 15:04"))
 					keep(mergeProfile{
 						ID: id, Kind: loser.Kind, Name: name, Doc: loser.Doc, UpdatedAt: at.UnixMilli(),
 						Hash: syncProfileHash(name, loser.Doc),

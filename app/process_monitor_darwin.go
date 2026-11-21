@@ -82,7 +82,7 @@ func collectMonitoredProcesses(ctx context.Context) ([]monitoredProcess, []strin
 	network, networkErr := darwinProcessNetwork(ctx)
 	warnings := []string{}
 	if networkErr != nil {
-		warnings = append(warnings, "每进程网络计数暂不可用："+networkErr.Error())
+		warnings = append(warnings, fmt.Sprintf("Per-process network counters unavailable: %s", networkErr.Error()))
 	}
 	fallback := darwinProcessPS(ctx)
 	items := make([]monitoredProcess, 0, len(kprocs))

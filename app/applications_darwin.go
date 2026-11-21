@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -54,7 +55,7 @@ func scanApplicationDirectories(ctx context.Context, roots []string) ([]installe
 			}
 			if err != nil {
 				if !os.IsNotExist(err) {
-					warnings = append(warnings, "部分应用目录读取受限："+path)
+					warnings = append(warnings, fmt.Sprintf("Some app folders could not be read: %s", path))
 				}
 				if entry != nil && entry.IsDir() {
 					return filepath.SkipDir

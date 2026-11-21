@@ -290,7 +290,7 @@ watch:
 			}
 			if time.Since(time.Unix(0, lastFrame.Load())) > limit {
 				if s.logs != nil {
-					s.logs.add("[kiko] gRPC 状态流长时间无数据，重新连接")
+					s.logs.add("[kiko] gRPC status stream idle too long, reconnecting")
 				}
 				break watch
 			}
@@ -318,7 +318,7 @@ watch:
 	}
 	if !streamsDone || !waitUntil(&collectors, deadline) {
 		if s.logs != nil {
-			s.logs.add("[kiko] gRPC 会话的采集协程未及时退出，先行重连")
+			s.logs.add("[kiko] gRPC session collectors did not exit in time, reconnecting early")
 		}
 	}
 	return connected.Load()
@@ -338,7 +338,7 @@ func (s *server) grpcConnected(ctx context.Context, conn *grpc.ClientConn, clien
 	runID := s.rpc.runID
 	s.rpc.mu.Unlock()
 	if s.logs != nil {
-		s.logs.add("[kiko] gRPC API 已连接")
+		s.logs.add("[kiko] gRPC API connected")
 	}
 	s.startEndpointSubscriptions(ctx, client)
 	// mitmSession may block on a keychain authorization dialog (not governed by ctx), so it is not

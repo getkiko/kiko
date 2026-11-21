@@ -31,7 +31,7 @@ func holder(name, op string) gateHolder {
 
 func TestWriteGateFIFO(t *testing.T) {
 	g := newWriteGate(nil, nil)
-	release, err := g.acquire(context.Background(), holder("first", "保存配置"))
+	release, err := g.acquire(context.Background(), holder("first", "Save configuration"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,7 +43,7 @@ func TestWriteGateFIFO(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			done, err := g.acquire(context.Background(), holder(name, "应用配置"))
+			done, err := g.acquire(context.Background(), holder(name, "Apply configuration"))
 			if err != nil {
 				t.Error(err)
 				return
@@ -69,11 +69,11 @@ func TestWriteGateFIFO(t *testing.T) {
 
 func TestWriteGateCancelledWaiterLeavesQueue(t *testing.T) {
 	g := newWriteGate(nil, nil)
-	release, _ := g.acquire(context.Background(), holder("first", "保存配置"))
+	release, _ := g.acquire(context.Background(), holder("first", "Save configuration"))
 	ctx, cancel := context.WithCancel(context.Background())
 	failed := make(chan error, 1)
 	go func() {
-		_, err := g.acquire(ctx, holder("gone", "应用配置"))
+		_, err := g.acquire(ctx, holder("gone", "Apply configuration"))
 		failed <- err
 	}()
 	waitFor(t, "queued waiter", func() bool { return g.state().Queued == 1 })
@@ -94,16 +94,16 @@ func TestWriteGateAnnouncesLongHolds(t *testing.T) {
 	events := make(chan lockState, 8)
 	g := newWriteGate(func(state lockState) { events <- state }, nil)
 	g.notify = 20 * time.Millisecond
-	release, _ := g.acquire(context.Background(), holder("quick", "保存配置"))
+	release, _ := g.acquire(context.Background(), holder("quick", "Save configuration"))
 	release()
 	select {
 	case state := <-events:
 		t.Fatalf("short hold announced: %+v", state)
 	case <-time.After(60 * time.Millisecond):
 	}
-	release, _ = g.acquire(context.Background(), holder("slow", "应用配置"))
+	release, _ = g.acquire(context.Background(), holder("slow", "Apply configuration"))
 	state := <-events
-	if !state.Held || state.Holder.Name != "slow" || state.Op != "应用配置" || state.Since == nil {
+	if !state.Held || state.Holder.Name != "slow" || state.Op != "Apply configuration" || state.Since == nil {
 		t.Fatalf("hold event: %+v", state)
 	}
 	release()
@@ -124,7 +124,7 @@ func newGateServer(t *testing.T) (*server, http.Handler) {
 func TestWriteGateTimeoutReturns423(t *testing.T) {
 	s, handler := newGateServer(t)
 	s.writeGate().timeout = 50 * time.Millisecond
-	release, _ := s.writeGate().acquire(context.Background(), holder("MacBook", "应用配置"))
+	release, _ := s.writeGate().acquire(context.Background(), holder("MacBook", "Apply configuration"))
 	defer release()
 
 	request := httptest.NewRequest(http.MethodPut, "/api/v1/store", strings.NewReader(`{"revision":0,"doc":{}}`))
@@ -141,7 +141,7 @@ func TestWriteGateTimeoutReturns423(t *testing.T) {
 	if recorder.Code != http.StatusLocked || recorder.Header().Get("Retry-After") != "2" {
 		t.Fatalf("status=%d headers=%v", recorder.Code, recorder.Header())
 	}
-	if body.Error != "「MacBook」正在应用配置，请稍后重试" || body.Holder.ID != "MacBook" || body.Holder.Name != "MacBook" || body.Op != "应用配置" {
+	if body.Error != "“MacBook” is busy (Apply configuration); try again later" || body.Holder.ID != "MacBook" || body.Holder.Name != "MacBook" || body.Op != "Apply configuration" {
 		t.Fatalf("body = %s", recorder.Body.String())
 	}
 	if _, err := time.Parse(time.RFC3339, body.Since); err != nil {
@@ -158,14 +158,14 @@ func TestWriteGateTimeoutReturns423(t *testing.T) {
 	}
 	var state lockState
 	_ = json.Unmarshal(recorder.Body.Bytes(), &state)
-	if !state.Held || state.Holder.Name != "MacBook" || state.Op != "应用配置" {
+	if !state.Held || state.Holder.Name != "MacBook" || state.Op != "Apply configuration" {
 		t.Fatalf("lock state = %s", recorder.Body.String())
 	}
 }
 
 func TestWriteRequestsRunInOrderAndAreAudited(t *testing.T) {
 	s, handler := newGateServer(t)
-	release, _ := s.writeGate().acquire(context.Background(), holder("other", "应用配置"))
+	release, _ := s.writeGate().acquire(context.Background(), holder("other", "Apply configuration"))
 	results := make(chan int, 2)
 	put := func(revision string) {
 		request := httptest.NewRequest(http.MethodPut, "/api/v1/store", strings.NewReader(`{"revision":`+revision+`,"doc":{}}`))
@@ -187,7 +187,7 @@ func TestWriteRequestsRunInOrderAndAreAudited(t *testing.T) {
 		t.Fatalf("revision = %d", s.store.Revision)
 	}
 	b, _ := os.ReadFile(filepath.Join(s.dataDir, "logs", "kiko.log"))
-	if !strings.Contains(string(b), "[审计] 本机（local）保存配置 PUT /api/v1/store → 200") {
+	if !strings.Contains(string(b), "[audit] This device (local) Save configuration PUT /api/v1/store → 200") {
 		t.Fatalf("audit log:\n%s", b)
 	}
 }
@@ -207,7 +207,7 @@ func TestRestartHoldsGateUntilDone(t *testing.T) {
 	time.Sleep(20 * time.Millisecond)
 	state := s.writeGate().state()
 	s.configMu.Unlock()
-	if !state.Held || state.Op != "重启核心" {
+	if !state.Held || state.Op != "Restart core" {
 		t.Fatalf("gate released before the restart finished: %+v", state)
 	}
 	waitFor(t, "restart release", func() bool { return !s.writeGate().state().Held })
@@ -299,12 +299,12 @@ func TestRemoteHolderNamedInLock(t *testing.T) {
 	}()
 	waitFor(t, "remote holder", func() bool {
 		state := h.s.writeGate().state()
-		return state.Held && state.Holder.ID == id && state.Holder.Name == "iPad" && state.Op == "应用配置"
+		return state.Held && state.Holder.ID == id && state.Holder.Name == "iPad" && state.Op == "Apply configuration"
 	})
 	h.s.writeGate().timeout = 50 * time.Millisecond
 	recorder := h.localJSON(http.MethodPut, "/api/v1/store", `{"revision":0,"doc":{}}`)
 	h.s.configMu.Unlock()
-	if recorder.Code != http.StatusLocked || !strings.Contains(recorder.Body.String(), "「iPad」正在应用配置") {
+	if recorder.Code != http.StatusLocked || !strings.Contains(recorder.Body.String(), "“iPad” is busy (Apply configuration)") {
 		t.Fatalf("local write while remote holds: %d %s", recorder.Code, recorder.Body.String())
 	}
 	<-done

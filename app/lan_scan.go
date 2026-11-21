@@ -24,14 +24,14 @@ func lanScanManager() *lanscan.Manager {
 }
 
 func registerLANScan(m *routeMux) {
-	m.handle("POST /api/v1/lan-scan", routeOwn, "扫描局域网", startLANScan)
+	m.handle("POST /api/v1/lan-scan", routeOwn, "Scan local network", startLANScan)
 	m.get("GET /api/v1/lan-scan", pollLANScan)
-	m.handle("POST /api/v1/lan-scan/cancel", routeOwn, "取消扫描", cancelLANScan)
+	m.handle("POST /api/v1/lan-scan/cancel", routeOwn, "Cancel scan", cancelLANScan)
 }
 
 func lanScanLocalOnly(w http.ResponseWriter, r *http.Request) bool {
 	if requestClient(r).Remote {
-		http.Error(w, "局域网扫描仅限本机", http.StatusForbidden)
+		http.Error(w, "Local network scans are only allowed on this computer", http.StatusForbidden)
 		return false
 	}
 	return true

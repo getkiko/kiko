@@ -18,71 +18,7 @@ type mitmSharePageData struct {
 	AndroidIntent template.URL
 }
 
-var mitmSharePageTemplate = template.Must(template.New("share").Parse(`<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>Kiko 根证书</title>
-<style>
-:root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--sub:#6e6e73;--line:#d2d2d7;--accent:#0a64d8;--onaccent:#fff;--code:#f0f0f3}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--sub:#a1a1a6;--line:#3a3a3c;--accent:#4c9cff;--onaccent:#00122b;--code:#2c2c2e}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
-main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:22px;margin:8px 0 16px}
-section,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
-summary{font-weight:600;cursor:pointer}
-dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}
-dt{color:var(--sub)}dd{margin:0;min-width:0}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}
-.files{display:flex;flex-wrap:wrap;gap:8px}
-.files a,.btn{display:inline-block;min-height:44px;line-height:44px;padding:0 18px;border-radius:22px;background:var(--accent);color:var(--onaccent);text-decoration:none;font-weight:600}
-.files a.alt{background:transparent;color:var(--accent);border:1px solid var(--accent);line-height:42px}
-ol{margin:10px 0 0;padding-left:22px}li{margin:4px 0}
-pre{margin:6px 0;padding:8px 10px;background:var(--code);border-radius:8px;overflow-x:auto;font-size:13px}
-.note{color:var(--sub);font-size:13px;margin:8px 0 0}
-</style></head><body><main>
-<h1>Kiko 根证书</h1>
-<section><dl>
-<dt>名称</dt><dd>{{.CommonName}}</dd>
-<dt>SHA-256</dt><dd class="mono">{{.Fingerprint}}</dd>
-<dt>有效期</dt><dd>{{.NotBefore}} 至 {{.NotAfter}}</dd>
-</dl></section>
-<section><div class="files">
-<a href="ca.mobileconfig">iOS 描述文件</a>
-<a href="ca.crt">Android .crt</a>
-<a href="ca.cer" class="alt">.cer</a>
-<a href="ca.pem" class="alt">.pem</a>
-<a href="ca.p12" class="alt">.p12</a>
-</div></section>
-<details{{if eq .Open "ios"}} open{{end}}><summary>iPhone / iPad</summary><ol>
-<li>下载描述文件并允许。</li>
-<li>设置 &gt; 通用 &gt; VPN 与设备管理，安装「Kiko Root CA」。</li>
-<li>设置 &gt; 通用 &gt; 关于本机 &gt; 证书信任设置，打开「Kiko Root CA」的完全信任。</li>
-</ol></details>
-<details{{if eq .Open "android"}} open{{end}}><summary>Android</summary><ol>
-<li>下载 .crt 文件。</li>
-<li>设置 &gt; 安全 &gt; 加密与凭据 &gt; 安装证书 &gt; CA 证书，选择文件。</li>
-</ol>
-<p><a class="btn" href="{{.AndroidIntent}}">打开安全设置</a></p>
-<p class="note">目标 API 24 及以上的应用默认不信任用户安装的 CA。</p></details>
-<details{{if eq .Open "macos"}} open{{end}}><summary>macOS</summary><ol>
-<li>下载 .cer，双击添加到「系统」钥匙串，设为始终信任。</li>
-</ol>
-<pre>sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain "Kiko Root CA.cer"</pre></details>
-<details{{if eq .Open "windows"}} open{{end}}><summary>Windows</summary><ol>
-<li>下载 .cer，以管理员身份运行：</li>
-</ol>
-<pre>certutil -addstore -f Root "Kiko Root CA.cer"</pre></details>
-<details{{if eq .Open "linux"}} open{{end}}><summary>Linux</summary><ol>
-<li>下载 .crt 后执行：</li>
-</ol>
-<pre>sudo cp "Kiko Root CA.crt" /usr/local/share/ca-certificates/kiko-root-ca.crt
-sudo update-ca-certificates</pre>
-<pre>sudo cp "Kiko Root CA.crt" /etc/pki/ca-trust/source/anchors/kiko-root-ca.crt
-sudo update-ca-trust</pre></details>
-</main></body></html>
-`))
+var mitmSharePageTemplate = template.Must(template.New("share").Parse("<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light dark\">\n<title>Kiko Root Certificate</title>\n<style>\n:root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--sub:#6e6e73;--line:#d2d2d7;--accent:#0a64d8;--onaccent:#fff;--code:#f0f0f3}\n@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--sub:#a1a1a6;--line:#3a3a3c;--accent:#4c9cff;--onaccent:#00122b;--code:#2c2c2e}}\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,\"PingFang SC\",\"Microsoft YaHei\",sans-serif}\nmain{max-width:640px;margin:0 auto;padding:20px 16px 40px}\nh1{font-size:22px;margin:8px 0 16px}\nsection,details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}\nsummary{font-weight:600;cursor:pointer}\ndl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}\ndt{color:var(--sub)}dd{margin:0;min-width:0}\n.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}\n.files{display:flex;flex-wrap:wrap;gap:8px}\n.files a,.btn{display:inline-block;min-height:44px;line-height:44px;padding:0 18px;border-radius:22px;background:var(--accent);color:var(--onaccent);text-decoration:none;font-weight:600}\n.files a.alt{background:transparent;color:var(--accent);border:1px solid var(--accent);line-height:42px}\nol{margin:10px 0 0;padding-left:22px}li{margin:4px 0}\npre{margin:6px 0;padding:8px 10px;background:var(--code);border-radius:8px;overflow-x:auto;font-size:13px}\n.note{color:var(--sub);font-size:13px;margin:8px 0 0}\n</style></head><body><main>\n<h1>Kiko Root Certificate</h1>\n<section><dl>\n<dt>Name</dt><dd>{{.CommonName}}</dd>\n<dt>SHA-256</dt><dd class=\"mono\">{{.Fingerprint}}</dd>\n<dt>Valid</dt><dd>{{.NotBefore}} to {{.NotAfter}}</dd>\n</dl></section>\n<section><div class=\"files\">\n<a href=\"ca.mobileconfig\">iOS profile</a>\n<a href=\"ca.crt\">Android .crt</a>\n<a href=\"ca.cer\" class=\"alt\">.cer</a>\n<a href=\"ca.pem\" class=\"alt\">.pem</a>\n<a href=\"ca.p12\" class=\"alt\">.p12</a>\n</div></section>\n<details{{if eq .Open \"ios\"}} open{{end}}><summary>iPhone / iPad</summary><ol>\n<li>Download the profile and allow it.</li>\n<li>Settings &gt; General &gt; VPN &amp; Device Management, install “Kiko Root CA”.</li>\n<li>Settings &gt; General &gt; About &gt; Certificate Trust Settings, turn on full trust for “Kiko Root CA”.</li>\n</ol></details>\n<details{{if eq .Open \"android\"}} open{{end}}><summary>Android</summary><ol>\n<li>Download the .crt file.</li>\n<li>Settings &gt; Security &gt; Encryption &amp; credentials &gt; Install a certificate &gt; CA certificate, choose the file.</li>\n</ol>\n<p><a class=\"btn\" href=\"{{.AndroidIntent}}\">Open security settings</a></p>\n<p class=\"note\">Apps targeting API 24 or later do not trust user-installed CAs by default.</p></details>\n<details{{if eq .Open \"macos\"}} open{{end}}><summary>macOS</summary><ol>\n<li>Download the .cer, double-click to add it to the “System” keychain, and set it to Always Trust.</li>\n</ol>\n<pre>sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain \"Kiko Root CA.cer\"</pre></details>\n<details{{if eq .Open \"windows\"}} open{{end}}><summary>Windows</summary><ol>\n<li>Download the .cer and run as administrator:</li>\n</ol>\n<pre>certutil -addstore -f Root \"Kiko Root CA.cer\"</pre></details>\n<details{{if eq .Open \"linux\"}} open{{end}}><summary>Linux</summary><ol>\n<li>Download the .crt, then run:</li>\n</ol>\n<pre>sudo cp \"Kiko Root CA.crt\" /usr/local/share/ca-certificates/kiko-root-ca.crt\nsudo update-ca-certificates</pre>\n<pre>sudo cp \"Kiko Root CA.crt\" /etc/pki/ca-trust/source/anchors/kiko-root-ca.crt\nsudo update-ca-trust</pre></details>\n</main></body></html>\n"))
 
 // mitmShareOS picks the platform expanded by default from the User-Agent; it returns empty when it cannot tell.
 func mitmShareOS(ua string) string {

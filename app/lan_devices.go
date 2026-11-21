@@ -96,13 +96,13 @@ func allZeroMAC(mac net.HardwareAddr) bool {
 }
 func listLANDevices(w http.ResponseWriter, r *http.Request) {
 	if !lanDevicesSupported() {
-		http.Error(w, "设备发现适用于 Linux server", http.StatusNotImplemented)
+		http.Error(w, "Device discovery is for Linux servers", http.StatusNotImplemented)
 		return
 	}
 	paths := r.URL.Query()["lease_file"]
 	for _, path := range paths {
 		if !filepath.IsAbs(path) || strings.ContainsRune(path, 0) {
-			http.Error(w, "DHCP 租约文件需要绝对路径", http.StatusBadRequest)
+			http.Error(w, "The DHCP lease file needs an absolute path", http.StatusBadRequest)
 			return
 		}
 	}
@@ -121,7 +121,7 @@ func collectLANDevices(paths, defaultPaths []string, readNeighbors func() ([]lan
 	success := false
 	neighbors, err := readNeighbors()
 	if err != nil {
-		warnings = append(warnings, "读取邻居表失败："+err.Error())
+		warnings = append(warnings, fmt.Sprintf("Failed to read the neighbor table: %s", err.Error()))
 	} else {
 		success = true
 		for _, entry := range neighbors {
@@ -136,18 +136,18 @@ func collectLANDevices(paths, defaultPaths []string, readNeighbors func() ([]lan
 	for _, path := range paths {
 		info, err := os.Stat(path)
 		if err == nil && !info.Mode().IsRegular() {
-			warnings = append(warnings, "DHCP 租约需要普通文件："+path)
+			warnings = append(warnings, fmt.Sprintf("The DHCP lease must be a regular file: %s", path))
 			continue
 		}
 		if err != nil {
 			if custom || !os.IsNotExist(err) {
-				warnings = append(warnings, "读取 DHCP 租约失败："+path+"："+err.Error())
+				warnings = append(warnings, fmt.Sprintf("Failed to read DHCP lease %s: %s", path, err.Error()))
 			}
 			continue
 		}
 		file, openErr := os.Open(path)
 		if openErr != nil {
-			warnings = append(warnings, "读取 DHCP 租约失败："+path+"："+openErr.Error())
+			warnings = append(warnings, fmt.Sprintf("Failed to read DHCP lease %s: %s", path, openErr.Error()))
 			continue
 		}
 		_ = file.Close()
@@ -180,7 +180,7 @@ func collectLANDevices(paths, defaultPaths []string, readNeighbors func() ([]lan
 		observations = append(observations, lanObservation{address: address, mac: macs[address], hostname: hostname, source: "dhcp"})
 	}
 	if !success {
-		return nil, warnings, fmt.Errorf("设备发现失败：%v", warnings)
+		return nil, warnings, fmt.Errorf("Device discovery failed: %v", warnings)
 	}
 	return mergeLANDevices(observations), warnings, nil
 }

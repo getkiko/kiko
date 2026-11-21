@@ -207,9 +207,9 @@ func TestSyncTrueConflictKeepsBothVersions(t *testing.T) {
 	names := storeProfileNames(b)
 	copies := 0
 	for id, name := range names {
-		if strings.Contains(name, "冲突副本") {
+		if strings.Contains(name, "conflict copy") {
 			copies++
-			if !strings.HasPrefix(name, "共享 (冲突副本 ") {
+			if !strings.HasPrefix(name, "共享 (conflict copy ") {
 				t.Fatalf("copy name=%q id=%s", name, id)
 			}
 		}
@@ -283,7 +283,7 @@ func TestSyncRetriesAfterConflictingWrite(t *testing.T) {
 	backend.conflictNext = 10
 	backend.mu.Unlock()
 	saveProfiles(t, a, "p1", testProfile{ID: "p1", Name: "A", Doc: doc(3)})
-	if _, err := a.syncOnce(context.Background()); err == nil || !strings.Contains(err.Error(), "冲突") {
+	if _, err := a.syncOnce(context.Background()); err == nil || !strings.Contains(err.Error(), "conflicting") {
 		t.Fatalf("persistent conflicts must surface an error, got %v", err)
 	}
 	if a.syncStatusView().LastError == "" {
@@ -607,7 +607,7 @@ func sealStray(t *testing.T, a *server, data []byte, edit func(*syncPayload)) []
 func conflictCopies(s *server) int {
 	n := 0
 	for _, name := range storeProfileNames(s) {
-		if strings.Contains(name, "冲突副本") {
+		if strings.Contains(name, "conflict copy") {
 			n++
 		}
 	}

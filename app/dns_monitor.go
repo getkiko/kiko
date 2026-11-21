@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -59,7 +60,7 @@ func (s *server) dnsClient() dnsmonitorapi.DNSMonitorClient {
 func (s *server) requireDNSClient(w http.ResponseWriter) dnsmonitorapi.DNSMonitorClient {
 	client := s.dnsClient()
 	if client == nil {
-		writeJSON(w, 503, map[string]string{"error": "DNS 监控等待核心连接"})
+		writeJSON(w, 503, map[string]string{"error": "DNS monitor is waiting for the core connection"})
 	}
 	return client
 }
@@ -67,14 +68,14 @@ func (s *server) requireDNSClient(w http.ResponseWriter) dnsmonitorapi.DNSMonito
 func (s *server) dnsCapabilities(w http.ResponseWriter, r *http.Request) {
 	client := s.dnsClient()
 	if client == nil {
-		writeJSON(w, 200, map[string]any{"supported": s.dnsMonitorSupported(), "enabled": false, "reason": "等待核心运行并建立控制连接"})
+		writeJSON(w, 200, map[string]any{"supported": s.dnsMonitorSupported(), "enabled": false, "reason": "Waiting for the core to run and open its control connection"})
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 	cap, err := client.GetCapabilities(ctx, &emptypb.Empty{})
 	if status.Code(err) == codes.Unimplemented {
-		writeJSON(w, 200, map[string]any{"supported": false, "enabled": false, "reason": "当前核心需要 DNS 监控扩展"})
+		writeJSON(w, 200, map[string]any{"supported": false, "enabled": false, "reason": "This core needs the DNS monitor extension"})
 		return
 	}
 	if err != nil {
@@ -91,7 +92,7 @@ func cursorParam(w http.ResponseWriter, r *http.Request, key string) (uint64, bo
 	}
 	number, err := strconv.ParseUint(value, 10, 64)
 	if err != nil {
-		writeJSON(w, 400, map[string]string{"error": "无效游标: " + key})
+		writeJSON(w, 400, map[string]string{"error": fmt.Sprintf("Invalid cursor: %s", key)})
 		return 0, false
 	}
 	return number, true
@@ -120,7 +121,7 @@ func (s *server) dnsQueries(w http.ResponseWriter, r *http.Request) {
 	if v := r.URL.Query().Get("limit"); v != "" {
 		n, err := strconv.ParseUint(v, 10, 32)
 		if err != nil || n == 0 || n > 500 {
-			writeJSON(w, 400, map[string]string{"error": "limit 范围为 1–500"})
+			writeJSON(w, 400, map[string]string{"error": "limit must be between 1 and 500"})
 			return
 		}
 		limit = n

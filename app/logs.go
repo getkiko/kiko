@@ -162,7 +162,7 @@ type logHistorySnapshot struct {
 	system  bool
 }
 
-var errLogPreviewExpired = errors.New("日志清理预览已过期，请重新预览")
+var errLogPreviewExpired = errors.New("The log cleanup preview has expired; preview again")
 
 const logPreviewTTL = 15 * time.Minute
 
@@ -316,7 +316,7 @@ func (l *logBuffer) cleanupArchives(token string) (logCleanupResult, bool, error
 			continue
 		}
 		if err := os.Remove(filepath.Join(filepath.Dir(l.path), info.Name())); err != nil {
-			return result, false, fmt.Errorf("清理 %s: %w", info.Name(), err)
+			return result, false, fmt.Errorf("clean up %s: %w", info.Name(), err)
 		}
 		result.Files++
 		result.Bytes += info.Size()
@@ -333,7 +333,7 @@ func (l *logBuffer) clearSystem() (logCleanupResult, error) {
 	return logCleanupResult{Files: files, Bytes: size, SystemBytes: size}, err
 }
 
-var errNoSystemLogs = errors.New("没有可清空的系统日志")
+var errNoSystemLogs = errors.New("No system logs to clear")
 
 // statLogFiles counts the non-empty regular files among paths and their
 // size; ok is false when none of them could be read.
@@ -378,7 +378,7 @@ func (l *logBuffer) sizes() logSizeReport {
 			}
 		}
 	}
-	report.Items = append(report.Items, logSizeItem{Key: "server", Label: "服务日志", Bytes: dirSize})
+	report.Items = append(report.Items, logSizeItem{Key: "server", Label: "Service logs", Bytes: dirSize})
 	if l.system != nil {
 		for _, group := range l.system.groups() {
 			if _, size, ok := statLogFiles(group.Paths); ok {

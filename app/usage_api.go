@@ -65,7 +65,7 @@ func (s *server) collectUsageConnections(ctx context.Context, client daemon.Star
 	}
 	defer func() {
 		if err := u.flush(); err != nil && s.logs != nil {
-			s.logs.add("[kiko] 保存用量失败：" + err.Error())
+			s.logs.add(fmt.Sprintf("[kiko] Failed to save usage: %s", err.Error()))
 		}
 	}()
 	run := usageRunID(started)
@@ -91,7 +91,7 @@ func (s *server) collectUsageConnections(ctx context.Context, client daemon.Star
 		u.mu.Lock()
 		u.connected = false
 		if err != nil && ctx.Err() == nil {
-			u.lastError = "用量采集等待重连：" + err.Error()
+			u.lastError = fmt.Sprintf("Usage collection waiting to reconnect: %s", err.Error())
 		}
 		u.mu.Unlock()
 		select {
@@ -107,7 +107,7 @@ func (s *server) usageMaintenance(ctx context.Context) {
 	defer ticker.Stop()
 	defer func() {
 		if err := s.usage.flush(); err != nil && s.logs != nil {
-			s.logs.add("[kiko] 保存用量失败：" + err.Error())
+			s.logs.add(fmt.Sprintf("[kiko] Failed to save usage: %s", err.Error()))
 		}
 	}()
 	for {
@@ -117,7 +117,7 @@ func (s *server) usageMaintenance(ctx context.Context) {
 		case <-ticker.C:
 			if err := s.usage.flush(); err != nil {
 				s.usage.mu.Lock()
-				s.usage.lastError = "保存用量失败：" + err.Error()
+				s.usage.lastError = fmt.Sprintf("Failed to save usage: %s", err.Error())
 				s.usage.mu.Unlock()
 			}
 		}
@@ -132,13 +132,13 @@ func parseUsageQuery(r *http.Request) (usageQuery, error) {
 		if value := values.Get(name); value != "" {
 			number, err := strconv.ParseInt(value, 10, 64)
 			if err != nil || number < 0 {
-				return q, fmt.Errorf("%s 时间无效", name)
+				return q, fmt.Errorf("Invalid %s time", name)
 			}
 			*target = number
 		}
 	}
 	if q.To <= q.From {
-		return q, errors.New("请选择有效时间范围")
+		return q, errors.New("Choose a valid time range")
 	}
 	// A minute belongs to the range when its observation minute is selected.
 	q.From = time.UnixMilli(q.From).Truncate(time.Minute).UnixMilli()
@@ -148,17 +148,17 @@ func parseUsageQuery(r *http.Request) (usageQuery, error) {
 	}
 	q.Secondary = values.Get("secondary")
 	if !slices.Contains(usageDimensions, q.Group) || q.Secondary != "" && (!slices.Contains(usageDimensions, q.Secondary) || q.Secondary == q.Group) {
-		return q, errors.New("分组条件无效")
+		return q, errors.New("Invalid grouping")
 	}
 	// filter.<dimension> repeats for each chosen value of a dimension.
 	for _, dimension := range usageDimensions {
 		chosen := values["filter."+dimension]
 		if len(chosen) > 256 {
-			return q, errors.New("筛选值过多")
+			return q, errors.New("Too many filter values")
 		}
 		for _, value := range chosen {
 			if len(value) > 8192 {
-				return q, errors.New("筛选值过长")
+				return q, errors.New("Filter value too long")
 			}
 			if value != "" && !slices.Contains(q.Filters[dimension], value) {
 				q.Filters[dimension] = append(q.Filters[dimension], value)
@@ -167,11 +167,11 @@ func parseUsageQuery(r *http.Request) (usageQuery, error) {
 	}
 	q.Search = values.Get("search")
 	if len(q.Search) > 512 {
-		return q, errors.New("搜索内容过长")
+		return q, errors.New("Search text too long")
 	}
 	if value := values.Get("sort"); value != "" {
 		if !slices.Contains([]string{"label", "upload", "download", "total", "connections"}, value) {
-			return q, errors.New("排序字段无效")
+			return q, errors.New("Invalid sort field")
 		}
 		q.Sort = value
 	}
@@ -180,7 +180,7 @@ func parseUsageQuery(r *http.Request) (usageQuery, error) {
 		if value := values.Get(name); value != "" {
 			number, err := strconv.Atoi(value)
 			if err != nil || number < 0 || name == "limit" && (number < 1 || number > 200) || name == "page" && number > usageMaxRecords {
-				return q, errors.New("分页参数无效")
+				return q, errors.New("Invalid pagination")
 			}
 			*target = number
 		}
@@ -265,7 +265,7 @@ func (s *server) configureUsage(w http.ResponseWriter, r *http.Request) {
 		RetentionDays int `json:"retentionDays"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&settings); err != nil || settings.RetentionDays != 0 {
-		writeJSON(w, 400, map[string]string{"error": "用量历史保持全部保留"})
+		writeJSON(w, 400, map[string]string{"error": "Usage history is kept in full"})
 		return
 	}
 	if err := s.usage.configure(settings.RetentionDays, false); err != nil {

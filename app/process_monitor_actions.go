@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"strconv"
 )
@@ -10,11 +11,11 @@ func processForAction(r *http.Request) (int32, error) {
 	pid, err := strconv.ParseInt(r.PathValue("pid"), 10, 32)
 	started, err2 := strconv.ParseInt(r.URL.Query().Get("startedAt"), 10, 64)
 	if err != nil || err2 != nil || pid <= 0 || started <= 0 {
-		return 0, errors.New("进程身份无效")
+		return 0, errors.New("Invalid process identity")
 	}
 	actual, err := monitoredProcessStartedAt(r.Context(), int32(pid))
 	if err != nil || actual != started {
-		return 0, errors.New("进程身份已变更")
+		return 0, errors.New("The process identity changed")
 	}
 
 	return int32(pid), nil
@@ -24,7 +25,7 @@ func registerProcessMonitorActions(mux *routeMux, ownerMaps ...map[string]string
 	if len(ownerMaps) > 0 {
 		owners = ownerMaps[0]
 	}
-	mux.handle("POST /api/v1/process-monitor/{pid}/reveal", routeWrite, "显示进程位置", func(w http.ResponseWriter, r *http.Request) {
+	mux.handle("POST /api/v1/process-monitor/{pid}/reveal", routeWrite, "show the process location", func(w http.ResponseWriter, r *http.Request) {
 		p, err := processForAction(r)
 		if err != nil {
 			http.Error(w, err.Error(), 409)
@@ -32,15 +33,15 @@ func registerProcessMonitorActions(mux *routeMux, ownerMaps ...map[string]string
 		}
 		path, err := monitoredProcessPath(r.Context(), p)
 		if err != nil || path == "" {
-			http.Error(w, "进程路径暂不可用", 404)
+			http.Error(w, "The process path is unavailable", 404)
 			return
 		}
 		if err := showInFileManager(r.Context(), path, true); err != nil {
 			if errors.Is(err, errNoFileManager) {
-				http.Error(w, "当前系统的文件管理器暂不可用", 501)
+				http.Error(w, "The file manager is unavailable on this system", 501)
 				return
 			}
-			http.Error(w, "打开文件位置失败："+err.Error(), 500)
+			http.Error(w, fmt.Sprintf("Failed to open the file location: %s", err.Error()), 500)
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)

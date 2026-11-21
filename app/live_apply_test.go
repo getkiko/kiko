@@ -93,7 +93,7 @@ func TestApplyLiveRestartRequiredKeepsFiles(t *testing.T) {
 			if res.Code != 409 || !body.RestartRequired || body.Error == "" {
 				t.Fatalf("live apply: %d %s", res.Code, res.Body)
 			}
-			if name == "restart" && body.Error != "入站或 TUN 有改动，需要重启核心" {
+			if name == "restart" && body.Error != "Inbounds or TUN changed; core restart required" {
 				t.Fatalf("error=%q", body.Error)
 			}
 			if name == "unsupported" && body.Error != liveUnsupportedMessage {
@@ -119,7 +119,7 @@ func TestApplyLiveFailureAndStoppedCore(t *testing.T) {
 	}
 	s.stop(true)
 	res = postJSON(s.applyLive, "POST", liveConfig)
-	if body := liveBody(res); res.Code != 409 || !body.RestartRequired || body.Error != "核心未运行" {
+	if body := liveBody(res); res.Code != 409 || !body.RestartRequired || body.Error != "The core is not running" {
 		t.Fatalf("stopped live apply: %d %s", res.Code, res.Body)
 	}
 }

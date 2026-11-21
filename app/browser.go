@@ -111,7 +111,7 @@ type browserOpenResult struct {
 
 func (s *server) handleBrowserOpen(w http.ResponseWriter, r *http.Request) {
 	if requestClient(r).Remote {
-		writeJSON(w, http.StatusForbidden, map[string]string{"error": "只能在本机打开浏览器"})
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "The browser can only be opened on this computer"})
 		return
 	}
 	var in browserOpenRequest
@@ -138,7 +138,7 @@ func browserTarget(raw string) (string, error) {
 	}
 	u, err := url.Parse(raw)
 	if err != nil || u.Host == "" || u.Scheme != "http" && u.Scheme != "https" {
-		return "", errors.New("请输入 HTTP 或 HTTPS 网页地址")
+		return "", errors.New("Enter an HTTP or HTTPS web address")
 	}
 	return u.String(), nil
 }
@@ -147,7 +147,7 @@ func browserName(engine string) string {
 	if engine == browserChrome {
 		return "Chrome"
 	}
-	return "内置浏览器"
+	return "Built-in browser"
 }
 
 // openBrowser shows the page in the outbound's browser of the engine,
@@ -155,14 +155,14 @@ func browserName(engine string) string {
 func (s *server) openBrowser(ctx context.Context, in browserOpenRequest) (browserOpenResult, error) {
 	outbound := strings.TrimSpace(in.Outbound)
 	if outbound == "" {
-		return browserOpenResult{}, errors.New("请选择出站")
+		return browserOpenResult{}, errors.New("Select an outbound")
 	}
 	engine := in.Engine
 	if engine == "" {
 		engine = browserBuiltIn
 	}
 	if engine != browserBuiltIn && engine != browserChrome {
-		return browserOpenResult{}, errors.New("未知的浏览器类型")
+		return browserOpenResult{}, errors.New("Unknown browser type")
 	}
 	page, err := browserTarget(in.URL)
 	if err != nil {
@@ -175,7 +175,7 @@ func (s *server) openBrowser(ctx context.Context, in browserOpenRequest) (browse
 	home := func() (string, error) {
 		page, err := browserTarget(in.Home)
 		if err != nil {
-			return "", errors.New("浏览器默认页面无效，请在设置中修改")
+			return "", errors.New("The browser's default page is invalid; change it in Settings")
 		}
 		return page, nil
 	}
@@ -188,7 +188,7 @@ func (s *server) openBrowser(ctx context.Context, in browserOpenRequest) (browse
 		s.browsers.mu.Lock()
 		if s.browsers.closing {
 			s.browsers.mu.Unlock()
-			return browserOpenResult{}, errors.New("应用正在退出")
+			return browserOpenResult{}, errors.New("The app is quitting")
 		}
 		if session := s.browsers.sessions[key]; session != nil && session.running() && session.proxyDown.Load() {
 			// Its proxy cannot come back on its port, as when another
@@ -252,7 +252,7 @@ func (s *server) openBrowser(ctx context.Context, in browserOpenRequest) (browse
 		s.browsers.mu.Unlock()
 		session.end()
 		go func() { _ = session.cmd.Wait() }()
-		return browserOpenResult{}, errors.New("应用正在退出")
+		return browserOpenResult{}, errors.New("The app is quitting")
 	}
 	if s.browsers.sessions == nil {
 		s.browsers.sessions = map[string]*browserSession{}
@@ -303,7 +303,7 @@ func (s *server) startBrowser(ctx context.Context, outbound, engine, target stri
 		session.args = func(target string) []string { return chromeArgs(profile, address, target, webRTC) }
 		session.cmd = exec.Command(executable, session.args(target)...)
 		if err = session.cmd.Start(); err != nil {
-			err = fmt.Errorf("启动 Chrome 失败：%w", err)
+			err = fmt.Errorf("Failed to start Chrome: %w", err)
 		}
 	}
 	if err != nil {
@@ -333,14 +333,14 @@ func (b *browserSession) show(target string) error {
 			command = map[string]string{"url": target}
 		}
 		if err := json.NewEncoder(b.input).Encode(command); err != nil {
-			return errors.New("内置浏览器已关闭，请重新打开")
+			return errors.New("The built-in browser was closed; open it again")
 		}
 		return nil
 	}
 	// Chrome hands the window to the instance of the profile and exits.
 	command := exec.Command(b.executable, b.args(target)...)
 	if err := command.Start(); err != nil {
-		return fmt.Errorf("打开 Chrome 窗口失败：%w", err)
+		return fmt.Errorf("Failed to open a Chrome window: %w", err)
 	}
 	go func() { _ = command.Wait() }()
 	return nil
@@ -425,7 +425,7 @@ func (s *server) startOutboundProxy(ctx, wait context.Context, outbound, inbound
 		for ctx.Err() == nil {
 			client := s.grpcClient()
 			if client == nil {
-				report(result{err: errors.New("核心未运行，请先启动")})
+				report(result{err: errors.New("The core is not running; start it first")})
 			} else if stream, err := client.StartOutboundProxy(ctx, &daemon.OutboundProxyRequest{Outbound: outbound, Port: port, Inbound: inbound}); err != nil {
 				report(result{err: outboundProxyError(err, outbound)})
 			} else {
@@ -460,7 +460,7 @@ func (s *server) startOutboundProxy(ctx, wait context.Context, outbound, inbound
 	case r := <-first:
 		return r.address, r.err
 	case <-timeout.C:
-		return "", errors.New("等待核心代理超时")
+		return "", errors.New("Timed out waiting for the core proxy")
 	case <-wait.Done():
 		return "", wait.Err()
 	}
@@ -472,13 +472,13 @@ func outboundProxyError(err error, outbound string) error {
 	message := status.Convert(err).Message()
 	switch {
 	case status.Code(err) == codes.Unimplemented:
-		return errors.New("当前核心不支持按出站打开浏览器，请更新 kiko-core")
+		return errors.New("This core cannot open a browser per outbound; update kiko-core")
 	case strings.HasPrefix(message, "outbound not found"):
-		return fmt.Errorf("出站「%s」不在正在运行的配置中，请先应用配置", outbound)
+		return fmt.Errorf("Outbound “%s” is not in the running configuration; apply the configuration first", outbound)
 	case message == "core is not running":
-		return errors.New("核心未运行，请先启动")
+		return errors.New("The core is not running; start it first")
 	}
-	return fmt.Errorf("核心代理不可用：%s", message)
+	return fmt.Errorf("Core proxy unavailable: %s", message)
 }
 
 // browserProfileID names an outbound's browser data: its own cookies and
@@ -498,7 +498,7 @@ func browserProfileUUID(outbound string) string {
 // findBuiltInBrowser finds kiko-browser beside the core or the server.
 func findBuiltInBrowser(core string) (string, error) {
 	if runtime.GOOS != "darwin" {
-		return "", errors.New("内置浏览器目前只支持 macOS，请使用 Chrome 打开")
+		return "", errors.New("The built-in browser only supports macOS for now; use Chrome")
 	}
 	var dirs []string
 	if core != "" {
@@ -516,7 +516,7 @@ func findBuiltInBrowser(core string) (string, error) {
 			return path, nil
 		}
 	}
-	return "", errors.New("缺少内置浏览器组件，请重新安装 Kiko")
+	return "", errors.New("The built-in browser component is missing; reinstall Kiko")
 }
 
 // startBuiltInBrowser starts kiko-browser on proxy, with WebRTC when
@@ -538,7 +538,7 @@ func startBuiltInBrowser(executable, proxy, target, outbound string, webRTC bool
 	}
 	if err := command.Start(); err != nil {
 		_ = input.Close()
-		return nil, nil, fmt.Errorf("启动内置浏览器失败：%w", err)
+		return nil, nil, fmt.Errorf("Failed to start the built-in browser: %w", err)
 	}
 	ready := make(chan string, 1)
 	go func() {
@@ -548,7 +548,7 @@ func startBuiltInBrowser(executable, proxy, target, outbound string, webRTC bool
 		// Keep reading so that the browser never blocks on its output.
 		_, _ = io.Copy(io.Discard, lines)
 	}()
-	failure := "内置浏览器初始化失败"
+	failure := "The built-in browser failed to initialize"
 	select {
 	case line := <-ready:
 		if line == "READY" {
@@ -558,7 +558,7 @@ func startBuiltInBrowser(executable, proxy, target, outbound string, webRTC bool
 			failure = message
 		}
 	case <-time.After(browserReadyTimeout):
-		failure = "内置浏览器初始化超时，请重试"
+		failure = "The built-in browser timed out initializing; try again"
 	}
 	_ = input.Close()
 	_ = command.Process.Kill()
@@ -596,7 +596,7 @@ func findChrome() (string, error) {
 			return path, nil
 		}
 	}
-	return "", errors.New("没有找到 Google Chrome，请安装后再试")
+	return "", errors.New("Google Chrome was not found; install it and try again")
 }
 
 // chromeArgs start Chrome on the profile through the proxy at address:

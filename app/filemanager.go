@@ -47,7 +47,7 @@ func fileManagerCommands(ctx context.Context, goos, path string, reveal bool) ([
 		}
 		return append(cmds, exec.CommandContext(ctx, "xdg-open", dir)), nil
 	}
-	return nil, fmt.Errorf("当前系统（%s）没有可用的文件管理器", goos)
+	return nil, fmt.Errorf("No file manager available on this system (%s)", goos)
 }
 
 var errNoFileManager = errors.New("no file manager")

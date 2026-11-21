@@ -114,7 +114,7 @@ func followStream[T any](s *server, ctx context.Context, name string, open func(
 		switch status.Code(err) {
 		case codes.Unimplemented, codes.NotFound:
 			if s.logs != nil {
-				s.logs.add("[kiko] gRPC " + name + " 不可用: " + status.Convert(err).Message())
+				s.logs.add(fmt.Sprintf("[kiko] gRPC %s unavailable: %s", name, status.Convert(err).Message()))
 			}
 			return
 		}
@@ -134,7 +134,7 @@ func (s *server) startEndpointSubscriptions(ctx context.Context, client daemon.S
 		<-ctx.Done()
 		inboxes.stopAll()
 	}()
-	go followStream(s, ctx, "Tailscale 状态", func(c context.Context) (recvStream[*daemon.TailscaleStatusUpdate], error) {
+	go followStream(s, ctx, "Tailscale status", func(c context.Context) (recvStream[*daemon.TailscaleStatusUpdate], error) {
 		return client.SubscribeTailscaleStatus(c, &emptypb.Empty{})
 	}, func(update *daemon.TailscaleStatusUpdate) {
 		s.publishEndpointEvent("tailscale", update)
@@ -143,7 +143,7 @@ func (s *server) startEndpointSubscriptions(ctx context.Context, client daemon.S
 			tags = append(tags, endpoint.GetEndpointTag())
 		}
 		inboxes.sync(ctx, tags, func(inboxCtx context.Context, tag string) {
-			followStream(s, inboxCtx, "Taildrop 收件箱", func(c context.Context) (recvStream[*daemon.TaildropInbox], error) {
+			followStream(s, inboxCtx, "Taildrop inbox", func(c context.Context) (recvStream[*daemon.TaildropInbox], error) {
 				return client.SubscribeTaildropInbox(c, &daemon.SubscribeTaildropInboxRequest{EndpointTag: tag})
 			}, func(inbox *daemon.TaildropInbox) {
 				if inbox.GetEndpointTag() == "" {
@@ -153,13 +153,13 @@ func (s *server) startEndpointSubscriptions(ctx context.Context, client daemon.S
 			})
 		})
 	}, func() { s.publishEndpointEvent("tailscale", &daemon.TailscaleStatusUpdate{}) })
-	go followStream(s, ctx, "OpenConnect 状态", func(c context.Context) (recvStream[*daemon.OpenConnectStatusUpdate], error) {
+	go followStream(s, ctx, "OpenConnect status", func(c context.Context) (recvStream[*daemon.OpenConnectStatusUpdate], error) {
 		return client.SubscribeOpenConnectStatus(c, &emptypb.Empty{})
 	}, func(update *daemon.OpenConnectStatusUpdate) { s.publishEndpointEvent("openconnect", update) })
-	go followStream(s, ctx, "OpenVPN 状态", func(c context.Context) (recvStream[*daemon.OpenVPNStatusUpdate], error) {
+	go followStream(s, ctx, "OpenVPN status", func(c context.Context) (recvStream[*daemon.OpenVPNStatusUpdate], error) {
 		return client.SubscribeOpenVPNStatus(c, &emptypb.Empty{})
 	}, func(update *daemon.OpenVPNStatusUpdate) { s.publishEndpointEvent("openvpn", update) })
-	go followStream(s, ctx, "USB/IP 状态", func(c context.Context) (recvStream[*daemon.USBIPServerStatusUpdate], error) {
+	go followStream(s, ctx, "USB/IP status", func(c context.Context) (recvStream[*daemon.USBIPServerStatusUpdate], error) {
 		return client.SubscribeUSBIPServerStatus(c, &emptypb.Empty{})
 	}, func(update *daemon.USBIPServerStatusUpdate) { s.publishEndpointEvent("usbip", update) })
 }
@@ -203,7 +203,7 @@ func (t *taildropInboxes) stopAll() {
 func (s *server) requireClient(w http.ResponseWriter) daemon.StartedServiceClient {
 	client := s.grpcClient()
 	if client == nil {
-		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": "gRPC API 未连接"})
+		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": "gRPC API not connected"})
 	}
 	return client
 }
@@ -278,35 +278,35 @@ func (n *ndjsonWriter) begun() bool {
 func (s *server) registerEndpointRoutes(m *routeMux) {
 	m.handle("POST /api/v1/policy/test", routeRead, "", s.testPolicy)
 	m.get("GET /api/v1/endpoints/status", s.endpointsStatus)
-	m.handle("POST /api/v1/tailscale/exit-node", routeWrite, "切换出口节点", s.tailscaleExitNode)
-	m.handle("POST /api/v1/tailscale/logout", routeWrite, "退出 Tailscale", s.tailscaleLogout)
-	m.handle("POST /api/v1/tailscale/reconnect", routeWrite, "重新连接 Tailscale", s.tailscaleReconnect)
-	m.handle("POST /api/v1/browser/open", routeWrite, "打开代理浏览器", s.handleBrowserOpen)
+	m.handle("POST /api/v1/tailscale/exit-node", routeWrite, "Switch exit node", s.tailscaleExitNode)
+	m.handle("POST /api/v1/tailscale/logout", routeWrite, "Log out of Tailscale", s.tailscaleLogout)
+	m.handle("POST /api/v1/tailscale/reconnect", routeWrite, "Reconnect Tailscale", s.tailscaleReconnect)
+	m.handle("POST /api/v1/browser/open", routeWrite, "Open proxy browser", s.handleBrowserOpen)
 	m.get("GET /api/v1/favicon", s.handleFavicon)
 	m.get("GET /api/v1/favicons/cache", s.handleFaviconCache)
-	m.handle("DELETE /api/v1/favicons/cache", routeWrite, "清理网站图标", s.handleFaviconCacheClear)
+	m.handle("DELETE /api/v1/favicons/cache", routeWrite, "Clear site icons", s.handleFaviconCacheClear)
 	m.handle("POST /api/v1/tailscale/ping", routeRead, "", s.tailscalePing)
 	m.get("GET /api/v1/tailscale/diagnostics", s.tailscaleDiagnostics)
 	m.get("GET /api/v1/tailscale/ssh", s.tailscaleSSH)
-	m.handle("POST /api/v1/openconnect/auth", routeWrite, "OpenConnect 认证", s.openConnectAuth)
-	m.handle("POST /api/v1/openconnect/cancel", routeWrite, "取消 OpenConnect 认证", s.openConnectCancel)
-	m.handle("POST /api/v1/openvpn/challenge", routeWrite, "OpenVPN 验证", s.openVPNChallenge)
-	m.handle("POST /api/v1/openvpn/cancel", routeWrite, "取消 OpenVPN 验证", s.openVPNCancel)
-	m.handle("POST /api/v1/taildrop/read", routeWrite, "标记 Taildrop 已读", s.taildropRead)
+	m.handle("POST /api/v1/openconnect/auth", routeWrite, "OpenConnect sign-in", s.openConnectAuth)
+	m.handle("POST /api/v1/openconnect/cancel", routeWrite, "Cancel OpenConnect sign-in", s.openConnectCancel)
+	m.handle("POST /api/v1/openvpn/challenge", routeWrite, "OpenVPN verification", s.openVPNChallenge)
+	m.handle("POST /api/v1/openvpn/cancel", routeWrite, "Cancel OpenVPN verification", s.openVPNCancel)
+	m.handle("POST /api/v1/taildrop/read", routeWrite, "Mark Taildrop as read", s.taildropRead)
 	m.get("GET /api/v1/taildrop/file", s.taildropDownload)
-	m.handle("DELETE /api/v1/taildrop/file", routeWrite, "删除 Taildrop 文件", s.taildropDelete)
-	m.handle("POST /api/v1/taildrop/cancel", routeWrite, "取消 Taildrop 接收", s.taildropCancel)
-	m.handle("POST /api/v1/taildrop/send", routeOwn, "发送 Taildrop 文件", s.taildropSend)
+	m.handle("DELETE /api/v1/taildrop/file", routeWrite, "Delete Taildrop file", s.taildropDelete)
+	m.handle("POST /api/v1/taildrop/cancel", routeWrite, "Cancel Taildrop receive", s.taildropCancel)
+	m.handle("POST /api/v1/taildrop/send", routeOwn, "Send Taildrop files", s.taildropSend)
 	m.get("GET /api/v1/taildrop/sends", s.taildropSends)
-	m.handle("POST /api/v1/taildrop/send/cancel", routeWrite, "取消 Taildrop 发送", s.taildropSendCancel)
+	m.handle("POST /api/v1/taildrop/send/cancel", routeWrite, "Cancel Taildrop send", s.taildropSendCancel)
 	m.get("GET /api/v1/taildrop/directory", s.taildropDirectoryInfo)
-	m.handle("POST /api/v1/taildrop/directory/open", routeWrite, "打开接收目录", s.taildropOpenDirectory)
+	m.handle("POST /api/v1/taildrop/directory/open", routeWrite, "Open receive folder", s.taildropOpenDirectory)
 	m.get("GET /api/v1/usbip/status", s.usbipStatus)
 	m.get("GET /api/v1/usbip/preflight", s.usbipPreflight)
 	m.get("GET /api/v1/usb/devices", s.usbDevices)
 	m.get("GET /api/v1/usbip/share", s.getUSBIPShare)
-	m.handle("POST /api/v1/usbip/share", routeWrite, "共享 USB 设备", s.startUSBIPShare)
-	m.handle("DELETE /api/v1/usbip/share", routeWrite, "停止共享 USB 设备", s.stopUSBIPShareHandler)
+	m.handle("POST /api/v1/usbip/share", routeWrite, "Share USB device", s.startUSBIPShare)
+	m.handle("DELETE /api/v1/usbip/share", routeWrite, "Stop sharing USB device", s.stopUSBIPShareHandler)
 }
 
 func (s *server) testPolicy(w http.ResponseWriter, r *http.Request) {
@@ -338,7 +338,7 @@ func (s *server) testPolicy(w http.ResponseWriter, r *http.Request) {
 	})
 	if err != nil {
 		if status.Code(err) == codes.Unimplemented {
-			writeJSON(w, http.StatusNotImplemented, map[string]any{"error": "当前核心版本需要更新"})
+			writeJSON(w, http.StatusNotImplemented, map[string]any{"error": "This core version needs an update"})
 			return
 		}
 		writeRPCError(w, err)
@@ -346,7 +346,7 @@ func (s *server) testPolicy(w http.ResponseWriter, r *http.Request) {
 	}
 	data, err := protoJSON.Marshal(result)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "测试结果编码失败"})
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "Failed to encode the test result"})
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -403,7 +403,7 @@ func (s *server) tailscaleReconnect(w http.ResponseWriter, r *http.Request) {
 	rpcCall(s, w, r, func(ctx context.Context, client daemon.StartedServiceClient, in *endpointTagBody) error {
 		_, err := client.TailscaleReconnect(ctx, &daemon.TailscaleReconnectRequest{EndpointTag: in.EndpointTag})
 		if status.Code(err) == codes.Unimplemented {
-			return errors.New("当前核心不支持重新连接 Tailscale，请更新 kiko-core")
+			return errors.New("This core cannot reconnect Tailscale; update kiko-core")
 		}
 		return err
 	})
@@ -457,7 +457,7 @@ func (s *server) tailscalePing(w http.ResponseWriter, r *http.Request) {
 	stream, err := client.StartTailscalePing(ctx, &daemon.TailscalePingRequest{EndpointTag: in.EndpointTag, PeerIP: in.PeerIP})
 	if err != nil {
 		if status.Code(err) == codes.DeadlineExceeded {
-			writeJSON(w, http.StatusGatewayTimeout, map[string]any{"error": "Ping 超时，请重试"})
+			writeJSON(w, http.StatusGatewayTimeout, map[string]any{"error": "Ping timed out; try again"})
 			return
 		}
 		writeRPCError(w, err)
@@ -468,16 +468,16 @@ func (s *server) tailscalePing(w http.ResponseWriter, r *http.Request) {
 		message, recvErr := stream.Recv()
 		if errors.Is(recvErr, io.EOF) {
 			if !out.begun() {
-				out.errorLine("Ping 未返回结果")
+				out.errorLine("Ping returned no result")
 			}
 			return
 		}
 		if recvErr != nil {
 			if status.Code(recvErr) == codes.DeadlineExceeded {
 				if !out.begun() {
-					writeJSON(w, http.StatusGatewayTimeout, map[string]any{"error": "Ping 超时，请重试"})
+					writeJSON(w, http.StatusGatewayTimeout, map[string]any{"error": "Ping timed out; try again"})
 				} else {
-					out.errorLine("Ping 超时，请重试")
+					out.errorLine("Ping timed out; try again")
 				}
 				return
 			}
@@ -509,7 +509,7 @@ func (s *server) openConnectAuth(w http.ResponseWriter, r *http.Request) {
 	}
 	rpcCall(s, w, r, func(ctx context.Context, client daemon.StartedServiceClient, in *body) error {
 		if len(in.Browser) > 0 || in.Form == nil {
-			return status.Error(codes.InvalidArgument, "仅支持表单认证，浏览器(SSO)认证暂不支持")
+			return status.Error(codes.InvalidArgument, "Only form sign-in is supported; browser (SSO) sign-in is not supported yet")
 		}
 		_, err := client.SubmitOpenConnectAuthResponse(ctx, &daemon.OpenConnectAuthResponseSubmission{
 			EndpointTag: in.EndpointTag, ChallengeID: in.ChallengeID,
@@ -589,7 +589,7 @@ func (s *server) taildropCancel(w http.ResponseWriter, r *http.Request) {
 func (s *server) taildropDownload(w http.ResponseWriter, r *http.Request) {
 	tag, name := r.URL.Query().Get("endpointTag"), r.URL.Query().Get("name")
 	if name == "" {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "缺少 name"})
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Missing name"})
 		return
 	}
 	client := s.requireClient(w)
@@ -728,7 +728,7 @@ func (s *server) taildropSend(w http.ResponseWriter, r *http.Request) {
 	}
 	tag, peer := r.URL.Query().Get("endpointTag"), r.URL.Query().Get("peer")
 	if peer == "" {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "缺少 peer"})
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Missing peer"})
 		return
 	}
 	reader, err := r.MultipartReader()
@@ -738,18 +738,18 @@ func (s *server) taildropSend(w http.ResponseWriter, r *http.Request) {
 	}
 	part, err := reader.NextPart()
 	if err != nil || part.FormName() != "manifest" {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "第一个 part 必须是 manifest"})
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "The first part must be the manifest"})
 		return
 	}
 	var manifest []taildropManifestEntry
 	if err = json.NewDecoder(io.LimitReader(part, 1<<20)).Decode(&manifest); err != nil || len(manifest) == 0 {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "manifest 无效"})
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Invalid manifest"})
 		return
 	}
 	files := make([]*daemon.TaildropOutgoingFile, 0, len(manifest))
 	for _, entry := range manifest {
 		if !validTaildropName(entry.Name) || entry.Size < 0 {
-			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "manifest 文件名或大小无效: " + entry.Name})
+			writeJSON(w, http.StatusBadRequest, map[string]any{"error": fmt.Sprintf("Invalid file name or size in manifest: %s", entry.Name)})
 			return
 		}
 		files = append(files, &daemon.TaildropOutgoingFile{Name: entry.Name, Size: entry.Size})
@@ -797,7 +797,7 @@ func (s *server) taildropSend(w http.ResponseWriter, r *http.Request) {
 			}
 		case <-time.After(2 * time.Second):
 		}
-		return "发送中断"
+		return "Send interrupted"
 	}
 	if err = stream.Send(&daemon.TaildropSendClientMessage{Message: &daemon.TaildropSendClientMessage_Start{
 		Start: &daemon.TaildropSendStart{EndpointTag: tag, PeerStableID: peer, Files: files},
@@ -809,7 +809,7 @@ func (s *server) taildropSend(w http.ResponseWriter, r *http.Request) {
 	for _, entry := range manifest {
 		file, partErr := reader.NextPart()
 		if partErr != nil || file.FileName() != entry.Name {
-			fail("缺少文件 part: " + entry.Name)
+			fail(fmt.Sprintf("Missing file part: %s", entry.Name))
 			return
 		}
 		var sent int64
@@ -828,12 +828,12 @@ func (s *server) taildropSend(w http.ResponseWriter, r *http.Request) {
 				break
 			}
 			if readErr != nil {
-				fail("读取上传失败: " + readErr.Error())
+				fail(fmt.Sprintf("Failed to read upload: %s", readErr.Error()))
 				return
 			}
 		}
 		if sent != entry.Size {
-			fail(fmt.Sprintf("文件 %s 大小与 manifest 不符", entry.Name))
+			fail(fmt.Sprintf("File %s size does not match the manifest", entry.Name))
 			return
 		}
 		if err = stream.Send(&daemon.TaildropSendClientMessage{Message: &daemon.TaildropSendClientMessage_FileDone{
@@ -912,7 +912,7 @@ func (s *server) serveTailscaleSSH(parent context.Context, conn sshConnection, c
 		return
 	}
 	if json.Unmarshal(data, &first) != nil || first.Type != "start" || first.PeerAddress == "" {
-		fail("首帧必须是包含 peerAddress 的 start")
+		fail("The first frame must be a start with peerAddress")
 		return
 	}
 	stream, err := client.StartTailscaleSSHSession(ctx)

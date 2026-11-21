@@ -465,7 +465,7 @@ func TestContinuousTailscalePingCancellation(t *testing.T) {
 func TestTailscalePingTimeout(t *testing.T) {
 	s, _, _ := connectedEndpointServer(t)
 	rec := postJSON(s.tailscalePing, "POST", `{"endpointTag":"ts","peerIP":"100.64.0.99"}`)
-	if rec.Code != http.StatusGatewayTimeout || !strings.Contains(rec.Body.String(), "Ping 超时") {
+	if rec.Code != http.StatusGatewayTimeout || !strings.Contains(rec.Body.String(), "Ping timed out") {
 		t.Fatalf("timeout code=%d body=%s", rec.Code, rec.Body)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
@@ -473,7 +473,7 @@ func TestTailscalePingTimeout(t *testing.T) {
 	request := httptest.NewRequest("POST", "/x", strings.NewReader(`{"endpointTag":"ts","peerIP":"100.64.0.98"}`)).WithContext(ctx)
 	rec = httptest.NewRecorder()
 	s.tailscalePing(rec, request)
-	if rec.Code != http.StatusGatewayTimeout || !strings.Contains(rec.Body.String(), "Ping 超时") {
+	if rec.Code != http.StatusGatewayTimeout || !strings.Contains(rec.Body.String(), "Ping timed out") {
 		t.Fatalf("stalled ping code=%d body=%s", rec.Code, rec.Body)
 	}
 }

@@ -67,7 +67,7 @@ func (s *server) taildropSendCancel(w http.ResponseWriter, r *http.Request) {
 	task := s.td.tasks[body.ID]
 	if task == nil {
 		s.td.mu.Unlock()
-		writeJSON(w, 404, map[string]string{"error": "发送任务不存在"})
+		writeJSON(w, 404, map[string]string{"error": "Send task not found"})
 		return
 	}
 	active := task.State == "uploading" || task.State == "sending"
@@ -102,7 +102,7 @@ func (r taildropContextReader) Read(p []byte) (int, error) {
 func (s *server) taildropSendAsync(w http.ResponseWriter, r *http.Request) {
 	tag, peer := r.URL.Query().Get("endpointTag"), r.URL.Query().Get("peer")
 	if tag == "" || peer == "" {
-		writeJSON(w, 400, map[string]string{"error": "缺少 endpointTag 或 peer"})
+		writeJSON(w, 400, map[string]string{"error": "Missing endpointTag or peer"})
 		return
 	}
 	if s.requireClient(w) == nil {
@@ -129,18 +129,18 @@ func (s *server) taildropSendAsync(w http.ResponseWriter, r *http.Request) {
 	}
 	part, err := reader.NextPart()
 	if err != nil || part.FormName() != "manifest" {
-		writeJSON(w, 400, map[string]string{"error": "第一个 part 必须是 manifest"})
+		writeJSON(w, 400, map[string]string{"error": "The first part must be the manifest"})
 		return
 	}
 	var files []taildropManifestEntry
 	if json.NewDecoder(io.LimitReader(part, 1<<20)).Decode(&files) != nil || len(files) == 0 {
-		writeJSON(w, 400, map[string]string{"error": "manifest 无效"})
+		writeJSON(w, 400, map[string]string{"error": "Invalid manifest"})
 		return
 	}
 	var total int64
 	for _, file := range files {
 		if !validTaildropName(file.Name) || file.Size < 0 || file.Size > (1<<63-1)-total {
-			writeJSON(w, 400, map[string]string{"error": "manifest 文件名或大小无效"})
+			writeJSON(w, 400, map[string]string{"error": "Invalid manifest file name or size"})
 			return
 		}
 		total += file.Size
@@ -219,7 +219,7 @@ func (s *server) taildropSendAsync(w http.ResponseWriter, r *http.Request) {
 			}
 			if output.code >= 400 {
 				task.State = "failed"
-				task.Error = fmt.Sprintf("发送失败 (%d)", output.code)
+				task.Error = fmt.Sprintf("Send failed (%d)", output.code)
 				return
 			}
 			task.State = "completed"
