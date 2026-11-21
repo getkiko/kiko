@@ -18,6 +18,10 @@ var messageKeys = map[string]bool{
 	"lastError": true, "lastExit": true, "mitmError": true, "failures": true, "closeReason": true,
 }
 
+// userKeys are fields whose content the user wrote, as a script's log:
+// left as it is, whatever fields it holds.
+var userKeys = map[string]bool{"logs": true}
+
 // lockOp is the field of the write lock (with a holder) that names, as a
 // message, what the holder is doing.
 const lockOp, lockHolder = "op", "holder"
@@ -65,6 +69,7 @@ type translatingWriter struct {
 	status int
 	mode   int
 	buf    bytes.Buffer
+	line   []byte // JSON lines: the start of a line not yet ended
 }
 
 func (w *translatingWriter) WriteHeader(status int) {
@@ -113,7 +118,11 @@ func (w *translatingWriter) Write(p []byte) (int, error) {
 	case modeEvents, modeLines:
 		var out []byte
 		if w.mode == modeLines {
-			out = translateLines(p, w.lang)
+			// Whole lines only: the end of the last waits for the next write.
+			w.line = append(w.line, p...)
+			end := bytes.LastIndexByte(w.line, '\n') + 1
+			out = translateLines(w.line[:end], w.lang)
+			w.line = append([]byte(nil), w.line[end:]...)
 		} else {
 			out = translateEvents(p, w.lang)
 		}
@@ -141,6 +150,10 @@ func (w *translatingWriter) Unwrap() http.ResponseWriter { return w.ResponseWrit
 
 // finish writes a kept body, translated, when the handler returns.
 func (w *translatingWriter) finish() {
+	if w.mode == modeLines && len(w.line) > 0 {
+		_, _ = w.ResponseWriter.Write(w.line)
+		return
+	}
 	if w.mode != modeBuffer {
 		return
 	}
@@ -166,8 +179,8 @@ func translateJSON(body []byte, lang string) []byte {
 	dec := json.NewDecoder(bytes.NewReader(body))
 	dec.UseNumber()
 	var v any
-	if dec.Decode(&v) != nil {
-		return body
+	if dec.Decode(&v) != nil || dec.InputOffset() != int64(len(bytes.TrimRight(body, " \t\r\n"))) {
+		return body // not one whole JSON value
 	}
 	v = translateValue(v, false, lang)
 	var out bytes.Buffer
@@ -206,6 +219,9 @@ func translateValue(v any, message bool, lang string) any {
 	case map[string]any:
 		_, held := x[lockHolder]
 		for k, e := range x {
+			if userKeys[k] {
+				continue
+			}
 			x[k] = translateValue(e, messageKeys[k] || (held && k == lockOp), lang)
 		}
 	}
@@ -226,15 +242,34 @@ func translateEvents(p []byte, lang string) []byte {
 	return bytes.Join(lines, []byte("\n"))
 }
 
-// translateLines translates the lines of a JSON lines stream.
+// translateLines translates the lines of a JSON lines stream: only a
+// line's "error", as the stream's other fields carry what scripts and
+// the core logged.
 func translateLines(p []byte, lang string) []byte {
-	if !hasMessage(p) {
+	if !bytes.Contains(p, []byte(`"error"`)) {
 		return p
 	}
 	lines := bytes.Split(p, []byte("\n"))
 	for i, line := range lines {
-		if len(bytes.TrimSpace(line)) > 0 {
-			lines[i] = translateJSON(line, lang)
+		var v map[string]json.RawMessage
+		if json.Unmarshal(line, &v) != nil {
+			continue
+		}
+		var text string
+		if json.Unmarshal(v["error"], &text) != nil || text == "" {
+			continue
+		}
+		said := l10n.Translate(text, lang)
+		if said == text {
+			continue
+		}
+		quoted, err := json.Marshal(said)
+		if err != nil {
+			continue
+		}
+		v["error"] = quoted
+		if out, err := json.Marshal(v); err == nil {
+			lines[i] = out
 		}
 	}
 	return bytes.Join(lines, []byte("\n"))
