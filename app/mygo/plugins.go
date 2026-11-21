@@ -88,7 +88,9 @@ const (
 // store. fn runs on the main thread, as every window's frames do; it runs
 // again on the configuration the console adopts when the save conflicted
 // with a newer one, until it reports no change (the edit is in) or the
-// tries run out.
+// tries run out. A failed save fails the edit. A background edit (not
+// open) of a server whose console is not running or not connected does
+// nothing and does not call done.
 func (h *pluginHost) Edit(serverID string, open bool, fn func(doc *model.Doc) bool, done func(error)) {
 	var w *serverWindow
 	if open {
@@ -126,6 +128,10 @@ func (h *pluginHost) Edit(serverID string, open bool, fn func(doc *model.Doc) bo
 	}
 	attempt = func() {
 		st := w.console.Store
+		ready := st.Loaded && w.env.Server.Connected
+		if !open && tries == 0 && (w.current() == nil || !ready) {
+			return // a background edit leaves a server that is not running alone
+		}
 		if w.current() == nil {
 			if open && time.Now().Before(deadline) {
 				later() // the window is opening
@@ -135,14 +141,20 @@ func (h *pluginHost) Edit(serverID string, open bool, fn func(doc *model.Doc) bo
 			return
 		}
 		// A window opened again reads the server's configuration anew
-		// once its event stream is up; an edit waits for that, and for a
-		// save in flight.
-		if !st.Loaded || !w.env.Server.Connected || st.Saving() {
+		// once its event stream is up; an edit waits for that, for a
+		// save in flight and for a save waiting on another device's
+		// operation.
+		if !ready || st.Saving() || st.LockWait != "" {
 			if time.Now().After(deadline) {
 				finish(errNotLoaded)
 				return
 			}
 			later()
+			return
+		}
+		if tries > 0 && st.SaveError != "" {
+			// The save failed: the edit is only in this console's copy.
+			finish(errors.New(st.SaveError))
 			return
 		}
 		next := model.Clone(st.Doc())
