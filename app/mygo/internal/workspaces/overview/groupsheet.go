@@ -35,7 +35,7 @@ func (w *Workspace) groupSheet(c *ui.Context) {
 	view := w.selectorView()
 	groups, live, ids := view.groups, view.live, view.ids
 	k := kit.T(c)
-	kit.SideSheet(c, &s.sheet, locales.CommonGroup(), nil, func() {
+	kit.SideSheet(c, &s.sheet, locales.CommonGroups(), nil, func() {
 		ui.Scroll(c).Grow(1).MinHeight(0).Padding(0, 14, 18).Gap(12).Children(func() {
 			if len(groups) == 0 {
 				ui.Text(c, locales.OverviewNoGroups()).FontSize(kit.FontBody).TextColor(k.Label3).TextAlign(ui.Center).Padding(32, 16)

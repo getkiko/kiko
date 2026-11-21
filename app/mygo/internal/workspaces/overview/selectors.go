@@ -294,10 +294,10 @@ func (w *Workspace) selectorGroups(c *ui.Context) {
 	case width > 0 && width < 420:
 		columns = 1
 	}
-	dashboardCard(c, locales.CommonGroup(), 1).Margin(12, 0, 0).Gap(12).Shrink(0).Children(func() {
+	dashboardCard(c, locales.CommonGroups(), 1).Margin(12, 0, 0).Gap(12).Shrink(0).Children(func() {
 		ui.Row(c).Gap(8).MinHeight(26).AlignItems(ui.Center).Children(func() {
 			kit.Icon(c, kit.SymLayers, 16).TextColor(k.Label2)
-			ui.Text(c, locales.CommonGroup()).FontSize(kit.FontBody).FontWeight(600).TextColor(k.Label).SingleLine()
+			ui.Text(c, locales.CommonGroups()).FontSize(kit.FontBody).FontWeight(600).TextColor(k.Label).SingleLine()
 			ui.Row(c).Height(20).PaddingX(7).Radius(kit.RadiusCapsule).Background(k.Fill).Shrink(0).Children(func() {
 				ui.Text(c, fmt.Sprint(len(groups))).FontSize(kit.FontCaption).FontWeight(600).TextColor(k.Label2).FontFeatures("tnum")
 			})

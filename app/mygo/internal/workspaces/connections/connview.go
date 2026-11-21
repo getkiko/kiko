@@ -312,7 +312,7 @@ func (m *connMonitor) filterPane(c *ui.Context, d *connDerived) {
 					if f == facetPID {
 						o = kit.FilterOptionIconNamed(key, kit.FilterConnection, m.filter.Has(f, option.value), icon, option.value, d.pidName(option.value), optionCount(option.count))
 					} else {
-						o = kit.FilterOption(key, kit.FilterConnection, m.filter.Has(f, option.value), icon, option.value, option.count)
+						o = kit.FilterOption(key, kit.FilterConnection, m.filter.Has(f, option.value), icon, locales.T(option.value), option.count)
 					}
 					if o.Clicked() {
 						m.toggleFilter(f, option.value)
@@ -615,7 +615,7 @@ func (m *connMonitor) groupCell(c *ui.Context, v visibleNode, col Column) {
 			} else {
 				m.icons.processIcon(c, groupIcon(group.Process), 16)
 			}
-			kit.Clipped(c, group.Label, kit.FontTable, 400)
+			kit.Clipped(c, locales.T(group.Label), kit.FontTable, 400)
 			ui.Box(c).PaddingX(5).Radius(8).Background(k.Fill).TextColor(k.Label3).Shrink(0).Children(func() {
 				ui.Text(c, kit.Count(group.Count)).FontSize(10).FontWeight(600).FontFeatures("tnum")
 			})

@@ -271,7 +271,7 @@ func groupTitle[T comparable](c *ui.Context, g *domainGroups[T], group *rowGroup
 			g.setOpen(group.Key, !open)
 		}
 		domainGroupIcon(c, group.ip(), 16)
-		kit.Clipped(c, group.Label, kit.FontTable, 400)
+		kit.Clipped(c, locales.T(group.Label), kit.FontTable, 400)
 		ui.Box(c).PaddingX(5).Radius(8).Background(k.Fill).TextColor(k.Label3).Shrink(0).Children(func() {
 			ui.Text(c, kit.Count(len(group.Rows))).FontSize(10).FontWeight(600).FontFeatures("tnum")
 		})
