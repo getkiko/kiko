@@ -556,3 +556,46 @@ func TestMeasureLatencyOfKeepsOtherResults(t *testing.T) {
 		t.Error("nothing to test reported as tested")
 	}
 }
+
+// Unsaved holds while the server has not taken the document's change: it
+// clears once a save is written or the server's store is adopted after a
+// conflict, and stays after a failed save.
+func TestUnsaved(t *testing.T) {
+	doc := model.EmptyDoc("linux")
+	h := newHarness(t, ptr(storeWith(t, 5, profile("p1", "家里", doc))))
+	if h.s.Unsaved() {
+		t.Fatal("unsaved right after loading")
+	}
+	if err := h.s.Update(func(d *model.Doc) { d.Log.Level = "warn" }); err != nil {
+		t.Fatal(err)
+	}
+	if !h.s.Unsaved() {
+		t.Fatal("not unsaved while the save runs")
+	}
+	h.until(func() bool { return !h.s.Saving() })
+	if h.s.Unsaved() {
+		t.Fatal("unsaved after the save was written")
+	}
+
+	// A conflict adopts the server's store: nothing of ours is left.
+	h.srv.SetStore(storeWith(t, 9, profile("p1", "家里", model.Clone(doc))))
+	if err := h.s.Update(func(d *model.Doc) { d.Log.Level = "debug" }); err != nil {
+		t.Fatal(err)
+	}
+	h.until(func() bool { return !h.s.Saving() })
+	if h.s.Unsaved() {
+		t.Fatal("unsaved after adopting the server's store")
+	}
+
+	// A failed save leaves the change unsaved, with its error.
+	h.srv.Route("PUT", "/store", func(w http.ResponseWriter, _ *http.Request) {
+		http.Error(w, "disk full", http.StatusInternalServerError)
+	})
+	if err := h.s.Update(func(d *model.Doc) { d.Log.Level = "info" }); err != nil {
+		t.Fatal(err)
+	}
+	h.until(func() bool { return !h.s.Saving() })
+	if !h.s.Unsaved() || h.s.SaveError == "" {
+		t.Fatalf("failed save: unsaved %v, error %q", h.s.Unsaved(), h.s.SaveError)
+	}
+}

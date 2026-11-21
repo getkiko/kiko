@@ -52,6 +52,9 @@ type Store struct {
 	expectedEcho  uint64
 	saving        bool
 	saveAgain     bool
+	// unsaved is set while the document holds a change the server has not
+	// taken yet: a save failed, waits, or was held back by an open editor.
+	unsaved bool
 	// SaveError is the last save's failure, cleared by a successful one.
 	SaveError string
 	// LockWait is set while a save waits for another device's operation
@@ -269,6 +272,8 @@ func (s *Store) adopt(remote *api.ServerStore, first bool) {
 	s.revision = remote.Revision
 	s.pendingRemote = nil
 	s.doc, s.profiles, s.networkConfigs, s.activeProfile = doc, profiles, library, active
+	// The server's store, as it is: nothing of this console's is left.
+	s.unsaved = persist
 	s.changed()
 	if persist {
 		s.save()
@@ -438,12 +443,18 @@ func (s *Store) Update(fn func(doc *model.Doc)) error {
 		s.networkConfigs = library
 	}
 	s.doc = next
+	s.unsaved = true
 	s.markDirty()
 	s.syncActiveProfile()
 	s.changed()
 	s.save()
 	return nil
 }
+
+// Unsaved reports whether the document holds a change the server has not
+// taken yet: a save in flight, failed (SaveError), waiting on another
+// device (LockWait) or held back while an editor is open.
+func (s *Store) Unsaved() bool { return s.unsaved }
 
 // syncActiveProfile keeps the active profile's copy current.
 func (s *Store) syncActiveProfile() {
@@ -488,6 +499,7 @@ func (s *Store) markDirty() {
 // SetNetworkConfigs replaces the library and saves it.
 func (s *Store) SetNetworkConfigs(library []*model.NetworkConfig) {
 	s.networkConfigs = library
+	s.unsaved = true
 	s.markDirty()
 	s.changed()
 	s.save()
@@ -528,6 +540,9 @@ func (s *Store) save() {
 			s.revision = max(s.revision, saved.Revision)
 			s.SaveError = ""
 			s.lockRetries, s.LockWait = 0, ""
+			if !s.saveAgain {
+				s.unsaved = false
+			}
 		case errors.As(err, &apiErr) && apiErr.Status == http.StatusLocked && s.lockRetries < maxLockRetries:
 			// Another device holds the server's write gate: keep the
 			// changes and try again after 1, 2, 4… seconds.

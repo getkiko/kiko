@@ -318,8 +318,11 @@ func (s *outboundsSection) pluginCard(c *ui.Context, o *model.Outbound, title st
 	if !ok {
 		return
 	}
+	info, ok := p.Outbound(o)
+	if !ok {
+		return // the plugin does not keep it (another install's): an outbound as any other
+	}
 	id, name := o.ID, p.Name()
-	info, _ := p.Outbound(o)
 	muted := !o.Enabled || info.Expired
 	opts.Muted = opts.Muted || info.Expired
 	opts.Label = locales.SubEditInPlugin(name)

@@ -24,6 +24,9 @@ func (cardPlugin) View(*ui.Context)        {}
 func (cardPlugin) Open(any)                {}
 func (cardPlugin) Outbound(o *model.Outbound) (plugin.OutboundInfo, bool) {
 	ref, _ := o.Fields[plugin.FieldRef].(string)
+	if ref == "foreign" {
+		return plugin.OutboundInfo{}, false
+	}
 	return plugin.OutboundInfo{Detail: "US · AS7922 Comcast", Expired: ref == "gone"}, true
 }
 
@@ -37,7 +40,9 @@ func pluginDoc() *model.Doc {
 		plugin.FieldPlugin: "cardtest", plugin.FieldRef: "gone"})
 	other := outboundOf("out_other", "http", "elsewhere", model.Fields{"server": "x.example", "server_port": 80.0,
 		plugin.FieldPlugin: "absent", plugin.FieldRef: "z"})
-	doc.Outbounds = append(doc.Outbounds, live, gone, other)
+	foreign := outboundOf("out_foreign", "http", "card #3", model.Fields{"server": "y.example", "server_port": 81.0,
+		plugin.FieldPlugin: "cardtest", plugin.FieldRef: "foreign"})
+	doc.Outbounds = append(doc.Outbounds, live, gone, other, foreign)
 	return doc
 }
 
@@ -54,6 +59,10 @@ func TestPluginOutboundCards(t *testing.T) {
 	// An outbound of a plugin not built in shows its address.
 	if !strings.Contains(texts, "x.example:80") {
 		t.Fatalf("outbound of a missing plugin lost its address: %q", texts)
+	}
+	// One the plugin does not keep shows its address and opens Kiko's editor.
+	if !strings.Contains(texts, "y.example:81") {
+		t.Fatalf("foreign outbound lost its address: %q", texts)
 	}
 	f.click("在 CardTest 中编辑")
 	shell := f.env.Shell.(*testkit.Shell)

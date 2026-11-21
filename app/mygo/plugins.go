@@ -82,7 +82,13 @@ const (
 	// editTries is how often an edit is made again after its save lost
 	// to a newer configuration on the server.
 	editTries = 3
+	// editGiveUp is the longest an edit waits for its save in any case.
+	editGiveUp = 2 * time.Minute
 )
+
+// errEditPending is the outcome of an edit whose save did not reach the
+// server in time, as while an editor of the console holds it back.
+var errEditPending = errors.New("configuration not saved yet; close the open editor and try again")
 
 // Edit changes the configuration of the server through its console's
 // store. fn runs on the main thread, as every window's frames do; it runs
@@ -114,6 +120,10 @@ func (h *pluginHost) Edit(serverID string, open bool, fn func(doc *model.Doc) bo
 		}
 	}
 	deadline := time.Now().Add(editWait)
+	// A save waiting on another device's operation may take longer
+	// than editWait (the store retries for about half a minute); an edit
+	// gives up after giveUp in any case.
+	giveUp := time.Now().Add(editGiveUp)
 	tries := 0
 	var attempt func()
 	// later runs attempt on the main thread after a moment, off the frame
@@ -125,6 +135,13 @@ func (h *pluginHost) Edit(serverID string, open bool, fn func(doc *model.Doc) bo
 				w.update(func() {})
 			})
 		})
+	}
+	wait := func(err error) {
+		if now := time.Now(); now.After(giveUp) || (now.After(deadline) && w.console.Store.LockWait == "") {
+			finish(err)
+			return
+		}
+		later()
 	}
 	attempt = func() {
 		st := w.console.Store
@@ -141,20 +158,21 @@ func (h *pluginHost) Edit(serverID string, open bool, fn func(doc *model.Doc) bo
 			return
 		}
 		// A window opened again reads the server's configuration anew
-		// once its event stream is up; an edit waits for that, for a
-		// save in flight and for a save waiting on another device's
-		// operation.
-		if !ready || st.Saving() || st.LockWait != "" {
-			if time.Now().After(deadline) {
-				finish(errNotLoaded)
-				return
-			}
-			later()
+		// once its event stream is up; an edit waits for that.
+		if !ready {
+			wait(errNotLoaded)
 			return
 		}
-		if tries > 0 && st.SaveError != "" {
-			// The save failed: the edit is only in this console's copy.
-			finish(errors.New(st.SaveError))
+		// What fn finds in the console's copy counts only once the server
+		// took that copy: a save in flight or waiting is waited for, a
+		// failed one fails the edit, one held back by an open editor is
+		// waited for as long as the edit waits.
+		if st.Unsaved() {
+			if !st.Saving() && st.LockWait == "" && st.SaveError != "" {
+				finish(errors.New(st.SaveError))
+				return
+			}
+			wait(errEditPending)
 			return
 		}
 		next := model.Clone(st.Doc())
@@ -172,7 +190,7 @@ func (h *pluginHost) Edit(serverID string, open bool, fn func(doc *model.Doc) bo
 			return
 		}
 		// Check once the save is done: a conflict adopts the server's
-		// configuration, without the edit.
+		// configuration, without the edit, which then runs again.
 		deadline = time.Now().Add(editWait)
 		later()
 	}
