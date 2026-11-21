@@ -191,7 +191,7 @@ func collectMonitoredProcesses(ctx context.Context) ([]monitoredProcess, []strin
 		}
 	}
 	windowsCommands.Unlock()
-	return items, []string{"当前平台提供 CPU、内存、线程和磁盘计数；功率、唤醒和每进程网络计数取决于系统采集能力。"}, nil
+	return items, []string{"This platform reports CPU, memory, thread and disk counts; power, wakeups and per-process network counts depend on what the system collects."}, nil
 }
 
 func readWindowsProcess(handle windows.Handle, item *monitoredProcess, ownSID string, buf *[]uint16) {
@@ -253,7 +253,7 @@ var closeWindowsCallback = syscall.NewCallback(func(hwnd windows.HWND, _ uintptr
 
 const wmClose = 0x0010
 
-var errNoProcessWindow = errors.New("该进程没有窗口，只能强制结束")
+var errNoProcessWindow = errors.New("This process has no window; it can only be force quit")
 
 func sendMonitoredProcessSignal(_ context.Context, pid int32, force bool) error {
 	if force {

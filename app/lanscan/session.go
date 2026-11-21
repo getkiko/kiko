@@ -19,9 +19,9 @@ const (
 
 var (
 	// ErrBusy is returned by Start while another scan runs.
-	ErrBusy = errors.New("已有扫描在进行")
+	ErrBusy = errors.New("A scan is already running")
 	// ErrUnknown is returned for a session that does not exist (any more).
-	ErrUnknown = errors.New("扫描不存在")
+	ErrUnknown = errors.New("No such scan")
 )
 
 // Snapshot is what Poll returns: progress, plus the devices that are new or

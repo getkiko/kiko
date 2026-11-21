@@ -19,7 +19,7 @@ func repairTaildropAccess(_, _ string) error {
 	return errors.New("Taildrop access repair is available on macOS only")
 }
 
-func privilegedProcessStatus(int) (bool, string, error) { return false, "退出状态未知", nil }
+func privilegedProcessStatus(int) (bool, string, error) { return false, "Exit status unknown", nil }
 
 // privilegedSystemLogs is nil: only macOS keeps TUN logs outside the data directory.
 func privilegedSystemLogs() *systemLogs { return nil }

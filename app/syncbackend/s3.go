@@ -35,22 +35,22 @@ func newS3(c S3) (*s3Backend, error) {
 		return nil, err
 	}
 	if base.Path != "" && base.Path != "/" {
-		return nil, errors.New("S3 Endpoint 不要带路径，例如 https://s3.amazonaws.com")
+		return nil, errors.New("The S3 endpoint must not have a path, e.g. https://s3.amazonaws.com")
 	}
 	base.Path, base.RawPath = "", ""
 	if !s3BucketPattern.MatchString(strings.TrimSpace(c.Bucket)) {
-		return nil, errors.New("请填写正确的存储桶名称 Bucket")
+		return nil, errors.New("Enter a valid bucket name")
 	}
 	c.Bucket = strings.TrimSpace(c.Bucket)
 	if strings.TrimSpace(c.AccessKey) == "" || strings.TrimSpace(c.SecretKey) == "" {
-		return nil, errors.New("请填写 Access Key 和 Secret Key")
+		return nil, errors.New("Enter the Access Key and Secret Key")
 	}
 	if c.Region = strings.TrimSpace(c.Region); c.Region == "" {
 		c.Region = "us-east-1"
 	}
 	host := base.Hostname()
 	if !c.PathStyle && (net.ParseIP(host) != nil || strings.EqualFold(host, "localhost")) {
-		return nil, errors.New("IP 地址或 localhost 形式的 Endpoint 需要启用 path-style")
+		return nil, errors.New("An endpoint given as an IP address or localhost needs path-style")
 	}
 	prefix := strings.Trim(strings.TrimSpace(c.Prefix), "/")
 	if prefix != "" {
@@ -163,25 +163,25 @@ func s3Error(op string, r *response) error {
 	case "NoSuchKey":
 		return ErrNotFound
 	case "NoSuchBucket":
-		return errors.New("存储桶不存在，请检查 Bucket 名称、Region 和 Endpoint")
+		return errors.New("The bucket does not exist; check the bucket name, region and endpoint")
 	case "InvalidAccessKeyId":
-		return fmt.Errorf("%w：Access Key 无效", ErrUnauthorized)
+		return fmt.Errorf("%w: invalid Access Key", ErrUnauthorized)
 	case "SignatureDoesNotMatch":
-		return fmt.Errorf("%w：签名不匹配，请检查 Secret Key、Region 和 path-style 设置", ErrUnauthorized)
+		return fmt.Errorf("%w: the signature does not match; check the Secret Key, region and path-style settings", ErrUnauthorized)
 	case "AccessDenied", "AllAccessDisabled":
-		return fmt.Errorf("%w：访问被拒绝，请确认密钥对该桶有读写权限", ErrUnauthorized)
+		return fmt.Errorf("%w: access denied; make sure the keys can read and write the bucket", ErrUnauthorized)
 	case "RequestTimeTooSkewed":
-		return errors.New("本机时间与服务器相差过大，请校准系统时间")
+		return errors.New("This device's clock is too far from the server's; set the system time")
 	case "PreconditionFailed", "ConditionalRequestConflict":
 		return ErrConflict
 	case "AuthorizationHeaderMalformed", "PermanentRedirect", "IllegalLocationConstraintException":
 		if region := r.header.Get("X-Amz-Bucket-Region"); region != "" {
-			return fmt.Errorf("存储桶位于 %s 区域，请把 Region 改为 %s", region, region)
+			return fmt.Errorf("The bucket is in the %[1]s region; change the region to %[1]s", region)
 		}
-		return errors.New("Region 或 Endpoint 不正确，请检查设置")
+		return errors.New("The region or endpoint is wrong; check the settings")
 	}
 	if region := r.header.Get("X-Amz-Bucket-Region"); region != "" && r.status >= 300 && r.status < 400 {
-		return fmt.Errorf("存储桶位于 %s 区域，请把 Region 改为 %s", region, region)
+		return fmt.Errorf("The bucket is in the %[1]s region; change the region to %[1]s", region)
 	}
 	return genericStatusError(op, r)
 }
@@ -194,7 +194,7 @@ func (b *s3Backend) Get(ctx context.Context) ([]byte, string, error) {
 	if r.status == http.StatusOK {
 		return r.body, normalizeETag(r.header.Get("ETag")), nil
 	}
-	return nil, "", s3Error("读取", r)
+	return nil, "", s3Error("read", r)
 }
 
 func (b *s3Backend) put(ctx context.Context, name string, data []byte, cond Cond) (string, error) {
@@ -207,7 +207,7 @@ func (b *s3Backend) put(ctx context.Context, name string, data []byte, cond Cond
 	if r.status == http.StatusOK {
 		return normalizeETag(r.header.Get("ETag")), nil
 	}
-	err = s3Error("写入", r)
+	err = s3Error("write", r)
 	if errors.Is(err, ErrNotFound) && cond.IfMatch != "" {
 		return "", ErrConflict
 	}
@@ -225,11 +225,11 @@ func (b *s3Backend) delete(ctx context.Context, name string) error {
 	}
 	if r.status == http.StatusNoContent || r.status == http.StatusOK || r.status == http.StatusNotFound {
 		if r.status == http.StatusNotFound && strings.Contains(string(r.body), "NoSuchBucket") {
-			return s3Error("删除", r)
+			return s3Error("delete", r)
 		}
 		return nil
 	}
-	return s3Error("删除", r)
+	return s3Error("delete", r)
 }
 
 func (b *s3Backend) Delete(ctx context.Context) error { return b.delete(ctx, b.name) }

@@ -84,7 +84,7 @@ func newShell() *shell {
 // openDirectory reads the server list from the app's data directory. A
 // list that cannot be read is set aside so the app still starts.
 func openDirectory(paths *Paths) *servers.Directory {
-	local := servers.Server{Name: locales.CommonThisDevice(), URL: paths.serverURL()}
+	local := servers.Server{URL: paths.serverURL()} // named in the language shown
 	dir, err := servers.Open(paths.userData, local, serverSecrets(), deviceName())
 	if err == nil {
 		return dir

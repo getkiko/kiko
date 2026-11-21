@@ -193,7 +193,7 @@ func TestConnectionErrorsDoNotLeakSecrets(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, _, err = b.Get(context.Background())
-	if err == nil || !strings.Contains(err.Error(), "证书") || strings.Contains(err.Error(), "super-secret-token") {
+	if err == nil || !strings.Contains(err.Error(), "certificate") || strings.Contains(err.Error(), "super-secret-token") {
 		t.Fatalf("expected a readable TLS error, got %v", err)
 	}
 }
@@ -231,7 +231,7 @@ func TestCrossHostRedirectIsNotFollowed(t *testing.T) {
 
 	b := newKVBackend(t, origin.URL, "bearer-secret")
 	_, _, err := b.Get(context.Background())
-	if err == nil || !strings.Contains(err.Error(), "重定向") {
+	if err == nil || !strings.Contains(err.Error(), "redirect") {
 		t.Fatalf("expected redirect refusal, got %v", err)
 	}
 	mu.Lock()

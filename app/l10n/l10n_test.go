@@ -17,6 +17,9 @@ func TestTranslate(t *testing.T) {
 		{"dial tcp 1.2.3.4:443: i/o timeout", "zh-Hans", "dial tcp 1.2.3.4:443: i/o timeout"},
 		// Too short a format to match inside another text.
 		{"(timeout)", "zh-Hans", "(timeout)"},
+		{"Authentication failed or permission denied: no write permission", "zh-Hans", "认证失败或没有权限：没有写入权限"},
+		{"The bucket is in the us-east-1 region; change the region to us-east-1", "zh-Hant", "儲存貯體位於 us-east-1 區域，請把 Region 改為 us-east-1"},
+		{"/", "zh-Hans", "/"},
 	} {
 		if got := Translate(c.text, c.lang); got != c.want {
 			t.Errorf("Translate(%q, %q) = %q, want %q", c.text, c.lang, got, c.want)

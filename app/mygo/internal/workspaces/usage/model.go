@@ -53,6 +53,9 @@ func Label(value, dimension string) string {
 	if value == model.UnknownProcess {
 		return locales.CommonUnknownProcess()
 	}
+	if dimension == "rule" && locales.Matches(value, locales.Messages.CommonDefaultOutbound) {
+		return locales.CommonDefaultOutbound()
+	}
 	if dimension == "process" && strings.ContainsAny(value, `/\`) {
 		parts := strings.Split(strings.ReplaceAll(value, `\`, "/"), "/")
 		if last := parts[len(parts)-1]; last != "" {

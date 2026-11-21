@@ -4,7 +4,7 @@ package main
 
 import "errors"
 
-var errSysProxyUnsupported = errors.New("当前系统不支持设置系统代理")
+var errSysProxyUnsupported = errors.New("This system does not support setting the system proxy")
 
 func setSystemProxy(_ sysProxyApply, _ string) error { return errSysProxyUnsupported }
 func clearSystemProxy(_ string) error                { return errSysProxyUnsupported }

@@ -20,6 +20,15 @@ func TestTranslateResponses(t *testing.T) {
 		case "/events":
 			w.Header().Set("Content-Type", "text/event-stream")
 			fmt.Fprintf(w, "event: runtime\ndata: {\"lastError\":\"The core is not running\"}\n\n")
+		case "/lines":
+			w.Header().Set("Content-Type", "application/x-ndjson")
+			fmt.Fprintf(w, "{\"error\":\"The core is not running\"}\n")
+		case "/lock":
+			writeJSON(w, 200, map[string]any{"held": true, "holder": map[string]any{"name": "Mac"}, "op": "Save configuration"})
+		case "/export":
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("Content-Disposition", `attachment; filename="x.har"`)
+			fmt.Fprintf(w, "{\"error\":\"The core is not running\"}")
 		}
 	}))
 	get := func(path, lang string) string {
@@ -42,5 +51,14 @@ func TestTranslateResponses(t *testing.T) {
 	}
 	if body := get("/events", "zh-Hans"); !strings.Contains(body, `"lastError":"核心未运行"`) || !strings.HasPrefix(body, "event: runtime\n") {
 		t.Errorf("events: %q", body)
+	}
+	if body := get("/lines", "zh-Hans"); !strings.Contains(body, `"error":"核心未运行"`) {
+		t.Errorf("lines: %q", body)
+	}
+	if body := get("/lock", "zh-Hans"); !strings.Contains(body, `"op":"保存配置"`) {
+		t.Errorf("lock: %s", body)
+	}
+	if body := get("/export", "zh-Hans"); !strings.Contains(body, "The core is not running") {
+		t.Errorf("export: %s", body)
 	}
 }

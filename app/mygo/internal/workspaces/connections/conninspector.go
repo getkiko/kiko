@@ -255,7 +255,7 @@ func (m *connMonitor) groupDetail(c *ui.Context, group *node, missing bool) {
 	if domainGroupKey(group.Key) {
 		icon = func() { m.domainGroupIcon(c, group.Key, group.Label, 40) }
 	}
-	kit.ScrollingInspector(c, locales.T(group.Label), subtitle, icon, nil, func() { m.groupDetails = false }, func() {
+	kit.ScrollingInspector(c, groupLabel(group.Key, group.Label), subtitle, icon, nil, func() { m.groupDetails = false }, func() {
 		if missing {
 			ui.Text(c, locales.ConnGroupStale()).FontSize(kit.FontTable).TextColor(k.Label3)
 		}

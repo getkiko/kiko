@@ -251,7 +251,7 @@ func TestWebDAVUnauthorizedAndForbidden(t *testing.T) {
 	forbidden := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusForbidden) }))
 	defer forbidden.Close()
 	b = newDavBackend(t, forbidden.URL, "pw", "")
-	if err := b.Test(context.Background()); !errors.Is(err, ErrUnauthorized) || !strings.Contains(err.Error(), "权限") {
+	if err := b.Test(context.Background()); !errors.Is(err, ErrUnauthorized) || !strings.Contains(err.Error(), "permission") {
 		t.Fatalf("forbidden test: %v", err)
 	}
 }

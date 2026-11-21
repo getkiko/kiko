@@ -54,10 +54,10 @@ const (
 )
 
 var (
-	ErrWrongPassword = errors.New("密码错误")
-	ErrWrongKey      = errors.New("本机保存的密钥与远端备份不匹配（密码可能已在其他设备上修改），请重新输入密码")
-	ErrCorrupt       = errors.New("备份数据已损坏或被篡改")
-	ErrUnsupported   = errors.New("不支持的备份格式、版本或参数")
+	ErrWrongPassword = errors.New("Wrong password")
+	ErrWrongKey      = errors.New("The key saved on this device does not match the remote backup (the password may have been changed on another device); enter the password again")
+	ErrCorrupt       = errors.New("The backup is corrupt or has been tampered with")
+	ErrUnsupported   = errors.New("Unsupported backup format, version or parameters")
 )
 
 // Production parameters; tests may lower them. ParseHeader's upper-bound checks
@@ -117,7 +117,7 @@ func normalize(password string) string { return norm.NFKC.String(password) }
 // 8 characters after NFKC normalization).
 func CheckPassword(password string) error {
 	if utf8.RuneCountInString(normalize(password)) < minPassword {
-		return fmt.Errorf("密码至少需要 %d 个字符", minPassword)
+		return fmt.Errorf("The password needs at least %d characters", minPassword)
 	}
 	return nil
 }
@@ -339,7 +339,7 @@ func (k *Keys) gcm() (cipher.AEAD, error) {
 // VaultID/KDF/KCV; the envelope's Revision is set to revision.
 func (k *Keys) Seal(h Header, revision uint64, payload []byte) ([]byte, error) {
 	if len(payload) > maxPlain {
-		return nil, fmt.Errorf("备份数据过大（超过 %d MiB）", maxPlain>>20)
+		return nil, fmt.Errorf("The backup is too large (over %d MiB)", maxPlain>>20)
 	}
 	var compressed bytes.Buffer
 	zw, err := gzip.NewWriterLevel(&compressed, gzip.BestCompression)
@@ -409,7 +409,7 @@ func (k *Keys) Open(data []byte) ([]byte, Header, error) {
 		return nil, Header{}, fmt.Errorf("%w: gzip", ErrCorrupt)
 	}
 	if len(payload) > maxPlain {
-		return nil, Header{}, fmt.Errorf("%w: 解压后数据过大", ErrCorrupt)
+		return nil, Header{}, fmt.Errorf("%w: too large when decompressed", ErrCorrupt)
 	}
 	return payload, env.Header, nil
 }

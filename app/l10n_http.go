@@ -15,13 +15,17 @@ import (
 // strings, as tags and names, are the user's data and stay as they are.
 var messageKeys = map[string]bool{
 	"error": true, "errors": true, "message": true, "reason": true, "warning": true, "warnings": true,
-	"lastError": true, "mitmError": true, "failures": true, "closeReason": true,
+	"lastError": true, "lastExit": true, "mitmError": true, "failures": true, "closeReason": true,
 }
+
+// lockOp is the field of the write lock (with a holder) that names, as a
+// message, what the holder is doing.
+const lockOp, lockHolder = "op", "holder"
 
 // messageMarks are messageKeys as they appear in a body: a body without
 // any is written as it is, unread.
 var messageMarks = func() [][]byte {
-	var out [][]byte
+	out := [][]byte{[]byte(`"` + lockHolder + `"`)}
 	for key := range messageKeys {
 		out = append(out, []byte(`"`+key+`"`))
 	}
@@ -48,6 +52,7 @@ const (
 	modeUndecided = iota
 	modeBuffer    // JSON or text: kept until the handler returns
 	modeEvents    // an event stream: each event as it is written
+	modeLines     // JSON lines: each line as it is written
 	modePass      // anything else, or too long to keep
 )
 
@@ -68,9 +73,15 @@ func (w *translatingWriter) WriteHeader(status int) {
 	}
 	w.status = status
 	media, _, _ := mime.ParseMediaType(w.Header().Get("Content-Type"))
+	download := strings.HasPrefix(w.Header().Get("Content-Disposition"), "attachment") || w.Header().Get("Content-Encoding") != ""
 	switch {
+	case download:
+		// A file to save, as an export, is the user's data: sent as it is.
+		w.mode = modePass
 	case media == "text/event-stream":
 		w.mode = modeEvents
+	case media == "application/x-ndjson":
+		w.mode = modeLines
 	case media == "application/json" || (media == "text/plain" && status >= 400):
 		w.mode = modeBuffer
 		return
@@ -99,8 +110,14 @@ func (w *translatingWriter) Write(p []byte) (int, error) {
 			return w.ResponseWriter.Write(p)
 		}
 		return w.buf.Write(p)
-	case modeEvents:
-		if _, err := w.ResponseWriter.Write(translateEvents(p, w.lang)); err != nil {
+	case modeEvents, modeLines:
+		var out []byte
+		if w.mode == modeLines {
+			out = translateLines(p, w.lang)
+		} else {
+			out = translateEvents(p, w.lang)
+		}
+		if _, err := w.ResponseWriter.Write(out); err != nil {
 			return 0, err
 		}
 		return len(p), nil
@@ -187,8 +204,9 @@ func translateValue(v any, message bool, lang string) any {
 			x[i] = translateValue(x[i], message, lang)
 		}
 	case map[string]any:
+		_, held := x[lockHolder]
 		for k, e := range x {
-			x[k] = translateValue(e, messageKeys[k], lang)
+			x[k] = translateValue(e, messageKeys[k] || (held && k == lockOp), lang)
 		}
 	}
 	return v
@@ -203,6 +221,20 @@ func translateEvents(p []byte, lang string) []byte {
 	for i, line := range lines {
 		if data, ok := bytes.CutPrefix(line, []byte("data: ")); ok {
 			lines[i] = append([]byte("data: "), translateJSON(data, lang)...)
+		}
+	}
+	return bytes.Join(lines, []byte("\n"))
+}
+
+// translateLines translates the lines of a JSON lines stream.
+func translateLines(p []byte, lang string) []byte {
+	if !hasMessage(p) {
+		return p
+	}
+	lines := bytes.Split(p, []byte("\n"))
+	for i, line := range lines {
+		if len(bytes.TrimSpace(line)) > 0 {
+			lines[i] = translateJSON(line, lang)
 		}
 	}
 	return bytes.Join(lines, []byte("\n"))

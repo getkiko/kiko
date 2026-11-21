@@ -239,7 +239,7 @@ func TestS3ErrorsAreReadable(t *testing.T) {
 	ctx := context.Background()
 
 	if err := newS3Backend(t, server.URL, func(c *S3) { c.SecretKey = "wrong-secret-abc" }).Test(ctx); !errors.Is(err, ErrUnauthorized) ||
-		!strings.Contains(err.Error(), "签名") || strings.Contains(err.Error(), "wrong-secret-abc") {
+		!strings.Contains(err.Error(), "signature") || strings.Contains(err.Error(), "wrong-secret-abc") {
 		t.Fatalf("bad secret: %v", err)
 	}
 	if err := newS3Backend(t, server.URL, func(c *S3) { c.AccessKey = "OTHER" }).Test(ctx); !errors.Is(err, ErrUnauthorized) ||
@@ -247,7 +247,7 @@ func TestS3ErrorsAreReadable(t *testing.T) {
 		t.Fatalf("bad access key: %v", err)
 	}
 	err := newS3Backend(t, server.URL, func(c *S3) { c.Bucket = "missing" }).Test(ctx)
-	if err == nil || errors.Is(err, ErrNotFound) || !strings.Contains(err.Error(), "存储桶") {
+	if err == nil || errors.Is(err, ErrNotFound) || !strings.Contains(err.Error(), "bucket") {
 		t.Fatalf("missing bucket must not look like a missing object: %v", err)
 	}
 	// Region mismatch: 301 with x-amz-bucket-region.

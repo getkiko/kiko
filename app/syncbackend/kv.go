@@ -18,12 +18,12 @@ type kvBackend struct {
 }
 
 func newKV(c KV) (*kvBackend, error) {
-	base, err := checkURL(c.URL, c.AllowInsecure, "Worker 地址")
+	base, err := checkURL(c.URL, c.AllowInsecure, "Worker URL")
 	if err != nil {
 		return nil, err
 	}
 	if strings.TrimSpace(c.Token) == "" {
-		return nil, errors.New("请填写访问令牌 Token")
+		return nil, errors.New("Enter the access token")
 	}
 	base.Path = strings.TrimRight(base.Path, "/")
 	base.RawPath = ""
@@ -50,7 +50,7 @@ func (b *kvBackend) do(ctx context.Context, method, name string, body []byte, he
 
 func kvStatusError(op string, r *response) error {
 	if r.status == http.StatusUnauthorized {
-		return fmt.Errorf("%w：Token 无效", ErrUnauthorized)
+		return fmt.Errorf("%w: invalid token", ErrUnauthorized)
 	}
 	return genericStatusError(op, r)
 }
@@ -63,7 +63,7 @@ func (b *kvBackend) Get(ctx context.Context) ([]byte, string, error) {
 	if r.status == http.StatusOK {
 		return r.body, normalizeETag(r.header.Get("ETag")), nil
 	}
-	return nil, "", kvStatusError("读取", r)
+	return nil, "", kvStatusError("read", r)
 }
 
 func (b *kvBackend) put(ctx context.Context, name string, data []byte, cond Cond) (string, error) {
@@ -79,7 +79,7 @@ func (b *kvBackend) put(ctx context.Context, name string, data []byte, cond Cond
 	if r.status == http.StatusNotFound && cond.IfMatch != "" {
 		return "", ErrConflict
 	}
-	return "", kvStatusError("写入", r)
+	return "", kvStatusError("write", r)
 }
 
 func (b *kvBackend) Put(ctx context.Context, data []byte, cond Cond) (string, error) {
@@ -95,7 +95,7 @@ func (b *kvBackend) delete(ctx context.Context, name string) error {
 	case http.StatusOK, http.StatusNoContent, http.StatusNotFound:
 		return nil
 	}
-	return kvStatusError("删除", r)
+	return kvStatusError("delete", r)
 }
 
 func (b *kvBackend) Delete(ctx context.Context) error { return b.delete(ctx, b.name) }

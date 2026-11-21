@@ -1070,11 +1070,6 @@
   "zh-Hant": "[kiko] 內建排除清單不含 %[1]s，已忽略"
  },
  {
-  "en": ", ",
-  "zh-Hans": "、",
-  "zh-Hant": "、"
- },
- {
   "en": "[kiko] Core does not support HTTPS decryption intercept policy options, ignored",
   "zh-Hans": "[kiko] 核心不支持 HTTPS 解密的拦截策略选项，已忽略",
   "zh-Hant": "[kiko] 核心不支援 HTTPS 解密的攔截策略選項，已忽略"
@@ -1103,11 +1098,6 @@
   "en": "[kiko] Core does not support %s, matching rules ignored",
   "zh-Hans": "[kiko] 核心不支持%[1]s，已忽略相应规则",
   "zh-Hant": "[kiko] 核心不支援%[1]s，已忽略相應規則"
- },
- {
-  "en": "/",
-  "zh-Hans": "与",
-  "zh-Hant": "與"
  },
  {
   "en": "[kiko] Core does not support scripts, setting ignored",
@@ -1283,11 +1273,6 @@
   "en": "[kiko] HTTPS decryption certificate cleared",
   "zh-Hans": "[kiko] HTTPS 解密证书已清除",
   "zh-Hant": "[kiko] HTTPS 解密憑證已清除"
- },
- {
-  "en": "(",
-  "zh-Hans": "（",
-  "zh-Hant": "（"
  },
  {
   "en": "[kiko] HTTPS decryption certificate push failed %s",
@@ -2238,5 +2223,350 @@
   "en": "[audit] %s (%s) %s %s %s → %d, took %s",
   "zh-Hans": "[审计] %s（%s）%s %s %s → %d，耗时 %s",
   "zh-Hant": "[稽核] %s（%s）%s %s %s → %d，耗時 %s"
+ },
+ {
+  "en": "A scan is already running",
+  "zh-Hans": "已有扫描在进行",
+  "zh-Hant": "已有掃描正在進行"
+ },
+ {
+  "en": "No such scan",
+  "zh-Hans": "扫描不存在",
+  "zh-Hant": "掃描不存在"
+ },
+ {
+  "en": "Exit status unknown",
+  "zh-Hans": "退出状态未知",
+  "zh-Hant": "結束狀態未知"
+ },
+ {
+  "en": "This platform reports CPU, memory, thread and disk counts; power, wakeups and per-process network counts depend on what the system collects.",
+  "zh-Hans": "当前平台提供 CPU、内存、线程和磁盘计数；功率、唤醒和每进程网络计数取决于系统采集能力。",
+  "zh-Hant": "目前平台提供 CPU、記憶體、執行緒和磁碟計數；功耗、喚醒和每個處理程序的網路計數取決於系統的收集能力。"
+ },
+ {
+  "en": "This process has no window; it can only be force quit",
+  "zh-Hans": "该进程没有窗口，只能强制结束",
+  "zh-Hant": "此處理程序沒有視窗，只能強制結束"
+ },
+ {
+  "en": "This system does not support setting the system proxy",
+  "zh-Hans": "当前系统不支持设置系统代理",
+  "zh-Hant": "目前系統不支援設定系統代理"
+ },
+ {
+  "en": "The Windows core cannot reload its configuration yet; stop and start it again to apply the configuration",
+  "zh-Hans": "当前 Windows 核心尚未提供配置重载，请停止后重新启动以应用配置",
+  "zh-Hant": "目前 Windows 核心尚未提供設定重新載入，請停止後重新啟動以套用設定"
+ },
+ {
+  "en": "The key saved on this device does not match the remote backup (the password may have been changed on another device); enter the password again",
+  "zh-Hans": "本机保存的密钥与远端备份不匹配（密码可能已在其他设备上修改），请重新输入密码",
+  "zh-Hant": "本機儲存的金鑰與遠端備份不符（密碼可能已在其他裝置上修改），請重新輸入密碼"
+ },
+ {
+  "en": "The backup is corrupt or has been tampered with",
+  "zh-Hans": "备份数据已损坏或被篡改",
+  "zh-Hant": "備份資料已損毀或遭竄改"
+ },
+ {
+  "en": "Unsupported backup format, version or parameters",
+  "zh-Hans": "不支持的备份格式、版本或参数",
+  "zh-Hant": "不支援的備份格式、版本或參數"
+ },
+ {
+  "en": "The password needs at least %d characters",
+  "zh-Hans": "密码至少需要 %d 个字符",
+  "zh-Hant": "密碼至少需要 %d 個字元"
+ },
+ {
+  "en": "The backup is too large (over %d MiB)",
+  "zh-Hans": "备份数据过大（超过 %d MiB）",
+  "zh-Hant": "備份資料過大（超過 %d MiB）"
+ },
+ {
+  "en": "%w: too large when decompressed",
+  "zh-Hans": "%w：解压后数据过大",
+  "zh-Hant": "%w：解壓縮後資料過大"
+ },
+ {
+  "en": "The remote object does not exist",
+  "zh-Hans": "远端对象不存在",
+  "zh-Hant": "遠端物件不存在"
+ },
+ {
+  "en": "The remote object was changed by another device",
+  "zh-Hans": "远端对象已被其他设备修改",
+  "zh-Hant": "遠端物件已被其他裝置修改"
+ },
+ {
+  "en": "Authentication failed or permission denied",
+  "zh-Hans": "认证失败或没有权限",
+  "zh-Hant": "驗證失敗或沒有權限"
+ },
+ {
+  "en": "WebDAV settings are missing",
+  "zh-Hans": "缺少 WebDAV 配置",
+  "zh-Hant": "缺少 WebDAV 設定"
+ },
+ {
+  "en": "S3 settings are missing",
+  "zh-Hans": "缺少 S3 配置",
+  "zh-Hant": "缺少 S3 設定"
+ },
+ {
+  "en": "Cloudflare KV settings are missing",
+  "zh-Hans": "缺少 Cloudflare KV 配置",
+  "zh-Hant": "缺少 Cloudflare KV 設定"
+ },
+ {
+  "en": "Unsupported backup backend type: %q",
+  "zh-Hans": "不支持的备份后端类型: %q",
+  "zh-Hant": "不支援的備份後端類型：%q"
+ },
+ {
+  "en": "The old backup was moved to a new location but cannot be read yet; try again later",
+  "zh-Hans": "旧备份已迁移到新位置，但暂时读取不到，请稍后重试",
+  "zh-Hant": "舊備份已遷移到新位置，但暫時讀取不到，請稍後再試"
+ },
+ {
+  "en": "Enter the %s",
+  "zh-Hans": "请填写%s",
+  "zh-Hant": "請填寫%s"
+ },
+ {
+  "en": "The %s is not valid",
+  "zh-Hans": "%s格式不正确",
+  "zh-Hant": "%s格式不正確"
+ },
+ {
+  "en": "Do not put a user name or password in the %s; enter them separately",
+  "zh-Hans": "%s中不要包含用户名和密码，请单独填写",
+  "zh-Hant": "%s中不要包含使用者名稱和密碼，請另外填寫"
+ },
+ {
+  "en": "Using http for the %s is not secure; use https (for a LAN device, check “Allow http”)",
+  "zh-Hans": "%s使用 http 不安全，请改用 https（局域网设备可勾选“允许 http”）",
+  "zh-Hant": "%s使用 http 不安全，請改用 https（區域網路裝置可勾選「允許 http」）"
+ },
+ {
+  "en": "The %s supports only http or https",
+  "zh-Hans": "%s只支持 http 或 https",
+  "zh-Hant": "%s只支援 http 或 https"
+ },
+ {
+  "en": "Too many redirects",
+  "zh-Hans": "重定向次数过多",
+  "zh-Hant": "重新導向次數過多"
+ },
+ {
+  "en": "The remote response is over 32MiB and was refused",
+  "zh-Hans": "远端响应超过 32MiB，已拒绝",
+  "zh-Hant": "遠端回應超過 32MiB，已拒絕"
+ },
+ {
+  "en": "Invalid request address",
+  "zh-Hans": "请求地址不合法",
+  "zh-Hant": "請求位址不合法"
+ },
+ {
+  "en": "Cannot resolve the domain %s; check the address and the network",
+  "zh-Hans": "无法解析域名 %s，请检查地址和网络",
+  "zh-Hant": "無法解析網域 %s，請檢查位址和網路"
+ },
+ {
+  "en": "The TLS certificate is not trusted (it may be self-signed)",
+  "zh-Hans": "TLS 证书不受信任（可能是自签名证书）",
+  "zh-Hant": "TLS 憑證不受信任（可能是自簽憑證）"
+ },
+ {
+  "en": "The TLS certificate does not match the domain",
+  "zh-Hans": "TLS 证书与域名不匹配",
+  "zh-Hant": "TLS 憑證與網域不符"
+ },
+ {
+  "en": "The TLS certificate is invalid or expired",
+  "zh-Hans": "TLS 证书无效或已过期",
+  "zh-Hant": "TLS 憑證無效或已過期"
+ },
+ {
+  "en": "The server does not speak https; check the address's scheme and port",
+  "zh-Hans": "服务器不是 https 服务，请检查地址的协议和端口",
+  "zh-Hant": "伺服器不是 https 服務，請檢查位址的通訊協定和連接埠"
+ },
+ {
+  "en": "The connection timed out; check the network and the address",
+  "zh-Hans": "连接超时，请检查网络和地址",
+  "zh-Hant": "連線逾時，請檢查網路和位址"
+ },
+ {
+  "en": "The connection was refused; the service is not running or the port is wrong",
+  "zh-Hans": "连接被拒绝，服务未运行或端口不对",
+  "zh-Hant": "連線遭拒，服務未執行或連接埠不正確"
+ },
+ {
+  "en": "Network error: %s",
+  "zh-Hans": "网络错误：%s",
+  "zh-Hant": "網路錯誤：%s"
+ },
+ {
+  "en": "The server redirected the request to another address (%s), which was not followed; check the address you entered",
+  "zh-Hans": "服务器把请求重定向到了另一个地址（%s），已拒绝跟随；请检查填写的地址",
+  "zh-Hant": "伺服器把請求重新導向到另一個位址（%s），已拒絕跟隨；請檢查填寫的位址"
+ },
+ {
+  "en": "The server returned a redirect, which was not followed; check the address you entered",
+  "zh-Hans": "服务器返回了重定向，已拒绝跟随；请检查填写的地址",
+  "zh-Hant": "伺服器回傳了重新導向，已拒絕跟隨；請檢查填寫的位址"
+ },
+ {
+  "en": "%w: invalid credentials",
+  "zh-Hans": "%w：凭据无效",
+  "zh-Hant": "%w：憑證無效"
+ },
+ {
+  "en": "%w: no %s permission",
+  "zh-Hans": "%w：没有%s权限",
+  "zh-Hant": "%w：沒有%s權限"
+ },
+ {
+  "en": "The data is larger than the server allows",
+  "zh-Hans": "数据超过服务器允许的大小",
+  "zh-Hant": "資料超過伺服器允許的大小"
+ },
+ {
+  "en": "Server error (HTTP %d)",
+  "zh-Hans": "服务器错误（HTTP %d）",
+  "zh-Hant": "伺服器錯誤（HTTP %d）"
+ },
+ {
+  "en": "The server returned an unexpected status (HTTP %d)",
+  "zh-Hans": "服务器返回了意外的状态（HTTP %d）",
+  "zh-Hant": "伺服器回傳了非預期的狀態（HTTP %d）"
+ },
+ {
+  "en": "Worker URL",
+  "zh-Hans": "Worker 地址",
+  "zh-Hant": "Worker 位址"
+ },
+ {
+  "en": "Enter the access token",
+  "zh-Hans": "请填写访问令牌 Token",
+  "zh-Hant": "請填寫存取權杖 Token"
+ },
+ {
+  "en": "%w: invalid token",
+  "zh-Hans": "%w：Token 无效",
+  "zh-Hant": "%w：Token 無效"
+ },
+ {
+  "en": "read",
+  "zh-Hans": "读取",
+  "zh-Hant": "讀取"
+ },
+ {
+  "en": "write",
+  "zh-Hans": "写入",
+  "zh-Hant": "寫入"
+ },
+ {
+  "en": "delete",
+  "zh-Hans": "删除",
+  "zh-Hant": "刪除"
+ },
+ {
+  "en": "create folder",
+  "zh-Hans": "创建目录",
+  "zh-Hant": "建立資料夾"
+ },
+ {
+  "en": "The S3 endpoint must not have a path, e.g. https://s3.amazonaws.com",
+  "zh-Hans": "S3 Endpoint 不要带路径，例如 https://s3.amazonaws.com",
+  "zh-Hant": "S3 Endpoint 不要帶路徑，例如 https://s3.amazonaws.com"
+ },
+ {
+  "en": "Enter a valid bucket name",
+  "zh-Hans": "请填写正确的存储桶名称 Bucket",
+  "zh-Hant": "請填寫正確的儲存貯體名稱 Bucket"
+ },
+ {
+  "en": "Enter the Access Key and Secret Key",
+  "zh-Hans": "请填写 Access Key 和 Secret Key",
+  "zh-Hant": "請填寫 Access Key 和 Secret Key"
+ },
+ {
+  "en": "An endpoint given as an IP address or localhost needs path-style",
+  "zh-Hans": "IP 地址或 localhost 形式的 Endpoint 需要启用 path-style",
+  "zh-Hant": "IP 位址或 localhost 形式的 Endpoint 需要啟用 path-style"
+ },
+ {
+  "en": "The bucket does not exist; check the bucket name, region and endpoint",
+  "zh-Hans": "存储桶不存在，请检查 Bucket 名称、Region 和 Endpoint",
+  "zh-Hant": "儲存貯體不存在，請檢查 Bucket 名稱、Region 和 Endpoint"
+ },
+ {
+  "en": "%w: invalid Access Key",
+  "zh-Hans": "%w：Access Key 无效",
+  "zh-Hant": "%w：Access Key 無效"
+ },
+ {
+  "en": "%w: the signature does not match; check the Secret Key, region and path-style settings",
+  "zh-Hans": "%w：签名不匹配，请检查 Secret Key、Region 和 path-style 设置",
+  "zh-Hant": "%w：簽章不符，請檢查 Secret Key、Region 和 path-style 設定"
+ },
+ {
+  "en": "%w: access denied; make sure the keys can read and write the bucket",
+  "zh-Hans": "%w：访问被拒绝，请确认密钥对该桶有读写权限",
+  "zh-Hant": "%w：存取遭拒，請確認金鑰對該儲存貯體有讀寫權限"
+ },
+ {
+  "en": "This device's clock is too far from the server's; set the system time",
+  "zh-Hans": "本机时间与服务器相差过大，请校准系统时间",
+  "zh-Hant": "本機時間與伺服器相差過大，請校正系統時間"
+ },
+ {
+  "en": "The bucket is in the %[1]s region; change the region to %[1]s",
+  "zh-Hans": "存储桶位于 %[1]s 区域，请把 Region 改为 %[1]s",
+  "zh-Hant": "儲存貯體位於 %[1]s 區域，請把 Region 改為 %[1]s"
+ },
+ {
+  "en": "The region or endpoint is wrong; check the settings",
+  "zh-Hans": "Region 或 Endpoint 不正确，请检查设置",
+  "zh-Hant": "Region 或 Endpoint 不正確，請檢查設定"
+ },
+ {
+  "en": "WebDAV URL",
+  "zh-Hans": "WebDAV 地址",
+  "zh-Hant": "WebDAV 位址"
+ },
+ {
+  "en": "Invalid WebDAV file path",
+  "zh-Hans": "WebDAV 文件路径不合法",
+  "zh-Hant": "WebDAV 檔案路徑不合法"
+ },
+ {
+  "en": "The WebDAV parent folder does not exist; check the address",
+  "zh-Hans": "WebDAV 上级目录不存在，请检查地址",
+  "zh-Hant": "WebDAV 上層資料夾不存在，請檢查位址"
+ },
+ {
+  "en": "The WebDAV address does not exist; check the address and path",
+  "zh-Hans": "WebDAV 地址不存在，请检查地址和路径",
+  "zh-Hant": "WebDAV 位址不存在，請檢查位址和路徑"
+ },
+ {
+  "en": "%w: wrong user name or password",
+  "zh-Hans": "%w：用户名或密码错误",
+  "zh-Hant": "%w：使用者名稱或密碼錯誤"
+ },
+ {
+  "en": "%w: no write permission",
+  "zh-Hans": "%w：没有写入权限",
+  "zh-Hant": "%w：沒有寫入權限"
+ },
+ {
+  "en": "The WebDAV address or folder does not exist; check the address and path",
+  "zh-Hans": "WebDAV 地址或目录不存在，请检查地址和路径",
+  "zh-Hant": "WebDAV 位址或資料夾不存在，請檢查位址和路徑"
  }
 ]

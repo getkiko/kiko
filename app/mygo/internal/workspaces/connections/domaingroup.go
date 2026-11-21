@@ -32,6 +32,15 @@ var domainGroupingTitles = locales.Lazy(func() map[domainGrouping]string {
 // ipGroupLabel names the group of the rows without a domain.
 func ipGroupLabel() string { return locales.ConnIpAddresses() }
 
+// groupLabel is a group's label in the language shown: the server names
+// the IP group and its values in its own language.
+func groupLabel(key, label string) string {
+	if key == ipGroupKey {
+		return ipGroupLabel()
+	}
+	return locales.T(label)
+}
+
 // domainGroupOf is the group of host under g: its key and label. Rows
 // without a domain, or with an IP address, share the IP group.
 func domainGroupOf(g domainGrouping, host string) (key, label string) {
@@ -271,7 +280,7 @@ func groupTitle[T comparable](c *ui.Context, g *domainGroups[T], group *rowGroup
 			g.setOpen(group.Key, !open)
 		}
 		domainGroupIcon(c, group.ip(), 16)
-		kit.Clipped(c, locales.T(group.Label), kit.FontTable, 400)
+		kit.Clipped(c, groupLabel(group.Key, group.Label), kit.FontTable, 400)
 		ui.Box(c).PaddingX(5).Radius(8).Background(k.Fill).TextColor(k.Label3).Shrink(0).Children(func() {
 			ui.Text(c, kit.Count(len(group.Rows))).FontSize(10).FontWeight(600).FontFeatures("tnum")
 		})

@@ -32,7 +32,7 @@ func openUserRootStore() (windows.Handle, error) {
 
 func (windowsTrustStore) Install(cert *x509.Certificate) error {
 	if cert == nil || len(cert.Raw) == 0 {
-		return errors.New("证书格式无效")
+		return errors.New("Invalid certificate format")
 	}
 	store, err := openUserRootStore()
 	if err != nil {

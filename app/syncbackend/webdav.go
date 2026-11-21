@@ -21,7 +21,7 @@ type webdavBackend struct {
 }
 
 func newWebDAV(c WebDAV) (*webdavBackend, error) {
-	base, err := checkURL(c.URL, c.AllowInsecure, "WebDAV 地址")
+	base, err := checkURL(c.URL, c.AllowInsecure, "WebDAV URL")
 	if err != nil {
 		return nil, err
 	}
@@ -34,7 +34,7 @@ func newWebDAV(c WebDAV) (*webdavBackend, error) {
 	segments := strings.Split(path, "/")
 	for _, segment := range segments {
 		if segment == "" || segment == "." || segment == ".." || strings.ContainsAny(segment, "\x00\\") {
-			return nil, errors.New("WebDAV 文件路径不合法")
+			return nil, errors.New("Invalid WebDAV file path")
 		}
 	}
 	// A path saved before the rename ends in sbcfg-vault.json: the vault
@@ -84,7 +84,7 @@ func (b *webdavBackend) Get(ctx context.Context) ([]byte, string, error) {
 	if r.status == http.StatusOK {
 		return r.body, normalizeETag(r.header.Get("ETag")), nil
 	}
-	return nil, "", genericStatusError("读取", r)
+	return nil, "", genericStatusError("read", r)
 }
 
 func (b *webdavBackend) ensureDirs(ctx context.Context) error {
@@ -96,11 +96,11 @@ func (b *webdavBackend) ensureDirs(ctx context.Context) error {
 		switch {
 		case r.status == http.StatusCreated, r.status == http.StatusOK, r.status == http.StatusMethodNotAllowed:
 		case r.status == http.StatusConflict:
-			return errors.New("WebDAV 上级目录不存在，请检查地址")
+			return errors.New("The WebDAV parent folder does not exist; check the address")
 		case r.status == http.StatusNotFound:
-			return errors.New("WebDAV 地址不存在，请检查地址和路径")
+			return errors.New("The WebDAV address does not exist; check the address and path")
 		default:
-			return genericStatusError("创建目录", r)
+			return genericStatusError("create folder", r)
 		}
 	}
 	return nil
@@ -126,9 +126,9 @@ func (b *webdavBackend) Put(ctx context.Context, data []byte, cond Cond) (string
 				return "", err
 			}
 		case r.status == http.StatusConflict:
-			return "", errors.New("WebDAV 上级目录不存在，请检查地址")
+			return "", errors.New("The WebDAV parent folder does not exist; check the address")
 		default:
-			return "", genericStatusError("写入", r)
+			return "", genericStatusError("write", r)
 		}
 	}
 }
@@ -142,7 +142,7 @@ func (b *webdavBackend) Delete(ctx context.Context) error {
 	case http.StatusOK, http.StatusAccepted, http.StatusNoContent, http.StatusNotFound:
 		return nil
 	}
-	return genericStatusError("删除", r)
+	return genericStatusError("delete", r)
 }
 
 // legacy is the vault file as named before the rename to Kiko, nil for a
@@ -168,13 +168,13 @@ func (b *webdavBackend) Test(ctx context.Context) error {
 	switch {
 	case r.status == http.StatusOK, r.status == http.StatusCreated, r.status == http.StatusNoContent:
 	case r.status == http.StatusUnauthorized:
-		return fmt.Errorf("%w：用户名或密码错误", ErrUnauthorized)
+		return fmt.Errorf("%w: wrong user name or password", ErrUnauthorized)
 	case r.status == http.StatusForbidden:
-		return fmt.Errorf("%w：没有写入权限", ErrUnauthorized)
+		return fmt.Errorf("%w: no write permission", ErrUnauthorized)
 	case r.status == http.StatusNotFound || r.status == http.StatusConflict:
-		return errors.New("WebDAV 地址或目录不存在，请检查地址和路径")
+		return errors.New("The WebDAV address or folder does not exist; check the address and path")
 	default:
-		return genericStatusError("写入", r)
+		return genericStatusError("write", r)
 	}
 	if r, err = b.do(ctx, http.MethodDelete, probe, nil, nil); err != nil {
 		return err
@@ -183,7 +183,7 @@ func (b *webdavBackend) Test(ctx context.Context) error {
 	case http.StatusOK, http.StatusAccepted, http.StatusNoContent, http.StatusNotFound:
 		return nil
 	}
-	return genericStatusError("删除", r)
+	return genericStatusError("delete", r)
 }
 
 func (b *webdavBackend) location() string {

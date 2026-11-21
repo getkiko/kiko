@@ -39,9 +39,9 @@ const (
 )
 
 var (
-	ErrNotFound     = errors.New("远端对象不存在")
-	ErrConflict     = errors.New("远端对象已被其他设备修改")
-	ErrUnauthorized = errors.New("认证失败或没有权限")
+	ErrNotFound     = errors.New("The remote object does not exist")
+	ErrConflict     = errors.New("The remote object was changed by another device")
+	ErrUnauthorized = errors.New("Authentication failed or permission denied")
 )
 
 // Cond describes a conditional write: IfMatch is the expected ETag, and IfNoneMatch
@@ -104,21 +104,21 @@ func newBackend(cfg Config) (legacyBackend, error) {
 	switch cfg.Type {
 	case "webdav":
 		if cfg.WebDAV == nil {
-			return nil, errors.New("缺少 WebDAV 配置")
+			return nil, errors.New("WebDAV settings are missing")
 		}
 		return newWebDAV(*cfg.WebDAV)
 	case "s3":
 		if cfg.S3 == nil {
-			return nil, errors.New("缺少 S3 配置")
+			return nil, errors.New("S3 settings are missing")
 		}
 		return newS3(*cfg.S3)
 	case "kv":
 		if cfg.KV == nil {
-			return nil, errors.New("缺少 Cloudflare KV 配置")
+			return nil, errors.New("Cloudflare KV settings are missing")
 		}
 		return newKV(*cfg.KV)
 	default:
-		return nil, fmt.Errorf("不支持的备份后端类型: %q", cfg.Type)
+		return nil, fmt.Errorf("Unsupported backup backend type: %q", cfg.Type)
 	}
 }
 
@@ -134,7 +134,7 @@ type legacyBackend interface {
 
 // errMigrationPending reports that another device copied the old backup to the new
 // location but the copy cannot be read back yet (e.g. due to KV's eventual consistency).
-var errMigrationPending = errors.New("旧备份已迁移到新位置，但暂时读取不到，请稍后重试")
+var errMigrationPending = errors.New("The old backup was moved to a new location but cannot be read yet; try again later")
 
 // movedMarkerFormat is the format of the marker that replaces a migrated old backup.
 // Clients from before the rename only accept the "sbcfg-vault" format: they report
@@ -459,23 +459,23 @@ func (c Config) HasSecrets() bool {
 func checkURL(raw string, allowInsecure bool, what string) (*url.URL, error) {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
-		return nil, fmt.Errorf("请填写%s", what)
+		return nil, fmt.Errorf("Enter the %s", what)
 	}
 	u, err := url.Parse(raw)
 	if err != nil || u.Host == "" {
-		return nil, fmt.Errorf("%s格式不正确", what)
+		return nil, fmt.Errorf("The %s is not valid", what)
 	}
 	if u.User != nil {
-		return nil, fmt.Errorf("%s中不要包含用户名和密码，请单独填写", what)
+		return nil, fmt.Errorf("Do not put a user name or password in the %s; enter them separately", what)
 	}
 	switch u.Scheme {
 	case "https":
 	case "http":
 		if !allowInsecure {
-			return nil, fmt.Errorf("%s使用 http 不安全，请改用 https（局域网设备可勾选“允许 http”）", what)
+			return nil, fmt.Errorf("Using http for the %s is not secure; use https (for a LAN device, check “Allow http”)", what)
 		}
 	default:
-		return nil, fmt.Errorf("%s只支持 http 或 https", what)
+		return nil, fmt.Errorf("The %s supports only http or https", what)
 	}
 	u.RawQuery, u.Fragment = "", ""
 	return u, nil
@@ -486,7 +486,7 @@ func newHTTPClient() *http.Client {
 		Timeout: 30 * time.Second,
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
 			if len(via) > 3 {
-				return errors.New("重定向次数过多")
+				return errors.New("Too many redirects")
 			}
 			// Never cross hosts or downgrade to http; drop Authorization even on same-host
 			// redirects so credentials are not forwarded.
@@ -517,7 +517,7 @@ func doRequest(ctx context.Context, client *http.Client, req *http.Request) (*re
 		return nil, describeNetError(err)
 	}
 	if len(body) > maxBody {
-		return nil, errors.New("远端响应超过 32MiB，已拒绝")
+		return nil, errors.New("The remote response is over 32MiB and was refused")
 	}
 	return &response{status: resp.StatusCode, header: resp.Header, body: body}, nil
 }
@@ -529,7 +529,7 @@ func newRequest(method, target string, body []byte, header map[string]string) (*
 	}
 	req, err := http.NewRequest(method, target, reader)
 	if err != nil {
-		return nil, errors.New("请求地址不合法")
+		return nil, errors.New("Invalid request address")
 	}
 	for key, value := range header {
 		req.Header.Set(key, value)
@@ -552,25 +552,25 @@ func describeNetError(err error) error {
 	case errors.Is(err, context.Canceled):
 		return context.Canceled
 	case errors.As(err, &dnsErr):
-		return fmt.Errorf("无法解析域名 %s，请检查地址和网络", dnsErr.Name)
+		return fmt.Errorf("Cannot resolve the domain %s; check the address and the network", dnsErr.Name)
 	case errors.As(err, &unknownAuth):
-		return errors.New("TLS 证书不受信任（可能是自签名证书）")
+		return errors.New("The TLS certificate is not trusted (it may be self-signed)")
 	case errors.As(err, &hostErr):
-		return errors.New("TLS 证书与域名不匹配")
+		return errors.New("The TLS certificate does not match the domain")
 	case errors.As(err, &invalidCert):
-		return errors.New("TLS 证书无效或已过期")
+		return errors.New("The TLS certificate is invalid or expired")
 	case errors.As(err, &recordErr):
-		return errors.New("服务器不是 https 服务，请检查地址的协议和端口")
+		return errors.New("The server does not speak https; check the address's scheme and port")
 	case errors.Is(err, context.DeadlineExceeded), errors.As(err, &netErr) && netErr.Timeout():
-		return errors.New("连接超时，请检查网络和地址")
+		return errors.New("The connection timed out; check the network and the address")
 	case errors.Is(err, syscall.ECONNREFUSED):
-		return errors.New("连接被拒绝，服务未运行或端口不对")
+		return errors.New("The connection was refused; the service is not running or the port is wrong")
 	}
 	var urlErr *url.Error
 	if errors.As(err, &urlErr) {
 		err = urlErr.Err
 	}
-	return fmt.Errorf("网络错误：%s", err.Error())
+	return fmt.Errorf("Network error: %s", err.Error())
 }
 
 func redirectError(r *response) error {
@@ -579,29 +579,29 @@ func redirectError(r *response) error {
 		host = location.Host
 	}
 	if host != "" {
-		return fmt.Errorf("服务器把请求重定向到了另一个地址（%s），已拒绝跟随；请检查填写的地址", host)
+		return fmt.Errorf("The server redirected the request to another address (%s), which was not followed; check the address you entered", host)
 	}
-	return errors.New("服务器返回了重定向，已拒绝跟随；请检查填写的地址")
+	return errors.New("The server returned a redirect, which was not followed; check the address you entered")
 }
 
 func genericStatusError(op string, r *response) error {
 	switch {
 	case r.status == http.StatusUnauthorized:
-		return fmt.Errorf("%w：凭据无效", ErrUnauthorized)
+		return fmt.Errorf("%w: invalid credentials", ErrUnauthorized)
 	case r.status == http.StatusForbidden:
-		return fmt.Errorf("%w：没有%s权限", ErrUnauthorized, op)
+		return fmt.Errorf("%w: no %s permission", ErrUnauthorized, op)
 	case r.status == http.StatusNotFound:
 		return ErrNotFound
 	case r.status == http.StatusConflict, r.status == http.StatusPreconditionFailed:
 		return ErrConflict
 	case r.status == http.StatusRequestEntityTooLarge:
-		return errors.New("数据超过服务器允许的大小")
+		return errors.New("The data is larger than the server allows")
 	case r.status >= 300 && r.status < 400:
 		return redirectError(r)
 	case r.status >= 500:
-		return fmt.Errorf("服务器错误（HTTP %d）", r.status)
+		return fmt.Errorf("Server error (HTTP %d)", r.status)
 	default:
-		return fmt.Errorf("服务器返回了意外的状态（HTTP %d）", r.status)
+		return fmt.Errorf("The server returned an unexpected status (HTTP %d)", r.status)
 	}
 }
 

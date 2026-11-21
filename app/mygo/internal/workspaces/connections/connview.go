@@ -615,7 +615,7 @@ func (m *connMonitor) groupCell(c *ui.Context, v visibleNode, col Column) {
 			} else {
 				m.icons.processIcon(c, groupIcon(group.Process), 16)
 			}
-			kit.Clipped(c, locales.T(group.Label), kit.FontTable, 400)
+			kit.Clipped(c, groupLabel(group.Key, group.Label), kit.FontTable, 400)
 			ui.Box(c).PaddingX(5).Radius(8).Background(k.Fill).TextColor(k.Label3).Shrink(0).Children(func() {
 				ui.Text(c, kit.Count(group.Count)).FontSize(10).FontWeight(600).FontFeatures("tnum")
 			})

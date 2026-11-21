@@ -128,9 +128,6 @@ type Directory struct {
 // deviceName is how this device introduces itself when pairing.
 func Open(dir string, local Server, secrets SecretStore, deviceName string) (*Directory, error) {
 	local.ID = LocalID
-	if local.Name == "" {
-		local.Name = locales.CommonThisDevice()
-	}
 	d := &Directory{
 		path:      filepath.Join(dir, "servers.json"),
 		tokenPath: filepath.Join(dir, "server-tokens.json"),
@@ -174,7 +171,7 @@ func (d *Directory) changed() {
 func (d *Directory) List() []Server {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	return append([]Server{d.local}, d.file.Servers...)
+	return append([]Server{d.localServer()}, d.file.Servers...)
 }
 
 // Get returns the server with id.
@@ -182,7 +179,7 @@ func (d *Directory) Get(id string) (Server, bool) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if id == LocalID {
-		return d.local, true
+		return d.localServer(), true
 	}
 	i := d.index(id)
 	if i < 0 {
@@ -564,4 +561,14 @@ func firstNonEmpty(values ...string) string {
 		}
 	}
 	return ""
+}
+
+// localServer is the app's own server, named in the language shown when it
+// has no name of its own.
+func (d *Directory) localServer() Server {
+	local := d.local
+	if local.Name == "" {
+		local.Name = locales.CommonThisDevice()
+	}
+	return local
 }

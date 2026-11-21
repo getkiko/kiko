@@ -449,6 +449,10 @@ var (
 // route table's "<number> <name>", the core's rule otherwise, and the
 // default outbound for a connection no rule matched.
 func ruleText(c *api.Connection) string {
+	if locales.Matches(c.Rule, locales.Messages.CommonDefaultOutbound) {
+		// The server's name for it, in its own language.
+		return locales.CommonDefaultOutbound()
+	}
 	if rule := formatRule(c.Rule); rule != "" || c.Outbound == "" {
 		return rule
 	}

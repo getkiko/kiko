@@ -74,6 +74,6 @@ func gracefulProcess(cmd *exec.Cmd) error {
 }
 func forceProcess(cmd *exec.Cmd) error { return cmd.Process.Kill() }
 func checkReloadSupport() error {
-	return errors.New("当前 Windows 核心尚未提供配置重载，请停止后重新启动以应用配置")
+	return errors.New("The Windows core cannot reload its configuration yet; stop and start it again to apply the configuration")
 }
 func reloadProcess(_ *exec.Cmd) error { return checkReloadSupport() }

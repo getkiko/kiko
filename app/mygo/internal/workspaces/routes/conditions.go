@@ -414,12 +414,12 @@ func (w *Workspace) groupForm(c *ui.Context, doc *model.Doc, e *ruleEditor, grou
 						}
 					}
 				}
-				if section == "高级匹配" {
+				if section == locales.RoutesAdvancedMatch() {
 					open, chosen := s.advanced[key]
 					if !chosen {
 						// A group that already holds an advanced condition opens it.
 						open = slices.ContainsFunc(specs, func(spec fieldSpec) bool {
-							return spec.section == "高级匹配" && slices.ContainsFunc(leaves, func(l *model.Condition) bool { return fieldActive(l, spec.key) })
+							return spec.section == locales.RoutesAdvancedMatch() && slices.ContainsFunc(leaves, func(l *model.Condition) bool { return fieldActive(l, spec.key) })
 						})
 					}
 					ui.Column(c.Key("advanced")).Shrink(0).Margin(6, 0, 0).Padding(8, 0, 0).BorderWidth(1, 0, 0, 0).BorderColor(k.HairlineSoft).Children(func() {
@@ -749,7 +749,7 @@ func (w *Workspace) fieldForm(c *ui.Context, doc *model.Doc, e *ruleEditor, grou
 				}
 			}
 		}
-		if spec.hint != "" && spec.section == "高级匹配" {
+		if spec.hint != "" && spec.section == locales.RoutesAdvancedMatch() {
 			ui.Text(c, spec.hint).FontSize(kit.FontCaption).TextColor(k.Label3).Wrap()
 		}
 		if field == "rule_set" && spec.key != "rule_set" && spec.key != "ip_cidr" {

@@ -56,7 +56,7 @@ func collectMonitoredProcesses(ctx context.Context) ([]monitoredProcess, []strin
 		}
 		items = append(items, item)
 	}
-	return items, []string{"当前平台提供 CPU、内存、线程和磁盘计数；功率、唤醒和每进程网络计数取决于系统采集能力。"}, nil
+	return items, []string{"This platform reports CPU, memory, thread and disk counts; power, wakeups and per-process network counts depend on what the system collects."}, nil
 }
 
 var loginUIDMin = sync.OnceValue(func() uint32 {
