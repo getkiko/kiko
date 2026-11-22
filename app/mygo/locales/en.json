@@ -1290,6 +1290,14 @@
       }
     }
   },
+  "commonQueryClientSubnet": "Query client subnet",
+  "@commonQueryClientSubnet": {
+    "description": "internal/workspaces/routes/conditions.go dnsFields; internal/model/routepolicy.go ConditionLabels"
+  },
+  "commonQueryDnssec": "DNSSEC requested",
+  "@commonQueryDnssec": {
+    "description": "internal/workspaces/routes/conditions.go dnsFields; internal/model/routepolicy.go ConditionLabels"
+  },
   "commonQueryOutbound": "Query outbound",
   "@commonQueryOutbound": {
     "description": "internal/workspaces/routes/editor.go:426 *Workspace.identityForm"
@@ -5053,6 +5061,31 @@
     "description": "internal/emit/dns.go:177 *emitter.resolveDNSTargets",
     "placeholders": {
       "ruleName": {
+        "type": "String"
+      }
+    }
+  },
+  "emitDnsInboundsGone": "All inbounds referenced by the DNS rule were deleted or disabled. Edit the rule",
+  "@emitDnsInboundsGone": {
+    "description": "internal/emit/emit.go *emitter.convertMatch"
+  },
+  "emitDnsInvalidJson": "The {which} of the DNS rule isn't a valid JSON object",
+  "@emitDnsInvalidJson": {
+    "description": "internal/emit/emit.go *emitter.convertMatch",
+    "placeholders": {
+      "which": {
+        "type": "String"
+      }
+    }
+  },
+  "emitDnsInvalidPort": "DNS rule contains invalid {which} ports. Skipped: {invalid}",
+  "@emitDnsInvalidPort": {
+    "description": "internal/emit/emit.go *emitter.convertMatch",
+    "placeholders": {
+      "which": {
+        "type": "String"
+      },
+      "invalid": {
         "type": "String"
       }
     }
@@ -13825,6 +13858,10 @@
   "@routesPreferredDns": {
     "description": "internal/workspaces/routes/conditions.go:98 dnsFields"
   },
+  "routesPreferredDnsHint": "Matches domains these DNS servers answer themselves, such as hosts entries or Tailscale names.",
+  "@routesPreferredDnsHint": {
+    "description": "internal/workspaces/routes/conditions.go dnsFields"
+  },
   "routesPreferredHint": "Choose the outbound or endpoint used to identify preferred connections.",
   "@routesPreferredHint": {
     "description": "internal/workspaces/routes/conditions.go:80 "
@@ -13902,9 +13939,17 @@
   "@routesProtocolInbound": {
     "description": "internal/workspaces/routes/conditions.go:57 "
   },
+  "routesQueryClientSubnetHint": "Matches the client subnet (ECS) the query carries; one CIDR per line.",
+  "@routesQueryClientSubnetHint": {
+    "description": "internal/workspaces/routes/conditions.go dnsFields"
+  },
   "routesQueryDetourIs": ", with query outbound “%s”",
   "@routesQueryDetourIs": {
     "description": "internal/workspaces/routes/copy.go:168 *Workspace.copyDialogView"
+  },
+  "routesQueryDnssecHint": "Matches queries that ask for DNSSEC records (DO bit set).",
+  "@routesQueryDnssecHint": {
+    "description": "internal/workspaces/routes/conditions.go dnsFields"
   },
   "routesQueryTypeHint": "Choose common query types; other existing types are kept.",
   "@routesQueryTypeHint": {

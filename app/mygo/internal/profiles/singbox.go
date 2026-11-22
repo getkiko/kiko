@@ -595,14 +595,14 @@ func ImportSingBoxConfig(text []byte, platform string) (*model.Doc, error) {
 		if action != "" && action != "route" && action != "reject" {
 			return nil, fmt.Errorf(locales.ProfilesErrUnsupportedAction(), context, action)
 		}
-		remapped, err := remapMatch(match, dnsTags, map[string]string{}, context)
+		remapped, err := remapMatch(match, dnsTags, inboundLike, context)
 		if err != nil {
 			return nil, err
 		}
 		rule := &model.DNSRule{ID: model.NewID("dns"), DeviceID: "other", Enabled: true, GroupID: otherGroup,
 			Action: action, Name: fmt.Sprintf(locales.ProfilesImportedDnsRuleN(), index+1)}
 		if tree != nil {
-			if rule.ConditionTree, err = remapTree(tree, dnsTags, map[string]string{}, context); err != nil {
+			if rule.ConditionTree, err = remapTree(tree, dnsTags, inboundLike, context); err != nil {
 				return nil, err
 			}
 			rule.Match = map[string]any{}

@@ -278,17 +278,8 @@ func hasInvalidRouteMatchReferences(doc *Doc, match map[string]any) bool {
 	if hasInvalidRuleSetTag(doc, match["rule_set"]) || hasInvalidScriptTags(doc, match["script"]) {
 		return true
 	}
-	for _, id := range RuleSetValues(match["inbound"]) {
-		if IsInboundUsable(doc, id) {
-			continue
-		}
-		endpoint := false
-		for _, e := range doc.Endpoints {
-			endpoint = endpoint || e.ID == id && e.Enabled
-		}
-		if !endpoint {
-			return true
-		}
+	if hasInvalidInboundRefs(doc, match["inbound"]) {
+		return true
 	}
 	for _, id := range RuleSetValues(match["preferred_by"]) {
 		if !IsOutboundUsable(doc, id) {
@@ -411,8 +402,27 @@ func hasDevice(doc *Doc, scope string) bool {
 	return ok
 }
 
+// hasInvalidInboundRefs reports an inbound condition naming an inbound or
+// endpoint that is deleted or disabled.
+func hasInvalidInboundRefs(doc *Doc, value any) bool {
+	for _, id := range RuleSetValues(value) {
+		if IsInboundUsable(doc, id) {
+			continue
+		}
+		endpoint := false
+		for _, e := range doc.Endpoints {
+			endpoint = endpoint || e.ID == id && e.Enabled
+		}
+		if !endpoint {
+			return true
+		}
+	}
+	return false
+}
+
 func hasInvalidDNSMatchReferences(doc *Doc, match map[string]any) bool {
-	if hasInvalidRuleSetTag(doc, match["rule_set"]) || hasInvalidScriptTags(doc, match["script"]) {
+	if hasInvalidRuleSetTag(doc, match["rule_set"]) || hasInvalidScriptTags(doc, match["script"]) ||
+		hasInvalidInboundRefs(doc, match["inbound"]) {
 		return true
 	}
 	for _, id := range RuleSetValues(match["preferred_by"]) {

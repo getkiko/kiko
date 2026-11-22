@@ -178,7 +178,7 @@ func LegacyCondition(match map[string]any, logic string) *Condition {
 var ConditionLabelKeys = []string{
 	"source_port", "source_port_range", "ip_cidr", "port", "port_range", "domain", "domain_suffix",
 	"domain_keyword", "domain_regex", "rule_set", "network", "protocol", "process_name", "process_path",
-	"process_path_regex", "inbound", "query_type", "ip_is_private", "ip_version", "clash_mode",
+	"process_path_regex", "inbound", "query_type", "query_client_subnet", "query_dnssec", "ip_is_private", "ip_version", "clash_mode",
 	"package_name", "preferred_by", "source_ip_cidr", "source_mac_address", "source_hostname", "auth_user",
 	"client", "user", "user_id", "network_type", "network_is_expensive", "network_is_constrained",
 	"wifi_ssid", "wifi_bssid", "interface_address", "network_interface_address", "default_interface_address",
@@ -205,6 +205,8 @@ var ConditionLabels = locales.Lazy(func() map[string]string {
 		"process_path_regex":        locales.CommonProcessPathRegex(),
 		"inbound":                   locales.CommonInbound2(),
 		"query_type":                locales.CommonQueryType(),
+		"query_client_subnet":       locales.CommonQueryClientSubnet(),
+		"query_dnssec":              locales.CommonQueryDnssec(),
 		"ip_is_private":             locales.ModelCondPrivateDest(),
 		"ip_version":                locales.CommonIPVersion(),
 		"clash_mode":                locales.CommonClashMode(),

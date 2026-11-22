@@ -4274,6 +4274,38 @@ func (msgs Messages) CommonProxyChainIssue(message string) string {
 	return Catalog.Format(msgs.locale, "commonProxyChainIssue", map[string]any{"message": message})
 }
 
+// CommonQueryClientSubnet says "Query client subnet"
+// in the language the app shows.
+//
+// internal/workspaces/routes/conditions.go dnsFields;
+// internal/model/routepolicy.go ConditionLabels
+func CommonQueryClientSubnet() string { return In(i18n.Locale()).CommonQueryClientSubnet() }
+
+// CommonQueryClientSubnet says "Query client subnet"
+// in the language of msgs.
+//
+// internal/workspaces/routes/conditions.go dnsFields;
+// internal/model/routepolicy.go ConditionLabels
+func (msgs Messages) CommonQueryClientSubnet() string {
+	return Catalog.Format(msgs.locale, "commonQueryClientSubnet", nil)
+}
+
+// CommonQueryDnssec says "DNSSEC requested"
+// in the language the app shows.
+//
+// internal/workspaces/routes/conditions.go dnsFields;
+// internal/model/routepolicy.go ConditionLabels
+func CommonQueryDnssec() string { return In(i18n.Locale()).CommonQueryDnssec() }
+
+// CommonQueryDnssec says "DNSSEC requested"
+// in the language of msgs.
+//
+// internal/workspaces/routes/conditions.go dnsFields;
+// internal/model/routepolicy.go ConditionLabels
+func (msgs Messages) CommonQueryDnssec() string {
+	return Catalog.Format(msgs.locale, "commonQueryDnssec", nil)
+}
+
 // CommonQueryOutbound says "Query outbound"
 // in the language the app shows.
 //
@@ -16404,6 +16436,50 @@ func EmitDnsFakeIPMixed(ruleName string) string {
 // internal/emit/dns.go:177 *emitter.resolveDNSTargets
 func (msgs Messages) EmitDnsFakeIPMixed(ruleName string) string {
 	return Catalog.Format(msgs.locale, "emitDnsFakeIPMixed", map[string]any{"ruleName": ruleName})
+}
+
+// EmitDnsInboundsGone says "All inbounds referenced by the DNS rule were deleted or disabled. Edit the rule"
+// in the language the app shows.
+//
+// internal/emit/emit.go *emitter.convertMatch
+func EmitDnsInboundsGone() string { return In(i18n.Locale()).EmitDnsInboundsGone() }
+
+// EmitDnsInboundsGone says "All inbounds referenced by the DNS rule were deleted or disabled. Edit the rule"
+// in the language of msgs.
+//
+// internal/emit/emit.go *emitter.convertMatch
+func (msgs Messages) EmitDnsInboundsGone() string {
+	return Catalog.Format(msgs.locale, "emitDnsInboundsGone", nil)
+}
+
+// EmitDnsInvalidJson says "The {which} of the DNS rule isn't a valid JSON object"
+// in the language the app shows.
+//
+// internal/emit/emit.go *emitter.convertMatch
+func EmitDnsInvalidJson(which string) string { return In(i18n.Locale()).EmitDnsInvalidJson(which) }
+
+// EmitDnsInvalidJson says "The {which} of the DNS rule isn't a valid JSON object"
+// in the language of msgs.
+//
+// internal/emit/emit.go *emitter.convertMatch
+func (msgs Messages) EmitDnsInvalidJson(which string) string {
+	return Catalog.Format(msgs.locale, "emitDnsInvalidJson", map[string]any{"which": which})
+}
+
+// EmitDnsInvalidPort says "DNS rule contains invalid {which} ports. Skipped: {invalid}"
+// in the language the app shows.
+//
+// internal/emit/emit.go *emitter.convertMatch
+func EmitDnsInvalidPort(which string, invalid string) string {
+	return In(i18n.Locale()).EmitDnsInvalidPort(which, invalid)
+}
+
+// EmitDnsInvalidPort says "DNS rule contains invalid {which} ports. Skipped: {invalid}"
+// in the language of msgs.
+//
+// internal/emit/emit.go *emitter.convertMatch
+func (msgs Messages) EmitDnsInvalidPort(which string, invalid string) string {
+	return Catalog.Format(msgs.locale, "emitDnsInvalidPort", map[string]any{"which": which, "invalid": invalid})
 }
 
 // EmitDnsLabel says "DNS “{tag}”"
@@ -41190,6 +41266,20 @@ func (msgs Messages) RoutesPreferredDns() string {
 	return Catalog.Format(msgs.locale, "routesPreferredDns", nil)
 }
 
+// RoutesPreferredDnsHint says "Matches domains these DNS servers answer themselves, such as hosts entries or Tailscale names."
+// in the language the app shows.
+//
+// internal/workspaces/routes/conditions.go dnsFields
+func RoutesPreferredDnsHint() string { return In(i18n.Locale()).RoutesPreferredDnsHint() }
+
+// RoutesPreferredDnsHint says "Matches domains these DNS servers answer themselves, such as hosts entries or Tailscale names."
+// in the language of msgs.
+//
+// internal/workspaces/routes/conditions.go dnsFields
+func (msgs Messages) RoutesPreferredDnsHint() string {
+	return Catalog.Format(msgs.locale, "routesPreferredDnsHint", nil)
+}
+
 // RoutesPreferredHint says "Choose the outbound or endpoint used to identify preferred connections."
 // in the language the app shows.
 //
@@ -41446,6 +41536,20 @@ func (msgs Messages) RoutesProtocolInbound() string {
 	return Catalog.Format(msgs.locale, "routesProtocolInbound", nil)
 }
 
+// RoutesQueryClientSubnetHint says "Matches the client subnet (ECS) the query carries; one CIDR per line."
+// in the language the app shows.
+//
+// internal/workspaces/routes/conditions.go dnsFields
+func RoutesQueryClientSubnetHint() string { return In(i18n.Locale()).RoutesQueryClientSubnetHint() }
+
+// RoutesQueryClientSubnetHint says "Matches the client subnet (ECS) the query carries; one CIDR per line."
+// in the language of msgs.
+//
+// internal/workspaces/routes/conditions.go dnsFields
+func (msgs Messages) RoutesQueryClientSubnetHint() string {
+	return Catalog.Format(msgs.locale, "routesQueryClientSubnetHint", nil)
+}
+
 // RoutesQueryDetourIs says ", with query outbound “%s”"
 // in the language the app shows.
 //
@@ -41458,6 +41562,20 @@ func RoutesQueryDetourIs() string { return In(i18n.Locale()).RoutesQueryDetourIs
 // internal/workspaces/routes/copy.go:168 *Workspace.copyDialogView
 func (msgs Messages) RoutesQueryDetourIs() string {
 	return Catalog.Format(msgs.locale, "routesQueryDetourIs", nil)
+}
+
+// RoutesQueryDnssecHint says "Matches queries that ask for DNSSEC records (DO bit set)."
+// in the language the app shows.
+//
+// internal/workspaces/routes/conditions.go dnsFields
+func RoutesQueryDnssecHint() string { return In(i18n.Locale()).RoutesQueryDnssecHint() }
+
+// RoutesQueryDnssecHint says "Matches queries that ask for DNSSEC records (DO bit set)."
+// in the language of msgs.
+//
+// internal/workspaces/routes/conditions.go dnsFields
+func (msgs Messages) RoutesQueryDnssecHint() string {
+	return Catalog.Format(msgs.locale, "routesQueryDnssecHint", nil)
 }
 
 // RoutesQueryTypeHint says "Choose common query types; other existing types are kept."

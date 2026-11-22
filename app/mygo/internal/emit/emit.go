@@ -948,7 +948,19 @@ func sortedKeys(m map[string]any) []string {
 	return keys
 }
 
-func (e *emitter) convertRouteMatch(raw map[string]any) *object {
+// convertRouteMatch converts a route rule's match.
+func (e *emitter) convertRouteMatch(raw map[string]any) *object { return e.convertMatch(raw, false) }
+
+// convertDNSMatch converts a DNS rule's match as a route rule's, its
+// preferred servers being DNS servers and its problems naming a DNS rule.
+func (e *emitter) convertDNSMatch(raw map[string]any) *object { return e.convertMatch(raw, true) }
+
+// dnsListMatchKeys are list fields of DNS rules only.
+var dnsListMatchKeys = []string{"query_type", "query_client_subnet"}
+
+// convertMatch converts a stored match to the core's: inbound and preferred
+// IDs to tags, ports validated, lists split. dns converts a DNS rule's.
+func (e *emitter) convertMatch(raw map[string]any, dns bool) *object {
 	doc := e.doc
 	m := obj()
 	for _, k := range sortedKeys(raw) {
@@ -984,12 +996,21 @@ func (e *emitter) convertRouteMatch(raw map[string]any) *object {
 			var sets []string
 			for _, t := range splitList(v) {
 				if !e.rsTags.has(t) {
-					e.errors = append(e.errors, locales.EmitRouteRuleSetMissing(t))
+					if dns {
+						e.errors = append(e.errors, locales.EmitDnsRuleSetMissing(t))
+					} else {
+						e.errors = append(e.errors, locales.EmitRouteRuleSetMissing(t))
+					}
 					continue
 				}
 				sets = append(sets, t)
 			}
-			if len(sets) > 0 {
+			switch {
+			case dns && len(sets) == 0:
+				e.errors = append(e.errors, locales.EmitDnsRuleSetMissingAny())
+			case dns && len(sets) == 1:
+				m.set(k, sets[0])
+			case len(sets) > 0:
 				m.set(k, anyStrings(sets))
 			}
 		case k == "port" || k == "source_port":
@@ -999,7 +1020,11 @@ func (e *emitter) convertRouteMatch(raw map[string]any) *object {
 				if k == "port" {
 					which = locales.EmitDestination()
 				}
-				e.warnings = append(e.warnings, locales.EmitRouteInvalidPort(which, strings.Join(invalid, locales.CommonListSep())))
+				if dns {
+					e.warnings = append(e.warnings, locales.EmitDnsInvalidPort(which, strings.Join(invalid, locales.CommonListSep())))
+				} else {
+					e.warnings = append(e.warnings, locales.EmitRouteInvalidPort(which, strings.Join(invalid, locales.CommonListSep())))
+				}
 			}
 			if len(ports) > 0 {
 				m.set(k, ports)
@@ -1019,10 +1044,24 @@ func (e *emitter) convertRouteMatch(raw map[string]any) *object {
 			}
 			// Dropping every inbound would widen the rule to all of them.
 			if len(tags) == 0 {
-				e.errors = append(e.errors, locales.EmitRouteInboundsGone())
+				if dns {
+					e.errors = append(e.errors, locales.EmitDnsInboundsGone())
+				} else {
+					e.errors = append(e.errors, locales.EmitRouteInboundsGone())
+				}
 				continue
 			}
 			m.set(k, tags)
+		case k == "preferred_by" && dns:
+			var tags []any
+			for _, id := range splitList(v) {
+				if tag, ok := e.resolveDNS(id, ""); ok && tag != "" {
+					tags = append(tags, tag)
+				}
+			}
+			if len(tags) > 0 {
+				m.set(k, tags)
+			}
 		case k == "preferred_by":
 			var tags []any
 			for _, id := range splitList(v) {
@@ -1054,14 +1093,18 @@ func (e *emitter) convertRouteMatch(raw map[string]any) *object {
 					if k == "interface_address" {
 						which = locales.CommonInterfaceAddress()
 					}
-					e.errors = append(e.errors, locales.EmitRouteInvalidJson(which))
+					if dns {
+						e.errors = append(e.errors, locales.EmitDnsInvalidJson(which))
+					} else {
+						e.errors = append(e.errors, locales.EmitRouteInvalidJson(which))
+					}
 					continue
 				}
 			}
 			if object, ok := value.(map[string]any); ok {
 				m.set(k, object)
 			}
-		case slices.Contains(listMatchKeys, k):
+		case slices.Contains(listMatchKeys, k) || dns && slices.Contains(dnsListMatchKeys, k):
 			if list := splitList(v); len(list) > 0 {
 				m.set(k, anyStrings(list))
 			}
@@ -1074,7 +1117,11 @@ func (e *emitter) convertRouteMatch(raw map[string]any) *object {
 				m.set(k, mode)
 			}
 		case k == "script":
-			if tags := e.scriptConditionTags(v, locales.CommonRouteRule()); len(tags) > 0 {
+			label := locales.CommonRouteRule()
+			if dns {
+				label = locales.EmitDnsRule()
+			}
+			if tags := e.scriptConditionTags(v, label); len(tags) > 0 {
 				m.set(k, anyStrings(tags))
 			}
 		default:

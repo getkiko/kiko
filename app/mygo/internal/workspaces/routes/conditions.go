@@ -89,28 +89,38 @@ var advancedFields = locales.Lazy(func() []fieldSpec {
 	}
 })
 
-// dnsFields are the DNS rule's fields; others show only while present.
-func dnsFields() []fieldSpec {
+// dnsFields are the DNS rule's fields: the traffic rule's, in their
+// sections and order, with the query's own (query type after the domain;
+// client subnet and DNSSEC under Advanced Matching). Left out are what the
+// core's DNS rules lack (client) and the destination IP, which a DNS rule
+// matches against the response only (match_response, which Kiko's DNS
+// rules do not use): it shows only while present. package_name follows
+// the traffic rule's platform restriction.
+func dnsFields(doc *model.Doc) []fieldSpec {
 	var out []fieldSpec
-	for _, f := range trafficFields() {
-		if slices.Contains([]string{"domain_suffix", "domain", "domain_keyword", "domain_regex", "rule_set", "network", "protocol", "ip_version", "clash_mode"}, f.key) {
-			if f.key == "network" {
-				f.options = upperChoices("tcp", "udp")
+	for _, f := range append(slices.Clone(trafficFields()), advancedFields()...) {
+		switch f.key {
+		case "ip_cidr", "client":
+			continue
+		case "package_name":
+			if doc.Platform != model.PlatformAndroid {
+				continue
 			}
-			out = append(out, f)
+		case "network":
+			f.options = upperChoices("tcp", "udp")
+		case "preferred_by":
+			f.label, f.hint = locales.RoutesPreferredDns(), locales.RoutesPreferredDnsHint()
+		}
+		out = append(out, f)
+		if f.key == "domain_suffix" {
+			out = append(out, fieldSpec{key: "query_type", label: locales.CommonQueryType(), section: locales.EmitDestination(), control: "choices",
+				options: upperChoices("A", "AAAA", "HTTPS", "SVCB", "CNAME", "MX", "TXT", "PTR", "SRV", "NS", "SOA", "CAA"), hint: locales.RoutesQueryTypeHint()})
 		}
 	}
-	out = append(out,
-		fieldSpec{key: "query_type", label: locales.CommonQueryType(), section: locales.EmitDestination(), control: "choices",
-			options: upperChoices("A", "AAAA", "HTTPS", "SVCB", "CNAME", "MX", "TXT", "PTR", "SRV", "NS", "SOA", "CAA"), hint: locales.RoutesQueryTypeHint()},
-		fieldSpec{key: "preferred_by", label: locales.RoutesPreferredDns(), section: locales.RoutesAdvancedMatch()},
+	return append(out,
+		fieldSpec{key: "query_client_subnet", label: locales.CommonQueryClientSubnet(), section: locales.RoutesAdvancedMatch(), placeholder: "203.0.113.0/24", hint: locales.RoutesQueryClientSubnetHint()},
+		fieldSpec{key: "query_dnssec", label: locales.CommonQueryDnssec(), section: locales.RoutesAdvancedMatch(), control: "boolean", hint: locales.RoutesQueryDnssecHint()},
 	)
-	for _, f := range advancedFields() {
-		if f.key == "network_type" || f.key == "script" {
-			out = append(out, f)
-		}
-	}
-	return out
 }
 
 // conditionState is what the condition editor keeps between frames.
@@ -207,21 +217,14 @@ func specsFor(doc *model.Doc, dns bool, root *model.Condition, leaves []*model.C
 	}
 	var base []fieldSpec
 	if dns {
-		base = dnsFields()
-		for _, f := range append(slices.Clone(trafficFields()), advancedFields()...) {
-			var keys []string
-			switch f.key {
-			case "process":
-				keys = model.ProcessFields
-			case "wifi":
-				keys = []string{"wifi_ssid", "wifi_bssid"}
-			case "ip_cidr":
-				keys = []string{"ip_cidr", "ip_is_private"}
-			case "port", "source_port":
-				keys = []string{f.key, f.key + "_range"}
-			}
-			if slices.ContainsFunc(keys, func(k string) bool { return existing[k] }) {
-				base = append(base, f)
+		base = dnsFields(doc)
+		// A destination IP condition, as an imported rule may hold, shows
+		// while present.
+		if existing["ip_cidr"] || existing["ip_is_private"] {
+			for _, f := range trafficFields() {
+				if f.key == "ip_cidr" {
+					base = append(base, f)
+				}
 			}
 		}
 	} else {
