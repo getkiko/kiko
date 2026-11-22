@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -84,5 +85,74 @@ func TestRoutePolicyAppliesInboundResolve(t *testing.T) {
 	}
 	if r := testRoutePolicy(doc, policyTestInput{deviceID: "local", domain: "api.example.com"}); len(r.appliedRuleNames) != 0 {
 		t.Fatalf("without the inbound %+v", r)
+	}
+}
+
+// The table and the editor's match preview name inbounds by tag, for
+// traffic and DNS rules, marking a disabled one unavailable and a deleted
+// one deleted.
+func TestInboundConditionShowsTag(t *testing.T) {
+	doc := fixtureDoc()
+	in := doc.Inbounds[0]
+	inbound := &model.Condition{Kind: model.ConditionMatch, Match: map[string]any{"inbound": anyList([]string{in.ID, "in_gone"})}}
+	doc.DNS.Rules[0].ConditionTree.Rules = append(doc.DNS.Rules[0].ConditionTree.Rules, inbound)
+	apple := findRule(doc, "r-apple")
+	apple.ConditionTree.Rules = append(apple.ConditionTree.Rules, model.CloneCondition(inbound))
+	f := newFixtureDoc(t, doc, nil)
+	testkit.UntilText(t, f.tt, "Apple 服务")
+	want := "接入入口 " + in.Tag + ", in_gone（已删除）"
+	if !f.tt.HasText(want) || f.tt.HasText(in.ID) {
+		t.Fatalf("traffic summary lacks %q: %q", want, f.tt.Texts())
+	}
+	f.w.openRule(f.w.doc(), "r-apple")
+	f.tt.Frame()
+	// The preview is the condition in brackets.
+	preview := func() bool {
+		for _, text := range f.tt.Texts() {
+			if strings.HasPrefix(text, "（") && strings.Contains(text, want) && !strings.Contains(text, in.ID) {
+				return true
+			}
+		}
+		return false
+	}
+	if !preview() {
+		t.Fatalf("traffic preview: %q", f.tt.Texts())
+	}
+	f.w.closeEditor()
+	f.click("DNS 分流")
+	f.tt.Frame()
+	if !f.tt.HasText(want) || f.tt.HasText(in.ID) {
+		t.Fatalf("DNS summary lacks %q: %q", want, f.tt.Texts())
+	}
+	f.w.openRule(f.w.doc(), "d-cn")
+	f.tt.Frame()
+	if !preview() {
+		t.Fatalf("DNS preview: %q", f.tt.Texts())
+	}
+}
+
+func TestReferenceName(t *testing.T) {
+	doc := baseTestDoc()
+	doc.Inbounds = append(doc.Inbounds, &model.Inbound{Entity: model.Entity{ID: "off", Tag: "off-in"}, Kind: "inbound", Type: "socks", Fields: model.Fields{}})
+	cases := []struct {
+		dns        bool
+		key, value string
+		want       string
+	}{
+		{false, "inbound", "mixed", "mixed-in"},
+		{false, "inbound", "mixed-in", "mixed-in"},
+		{false, "inbound", "off", "off-in · 当前不可用"},
+		{false, "inbound", "gone", "gone（已删除）"},
+		{false, "preferred_by", "proxy", "代理"},
+		{true, "preferred_by", "dns1", "公共 DNS"},
+		{true, "preferred_by", "proxy", "proxy（已删除）"},
+	}
+	for _, c := range cases {
+		if got, ok := model.ReferenceName(doc, c.dns, c.key, c.value); !ok || got != c.want {
+			t.Errorf("%s %s: %q %v, want %q", c.key, c.value, got, ok, c.want)
+		}
+	}
+	if _, ok := model.ReferenceName(doc, false, "domain", "mixed"); ok {
+		t.Error("a domain named as a reference")
 	}
 }

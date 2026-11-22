@@ -254,7 +254,7 @@ func trafficViews(doc *model.Doc, owner string) []ruleView {
 			continue
 		}
 		v := ruleView{ID: r.ID, GroupID: r.GroupID, Name: r.Name, Enabled: r.Enabled, Action: r.Action,
-			Summary: model.RuleSummary(r.Match, r.ConditionTree, r.Logic), Target: trafficTarget(doc, r),
+			Summary: model.RuleSummaryIn(doc, false, r.Match, r.ConditionTree, r.Logic), Target: trafficTarget(doc, r),
 			Invalid: model.HasInvalidRuleReferences(doc, r)}
 		if r.Action == model.ActionRoute && refTag(doc, r.Outbound.ID()) != "" {
 			v.targetID = r.Outbound.ID()
@@ -271,7 +271,7 @@ func dnsViews(doc *model.Doc, owner string) []ruleView {
 	var out []ruleView
 	for _, r := range model.DNSRulesOf(doc, owner) {
 		v := ruleView{ID: r.ID, GroupID: r.GroupID, Name: r.Name, Enabled: r.Enabled, Action: r.Action,
-			Summary: model.RuleSummary(r.Match, r.ConditionTree, ""), Target: dnsTarget(doc, r),
+			Summary: model.RuleSummaryIn(doc, true, r.Match, r.ConditionTree, ""), Target: dnsTarget(doc, r),
 			QueryOutbound: dnsQueryOutbound(doc, r), Invalid: model.HasInvalidDNSRuleReferences(doc, r)}
 		if r.Action != model.ActionReject && r.Action != model.ActionScript {
 			v.queryID = dnsQueryID(doc, r)

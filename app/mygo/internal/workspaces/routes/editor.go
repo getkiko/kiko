@@ -341,7 +341,7 @@ func (w *Workspace) editorView(c *ui.Context, doc *model.Doc) {
 				ui.Text(c, locales.RoutesMatchPreview()).FontSize(kit.FontCaption).TextColor(k.Label3)
 				preview := locales.RoutesAddConditionPrompt()
 				if len(e.tree.Rules) > 0 {
-					preview = model.ConditionSummary(e.tree)
+					preview = model.ConditionSummaryIn(doc, e.dns, e.tree)
 				}
 				ui.Text(c, preview).FontSize(kit.FontCaption).TextColor(k.Label2).Wrap().MaxLines(4)
 			})

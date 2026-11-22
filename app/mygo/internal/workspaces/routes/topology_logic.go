@@ -138,7 +138,7 @@ func buildTopology(doc *model.Doc, owner string, chain func(id string) string) *
 					number = "P" + number
 				}
 				band.rules = append(band.rules, topoRule{
-					id: r.ID, name: displayName(r.Name), summary: model.RuleSummary(r.Match, r.ConditionTree, r.Logic),
+					id: r.ID, name: displayName(r.Name), summary: model.RuleSummaryIn(doc, false, r.Match, r.ConditionTree, r.Logic),
 					number: number, pre: pre, enabled: r.Enabled, invalid: model.HasInvalidRuleReferences(doc, r),
 					action: r.Action, exit: ruleExit(r), hitKey: r.ID,
 				})

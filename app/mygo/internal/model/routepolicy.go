@@ -259,7 +259,72 @@ func matchKeys(match map[string]any) []string {
 var processFieldKeys = []string{"process_name", "process_path", "process_path_regex"}
 
 // ConditionSummary describes a condition for display.
-func ConditionSummary(node *Condition) string {
+func ConditionSummary(node *Condition) string { return conditionSummary(node, nil) }
+
+// ConditionSummaryIn describes a condition of a rule of doc for display,
+// its references by name (ReferenceName); dns tells a DNS rule's.
+func ConditionSummaryIn(doc *Doc, dns bool, node *Condition) string {
+	return conditionSummary(node, referenceNamer(doc, dns))
+}
+
+// RuleSummaryIn is RuleSummary naming the references as ConditionSummaryIn.
+func RuleSummaryIn(doc *Doc, dns bool, match map[string]any, tree *Condition, logic string) string {
+	return ruleSummary(match, tree, logic, referenceNamer(doc, dns))
+}
+
+// referenceNamer names the values of reference fields of a rule of doc.
+func referenceNamer(doc *Doc, dns bool) func(key, value string) (string, bool) {
+	return func(key, value string) (string, bool) { return ReferenceName(doc, dns, key, value) }
+}
+
+// ReferenceName is how a condition shows the value of a reference field
+// (inbound, preferred_by): the tag it names, "tag · Currently unavailable"
+// once disabled, "id (deleted)" once gone. A value naming nothing by ID but
+// an inbound's tag, as an imported one may, shows as that tag. ok is false
+// for other fields.
+func ReferenceName(doc *Doc, dns bool, key, value string) (string, bool) {
+	if doc == nil {
+		return "", false
+	}
+	switch key {
+	case "inbound":
+		for _, in := range doc.Inbounds {
+			if in.ID == value {
+				return enabledName(in.Tag, in.Enabled), true
+			}
+		}
+		for _, ep := range doc.Endpoints {
+			if ep.ID == value {
+				return enabledName(ep.Tag, ep.Enabled), true
+			}
+		}
+		for _, in := range doc.Inbounds {
+			if in.Tag == value {
+				return enabledName(in.Tag, in.Enabled), true
+			}
+		}
+	case "preferred_by":
+		if dns {
+			if s := DNSServerByID(doc, value); s != nil {
+				return enabledName(s.Tag, s.Enabled), true
+			}
+		} else if t := FindOutboundTarget(doc, value); t.Valid() {
+			return enabledName(t.Tag(), IsOutboundUsable(doc, value)), true
+		}
+	default:
+		return "", false
+	}
+	return locales.FormsIdDeleted(value), true
+}
+
+func enabledName(tag string, enabled bool) string {
+	if enabled {
+		return tag
+	}
+	return locales.RoutesTagUnavailable(tag)
+}
+
+func conditionSummary(node *Condition, names func(key, value string) (string, bool)) string {
 	if node.Kind == ConditionMatch && node.UIProcess != nil {
 		for _, field := range processFieldKeys {
 			if _, ok := node.Match[field]; !ok {
@@ -286,13 +351,13 @@ func ConditionSummary(node *Condition) string {
 			if key == "package_apps" {
 				continue
 			}
-			parts = append(parts, conditionLabel(key)+" "+matchValueDisplay(key, node.Match[key]))
+			parts = append(parts, conditionLabel(key)+" "+matchValueDisplay(key, node.Match[key], names))
 		}
 		text = strings.Join(parts, " · ")
 	} else if len(node.Rules) > 0 {
 		parts := make([]string, len(node.Rules))
 		for i, rule := range node.Rules {
-			parts[i] = ConditionSummary(rule)
+			parts[i] = conditionSummary(rule, names)
 		}
 		sep := locales.ModelCondOrSep()
 		if node.Mode == "and" {
@@ -311,7 +376,7 @@ func ConditionSummary(node *Condition) string {
 	return text
 }
 
-func matchValueDisplay(key string, value any) string {
+func matchValueDisplay(key string, value any, refs func(key, value string) (string, bool)) string {
 	var names map[string]string
 	switch key {
 	case "network_type":
@@ -334,7 +399,13 @@ func matchValueDisplay(key string, value any) string {
 	}
 	var items []string
 	for _, item := range Values(value) {
+		named, isRef := "", false
+		if refs != nil {
+			named, isRef = refs(key, item)
+		}
 		switch {
+		case isRef:
+			items = append(items, named)
 		case names[item] != "":
 			items = append(items, names[item])
 		case key == "network" || key == "protocol":
@@ -360,8 +431,12 @@ func RuleCondition(match map[string]any, tree *Condition, logic string) *Conditi
 // RuleSummary describes a rule's conditions for a table cell; the cell
 // already groups the expression, so the outer parentheses go.
 func RuleSummary(match map[string]any, tree *Condition, logic string) string {
+	return ruleSummary(match, tree, logic, nil)
+}
+
+func ruleSummary(match map[string]any, tree *Condition, logic string, names func(key, value string) (string, bool)) string {
 	root := RuleCondition(match, tree, logic)
-	summary := ConditionSummary(root)
+	summary := conditionSummary(root, names)
 	if len(root.Rules) > 0 && !root.Invert {
 		r := []rune(summary)
 		if len(r) >= 2 {
