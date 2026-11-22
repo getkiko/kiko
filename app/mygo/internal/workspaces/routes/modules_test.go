@@ -115,7 +115,7 @@ func TestModuleRulesCountInPolicyAndTopology(t *testing.T) {
 		t.Fatalf("disabled module matched: %+v", r)
 	}
 	// The user's Pre-rules are tried before the modules'.
-	rules, _ := orderedRoutePolicy(doc, model.LocalDeviceID)
+	rules, _ := orderedRoutePolicy(doc, model.LocalDeviceID, "")
 	var ids []string
 	for _, p := range rules {
 		ids = append(ids, p.id)

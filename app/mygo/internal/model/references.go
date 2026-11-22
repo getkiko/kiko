@@ -172,7 +172,7 @@ func HasInvalidInboundReferences(doc *Doc, inbound *Inbound, library []*NetworkC
 	if len(NetworkReferenceErrors(table, inbound.NetworkConfigRefs, library, inbound.Tag)) > 0 {
 		return true
 	}
-	return hasInvalidSchemaReferences(doc, table, inbound.Fields) ||
+	return hasInvalidSchemaReferences(doc, table, inbound.Fields) || InboundResolveServerInvalid(doc, inbound) ||
 		hasInvalidRuleSetTag(doc, inbound.Fields["route_address_set"]) ||
 		hasInvalidRuleSetTag(doc, inbound.Fields["route_exclude_address_set"])
 }

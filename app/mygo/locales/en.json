@@ -5354,6 +5354,15 @@
       }
     }
   },
+  "emitInboundResolveServerGone": "The DNS server inbound “{tag}” resolves domains with was deleted or disabled. Choose another in the inbound",
+  "@emitInboundResolveServerGone": {
+    "description": "internal/emit/resolve.go *emitter.emitInboundResolve",
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
   "emitInboundTagRenamed": "Duplicate inbound tag, renamed to “{tag}”",
   "@emitInboundTagRenamed": {
     "description": "internal/emit/emit.go:685 *emitter.emitInbounds",
@@ -20456,6 +20465,35 @@
         "type": "String"
       }
     }
+  },
+  "subResolveDomains": "Resolve domains first, always connect by IP",
+  "@subResolveDomains": {
+    "description": "internal/workspaces/subscriptions/inboundresolve.go *inEditor.resolveFields"
+  },
+  "subResolveDomainsHint": "Domains that clients ask for are resolved by Kiko's DNS, so DNS rules (including their Inbound condition) apply, and the outbound always receives an IP address.",
+  "@subResolveDomainsHint": {
+    "description": "internal/workspaces/subscriptions/inboundresolve.go *inEditor.resolveFields"
+  },
+  "subResolveServer": "DNS server",
+  "@subResolveServer": {
+    "description": "internal/workspaces/subscriptions/inboundresolve.go *inEditor.resolveFields"
+  },
+  "subResolveServerGone": "{tag} (unavailable)",
+  "@subResolveServerGone": {
+    "description": "internal/workspaces/subscriptions/inboundresolve.go *inEditor.resolveFields",
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "subResolveServerRules": "Default (DNS rules decide)",
+  "@subResolveServerRules": {
+    "description": "internal/workspaces/subscriptions/inboundresolve.go *inEditor.resolveFields"
+  },
+  "subResolveStrategy": "Address family",
+  "@subResolveStrategy": {
+    "description": "internal/workspaces/subscriptions/inboundresolve.go *inEditor.resolveFields"
   },
   "subScore": " · Score %.0f",
   "@subScore": {

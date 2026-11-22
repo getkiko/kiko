@@ -68,3 +68,21 @@ func TestDNSPolicyMatchesTrafficConditions(t *testing.T) {
 		t.Fatalf("without facts %+v", r)
 	}
 }
+
+// The local test applies the resolve rule of an inbound resolving domains
+// first, as the emitter places it; other inbounds go without.
+func TestRoutePolicyAppliesInboundResolve(t *testing.T) {
+	doc := baseTestDoc()
+	doc.Inbounds[0].Fields[model.InboundResolveKey] = true
+	doc.Route.Rules = []*model.RouteRule{routeRule("example", func(r *model.RouteRule) {
+		r.Outbound = model.Some("proxy")
+		r.Match = map[string]any{"domain_suffix": strs("example.com")}
+	})}
+	r := testRoutePolicy(doc, policyTestInput{deviceID: "local", inboundID: "mixed", domain: "api.example.com"})
+	if r.decision != decisionMatched || r.rule.ID != "example" || len(r.appliedRuleNames) != 1 || r.appliedRuleNames[0] != "解析域名 · mixed-in" {
+		t.Fatalf("%+v", r)
+	}
+	if r := testRoutePolicy(doc, policyTestInput{deviceID: "local", domain: "api.example.com"}); len(r.appliedRuleNames) != 0 {
+		t.Fatalf("without the inbound %+v", r)
+	}
+}

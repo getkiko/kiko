@@ -502,6 +502,7 @@ func (e *inEditor) view(c *ui.Context) {
 					kit.Input(c, "name", &in.Tag, "").Label(locales.CommonName())
 				})
 			},
+			Trailing: func() { e.resolveFields(c, doc) },
 		})
 	}, func() {
 		if !e.isNew {

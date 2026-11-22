@@ -250,7 +250,7 @@ func (p topoPaths) unknownConditions(g *topoGraph) []string {
 // takes every path still going; the default takes those no rule takes.
 func explore(doc *model.Doc, in policyTestInput) topoPaths {
 	p := topoPaths{state: map[string]pathState{}, unknown: map[string][]string{}}
-	rules, _ := orderedRoutePolicy(doc, in.deviceID)
+	rules, _ := orderedRoutePolicy(doc, in.deviceID, in.inboundID)
 	going, certain := true, true
 	for _, r := range rules {
 		if !going || !r.enabled {

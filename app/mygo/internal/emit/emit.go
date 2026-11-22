@@ -304,6 +304,7 @@ func (e *emitter) run() Result {
 	e.emitRuleSets()
 	route, routeRules := e.emitRoute(inbounds)
 	e.emitTailscaleDirect(route, routeRules, services, isEmptyDirect)
+	e.emitInboundResolve(route, enabledIn)
 
 	finalTag, finalOK := e.resolve(doc.Route.Final.ID())
 	if doc.Route.Final.Valid() && !finalOK {

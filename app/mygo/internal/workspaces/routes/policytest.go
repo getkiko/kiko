@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/getkiko/kiko/app/mygo/locales"
@@ -392,19 +393,46 @@ func evaluateRules(rules []policyRule, doc *model.Doc, in policyTestInput, dns b
 	return ruleEvaluation{decision: decisionDefault, applied: applied}
 }
 
-// orderedPolicy is Pre-rules' rules then the device's, in group order.
-func orderedRoutePolicy(doc *model.Doc, device string) ([]policyRule, []*model.RouteRule) {
+// orderedPolicy is Pre-rules' rules then the device's, in group order,
+// with the resolve rule of the inbound when it resolves domains first.
+func orderedRoutePolicy(doc *model.Doc, device, inbound string) ([]policyRule, []*model.RouteRule) {
 	rules := model.OrderedDeviceRules(doc.Route.Rules, doc.Route.Groups, model.PreDeviceID)
 	// The modules' rules follow the user's Pre-rules, as the core applies them.
 	rules = append(rules, moduleRoutes(doc)...)
 	if device != model.PreDeviceID {
 		rules = append(rules, model.OrderedDeviceRules(doc.Route.Rules, doc.Route.Groups, device)...)
 	}
+	rules = withInboundResolve(doc, rules, inbound)
 	out := make([]policyRule, len(rules))
 	for i, r := range rules {
 		out[i] = policyRule{r.ID, r.Name, r.Action, r.Enabled, model.RuleCondition(r.Match, r.ConditionTree, r.Logic), r.CatchAll, ""}
 	}
 	return out, rules
+}
+
+// resolveRulePrefix starts the id of an inbound's resolve rule.
+const resolveRulePrefix = "inbound-resolve:"
+
+// withInboundResolve adds the resolve rule of the sample's inbound, when it
+// resolves domains first, where the emitter puts it (model.ResolvePositions).
+func withInboundResolve(doc *model.Doc, rules []*model.RouteRule, inbound string) []*model.RouteRule {
+	var in *model.Inbound
+	for _, x := range doc.Inbounds {
+		if x.ID == inbound && x.Enabled && model.InboundResolves(x) {
+			in = x
+		}
+	}
+	if in == nil {
+		return rules
+	}
+	positions := model.ResolvePositions(len(rules), func(i int) model.ResolveStep { return model.RouteRuleResolveStep(rules[i], in.ID) })
+	out := slices.Clone(rules)
+	for i := len(positions) - 1; i >= 0; i-- {
+		rule := &model.RouteRule{ID: resolveRulePrefix + in.ID + ":" + strconv.Itoa(i), Name: locales.CommonResolveDomain() + " · " + in.Tag,
+			Enabled: true, Action: model.ActionResolve, Match: map[string]any{"inbound": []any{in.ID}}}
+		out = slices.Insert(out, positions[i], rule)
+	}
+	return out
 }
 
 func orderedDNSPolicy(doc *model.Doc, device string) ([]policyRule, []*model.DNSRule) {
@@ -520,7 +548,7 @@ func routeResult(doc *model.Doc, in policyTestInput, rules []*model.RouteRule, o
 
 // testRoutePolicy evaluates the traffic policy for a sample connection.
 func testRoutePolicy(doc *model.Doc, in policyTestInput) *routeTestResult {
-	rules, stored := orderedRoutePolicy(doc, in.deviceID)
+	rules, stored := orderedRoutePolicy(doc, in.deviceID, in.inboundID)
 	return routeResult(doc, in, stored, 0, evaluateRules(rules, doc, in, false, nil), true)
 }
 

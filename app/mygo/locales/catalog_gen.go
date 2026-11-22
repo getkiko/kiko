@@ -16930,6 +16930,22 @@ func (msgs Messages) EmitInboundLabel(tag string) string {
 	return Catalog.Format(msgs.locale, "emitInboundLabel", map[string]any{"tag": tag})
 }
 
+// EmitInboundResolveServerGone says "The DNS server inbound “{tag}” resolves domains with was deleted or disabled. Choose another in the inbound"
+// in the language the app shows.
+//
+// internal/emit/resolve.go *emitter.emitInboundResolve
+func EmitInboundResolveServerGone(tag string) string {
+	return In(i18n.Locale()).EmitInboundResolveServerGone(tag)
+}
+
+// EmitInboundResolveServerGone says "The DNS server inbound “{tag}” resolves domains with was deleted or disabled. Choose another in the inbound"
+// in the language of msgs.
+//
+// internal/emit/resolve.go *emitter.emitInboundResolve
+func (msgs Messages) EmitInboundResolveServerGone(tag string) string {
+	return Catalog.Format(msgs.locale, "emitInboundResolveServerGone", map[string]any{"tag": tag})
+}
+
 // EmitInboundTagRenamed says "Duplicate inbound tag, renamed to “{tag}”"
 // in the language the app shows.
 //
@@ -62442,6 +62458,102 @@ func SubRemoveWord(word string) string { return In(i18n.Locale()).SubRemoveWord(
 // internal/workspaces/subscriptions/memberfilter.go:177 tagField
 func (msgs Messages) SubRemoveWord(word string) string {
 	return Catalog.Format(msgs.locale, "subRemoveWord", map[string]any{"word": word})
+}
+
+// SubResolveDomains says "Resolve domains first, always connect by IP"
+// in the language the app shows.
+//
+// internal/workspaces/subscriptions/inboundresolve.go
+// *inEditor.resolveFields
+func SubResolveDomains() string { return In(i18n.Locale()).SubResolveDomains() }
+
+// SubResolveDomains says "Resolve domains first, always connect by IP"
+// in the language of msgs.
+//
+// internal/workspaces/subscriptions/inboundresolve.go
+// *inEditor.resolveFields
+func (msgs Messages) SubResolveDomains() string {
+	return Catalog.Format(msgs.locale, "subResolveDomains", nil)
+}
+
+// SubResolveDomainsHint says "Domains that clients ask for are resolved by Kiko's DNS, so DNS rules (including their Inbound condition) apply, and …"
+// in the language the app shows.
+//
+// internal/workspaces/subscriptions/inboundresolve.go
+// *inEditor.resolveFields
+func SubResolveDomainsHint() string { return In(i18n.Locale()).SubResolveDomainsHint() }
+
+// SubResolveDomainsHint says "Domains that clients ask for are resolved by Kiko's DNS, so DNS rules (including their Inbound condition) apply, and …"
+// in the language of msgs.
+//
+// internal/workspaces/subscriptions/inboundresolve.go
+// *inEditor.resolveFields
+func (msgs Messages) SubResolveDomainsHint() string {
+	return Catalog.Format(msgs.locale, "subResolveDomainsHint", nil)
+}
+
+// SubResolveServer says "DNS server"
+// in the language the app shows.
+//
+// internal/workspaces/subscriptions/inboundresolve.go
+// *inEditor.resolveFields
+func SubResolveServer() string { return In(i18n.Locale()).SubResolveServer() }
+
+// SubResolveServer says "DNS server"
+// in the language of msgs.
+//
+// internal/workspaces/subscriptions/inboundresolve.go
+// *inEditor.resolveFields
+func (msgs Messages) SubResolveServer() string {
+	return Catalog.Format(msgs.locale, "subResolveServer", nil)
+}
+
+// SubResolveServerGone says "{tag} (unavailable)"
+// in the language the app shows.
+//
+// internal/workspaces/subscriptions/inboundresolve.go
+// *inEditor.resolveFields
+func SubResolveServerGone(tag string) string { return In(i18n.Locale()).SubResolveServerGone(tag) }
+
+// SubResolveServerGone says "{tag} (unavailable)"
+// in the language of msgs.
+//
+// internal/workspaces/subscriptions/inboundresolve.go
+// *inEditor.resolveFields
+func (msgs Messages) SubResolveServerGone(tag string) string {
+	return Catalog.Format(msgs.locale, "subResolveServerGone", map[string]any{"tag": tag})
+}
+
+// SubResolveServerRules says "Default (DNS rules decide)"
+// in the language the app shows.
+//
+// internal/workspaces/subscriptions/inboundresolve.go
+// *inEditor.resolveFields
+func SubResolveServerRules() string { return In(i18n.Locale()).SubResolveServerRules() }
+
+// SubResolveServerRules says "Default (DNS rules decide)"
+// in the language of msgs.
+//
+// internal/workspaces/subscriptions/inboundresolve.go
+// *inEditor.resolveFields
+func (msgs Messages) SubResolveServerRules() string {
+	return Catalog.Format(msgs.locale, "subResolveServerRules", nil)
+}
+
+// SubResolveStrategy says "Address family"
+// in the language the app shows.
+//
+// internal/workspaces/subscriptions/inboundresolve.go
+// *inEditor.resolveFields
+func SubResolveStrategy() string { return In(i18n.Locale()).SubResolveStrategy() }
+
+// SubResolveStrategy says "Address family"
+// in the language of msgs.
+//
+// internal/workspaces/subscriptions/inboundresolve.go
+// *inEditor.resolveFields
+func (msgs Messages) SubResolveStrategy() string {
+	return Catalog.Format(msgs.locale, "subResolveStrategy", nil)
 }
 
 // SubScore says " · Score %.0f"
