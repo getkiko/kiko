@@ -134,6 +134,7 @@ func TestInboundConditionShowsTag(t *testing.T) {
 func TestReferenceName(t *testing.T) {
 	doc := baseTestDoc()
 	doc.Inbounds = append(doc.Inbounds, &model.Inbound{Entity: model.Entity{ID: "off", Tag: "off-in"}, Kind: "inbound", Type: "socks", Fields: model.Fields{}})
+	doc.Endpoints = append(doc.Endpoints, &model.Endpoint{Entity: model.Entity{ID: "ep", Tag: "tailnet", Enabled: true}, Type: "tailscale", Fields: model.Fields{}})
 	cases := []struct {
 		dns        bool
 		key, value string
@@ -143,6 +144,8 @@ func TestReferenceName(t *testing.T) {
 		{false, "inbound", "mixed-in", "mixed-in"},
 		{false, "inbound", "off", "off-in · 当前不可用"},
 		{false, "inbound", "gone", "gone（已删除）"},
+		{false, "inbound", "ep", "tailnet"},
+		{false, "inbound", "tailnet", "tailnet"},
 		{false, "preferred_by", "proxy", "代理"},
 		{true, "preferred_by", "dns1", "公共 DNS"},
 		{true, "preferred_by", "proxy", "proxy（已删除）"},
@@ -154,5 +157,21 @@ func TestReferenceName(t *testing.T) {
 	}
 	if _, ok := model.ReferenceName(doc, false, "domain", "mixed"); ok {
 		t.Error("a domain named as a reference")
+	}
+}
+
+// A query client subnet is checked as the other address fields are.
+func TestQueryClientSubnetValidated(t *testing.T) {
+	for _, bad := range []string{"203.0.113.0/33", "foo"} {
+		tree := &model.Condition{Kind: model.ConditionGroup, Mode: "and", Rules: []*model.Condition{
+			matchLeaf(map[string]any{"query_client_subnet": strs("203.0.113.0/24", bad)})}}
+		if model.ValidateCondition(tree, false) == "" {
+			t.Errorf("%s accepted", bad)
+		}
+	}
+	tree := &model.Condition{Kind: model.ConditionGroup, Mode: "and", Rules: []*model.Condition{
+		matchLeaf(map[string]any{"query_client_subnet": strs("203.0.113.0/24", "2001:db8::/32", "198.51.100.7")})}}
+	if problem := model.ValidateCondition(tree, false); problem != "" {
+		t.Errorf("valid subnets: %s", problem)
 	}
 }

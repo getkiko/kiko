@@ -957,7 +957,29 @@ func (e *emitter) convertRouteMatch(raw map[string]any) *object { return e.conve
 func (e *emitter) convertDNSMatch(raw map[string]any) *object { return e.convertMatch(raw, true) }
 
 // dnsListMatchKeys are list fields of DNS rules only.
-var dnsListMatchKeys = []string{"query_type", "query_client_subnet"}
+var dnsListMatchKeys = []string{"query_type"}
+
+// dnsRuleKeys are the fields of the core's DNS rules (DefaultDNSRule in
+// core/option/rule_dns.go, less the deprecated and schema-omitted ones);
+// a DNS rule's other keys, as a traffic rule's client, are skipped.
+var dnsRuleKeys = []string{
+	"inbound", "ip_version", "query_type", "query_client_subnet", "query_dnssec", "network", "auth_user", "protocol",
+	"domain", "domain_suffix", "domain_keyword", "domain_regex", "source_ip_cidr", "source_ip_is_private",
+	"source_port", "source_port_range", "port", "port_range", "process_name", "process_path", "process_path_regex",
+	"package_name", "package_name_regex", "user", "user_id", "clash_mode", "network_type", "network_is_expensive",
+	"network_is_constrained", "wifi_ssid", "wifi_bssid", "interface_address", "network_interface_address",
+	"default_interface_address", "source_mac_address", "source_hostname", "preferred_by", "script", "rule_set",
+	"rule_set_ip_cidr_match_source", "match_response", "ip_cidr", "ip_is_private", "ip_accept_any",
+	"response_rcode", "response_answer", "response_ns", "response_extra", "invert",
+}
+
+// conditionName is a condition field's label, its key when it has none.
+func conditionName(key string) string {
+	if label := model.ConditionLabels()[key]; label != "" {
+		return label
+	}
+	return key
+}
 
 // convertMatch converts a stored match to the core's: inbound and preferred
 // IDs to tags, ports validated, lists split. dns converts a DNS rule's.
@@ -967,6 +989,10 @@ func (e *emitter) convertMatch(raw map[string]any, dns bool) *object {
 	for _, k := range sortedKeys(raw) {
 		v := raw[k]
 		if k == "package_apps" {
+			continue
+		}
+		if dns && !slices.Contains(dnsRuleKeys, k) {
+			e.warnings = append(e.warnings, locales.EmitDnsConditionUnsupported(conditionName(k)))
 			continue
 		}
 		if k == "source_mac_address" || k == "source_hostname" {
@@ -1060,9 +1086,12 @@ func (e *emitter) convertMatch(raw map[string]any, dns bool) *object {
 					tags = append(tags, tag)
 				}
 			}
-			if len(tags) > 0 {
-				m.set(k, tags)
+			// Dropping every server would widen the rule to all queries.
+			if len(tags) == 0 {
+				e.errors = append(e.errors, locales.EmitDnsPreferredGone())
+				continue
 			}
+			m.set(k, tags)
 		case k == "preferred_by":
 			var tags []any
 			for _, id := range splitList(v) {
@@ -1104,6 +1133,36 @@ func (e *emitter) convertMatch(raw map[string]any, dns bool) *object {
 			}
 			if object, ok := value.(map[string]any); ok {
 				m.set(k, object)
+			}
+		case dns && k == "network":
+			var networks, invalid []string
+			for _, n := range splitList(v) {
+				if n == "tcp" || n == "udp" {
+					networks = append(networks, n)
+				} else {
+					invalid = append(invalid, n)
+				}
+			}
+			if len(invalid) > 0 {
+				e.warnings = append(e.warnings, locales.EmitDnsNetworkUnsupported(strings.Join(invalid, locales.CommonListSep())))
+			}
+			if len(networks) > 0 {
+				m.set(k, anyStrings(networks))
+			}
+		case dns && k == "query_client_subnet":
+			var subnets, invalid []string
+			for _, n := range splitList(v) {
+				if model.ValidNetwork(n) {
+					subnets = append(subnets, n)
+				} else {
+					invalid = append(invalid, n)
+				}
+			}
+			if len(invalid) > 0 {
+				e.warnings = append(e.warnings, locales.EmitDnsInvalidClientSubnet(strings.Join(invalid, locales.CommonListSep())))
+			}
+			if len(subnets) > 0 {
+				m.set(k, anyStrings(subnets))
 			}
 		case slices.Contains(listMatchKeys, k) || dns && slices.Contains(dnsListMatchKeys, k):
 			if list := splitList(v); len(list) > 0 {

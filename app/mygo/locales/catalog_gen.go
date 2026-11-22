@@ -16348,6 +16348,22 @@ func (msgs Messages) EmitDnsAddServerFirst() string {
 	return Catalog.Format(msgs.locale, "emitDnsAddServerFirst", nil)
 }
 
+// EmitDnsConditionUnsupported says "DNS rules don't support the condition “{label}”. Skipped"
+// in the language the app shows.
+//
+// internal/emit/emit.go *emitter.convertMatch
+func EmitDnsConditionUnsupported(label string) string {
+	return In(i18n.Locale()).EmitDnsConditionUnsupported(label)
+}
+
+// EmitDnsConditionUnsupported says "DNS rules don't support the condition “{label}”. Skipped"
+// in the language of msgs.
+//
+// internal/emit/emit.go *emitter.convertMatch
+func (msgs Messages) EmitDnsConditionUnsupported(label string) string {
+	return Catalog.Format(msgs.locale, "emitDnsConditionUnsupported", map[string]any{"label": label})
+}
+
 // EmitDnsCoreDefault says "The core's default DNS requires the first server to be a regular server"
 // in the language the app shows.
 //
@@ -16452,6 +16468,22 @@ func (msgs Messages) EmitDnsInboundsGone() string {
 	return Catalog.Format(msgs.locale, "emitDnsInboundsGone", nil)
 }
 
+// EmitDnsInvalidClientSubnet says "DNS rule contains invalid query client subnets. Skipped: {invalid}"
+// in the language the app shows.
+//
+// internal/emit/emit.go *emitter.convertMatch
+func EmitDnsInvalidClientSubnet(invalid string) string {
+	return In(i18n.Locale()).EmitDnsInvalidClientSubnet(invalid)
+}
+
+// EmitDnsInvalidClientSubnet says "DNS rule contains invalid query client subnets. Skipped: {invalid}"
+// in the language of msgs.
+//
+// internal/emit/emit.go *emitter.convertMatch
+func (msgs Messages) EmitDnsInvalidClientSubnet(invalid string) string {
+	return Catalog.Format(msgs.locale, "emitDnsInvalidClientSubnet", map[string]any{"invalid": invalid})
+}
+
 // EmitDnsInvalidJson says "The {which} of the DNS rule isn't a valid JSON object"
 // in the language the app shows.
 //
@@ -16496,6 +16528,22 @@ func (msgs Messages) EmitDnsLabel(tag string) string {
 	return Catalog.Format(msgs.locale, "emitDnsLabel", map[string]any{"tag": tag})
 }
 
+// EmitDnsNetworkUnsupported says "DNS rules match only TCP or UDP. Skipped: {invalid}"
+// in the language the app shows.
+//
+// internal/emit/emit.go *emitter.convertMatch
+func EmitDnsNetworkUnsupported(invalid string) string {
+	return In(i18n.Locale()).EmitDnsNetworkUnsupported(invalid)
+}
+
+// EmitDnsNetworkUnsupported says "DNS rules match only TCP or UDP. Skipped: {invalid}"
+// in the language of msgs.
+//
+// internal/emit/emit.go *emitter.convertMatch
+func (msgs Messages) EmitDnsNetworkUnsupported(invalid string) string {
+	return Catalog.Format(msgs.locale, "emitDnsNetworkUnsupported", map[string]any{"invalid": invalid})
+}
+
 // EmitDnsPreRuleNoMatch says "Pre-DNS rule “{ruleName}” needs at least one match condition"
 // in the language the app shows.
 //
@@ -16510,6 +16558,20 @@ func EmitDnsPreRuleNoMatch(ruleName string) string {
 // internal/emit/dns.go:313 *emitter.emitDNS
 func (msgs Messages) EmitDnsPreRuleNoMatch(ruleName string) string {
 	return Catalog.Format(msgs.locale, "emitDnsPreRuleNoMatch", map[string]any{"ruleName": ruleName})
+}
+
+// EmitDnsPreferredGone says "All preferred DNS servers of the DNS rule were deleted or disabled. Edit the rule"
+// in the language the app shows.
+//
+// internal/emit/emit.go *emitter.convertMatch
+func EmitDnsPreferredGone() string { return In(i18n.Locale()).EmitDnsPreferredGone() }
+
+// EmitDnsPreferredGone says "All preferred DNS servers of the DNS rule were deleted or disabled. Edit the rule"
+// in the language of msgs.
+//
+// internal/emit/emit.go *emitter.convertMatch
+func (msgs Messages) EmitDnsPreferredGone() string {
+	return Catalog.Format(msgs.locale, "emitDnsPreferredGone", nil)
 }
 
 // EmitDnsProblem says "DNS “{tag}”: {problem}"
@@ -62476,14 +62538,14 @@ func (msgs Messages) SubResolveDomains() string {
 	return Catalog.Format(msgs.locale, "subResolveDomains", nil)
 }
 
-// SubResolveDomainsHint says "Domains that clients ask for are resolved by Kiko's DNS, so DNS rules (including their Inbound condition) apply, and …"
+// SubResolveDomainsHint says "Domains that clients ask for are looked up by Kiko's DNS before routing, and the outbound always receives an IP addre…"
 // in the language the app shows.
 //
 // internal/workspaces/subscriptions/inboundresolve.go
 // *inEditor.resolveFields
 func SubResolveDomainsHint() string { return In(i18n.Locale()).SubResolveDomainsHint() }
 
-// SubResolveDomainsHint says "Domains that clients ask for are resolved by Kiko's DNS, so DNS rules (including their Inbound condition) apply, and …"
+// SubResolveDomainsHint says "Domains that clients ask for are looked up by Kiko's DNS before routing, and the outbound always receives an IP addre…"
 // in the language of msgs.
 //
 // internal/workspaces/subscriptions/inboundresolve.go

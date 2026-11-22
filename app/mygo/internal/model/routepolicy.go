@@ -280,7 +280,7 @@ func referenceNamer(doc *Doc, dns bool) func(key, value string) (string, bool) {
 // ReferenceName is how a condition shows the value of a reference field
 // (inbound, preferred_by): the tag it names, "tag · Currently unavailable"
 // once disabled, "id (deleted)" once gone. A value naming nothing by ID but
-// an inbound's tag, as an imported one may, shows as that tag. ok is false
+// an inbound's or endpoint's tag, as an imported one may, shows as that tag. ok is false
 // for other fields.
 func ReferenceName(doc *Doc, dns bool, key, value string) (string, bool) {
 	if doc == nil {
@@ -301,6 +301,11 @@ func ReferenceName(doc *Doc, dns bool, key, value string) (string, bool) {
 		for _, in := range doc.Inbounds {
 			if in.Tag == value {
 				return enabledName(in.Tag, in.Enabled), true
+			}
+		}
+		for _, ep := range doc.Endpoints {
+			if ep.Tag == value {
+				return enabledName(ep.Tag, ep.Enabled), true
 			}
 		}
 	case "preferred_by":
@@ -694,7 +699,7 @@ func validateConditionShape(node *Condition, allowEmpty bool) string {
 			}) {
 				return locales.ModelCondPortRangeFormat()
 			}
-		case "ip_cidr", "source_ip_cidr", "default_interface_address":
+		case "ip_cidr", "source_ip_cidr", "default_interface_address", "query_client_subnet":
 			if slices.ContainsFunc(Values(value), func(v string) bool { return !ValidNetwork(v) }) {
 				return locales.ModelCondIPInvalid()
 			}

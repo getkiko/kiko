@@ -147,3 +147,38 @@ func slices2Contains(list []string, prefix string) bool {
 	}
 	return false
 }
+
+// A stored DNS match keeps only what the core's DNS rules take: valid
+// client subnets, TCP or UDP, no traffic-only fields; a preferred_by whose
+// servers are all gone fails rather than widening the rule.
+func TestEmitDNSRuleDropsWhatTheCoreRejects(t *testing.T) {
+	d := doc()
+	d.DNS.Rules = append(d.DNS.Rules, &model.DNSRule{ID: "legacy", Name: "旧条件", DeviceID: model.LocalDeviceID,
+		GroupID: model.DNSGroupsOf(d, model.LocalDeviceID)[0].ID, Enabled: true, Action: model.ActionRoute,
+		Server: model.Some(dnsServerTagged(d, "dns-cn").ID), Match: map[string]any{
+			"query_client_subnet": []any{"203.0.113.0/24", "203.0.113.0/33", "foo"},
+			"network":             []any{"tcp", "icmp"},
+			"client":              []any{"chromium"},
+			"domain_suffix":       []any{"legacy.example"},
+		}})
+	r := emit.Emit(d, emit.Options{})
+	leaf := findLeaf(r.Config["dns"], "query_client_subnet")
+	want := map[string]any{"query_client_subnet": []any{"203.0.113.0/24"}, "network": []any{"tcp"}, "domain_suffix": []any{"legacy.example"}}
+	if !reflect.DeepEqual(leaf, want) {
+		t.Fatalf("leaf %v", leaf)
+	}
+	for _, w := range []string{"DNS 规则包含无效的查询客户端子网，已跳过：203.0.113.0/33、foo", "DNS 规则只匹配 TCP 或 UDP，已跳过：icmp", "DNS 规则不支持条件「客户端类型」，已跳过"} {
+		if !slicesContains(r.Warnings, w) {
+			t.Errorf("warnings %v lack %q", r.Warnings, w)
+		}
+	}
+
+	d = dnsConditionDoc(doc(), map[string]any{"preferred_by": []any{"gone"}, "domain_suffix": []any{"example.com"}})
+	r = emit.Emit(d, emit.Options{})
+	if !slicesContains(r.Errors, "DNS 规则的首选 DNS 服务器均已删除或停用，请修改规则") {
+		t.Fatalf("errors %v", r.Errors)
+	}
+	if findLeaf(r.Config["dns"], "preferred_by") != nil {
+		t.Fatal("a preferred_by without servers was emitted")
+	}
+}

@@ -33,7 +33,7 @@ func TestInboundResolveToggle(t *testing.T) {
 	toggle := func() {
 		t.Helper()
 		name, ok := f.tt.Find(label)
-		hint, ok2 := f.tt.Find("客户端请求的域名由 Kiko 的 DNS 解析，DNS 规则（包括其中的入站条件）照常生效，出站始终收到 IP 地址。")
+		hint, ok2 := f.tt.Find("客户端请求的域名先由 Kiko 的 DNS 解析再路由，出站始终收到 IP 地址。未在下方指定服务器时，由 DNS 规则（包括其中的入站条件）决定用哪个服务器解析。解析失败时连接会被拒绝。")
 		if !ok || !ok2 {
 			t.Fatalf("no option: %q", f.tt.Texts())
 		}
@@ -44,7 +44,7 @@ func TestInboundResolveToggle(t *testing.T) {
 		t.Fatalf("option or its settings wrong: %q", f.tt.Texts())
 	}
 	toggle()
-	for _, text := range []string{"地址类型", "DNS 服务器", "默认（由 DNS 规则决定）", "Kiko 的 DNS"} {
+	for _, text := range []string{"地址类型", "DNS 服务器", "默认（由 DNS 规则决定）", "解析失败时连接会被拒绝"} {
 		if !f.tt.HasText(text) {
 			t.Fatalf("no %q once on: %q", text, f.tt.Texts())
 		}

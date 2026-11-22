@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -186,6 +187,28 @@ var emitFixes = []tsgolden.Fix{{
 	Match: func(c tsgolden.Call) bool { return tailscaleNamed.Match(c.R) },
 	Want: func(c tsgolden.Call, got any) json.RawMessage {
 		return tailscaleNamed.ReplaceAll(c.R, []byte("Tailscale "))
+	},
+}, {
+	Bug: "emit.ts drops a DNS rule's preferred_by whose servers are all gone, reporting only the servers; " +
+		"Go also reports that the rule's preferred servers are all gone, as for a route rule",
+	Fn: "emit.emit",
+	Match: func(c tsgolden.Call) bool {
+		return len(c.Args) > 0 && strings.Contains(string(c.Args[0]), `"preferred_by"`) && strings.Contains(string(c.R), "DNS 服务器「")
+	},
+	Want: func(c tsgolden.Call, got any) json.RawMessage {
+		const gone = "DNS 规则的首选 DNS 服务器均已删除或停用，请修改规则"
+		var recorded map[string]any
+		if json.Unmarshal(c.R, &recorded) != nil || !slices.Contains(got.(emitted).Errors, gone) {
+			return c.R
+		}
+		errors, _ := recorded["errors"].([]any)
+		at := slices.Index(got.(emitted).Errors, gone)
+		if at > len(errors) {
+			at = len(errors)
+		}
+		recorded["errors"] = slices.Insert(errors, at, any(gone))
+		raw, _ := json.Marshal(recorded)
+		return raw
 	},
 }}
 

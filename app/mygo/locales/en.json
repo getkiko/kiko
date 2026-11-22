@@ -5010,6 +5010,15 @@
   "@emitDnsAddServerFirst": {
     "description": "internal/emit/dns.go:230 *emitter.resolveDNSFinal"
   },
+  "emitDnsConditionUnsupported": "DNS rules don't support the condition “{label}”. Skipped",
+  "@emitDnsConditionUnsupported": {
+    "description": "internal/emit/emit.go *emitter.convertMatch",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "emitDnsCoreDefault": "The core's default DNS requires the first server to be a regular server",
   "@emitDnsCoreDefault": {
     "description": "internal/emit/dns.go:224 *emitter.resolveDNSFinal"
@@ -5069,6 +5078,15 @@
   "@emitDnsInboundsGone": {
     "description": "internal/emit/emit.go *emitter.convertMatch"
   },
+  "emitDnsInvalidClientSubnet": "DNS rule contains invalid query client subnets. Skipped: {invalid}",
+  "@emitDnsInvalidClientSubnet": {
+    "description": "internal/emit/emit.go *emitter.convertMatch",
+    "placeholders": {
+      "invalid": {
+        "type": "String"
+      }
+    }
+  },
   "emitDnsInvalidJson": "The {which} of the DNS rule isn't a valid JSON object",
   "@emitDnsInvalidJson": {
     "description": "internal/emit/emit.go *emitter.convertMatch",
@@ -5099,6 +5117,15 @@
       }
     }
   },
+  "emitDnsNetworkUnsupported": "DNS rules match only TCP or UDP. Skipped: {invalid}",
+  "@emitDnsNetworkUnsupported": {
+    "description": "internal/emit/emit.go *emitter.convertMatch",
+    "placeholders": {
+      "invalid": {
+        "type": "String"
+      }
+    }
+  },
   "emitDnsPreRuleNoMatch": "Pre-DNS rule “{ruleName}” needs at least one match condition",
   "@emitDnsPreRuleNoMatch": {
     "description": "internal/emit/dns.go:313 *emitter.emitDNS",
@@ -5107,6 +5134,10 @@
         "type": "String"
       }
     }
+  },
+  "emitDnsPreferredGone": "All preferred DNS servers of the DNS rule were deleted or disabled. Edit the rule",
+  "@emitDnsPreferredGone": {
+    "description": "internal/emit/emit.go *emitter.convertMatch"
   },
   "emitDnsProblem": "DNS “{tag}”: {problem}",
   "@emitDnsProblem": {
@@ -20470,7 +20501,7 @@
   "@subResolveDomains": {
     "description": "internal/workspaces/subscriptions/inboundresolve.go *inEditor.resolveFields"
   },
-  "subResolveDomainsHint": "Domains that clients ask for are resolved by Kiko's DNS, so DNS rules (including their Inbound condition) apply, and the outbound always receives an IP address.",
+  "subResolveDomainsHint": "Domains that clients ask for are looked up by Kiko's DNS before routing, and the outbound always receives an IP address. Unless a server is chosen below, the DNS rules (including their Inbound condition) decide which server resolves. A failed lookup rejects the connection.",
   "@subResolveDomainsHint": {
     "description": "internal/workspaces/subscriptions/inboundresolve.go *inEditor.resolveFields"
   },

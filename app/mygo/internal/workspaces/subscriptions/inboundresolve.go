@@ -38,6 +38,9 @@ func (e *inEditor) resolveFields(c *ui.Context, doc *model.Doc) {
 				ui.Text(c, locales.SubResolveDomainsHint()).FontSize(kit.FontCaption).TextColor(k.Label3).Wrap()
 			})
 			if kit.Switch(c, &on, locales.SubResolveDomains()).Changed() {
+				if in.Fields == nil {
+					in.Fields = model.Fields{}
+				}
 				if on {
 					in.Fields[model.InboundResolveKey] = true
 				} else {
@@ -90,7 +93,8 @@ func (e *inEditor) resolveFields(c *ui.Context, doc *model.Doc) {
 	})
 }
 
-// setOrDelete sets key to value, or deletes it for "".
+// setOrDelete sets key to value, or deletes it for "". The fields are
+// never nil here: the switch made them.
 func setOrDelete(fields model.Fields, key, value string) {
 	if value == "" {
 		delete(fields, key)
