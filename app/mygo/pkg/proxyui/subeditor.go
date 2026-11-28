@@ -153,7 +153,7 @@ func (e *subEditor) save() {
 	e.close()
 }
 
-// fetch downloads the subscription through the server and converts it,
+// fetch downloads the subscription (Host.Fetch) and converts it,
 // saving the draft with the nodes found.
 func (e *subEditor) fetch() {
 	requested := strings.TrimSpace(e.draft.URL)
