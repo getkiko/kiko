@@ -115,6 +115,8 @@ var english = map[string]string{
 	"schemaErrMax":                "Maximum is {formatNumber}",
 	"schemaErrMin":                "Minimum is {formatNumber}",
 	"schemaErrPackageFormat":      "Package names look like com.example.app",
+	"schemaErrQuicNeedsTls":       "The QUIC transport needs TLS",
+	"schemaErrQuicStandardTls":    "The QUIC transport takes standard TLS: turn off uTLS and REALITY",
 	"schemaErrRangeFormat":        "Format should be start:end, e.g. 1000:2000",
 	"schemaErrRangeOrder":         "Start cannot be greater than end",
 	"schemaErrRealityNeedsUtls":   "REALITY clients must enable uTLS",

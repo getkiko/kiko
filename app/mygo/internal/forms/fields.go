@@ -129,7 +129,7 @@ func (f *form) inlineField(field schema.Field) {
 		row := ui.Row(c).Gap(3).Shrink(0)
 		row.Children(func() {
 			kit.Hint(c, RowLabel(c, field.Label, beside), hint)
-			if field.Required {
+			if schema.FieldRequired(field, f.shown) {
 				ui.Text(c, "*").FontSize(markSize).FontWeight(600).TextColor(k.Danger)
 			}
 		})
@@ -182,7 +182,7 @@ func (f *form) label(field schema.Field) {
 	ui.Column(f.c).Gap(1).Shrink(0).Children(func() {
 		ui.Row(f.c).Gap(3).Children(func() {
 			ui.Text(f.c, field.Label).FontSize(kit.FontTable).TextColor(k.Label2).SingleLine().Ellipsis("…").MinWidth(0)
-			if field.Required {
+			if schema.FieldRequired(field, f.shown) {
 				ui.Text(f.c, "*").FontSize(kit.FontTable).FontWeight(600).TextColor(k.Danger)
 			}
 		})

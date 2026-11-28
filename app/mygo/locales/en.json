@@ -15376,6 +15376,14 @@
   "@schemaErrPackageFormat": {
     "description": "pkg/schema/schema.go:131 "
   },
+  "schemaErrQuicNeedsTls": "The QUIC transport needs TLS",
+  "@schemaErrQuicNeedsTls": {
+    "description": "pkg/schema/schema.go:537 quicTransportTLS"
+  },
+  "schemaErrQuicStandardTls": "The QUIC transport takes standard TLS: turn off uTLS and REALITY",
+  "@schemaErrQuicStandardTls": {
+    "description": "pkg/schema/schema.go:537 quicTransportTLS"
+  },
   "schemaErrRangeFormat": "Format should be start:end, e.g. 1000:2000",
   "@schemaErrRangeFormat": {
     "description": "pkg/schema/schema.go:116 "

@@ -46062,6 +46062,34 @@ func (msgs Messages) SchemaErrPackageFormat() string {
 	return Catalog.Format(msgs.locale, "schemaErrPackageFormat", nil)
 }
 
+// SchemaErrQuicNeedsTls says "The QUIC transport needs TLS"
+// in the language the app shows.
+//
+// pkg/schema/schema.go:537 quicTransportTLS
+func SchemaErrQuicNeedsTls() string { return In(i18n.Locale()).SchemaErrQuicNeedsTls() }
+
+// SchemaErrQuicNeedsTls says "The QUIC transport needs TLS"
+// in the language of msgs.
+//
+// pkg/schema/schema.go:537 quicTransportTLS
+func (msgs Messages) SchemaErrQuicNeedsTls() string {
+	return Catalog.Format(msgs.locale, "schemaErrQuicNeedsTls", nil)
+}
+
+// SchemaErrQuicStandardTls says "The QUIC transport takes standard TLS: turn off uTLS and REALITY"
+// in the language the app shows.
+//
+// pkg/schema/schema.go:537 quicTransportTLS
+func SchemaErrQuicStandardTls() string { return In(i18n.Locale()).SchemaErrQuicStandardTls() }
+
+// SchemaErrQuicStandardTls says "The QUIC transport takes standard TLS: turn off uTLS and REALITY"
+// in the language of msgs.
+//
+// pkg/schema/schema.go:537 quicTransportTLS
+func (msgs Messages) SchemaErrQuicStandardTls() string {
+	return Catalog.Format(msgs.locale, "schemaErrQuicStandardTls", nil)
+}
+
 // SchemaErrRangeFormat says "Format should be start:end, e.g. 1000:2000"
 // in the language the app shows.
 //

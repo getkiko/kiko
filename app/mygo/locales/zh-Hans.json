@@ -3191,6 +3191,8 @@
   "schemaErrMax": "最大值为 {formatNumber}",
   "schemaErrMin": "最小值为 {formatNumber}",
   "schemaErrPackageFormat": "包名格式形如 com.example.app",
+  "schemaErrQuicNeedsTls": "QUIC 传输需要启用 TLS",
+  "schemaErrQuicStandardTls": "QUIC 传输只支持标准 TLS，请关闭 uTLS 和 REALITY",
   "schemaErrRangeFormat": "格式应为 起始:结束，例：1000:2000",
   "schemaErrRangeOrder": "起始值不能大于结束值",
   "schemaErrRealityNeedsUtls": "REALITY 客户端必须启用 uTLS",

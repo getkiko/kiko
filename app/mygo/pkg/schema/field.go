@@ -103,7 +103,11 @@ type Field struct {
 	Validate func(value string, values map[string]any) string
 	// ValidateOnSave defers validation to saving.
 	ValidateOnSave bool
+	// Required fields need a value, unless one of the RequiredUnless
+	// fields has one (Hysteria's server_port with port hopping's
+	// server_ports); FieldRequired tells which applies to given values.
 	Required       bool
+	RequiredUnless []string
 	// Platforms that support the field; nil for all.
 	Platforms []string
 	// ServerOnly fields are managed by the desktop runtime, not sing-box.
@@ -209,4 +213,26 @@ func cloneValue(v any) any {
 		return out
 	}
 	return v
+}
+
+// jsonPaths are the table keys that differ from where sing-box reads the
+// value: the HTTP and HTTPUpgrade transports' path and host, keyed apart
+// from the WebSocket transport's because their forms differ (a list of
+// hosts for HTTP, one host for HTTPUpgrade, a Host header for WebSocket).
+var jsonPaths = map[string]string{
+	"transport.path_http": "transport.path",
+	"transport.path_hu":   "transport.path",
+	"transport.host_hu":   "transport.host",
+}
+
+// JSONPath returns the dotted path in a sing-box object of the field
+// keyed key: key itself but for the few keys the tables rename. Only one
+// of the fields sharing a path is visible at a time (each shows for its
+// own transport type), so writing every visible field at its JSONPath
+// never writes one path twice.
+func JSONPath(key string) string {
+	if path, ok := jsonPaths[key]; ok {
+		return path
+	}
+	return key
 }

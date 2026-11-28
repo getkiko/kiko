@@ -96,6 +96,7 @@ func applyFields(target *object, fields model.Fields, table []schema.Field, reso
 		if f.ServerOnly || !schema.FieldVisible(f, table, fields) {
 			continue
 		}
+		path := schema.JSONPath(f.Key)
 		v := fields[f.Key]
 		if isEmpty(v) && v != false && !isZero(v) {
 			continue
@@ -112,18 +113,18 @@ func applyFields(target *object, fields model.Fields, table []schema.Field, reso
 		switch f.Type {
 		case schema.Ref:
 			if tag, ok := resolve(idOf(v)); ok {
-				setPath(target, f.Key, tag)
+				setPath(target, path, tag)
 			}
 		case schema.RefDNS:
 			if resolveDNS != nil {
 				if tag, ok := resolveDNS(idOf(v), refValue(fields[model.DNSResolverDetourKey(f.Key)])); ok {
-					setPath(target, f.Key, tag)
+					setPath(target, path, tag)
 				}
 			}
 		case schema.RefIn:
 			if resolveIn != nil {
 				if tag, ok := resolveIn(idOf(v)); ok {
-					setPath(target, f.Key, tag)
+					setPath(target, path, tag)
 				}
 			}
 		case schema.List:
@@ -135,34 +136,34 @@ func applyFields(target *object, fields model.Fields, table []schema.Field, reso
 						numbers = append(numbers, n)
 					}
 				}
-				setPath(target, f.Key, numbers)
+				setPath(target, path, numbers)
 			} else {
-				setPath(target, f.Key, anyStrings(list))
+				setPath(target, path, anyStrings(list))
 			}
 		case schema.MultiSelect:
-			setPath(target, f.Key, anyStrings(splitList(v)))
+			setPath(target, path, anyStrings(splitList(v)))
 		case schema.Number:
 			n, ok := jsv.Float(v)
 			if !ok {
 				n = jsv.ParseInt(jsv.String(v))
 			}
 			if jsv.IsFinite(n) {
-				setPath(target, f.Key, n)
+				setPath(target, path, n)
 			}
 		case schema.Select:
 			if f.NumericOptions {
-				setPath(target, f.Key, jsv.Number(v))
+				setPath(target, path, jsv.Number(v))
 			} else {
-				setPath(target, f.Key, v)
+				setPath(target, path, v)
 			}
 		default:
-			setPath(target, f.Key, v)
+			setPath(target, path, v)
 		}
 	}
 }
 
-// fixTransport renames the transport fields the schema keys apart and
-// drops a transport without a type.
+// fixTransport drops a transport without a type. applyFields writes the
+// fields the schema keys apart at their schema.JSONPath.
 func fixTransport(o *object, f model.Fields) {
 	tr, ok := o.get("transport").(*object)
 	if !ok {
@@ -170,12 +171,6 @@ func fixTransport(o *object, f model.Fields) {
 	}
 	if !jsv.Truthy(tr.get("headers")) && jsv.Truthy(f["transport.headers.Host"]) {
 		tr.set("headers", obj("Host", f["transport.headers.Host"]))
-	}
-	for _, rename := range [][2]string{{"path_http", "path"}, {"path_hu", "path"}, {"host_hu", "host"}} {
-		if tr.has(rename[0]) {
-			tr.set(rename[1], tr.get(rename[0]))
-			tr.del(rename[0])
-		}
 	}
 	if !jsv.Truthy(tr.get("type")) {
 		o.del("transport")

@@ -437,18 +437,37 @@ func emptyFieldValue(value any) bool {
 	return false
 }
 
+// FieldRequired reports whether a field needs a value given the form's
+// values: it is Required and none of its RequiredUnless fields has one.
+func FieldRequired(field Field, values map[string]any) bool {
+	if !field.Required {
+		return false
+	}
+	for _, key := range field.RequiredUnless {
+		if !emptyFieldValue(values[key]) {
+			return false
+		}
+	}
+	return true
+}
+
 // FieldValidationError returns the error of a field's value, "" when it
-// is valid. onSave also runs the checks deferred to saving.
+// is valid. onSave also runs the checks deferred to saving. A switch's
+// validator runs whether it is on, off or absent, absence being off; the
+// validators of other fields run on values only.
 func FieldValidationError(field Field, schema []Field, values map[string]any, platform string, onSave bool) string {
 	if !FieldAvailable(field, platform) || !FieldVisible(field, schema, values) {
 		return ""
 	}
 	value := values[field.Key]
-	if field.Required && emptyFieldValue(value) {
-		return say("commonRequired", nil)
-	}
 	if emptyFieldValue(value) {
-		return ""
+		if FieldRequired(field, values) {
+			return say("commonRequired", nil)
+		}
+		if field.Type != Bool || field.Validate == nil || field.ValidateOnSave && !onSave {
+			return ""
+		}
+		return field.Validate("", values)
 	}
 	if field.Type == Number {
 		n := jsv.Number(value)
@@ -508,6 +527,22 @@ func FormValidationErrors(schema []Field, values map[string]any, platform string
 func realityRequiresUTLS(_ string, values map[string]any) string {
 	if jsv.Truthy(values["tls.reality.enabled"]) && values["tls.utls.enabled"] != true {
 		return say("schemaErrRealityNeedsUtls", nil)
+	}
+	return ""
+}
+
+// quicTransportTLS is the V2Ray transport type's validator: sing-box's
+// QUIC transport needs TLS, and standard TLS only, without uTLS or
+// REALITY, which its QUIC client cannot take.
+func quicTransportTLS(value string, values map[string]any) string {
+	if value != "quic" {
+		return ""
+	}
+	if !jsv.Truthy(values["tls.enabled"]) {
+		return say("schemaErrQuicNeedsTls", nil)
+	}
+	if jsv.Truthy(values["tls.utls.enabled"]) || jsv.Truthy(values["tls.reality.enabled"]) {
+		return say("schemaErrQuicStandardTls", nil)
 	}
 	return ""
 }
