@@ -92,13 +92,26 @@ func (e *outEditor) importAddress(key, text string) bool {
 }
 
 // table is the form's fields of type typ: without the detour, which the
-// proxy chain replaces, and with InlineTLS only the fields it shows.
-func (e *outEditor) table(typ string) []schema.Field {
+// proxy chain replaces, with InlineTLS only the fields it shows, and with
+// OnePlatform only those of platform.
+func (e *outEditor) table(typ, platform string) []schema.Field {
 	table := forms.WithoutDetour(schema.Fields(schema.KindOutbound, typ))
 	if e.e.o.InlineTLS {
 		table = forms.InlineTLSFields(table)
 	}
+	if e.e.o.OnePlatform {
+		table = forms.PlatformFields(table, platform)
+	}
 	return table
+}
+
+// platform is the platform doc's outbounds run on, Linux when it names
+// none.
+func platform(doc *Doc) string {
+	if doc.Platform == "" {
+		return model.PlatformLinux
+	}
+	return doc.Platform
 }
 
 // chains reports whether the editor shows o's proxy chain.
@@ -125,17 +138,14 @@ func (e *outEditor) save() {
 			return
 		}
 	}
-	table := e.table(o.Type)
-	platform := doc.Platform
-	if platform == "" {
-		platform = "linux"
-	}
+	target := platform(doc)
+	table := e.table(o.Type, target)
 	refs := o.NetworkConfigRefs
 	if e.e.o.InlineTLS {
 		refs = nil
 	}
 	effective := model.EffectiveNetworkFields(table, o.Fields, refs, e.e.networkConfigs(), doc.Platform)
-	if errs := schema.FormValidationErrors(table, effective, platform); len(errs) > 0 {
+	if errs := schema.FormValidationErrors(table, effective, target); len(errs) > 0 {
 		h.Toast(locales.CommonFieldIssue(errs[0].Field.Label, errs[0].Message))
 		return
 	}
@@ -206,7 +216,7 @@ func (e *outEditor) view(c *ui.Context) {
 			fc.Trailing = func() { forms.ChainEditor(c, "chain", doc, &o.Chain, []string{o.ID}, locales.SubThisOutbound()) }
 		}
 		fc.OnTextImport = e.importAddress
-		e.form = forms.Form(c, []any{"outbound-form", o.Type, o.ID, e.generation}, e.table(o.Type), o.Fields, fc)
+		e.form = forms.Form(c, []any{"outbound-form", o.Type, o.ID, e.generation}, e.table(o.Type, platform(doc)), o.Fields, fc)
 	}, func() {
 		if hasLink {
 			kit.IconButton(c, kit.SymCopy, locales.CommonCopyShareLink(), kit.IconButtonOptions{}).OnClick(func() {

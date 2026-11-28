@@ -8,6 +8,34 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+// Insets are the room, in DIPs, an app keeps clear of the dialogs and
+// popovers at the edges of its window: a title bar it draws on top, a
+// sidebar on the left (SetInsets).
+type Insets struct {
+	Top, Right, Bottom, Left float32
+}
+
+// insets are the window's Insets, none by default.
+var insets Insets
+
+// SetInsets keeps in clear at the window's edges: Dialog, DialogFrame and
+// Alert center in the rest of the window, 16 DIPs inside it, and the
+// popovers' heights (PopoverRoom) keep to it. It returns the insets it
+// replaces. Views build on the UI thread only, which SetInsets is called
+// on; the windows of an app share them.
+func SetInsets(in Insets) Insets {
+	was := insets
+	insets = in
+	return was
+}
+
+// backdropPadding pads a dialog's backdrop: 16 DIPs inside the window's
+// Insets.
+func backdropPadding(backdrop ui.Element) ui.Element {
+	in := insets
+	return backdrop.Padding(16+in.Top, 16+in.Right, 16+in.Bottom, 16+in.Left)
+}
+
 // Dialog is an edit dialog over the dimmed window, open while *open: a
 // title, the form fn builds, scrolling, and the footer's actions on the
 // right. Escape and a click outside close it. Width 0 is 460 DIPs.
@@ -20,8 +48,9 @@ func Dialog(c *ui.Context, open *bool, title string, width float32, fn func(), f
 		dialogsShown++
 	}
 	return ui.DialogBase(c, open, func(backdrop, panel ui.Element) {
-		backdrop.Background(k.Scrim).Padding(16)
+		backdropPadding(backdrop.Background(k.Scrim))
 		_, h := c.Size()
+		h -= insets.Top + insets.Bottom
 		panel.Width(width).MaxWidthPercent(100).MaxHeight(max(h-32, 200)).Radius(RadiusDialog).
 			Background(k.Elevated).Border(0.5, k.GlassEdge).Shadow(0, 24, 60, 0, k.Shadow.Alpha(0.3)).Clip().Label(title)
 		ui.Row(c).Padding(18, 22, 8).Shrink(0).Children(func() {
@@ -53,8 +82,10 @@ func DialogFrame(c *ui.Context, open *bool, label string, width, height float32,
 	}
 	return ui.DialogBase(c, open, func(backdrop, panel ui.Element) {
 		w, h := c.Size()
+		w -= insets.Left + insets.Right
+		h -= insets.Top + insets.Bottom
 		box := panel.Bounds()
-		backdrop.Background(k.Scrim).Padding(16).HandleInput(func(ev ui.InputEvent) bool {
+		backdropPadding(backdrop.Background(k.Scrim)).HandleInput(func(ev ui.InputEvent) bool {
 			// Taken outside the panel, the wheel reaches nothing behind
 			// the dialog; inside, it goes on to the panel's own columns.
 			return ev.Kind == ui.InputScroll && !box.Contains(ev.X, ev.Y)
@@ -77,7 +108,7 @@ type AlertAction struct {
 func Alert(c *ui.Context, open *bool, icon Symbol, title, message string, actions ...AlertAction) ui.Element {
 	k := T(c)
 	return ui.DialogBase(c, open, func(backdrop, panel ui.Element) {
-		backdrop.Background(k.Scrim).Padding(16)
+		backdropPadding(backdrop.Background(k.Scrim))
 		panel.Width(AlertWidth).Padding(22, 20, 18).Gap(8).AlignItems(ui.Center).Radius(RadiusDialog).
 			Background(k.Elevated).Border(0.5, k.GlassEdge).Shadow(0, 24, 60, 0, k.Shadow.Alpha(0.3)).Label(title)
 		if icon != "" {

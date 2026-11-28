@@ -474,15 +474,17 @@ func Popup(c *ui.Context, panel ui.Element) ui.Element {
 
 // PopoverRoom is the most height a popover attached to anchor gets in the
 // window: the larger room above or below the anchor, less gap and an 8px
-// window margin. A popover is laid out at its own size and only flips
-// side, so its MaxHeight takes this room and its list scrolls in it.
+// window margin, within the window's Insets. A popover is laid out at its
+// own size and only flips side, so its MaxHeight takes this room and its
+// list scrolls in it.
 func PopoverRoom(c *ui.Context, anchor ui.Element, gap float32) float32 {
 	_, h := c.Size()
+	in := insets
 	b := anchor.Bounds()
 	if b.H <= 0 {
-		return max(h-16, 120)
+		return max(h-16-in.Top-in.Bottom, 120)
 	}
-	return max(max(b.Y, h-b.Y-b.H)-gap-8, 120)
+	return max(max(b.Y-in.Top, h-in.Bottom-b.Y-b.H)-gap-8, 120)
 }
 
 // Tone colors badges and status dots.

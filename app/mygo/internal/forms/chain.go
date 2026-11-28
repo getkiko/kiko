@@ -46,6 +46,9 @@ type ChainOptions struct {
 	// Max is the most hops the chain takes: "+ Add" goes once it has
 	// that many. 0 is no limit.
 	Max int
+	// NoTitle leaves out the "Proxy chain" title over the hops, as under
+	// a label that names the chain already.
+	NoTitle bool
 }
 
 // ChainEditorWith is ChainEditor with the chain's ends named by opts and
@@ -59,7 +62,9 @@ func ChainEditorWith(c *ui.Context, key any, doc *model.Doc, chain *[]string, ow
 		start = locales.CommonThisDevice()
 	}
 	ui.Column(c.Key(key)).Gap(6).Shrink(0).Children(func() {
-		ui.Text(c, locales.FormsProxyChain()).FontSize(kit.FontTable).TextColor(k.Label2).SingleLine()
+		if !opts.NoTitle {
+			ui.Text(c, locales.FormsProxyChain()).FontSize(kit.FontTable).TextColor(k.Label2).SingleLine()
+		}
 		issue, ok := model.ChainError(doc, owners, *chain)
 		var options []kit.Option
 		if opts.Max <= 0 || len(*chain) < opts.Max {

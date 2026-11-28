@@ -145,8 +145,8 @@ func (e *Editor) refresh(id string) {
 			msg = applyNodes(d, id, out.result, out.skipped, nil, time.Now().UnixMilli())
 		})
 		// A save that failed toasted its error; the nodes it brought are
-		// not kept.
-		if saved {
+		// not kept. A failure shows on the card, not in a toast.
+		if saved && msg != "" {
 			h.Toast(msg)
 		}
 	})

@@ -25,10 +25,13 @@ shows a host and its use; in short:
 - Each frame it builds `Editor.View` where the cards go and
   `Editor.Overlays` outside any scrolling, with the same `Options`.
   `Options.Types` limits the outbound types; `NoChains`, `NoLatency`,
-  `NoRegions`, `NoEnable` and `InlineTLS` leave out what the app does
-  not run.
+  `NoRegions`, `NoEnable`, `InlineTLS` and `OnePlatform` leave out what
+  the app does not run.
+- An app drawing its own title bar or sidebar keeps the editor's dialogs
+  and popovers clear of them with `proxyui.SetInsets`.
 - `proxyui.ChainEditor` edits a chain of the library's outbounds that no
-  outbound owns; `proxyui.SingBox` writes the outbounds to run.
+  outbound owns (`ChainOptions.NoTitle` drops its title under a label
+  of the app's); `proxyui.SingBox` writes the outbounds to run.
 - Messages come from Kiko's catalogs (`locales`), registered with
   MyGo's i18n as it links them: they follow `mygo.App.SetLocale`. Under
   `go test` they follow `MYGO_LOCALE`, Simplified Chinese when it is

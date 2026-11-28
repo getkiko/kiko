@@ -266,7 +266,11 @@ func TestRefreshFromCard(t *testing.T) {
 	x.h.fetch = func(string, map[string]string) (FetchResult, error) {
 		return FetchResult{Status: 403, Body: "forbidden"}, nil
 	}
+	toasts := len(x.h.toasts)
 	x.click("更新 机场 A")
+	if len(x.h.toasts) != toasts {
+		t.Errorf("a failed update toasted %q", x.h.toasts[toasts:])
+	}
 	if sub := model.FindSubscription(x.h.doc, "sub_a"); sub.LastError != "拉取失败（forbidden）" {
 		t.Errorf("last error %q", sub.LastError)
 	}

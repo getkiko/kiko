@@ -51,7 +51,7 @@
 //
 //	var editor proxyui.Editor
 //	options := proxyui.Options{Columns: 2, Types: []string{"vless", "trojan", "shadowsocks"},
-//		NoChains: true, NoLatency: true, NoRegions: true, NoEnable: true, InlineTLS: true}
+//		NoChains: true, NoLatency: true, NoRegions: true, NoEnable: true, InlineTLS: true, OnePlatform: true}
 //
 //	// In the view:
 //	ui.Scroll(c).Children(func() {
@@ -65,7 +65,9 @@
 //	outbounds, err := proxyui.SingBox(lib.Doc(), vm.Chain)
 //
 // Escape and a click outside close the editor's dialogs; while
-// editor.Open() a sheet around it leaves Escape to them.
+// editor.Open() a sheet around it leaves Escape to them. The dialogs
+// center in the window: an app drawing its own title bar or sidebar keeps
+// them clear of those with SetInsets.
 //
 // # Language
 //

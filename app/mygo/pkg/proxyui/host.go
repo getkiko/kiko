@@ -61,7 +61,7 @@ type Host interface {
 	Fetch(ctx context.Context, url string, headers map[string]string) (FetchResult, error)
 	// Go runs work on a goroutine, then done on the UI thread.
 	Go(work func(ctx context.Context), done func())
-	// Toast tells msg briefly.
+	// Toast tells msg briefly; msg is never empty.
 	Toast(msg string)
 }
 
@@ -122,6 +122,10 @@ type Options struct {
 	// leaves out its dialer fields and its references to DNS servers and
 	// other outbounds (forms.Context.InlineTLS).
 	InlineTLS bool
+	// OnePlatform shows only the fields of the library's platform
+	// (Doc.Platform), with the others: no section of fields other
+	// platforms take (forms.PlatformFields).
+	OnePlatform bool
 	// Latency runs and shows the latency tests.
 	Latency Latency
 	// MoreMenu adds actions to an outbound card's more menu, before
@@ -184,3 +188,15 @@ func (o *Options) allowsFunc() func(string) bool {
 		return false
 	}
 }
+
+// Insets are the room, in DIPs, at the edges of the app's window that the
+// editor's dialogs and popovers keep clear of (SetInsets).
+type Insets = kit.Insets
+
+// SetInsets keeps in clear at the edges of the app's window, as a title
+// bar the app draws on top and a sidebar on the left: the editor's dialogs
+// center in the rest of the window, 16 DIPs inside it, and its popovers
+// (menus, pickers, the chain editor's "+ Add") keep their height to it.
+// It holds for every dialog of Kiko's kit, until called again; none by
+// default. Call it on the UI thread, as before the first frame.
+func SetInsets(in Insets) { kit.SetInsets(in) }

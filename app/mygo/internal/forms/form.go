@@ -108,6 +108,22 @@ func InlineTLSFields(table []schema.Field) []schema.Field {
 	return out
 }
 
+// PlatformFields are the fields of table that platform takes, as its own:
+// a field other platforms alone take is left out, and one platform takes
+// among others shows with the fields all platforms take, in no platform's
+// section.
+func PlatformFields(table []schema.Field, platform string) []schema.Field {
+	var out []schema.Field
+	for _, f := range table {
+		if !schema.FieldAvailable(f, platform) {
+			continue
+		}
+		f.Platforms = nil
+		out = append(out, f)
+	}
+	return out
+}
+
 func inlineTLSField(f schema.Field) bool {
 	switch f.Type {
 	case schema.Ref, schema.RefIn, schema.RefDNS:
