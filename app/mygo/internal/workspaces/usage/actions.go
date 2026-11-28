@@ -9,7 +9,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/nodeview"
+	"github.com/getkiko/kiko/app/mygo/internal/nodeview/exits"
 	"github.com/getkiko/kiko/app/mygo/internal/ruleactions"
 )
 
@@ -138,22 +138,22 @@ func (w *Workspace) rowMenu(c *ui.Context, menu *ui.Menu, row api.UsageGroup) {
 }
 
 // exitTests adds to a group's menu, after a separator, "Test Exit": testing
-// the server its values' outbound or chain ends at (nodeview.ExitTests),
+// the server its values' outbound or chain ends at (exits.Tests),
 // a group there brought down to its server. Groups by other dimensions
 // have no single exit.
 func (w *Workspace) exitTests(menu *ui.Menu, values map[string]string) {
 	if w.store == nil {
 		return
 	}
-	name := nodeview.LastHop(values["outbound"])
+	name := exits.LastHop(values["outbound"])
 	if name == "" {
-		name = nodeview.LastHop(values["chain"])
+		name = exits.LastHop(values["chain"])
 	}
 	if name == "" {
 		return
 	}
-	x := w.exits.Of(w.store, nodeview.LiveGroups(w.env))
-	nodeview.ExitTests(menu, w.store, x, name, "", true, w.env.Toast)
+	x := w.exits.Of(w.store, exits.LiveGroups(w.env))
+	exits.Tests(menu, w.store, x, name, "", true, w.env.Toast)
 }
 
 // withFilters are values with the filters of the list that keep one

@@ -11,7 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
-	"github.com/getkiko/kiko/app/mygo/internal/nodeview"
+	"github.com/getkiko/kiko/app/mygo/internal/nodeview/exits"
 	"github.com/getkiko/kiko/app/mygo/internal/timefmt"
 )
 
@@ -365,7 +365,7 @@ func (m *dnsMonitor) list(c *ui.Context, d *dnsDerived, rows []*api.DNSQuery, fi
 func dnsExitHop(q *api.DNSQuery) string {
 	for i := len(q.Attempts) - 1; i >= 0; i-- {
 		if conn := q.Attempts[i].Connection; conn != nil {
-			if hop := nodeview.LastHop(conn.Outbound...); hop != "" {
+			if hop := exits.LastHop(conn.Outbound...); hop != "" {
 				return hop
 			}
 		}
@@ -374,24 +374,24 @@ func dnsExitHop(q *api.DNSQuery) string {
 }
 
 // exitTest is the server "Test Exit" tests of query q, the one its exit
-// chain ends at (dnsExitHop, nodeview.ExitTargets); "" for none.
+// chain ends at (dnsExitHop, exits.Targets); "" for none.
 func (m *dnsMonitor) exitTest(q *api.DNSQuery) string {
 	if m.nodes == nil {
 		return ""
 	}
-	x := m.exits.Of(m.nodes, nodeview.LiveGroups(m.env))
-	final, _ := nodeview.ExitTargets(m.nodes, x, dnsExitHop(q), false)
+	x := m.exits.Of(m.nodes, exits.LiveGroups(m.env))
+	final, _ := exits.Targets(m.nodes, x, dnsExitHop(q), false)
 	return final
 }
 
 // exitTests is the context menu of query q: "Test Exit", testing the server
-// its exit chain ends at (dnsExitHop, nodeview.ExitTests).
+// its exit chain ends at (dnsExitHop, exits.Tests).
 func (m *dnsMonitor) exitTests(menu *ui.Menu, q *api.DNSQuery) {
 	if m.nodes == nil {
 		return
 	}
-	x := m.exits.Of(m.nodes, nodeview.LiveGroups(m.env))
-	nodeview.ExitTests(menu, m.nodes, x, dnsExitHop(q), "", false, m.env.Toast)
+	x := m.exits.Of(m.nodes, exits.LiveGroups(m.env))
+	exits.Tests(menu, m.nodes, x, dnsExitHop(q), "", false, m.env.Toast)
 }
 
 // queryIcon is the process's icon of a query, or a globe.

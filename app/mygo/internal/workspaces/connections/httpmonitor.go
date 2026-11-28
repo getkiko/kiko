@@ -13,7 +13,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
-	"github.com/getkiko/kiko/app/mygo/internal/nodeview"
+	"github.com/getkiko/kiko/app/mygo/internal/nodeview/exits"
 	"github.com/getkiko/kiko/app/mygo/internal/store"
 	"github.com/getkiko/kiko/app/mygo/internal/workspaces/rewrites"
 	"github.com/getkiko/kiko/app/mygo/internal/workspaces/scripts"
@@ -54,7 +54,7 @@ type httpMonitor struct {
 	// nodes is the document whose servers "Test Exit" tests, nil without
 	// one; exits bring the exchanges' exits down to them.
 	nodes *store.Store
-	exits nodeview.ExitsCache
+	exits exits.Cache
 
 	active  bool
 	cancel  context.CancelFunc

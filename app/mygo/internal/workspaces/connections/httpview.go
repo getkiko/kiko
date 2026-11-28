@@ -9,7 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
-	"github.com/getkiko/kiko/app/mygo/internal/nodeview"
+	"github.com/getkiko/kiko/app/mygo/internal/nodeview/exits"
 )
 
 var httpColumns = locales.Lazy(func() []kit.Column {
@@ -293,8 +293,8 @@ func (m *httpMonitor) rowMenu(c *ui.Context, menu *ui.Menu, r *httpRow) {
 		m.filter.Only(hfHost, r.Host)
 	}
 	if conn := r.Connection; conn != nil && m.nodes != nil {
-		x := m.exits.Of(m.nodes, nodeview.LiveGroups(m.env))
-		nodeview.ExitTests(menu, m.nodes, x, nodeview.LastHop(conn.Outbound), "", true, m.env.Toast)
+		x := m.exits.Of(m.nodes, exits.LiveGroups(m.env))
+		exits.Tests(menu, m.nodes, x, exits.LastHop(conn.Outbound), "", true, m.env.Toast)
 	}
 	m.rewriteMenu(menu, r)
 }

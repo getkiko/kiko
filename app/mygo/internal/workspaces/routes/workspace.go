@@ -27,7 +27,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/nodeview"
+	"github.com/getkiko/kiko/app/mygo/internal/nodeview/exits"
 	"github.com/getkiko/kiko/app/mygo/internal/store"
 )
 
@@ -58,7 +58,7 @@ type Workspace struct {
 	// its tag index.
 	chains, byTag map[string]string
 	// exits bring the rules' exits down to servers for their speed tests.
-	exits nodeview.ExitsCache
+	exits exits.Cache
 
 	sec    section
 	owner  string

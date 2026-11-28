@@ -14,7 +14,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
-	"github.com/getkiko/kiko/app/mygo/internal/nodeview"
+	"github.com/getkiko/kiko/app/mygo/internal/nodeview/exits"
 	"github.com/getkiko/kiko/app/mygo/internal/procicon"
 	"github.com/getkiko/kiko/app/mygo/internal/srcname"
 	"github.com/getkiko/kiko/app/mygo/internal/store"
@@ -35,7 +35,7 @@ type Workspace struct {
 	icons *procicon.Store
 	// exits bring the groups' exits down to servers for their speed
 	// tests.
-	exits nodeview.ExitsCache
+	exits exits.Cache
 	// now is the clock, replaced by tests.
 	now func() time.Time
 

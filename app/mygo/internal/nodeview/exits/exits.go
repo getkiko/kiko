@@ -1,4 +1,8 @@
-package nodeview
+// Package exits brings the exits of the Routing, Connections and Usage
+// pages down to their servers, with the running core's groups or the
+// configuration's, and offers their speed tests. It is apart from
+// nodeview, which needs neither the store nor the environment.
+package exits
 
 import (
 	"strings"
@@ -10,6 +14,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/emit"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
+	"github.com/getkiko/kiko/app/mygo/internal/nodeview"
 	"github.com/getkiko/kiko/app/mygo/internal/store"
 )
 
@@ -19,7 +24,7 @@ import (
 // connections' chains name them); otherwise the configuration's groups
 // (DocGroups) and tags.
 type Exits struct {
-	Groups
+	nodeview.Groups
 	// names are the outbounds' names in Groups by id.
 	names map[string]string
 }
@@ -35,10 +40,10 @@ func LiveGroups(e *env.Env) []api.Selector {
 	return e.Server.Selectors
 }
 
-// ExitsCache keeps the Exits of a document version, the core's groups
+// Cache keeps the Exits of a document version, the core's groups
 // and, while it is stopped, the latency results that pick the choices of
 // fastest groups.
-type ExitsCache struct {
+type Cache struct {
 	built            bool
 	version, latency int
 	first            *api.Selector
@@ -48,7 +53,7 @@ type ExitsCache struct {
 
 // Of are the Exits of s's document with the running core's groups live
 // (LiveGroups), built again once one of them changes.
-func (c *ExitsCache) Of(s *store.Store, live []api.Selector) Exits {
+func (c *Cache) Of(s *store.Store, live []api.Selector) Exits {
 	var first *api.Selector
 	if len(live) > 0 {
 		first = &live[0]
@@ -61,14 +66,14 @@ func (c *ExitsCache) Of(s *store.Store, live []api.Selector) Exits {
 		return c.exits
 	}
 	doc := s.Doc()
-	byTag := Members(doc)
+	byTag := nodeview.Members(doc)
 	members := byTag
 	names := make(map[string]string, len(doc.Outbounds))
 	groups := live
 	if len(live) > 0 {
 		// The core names the outbounds by their emitted tags.
 		tags := emit.EmittedTags(doc)
-		members = make(map[string]Member, len(byTag))
+		members = make(map[string]nodeview.Member, len(byTag))
 		for _, o := range doc.Outbounds {
 			tag := o.Tag
 			if t, ok := tags.Outbounds[o.ID]; ok {
@@ -79,21 +84,21 @@ func (c *ExitsCache) Of(s *store.Store, live []api.Selector) Exits {
 			}
 			m := byTag[o.Tag]
 			if m.ID != o.ID {
-				m = Member{ID: o.ID, Name: o.Tag, Protocol: ProtocolTag(o.Type), Group: model.IsGroup(o.Type)}
+				m = nodeview.Member{ID: o.ID, Name: o.Tag, Protocol: nodeview.ProtocolTag(o.Type), Group: model.IsGroup(o.Type)}
 			}
 			members[tag] = m
 			names[o.ID] = tag
 		}
 	} else {
-		groups = DocGroups(doc, s.Latency)
+		groups = nodeview.DocGroups(doc, s.Latency)
 		for _, o := range doc.Outbounds {
 			if m, ok := byTag[o.Tag]; ok && m.ID == o.ID {
 				names[o.ID] = o.Tag
 			}
 		}
 	}
-	*c = ExitsCache{built: true, version: version, first: first, count: len(live), latency: latency,
-		exits: Exits{Groups: NewGroups(groups, members), names: names}}
+	*c = Cache{built: true, version: version, first: first, count: len(live), latency: latency,
+		exits: Exits{Groups: nodeview.NewGroups(groups, members), names: names}}
 	return c.exits
 }
 
@@ -109,11 +114,11 @@ func LastHop(chain ...string) string {
 	return ""
 }
 
-// ExitTargets are what ExitTests tests of the exit name: final, the
+// Targets are what Tests tests of the exit name: final, the
 // server it comes down to now when that has a server to test, else "";
 // and when group is asked for and name is a group, all, the servers under
 // it with one to test.
-func ExitTargets(s *store.Store, x Exits, name string, group bool) (final string, all []string) {
+func Targets(s *store.Store, x Exits, name string, group bool) (final string, all []string) {
 	if s == nil || name == "" {
 		return "", nil
 	}
@@ -126,7 +131,7 @@ func ExitTargets(s *store.Store, x Exits, name string, group bool) (final string
 	return final, all
 }
 
-// ExitTests adds to m the speed tests of the exit name (in x): "Test outbound",
+// Tests adds to m the speed tests of the exit name (in x): "Test outbound",
 // testing the server name comes down to now (Groups.Final) when it has
 // one to test, disabled while that is tested; and when name is a group
 // (and batch is not "") "Test all outbound members", testing all the servers under
@@ -135,8 +140,8 @@ func ExitTargets(s *store.Store, x Exits, name string, group bool) (final string
 // separate. It adds nothing when there is nothing to test; toast tells
 // that a test found nothing after all. It reports whether it added an
 // item.
-func ExitTests(m *ui.Menu, s *store.Store, x Exits, name, batch string, separate bool, toast func(string)) bool {
-	final, all := ExitTargets(s, x, name, batch != "")
+func Tests(m *ui.Menu, s *store.Store, x Exits, name, batch string, separate bool, toast func(string)) bool {
+	final, all := Targets(s, x, name, batch != "")
 	if final == "" && len(all) == 0 {
 		return false
 	}

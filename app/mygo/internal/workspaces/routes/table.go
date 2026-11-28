@@ -12,7 +12,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/forms"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/nodeview"
+	"github.com/getkiko/kiko/app/mygo/internal/nodeview/exits"
 )
 
 // columns are the table's columns in default order, with columnIDs: 5 for
@@ -579,15 +579,15 @@ func (w *Workspace) syncChoices() {
 func exitKey(name string) string { return "routes/group:" + name }
 
 // exitTests adds to a row's menu the speed tests of its exit, outbound
-// id (nodeview.ExitTests): "Test exit" and, for a group, "Test all members",
+// id (exits.Tests): "Test exit" and, for a group, "Test all members",
 // after a separator when separate.
 func (w *Workspace) exitTests(m *ui.Menu, id string, separate bool) {
 	if w.store == nil || id == "" {
 		return
 	}
-	x := w.exits.Of(w.store, nodeview.LiveGroups(w.env))
+	x := w.exits.Of(w.store, exits.LiveGroups(w.env))
 	name := x.Name(id)
-	nodeview.ExitTests(m, w.store, x, name, exitKey(name), separate, w.env.Toast)
+	exits.Tests(m, w.store, x, name, exitKey(name), separate, w.env.Toast)
 }
 
 // hasExitTests tells that exitTests adds an item for outbound id.
@@ -595,8 +595,8 @@ func (w *Workspace) hasExitTests(id string) bool {
 	if w.store == nil || id == "" {
 		return false
 	}
-	x := w.exits.Of(w.store, nodeview.LiveGroups(w.env))
-	final, all := nodeview.ExitTargets(w.store, x, x.Name(id), true)
+	x := w.exits.Of(w.store, exits.LiveGroups(w.env))
+	final, all := exits.Targets(w.store, x, x.Name(id), true)
 	return final != "" || len(all) > 0
 }
 

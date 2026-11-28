@@ -12,7 +12,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/favicon"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
-	"github.com/getkiko/kiko/app/mygo/internal/nodeview"
+	"github.com/getkiko/kiko/app/mygo/internal/nodeview/exits"
 	"github.com/getkiko/kiko/app/mygo/internal/store"
 )
 
@@ -69,7 +69,7 @@ type connMonitor struct {
 	store *store.Store
 	// exits bring the connections' exits down to servers for their
 	// speed tests.
-	exits nodeview.ExitsCache
+	exits exits.Cache
 
 	active bool
 	// ticker stops the poll; cancel the request in flight.

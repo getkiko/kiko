@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
-	"github.com/getkiko/kiko/app/mygo/internal/nodeview"
+	"github.com/getkiko/kiko/app/mygo/internal/nodeview/exits"
 	"github.com/getkiko/kiko/app/mygo/internal/ruleactions"
 )
 
@@ -130,18 +130,18 @@ func (m *connMonitor) rowMenu(c *ui.Context, d *connDerived, menu *ui.Menu, v vi
 }
 
 // exitTests adds to a connection's menu, after a separator, "Test Exit":
-// testing the server its chain ends at (nodeview.ExitTests), the last
+// testing the server its chain ends at (exits.Tests), the last
 // group on it brought down to its server where the chain stops at one.
 func (m *connMonitor) exitTests(menu *ui.Menu, conn *api.Connection) {
 	if m.store == nil || conn.Rejected() {
 		return
 	}
-	name := nodeview.LastHop(conn.ChainList...)
+	name := exits.LastHop(conn.ChainList...)
 	if name == "" {
-		name = nodeview.LastHop(conn.Outbound)
+		name = exits.LastHop(conn.Outbound)
 	}
-	x := m.exits.Of(m.store, nodeview.LiveGroups(m.env))
-	nodeview.ExitTests(menu, m.store, x, name, "", true, m.env.Toast)
+	x := m.exits.Of(m.store, exits.LiveGroups(m.env))
+	exits.Tests(menu, m.store, x, name, "", true, m.env.Toast)
 }
 
 // groupMenu is the context menu of an App or process group.
