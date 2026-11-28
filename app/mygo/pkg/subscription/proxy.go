@@ -10,7 +10,7 @@ import (
 // intermediate form libsubconverter explodes subscriptions into before
 // writing sing-box outbounds.
 type proxy struct {
-	Type   string // ss, ssr, vmess, vless, trojan, hysteria, hysteria2, tuic, anytls, socks5, http, wireguard, or another (unsupported)
+	Type   string // ss, ssr, vmess, vless, trojan, hysteria, hysteria2, tuic, anytls, socks5, http, or another (unsupported)
 	Remark string
 	Host   string
 	Port   int
@@ -51,12 +51,6 @@ type proxy struct {
 	CongestionControl   string
 	UDPRelayMode        string
 	ZeroRTT             bool
-	PrivateKey          string
-	PublicKey           string
-	PreSharedKey        string
-	LocalAddress        []string
-	Reserved            []int
-	MTU                 int
 	TFO                 bool
 	SocksVersion        string
 	HTTPSProxy          bool
@@ -72,7 +66,7 @@ func (p *proxy) singBoxType() string {
 		return "shadowsocks"
 	case "ssr":
 		return "shadowsocksr"
-	case "vmess", "vless", "trojan", "hysteria", "hysteria2", "tuic", "anytls", "wireguard", "http":
+	case "vmess", "vless", "trojan", "hysteria", "hysteria2", "tuic", "anytls", "http":
 		return p.Type
 	case "socks5":
 		return "socks"
@@ -91,7 +85,7 @@ func quicType(typ string) bool {
 // send the node's credentials in the clear.
 func noTLSType(typ string) bool {
 	switch typ {
-	case "socks", "shadowsocks", "shadowsocksr", "wireguard", "ssh":
+	case "socks", "shadowsocks", "shadowsocksr", "ssh":
 		return true
 	}
 	return false
@@ -139,11 +133,9 @@ func (p *proxy) toSingBox() (map[string]any, bool) {
 			o["tag"] = p.Host + ":" + itoa(p.Port)
 		}
 	}
-	if typ != "wireguard" {
-		o["server"] = p.Host
-		if p.Port > 0 {
-			o["server_port"] = float64(p.Port)
-		}
+	o["server"] = p.Host
+	if p.Port > 0 {
+		o["server_port"] = float64(p.Port)
 	}
 	setStr := func(key, value string) {
 		if value != "" {
@@ -212,38 +204,6 @@ func (p *proxy) toSingBox() (map[string]any, bool) {
 		setStr("udp_relay_mode", p.UDPRelayMode)
 		if p.ZeroRTT {
 			o["zero_rtt_handshake"] = true
-		}
-	case "wireguard":
-		addresses := make([]any, 0, len(p.LocalAddress))
-		for _, a := range p.LocalAddress {
-			if a = strings.TrimSpace(a); a != "" {
-				if !strings.Contains(a, "/") {
-					if strings.Contains(a, ":") {
-						a += "/128"
-					} else {
-						a += "/32"
-					}
-				}
-				addresses = append(addresses, a)
-			}
-		}
-		o["local_address"] = addresses
-		o["private_key"] = p.PrivateKey
-		peer := map[string]any{"server": p.Host, "server_port": float64(p.Port), "public_key": p.PublicKey,
-			"allowed_ips": []any{"0.0.0.0/0", "::/0"}}
-		if p.PreSharedKey != "" {
-			peer["pre_shared_key"] = p.PreSharedKey
-		}
-		if len(p.Reserved) > 0 {
-			reserved := make([]any, len(p.Reserved))
-			for i, r := range p.Reserved {
-				reserved[i] = float64(r)
-			}
-			peer["reserved"] = reserved
-		}
-		o["peers"] = []any{peer}
-		if p.MTU > 0 {
-			o["mtu"] = float64(p.MTU)
 		}
 	}
 	if len(p.ServerPorts) > 0 && (typ == "hysteria" || typ == "hysteria2") {

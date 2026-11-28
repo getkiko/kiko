@@ -190,25 +190,9 @@ func clashProxy(v any) (*proxy, bool) {
 		p.Type, p.Username, p.Password, p.SNI = "http", m.str("username"), m.str("password"), m.str("sni")
 		p.TLS = m.bool("tls")
 	case "wireguard", "wg":
-		p.Type, p.PrivateKey, p.PublicKey = "wireguard", m.str("private-key"), m.str("public-key")
-		p.PreSharedKey, p.MTU = m.str("pre-shared-key", "preshared-key"), m.num("mtu")
-		for _, key := range []string{"ip", "ipv6"} {
-			if a := m.str(key); a != "" {
-				p.LocalAddress = append(p.LocalAddress, a)
-			}
-		}
-		if peers, ok := m["peers"].([]any); ok && len(peers) > 0 {
-			if peer, ok := peers[0].(map[string]any); ok {
-				pm := clashMap(peer)
-				p.Host, p.Port = firstNonEmpty(pm.str("server"), p.Host), max(pm.num("port"), p.Port)
-				p.PublicKey = firstNonEmpty(pm.str("public-key"), p.PublicKey)
-				p.PreSharedKey = firstNonEmpty(pm.str("pre-shared-key"), p.PreSharedKey)
-				if r := pm.list("reserved"); len(r) > 0 {
-					m["reserved"] = peer["reserved"]
-				}
-			}
-		}
-		p.Reserved = reservedBytes(m.list("reserved"))
+		// sing-box removed the WireGuard outbound; subscriptions bring
+		// no WireGuard.
+		return nil, false
 	default:
 		p.Type = typ
 	}

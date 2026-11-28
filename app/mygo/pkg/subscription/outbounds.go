@@ -34,8 +34,7 @@ func LinkOutbound(line string) (map[string]any, error) {
 }
 
 // Outbounds reads a subscription body (Convert's formats) as sing-box
-// outbounds, the endpoints of a sing-box configuration included; skipped
-// is how many entries were recognized as nodes but could not be
+// outbounds; skipped is how many entries were recognized as nodes but could not be
 // converted. Its errors are Convert's.
 func Outbounds(content string) (outbounds []map[string]any, skipped int, err error) {
 	conv, err := Convert(content)
@@ -44,12 +43,11 @@ func Outbounds(content string) (outbounds []map[string]any, skipped int, err err
 	}
 	var cfg struct {
 		Outbounds []json.RawMessage `json:"outbounds"`
-		Endpoints []json.RawMessage `json:"endpoints"`
 	}
 	if err := json.Unmarshal([]byte(conv.Config), &cfg); err != nil {
 		return nil, 0, err
 	}
-	for _, raw := range append(cfg.Outbounds, cfg.Endpoints...) {
+	for _, raw := range cfg.Outbounds {
 		var o map[string]any
 		if json.Unmarshal(raw, &o) == nil && o != nil {
 			outbounds = append(outbounds, o)

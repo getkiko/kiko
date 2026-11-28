@@ -165,7 +165,7 @@ func TestConvertShareLinks(t *testing.T) {
 	}, "\n")
 	body := base64.StdEncoding.EncodeToString([]byte(links))
 	conv, result := convertNodes(t, body)
-	if conv.Parsed != 8 || conv.Converted != 7 || len(result.Nodes) != 7 {
+	if conv.Parsed != 7 || conv.Converted != 6 || len(result.Nodes) != 6 {
 		t.Fatalf("conv %+v nodes %+v", conv, result.Nodes)
 	}
 	byName := map[string]Node{}
@@ -180,9 +180,6 @@ func TestConvertShareLinks(t *testing.T) {
 	}
 	if n := byName["Socks"]; n.Type != "socks" || n.Fields["username"] != "user" || n.Fields["password"] != "pass" {
 		t.Errorf("socks %+v", n)
-	}
-	if n := byName["WG"]; n.Type != "wireguard" || n.Fields["private_key"] != "privkey" || n.Fields["peer_public_key"] != "pub" || n.Key != "wireguard|wg.example|51820|privkey" {
-		t.Errorf("wireguard %+v", n)
 	}
 	if n := byName["SS"]; n.Key != "shadowsocks|ss.example|8388|pw" {
 		t.Errorf("ss key %q", n.Key)

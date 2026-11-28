@@ -125,6 +125,9 @@ func explodeContent(content string) []*proxy {
 		if s == "" || strings.HasPrefix(s, "#") || strings.HasPrefix(s, "//") {
 			continue
 		}
+		if wireGuardLink(s) {
+			continue
+		}
 		if p, recognized := explodeLink(s); recognized {
 			out = append(out, p)
 		}
@@ -164,7 +167,8 @@ func sip008Proxies(content string) ([]*proxy, bool) {
 
 // singBoxConfig returns content when it is a sing-box configuration with
 // at least one typed outbound, with the hosts mappings applied, and how
-// many outbounds it has.
+// many outbounds it has. Subscriptions bring no WireGuard and no
+// endpoints: WireGuard outbounds and the endpoints are dropped.
 func singBoxConfig(content string, mappings []hostMapping) (string, int, bool) {
 	var value map[string]any
 	if json.Unmarshal([]byte(content), &value) != nil {
@@ -186,10 +190,16 @@ func singBoxConfig(content string, mappings []hostMapping) (string, int, bool) {
 	if !typed {
 		return "", 0, false
 	}
-	rewriteHosts(outbounds, mappings)
-	if endpoints, ok := value["endpoints"].([]any); ok {
-		rewriteHosts(endpoints, mappings)
+	kept := []any{}
+	for _, o := range outbounds {
+		if m, ok := o.(map[string]any); !ok || m["type"] != "wireguard" {
+			kept = append(kept, o)
+		}
 	}
+	outbounds = kept
+	value["outbounds"] = outbounds
+	delete(value, "endpoints")
+	rewriteHosts(outbounds, mappings)
 	raw, err := json.Marshal(value)
 	if err != nil {
 		return "", 0, false
@@ -263,8 +273,8 @@ func hostsMapping(content string) []hostMapping {
 	return mappings
 }
 
-// rewriteHosts replaces the server addresses of outbounds (and of their
-// WireGuard peers) that a hosts mapping names. lib.rs replaced every
+// rewriteHosts replaces the server addresses of outbounds that a hosts
+// mapping names. lib.rs replaced every
 // case-insensitive occurrence of a mapped name anywhere in the JSON
 // text, which also rewrote TLS server names, Host headers, tags,
 // passwords and longer names containing it ("a.example" in
@@ -286,13 +296,6 @@ func rewriteHosts(entries []any, mappings []hostMapping) {
 			continue
 		}
 		rewrite(m)
-		if peers, ok := m["peers"].([]any); ok {
-			for _, peer := range peers {
-				if pm, ok := peer.(map[string]any); ok {
-					rewrite(pm)
-				}
-			}
-		}
 	}
 }
 

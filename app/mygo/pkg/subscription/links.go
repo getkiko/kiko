@@ -1,7 +1,6 @@
 package subscription
 
 import (
-	"encoding/base64"
 	"encoding/json"
 	"regexp"
 	"strconv"
@@ -12,8 +11,8 @@ import (
 
 // explodeLink reads a share link as a proxy, as libsubconverter's
 // explode does: ss, ssr, vmess (v2rayN and Shadowrocket), vless, trojan,
-// hysteria, hysteria2/hy2, tuic, anytls, socks/socks5, http/https and
-// wireguard/wg. recognized is false for a line that is no share link.
+// hysteria, hysteria2/hy2, tuic, anytls, socks/socks5 and http/https.
+// recognized is false for a line that is no share link.
 func explodeLink(line string) (p *proxy, recognized bool) {
 	s := strings.TrimSpace(line)
 	scheme, _, ok := strings.Cut(s, "://")
@@ -40,8 +39,6 @@ func explodeLink(line string) (p *proxy, recognized bool) {
 		return explodeAuthProxy(s, "socks5"), true
 	case "http", "https":
 		return explodeAuthProxy(s, "http"), true
-	case "wireguard", "wg":
-		return explodeWireGuard(s), true
 	}
 	return nil, reLineScheme.MatchString(s)
 }
@@ -266,47 +263,6 @@ func explodeAuthProxy(s, typ string) *proxy {
 	return p
 }
 
-// explodeWireGuard reads wireguard://privatekey@host:port?publickey=…&address=…&mtu=…&reserved=…#name.
-func explodeWireGuard(s string) *proxy {
-	u, ok := parseLinkURL(s)
-	if !ok {
-		return nil
-	}
-	q := u.query
-	p := &proxy{Type: "wireguard", Host: trimBrackets(u.host), Port: parseIntPrefix(u.port), Remark: dec(u.hash),
-		PrivateKey: dec(u.username), PublicKey: firstNonEmpty(q.get("publickey"), q.get("public_key"), q.get("peer")),
-		PreSharedKey: firstNonEmpty(q.get("presharedkey"), q.get("pre_shared_key")), MTU: parseIntPrefix(q.get("mtu"))}
-	for _, a := range strings.Split(firstNonEmpty(q.get("address"), q.get("ip")), ",") {
-		if a = strings.TrimSpace(a); a != "" {
-			p.LocalAddress = append(p.LocalAddress, a)
-		}
-	}
-	p.Reserved = reservedBytes(strings.Split(q.get("reserved"), ","))
-	return p
-}
-
-// reservedBytes reads WireGuard reserved bytes, written as numbers
-// ("1,2,3") or, as Clash also accepts, one Base64 string ("AQID").
-func reservedBytes(parts []string) []int {
-	var out []int
-	if len(parts) == 1 {
-		if s := strings.TrimSpace(parts[0]); s != "" && strings.Trim(s, "0123456789") != "" {
-			if raw, err := base64.StdEncoding.DecodeString(s); err == nil && len(raw) == 3 {
-				for _, b := range raw {
-					out = append(out, int(b))
-				}
-			}
-			return out
-		}
-	}
-	for _, r := range parts {
-		if n, err := strconv.Atoi(strings.TrimSpace(r)); err == nil && n >= 0 && n <= 255 {
-			out = append(out, n)
-		}
-	}
-	return out
-}
-
 var reMbps = regexp.MustCompile(`^\s*(\d+(?:\.\d+)?)`)
 
 // mbps reads a bandwidth as "100", "100 Mbps" or "1 Gbps" in Mbit/s.
@@ -324,4 +280,13 @@ func mbps(s string) int {
 		v /= 1000
 	}
 	return int(v)
+}
+
+// wireGuardLink reports a wireguard:// or wg:// link. sing-box removed
+// the WireGuard outbound, so subscriptions bring no WireGuard: such links
+// are ignored, not counted as skipped.
+func wireGuardLink(line string) bool {
+	scheme, _, ok := strings.Cut(line, "://")
+	scheme = strings.ToLower(scheme)
+	return ok && (scheme == "wireguard" || scheme == "wg")
 }

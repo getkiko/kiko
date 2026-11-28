@@ -30,7 +30,7 @@ type Result struct {
 
 var singBoxProxyTypes = map[string]bool{
 	"socks": true, "http": true, "shadowsocks": true, "shadowsocksr": true, "vless": true, "vmess": true,
-	"trojan": true, "hysteria": true, "hysteria2": true, "tuic": true, "anytls": true, "wireguard": true,
+	"trojan": true, "hysteria": true, "hysteria2": true, "tuic": true, "anytls": true,
 	"ssh": true, "shadowtls": true, "burrow": true, "naive": true,
 }
 
@@ -188,18 +188,8 @@ func parseSingBoxOutbound(outbound map[string]any) (Node, bool) {
 	if !ok || !singBoxProxyTypes[typ] {
 		return Node{}, false
 	}
-	var peer map[string]any
-	if typ == "wireguard" {
-		if peers, ok := outbound["peers"].([]any); ok && len(peers) > 0 {
-			peer, _ = peers[0].(map[string]any)
-		}
-	}
-	endpoint := outbound
-	if typ == "wireguard" {
-		endpoint = peer
-	}
-	server, _ := endpoint["server"].(string)
-	port, _ := endpoint["server_port"].(float64)
+	server, _ := outbound["server"].(string)
+	port, _ := outbound["server_port"].(float64)
 	// Hysteria's port hopping dials server_ports, which stand in for
 	// server_port.
 	hops, _ := outbound["server_ports"].([]any)
@@ -228,16 +218,6 @@ func parseSingBoxOutbound(outbound map[string]any) (Node, bool) {
 		fields["network"] = orDefault(firstNetwork(outbound["network"]), "tcp") + "+" + orDefault(outbound["address_family"], "ipv4")
 		delete(fields, "address_family")
 		delete(fields, "signal_path")
-	case typ == "wireguard" && peer != nil:
-		if v, ok := peer["public_key"].(string); ok {
-			fields["peer_public_key"] = v
-		}
-		if v, ok := peer["pre_shared_key"].(string); ok {
-			fields["pre_shared_key"] = v
-		}
-		if v, ok := peer["reserved"].([]any); ok {
-			fields["reserved"] = v
-		}
 	default:
 		if n, ok := fields["network"].(string); ok {
 			fields["network"] = []any{n}
@@ -272,7 +252,7 @@ func parseSingBoxOutbound(outbound map[string]any) (Node, bool) {
 // credential.
 func identityKey(typ, server, port string, fields map[string]any) string {
 	var identity any
-	for _, key := range []string{"uuid", "password", "private_key", "peer_public_key", "method", "user"} {
+	for _, key := range []string{"uuid", "password", "private_key", "method", "user"} {
 		if v, ok := fields[key]; ok && v != nil {
 			identity = v
 			break
@@ -353,7 +333,8 @@ func ParseSingBoxConfig(text string) (Result, bool) {
 		}
 		if node, ok := parseSingBoxOutbound(o); ok {
 			result.Nodes = append(result.Nodes, node)
-		} else if t, ok := o["type"].(string); ok && !singBoxNonProxyTypes[t] {
+		} else if t, ok := o["type"].(string); ok && !singBoxNonProxyTypes[t] && t != "wireguard" {
+			// Subscriptions bring no WireGuard: it is ignored, not skipped.
 			result.Skipped++
 		}
 	}
@@ -1027,7 +1008,7 @@ func ParseSubscription(text string) Result {
 		}
 		if n, ok := ParseLink(s); ok {
 			result.Nodes = append(result.Nodes, n)
-		} else if reLineScheme.MatchString(s) {
+		} else if reLineScheme.MatchString(s) && !wireGuardLink(s) {
 			result.Skipped++
 		}
 	}

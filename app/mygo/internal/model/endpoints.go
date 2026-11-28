@@ -66,7 +66,8 @@ func WireguardOutboundToEndpoint(outbound *Outbound) *Endpoint {
 }
 
 // MigrateWireGuardOutbounds moves WireGuard outbounds that do not come
-// from a subscription to endpoints; subscriptions refresh their own nodes.
+// from a subscription to endpoints. Subscriptions bring no WireGuard: a
+// refresh drops the WireGuard nodes one brought before.
 func MigrateWireGuardOutbounds(doc *Doc) *Doc {
 	ids := map[string]bool{}
 	var legacy []*Outbound

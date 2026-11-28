@@ -193,3 +193,51 @@ func TestCoreAcceptsOutbounds(t *testing.T) {
 		}
 	}
 }
+
+// Subscriptions bring no WireGuard and no endpoints: they are ignored,
+// neither nodes nor skipped. A pasted WireGuard link is refused.
+func TestNoWireGuard(t *testing.T) {
+	ss := "ss://" + b64("aes-256-gcm:pw") + "@ss.example:8388#SS"
+	singBox := `{"outbounds":[{"type":"wireguard","tag":"wg","local_address":["10.0.0.2/32"],"private_key":"k",
+		"peers":[{"server":"wg.example","server_port":51820,"public_key":"p"}]},
+		{"type":"shadowsocks","tag":"SS","server":"ss.example","server_port":8388,"method":"aes-256-gcm","password":"pw"}],
+		"endpoints":[{"type":"wireguard","tag":"wg-ep","address":["10.0.0.2/32"],"private_key":"k","peers":[{"address":"wg.example","port":51820,"public_key":"p"}]},
+		{"type":"tailscale","tag":"ts"}]}`
+	bodies := map[string]string{
+		"clash": "proxies:\n  - {name: wg, type: wireguard, server: wg.example, port: 51820, ip: 10.0.0.2, private-key: pk, public-key: pub}\n" +
+			"  - {name: SS, type: ss, server: ss.example, port: 8388, cipher: aes-256-gcm, password: pw}\n",
+		"links":   "wireguard://pk@wg.example:51820?publickey=pub&address=10.0.0.2/32#WG\nwg://pk@wg.example:51820?publickey=pub#WG2\n" + ss,
+		"base64":  b64("wireguard://pk@wg.example:51820?publickey=pub#WG\n" + ss),
+		"singbox": singBox,
+	}
+	for name, body := range bodies {
+		list, skipped, err := Outbounds(body)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if len(list) != 1 || list[0]["tag"] != "SS" || skipped != 0 {
+			t.Errorf("%s: outbounds %v, skipped %d", name, list, skipped)
+		}
+		conv, _ := Convert(body)
+		if strings.Contains(conv.Config, "wireguard") || strings.Contains(conv.Config, "endpoints") {
+			t.Errorf("%s: config %s", name, conv.Config)
+		}
+		result, _ := ParseSingBoxConfig(conv.Config)
+		if len(result.Nodes) != 1 || result.Skipped != 0 {
+			t.Errorf("%s: nodes %+v, skipped %d", name, result.Nodes, result.Skipped)
+		}
+	}
+	for name, body := range map[string]string{"links": bodies["links"], "base64": bodies["base64"], "singbox": singBox} {
+		if r := ParseSubscription(body); len(r.Nodes) != 1 || r.Skipped != 0 {
+			t.Errorf("ParseSubscription %s: %+v", name, r)
+		}
+	}
+	for _, link := range []string{"wireguard://pk@wg.example:51820?publickey=pub#WG", "wg://pk@wg.example:51820#WG"} {
+		if _, err := LinkOutbound(link); err == nil || !strings.Contains(err.Error(), "cannot be read") {
+			t.Errorf("LinkOutbound(%s): %v", link, err)
+		}
+		if _, ok := ParseLink(link); ok {
+			t.Errorf("ParseLink(%s) reads it", link)
+		}
+	}
+}

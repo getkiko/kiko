@@ -239,13 +239,6 @@ func TestFormatShadowsocksUserinfo(t *testing.T) {
 	}
 }
 
-func TestClashWireGuardReservedBase64(t *testing.T) {
-	_, result := convertNodes(t, "proxies:\n  - {name: wg, type: wireguard, server: wg.example, port: 51820, ip: 10.0.0.2, private-key: pk, public-key: pub, reserved: AQID}\n")
-	if f := result.Nodes[0].Fields; !reflect.DeepEqual(f["reserved"], []any{1.0, 2.0, 3.0}) {
-		t.Errorf("reserved %+v", f)
-	}
-}
-
 func TestConvertSIP008(t *testing.T) {
 	body := `{"version": 1, "servers": [
 		{"id": "1", "remarks": "SIP008", "server": "ss.example", "server_port": 8388, "password": "pw", "method": "aes-256-gcm",

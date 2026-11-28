@@ -31,14 +31,10 @@ func TestParseSingBoxOutbounds(t *testing.T) {
 			"method": "aes-256-gcm", "password": "secret", "network": "tcp"},
 		map[string]any{"type": "hysteria2", "tag": "hy2-node", "server": "hy2.example", "server_port": 443,
 			"password": "secret", "obfs": map[string]any{"type": "salamander", "password": "obfs-secret"}},
-		map[string]any{"type": "wireguard", "tag": "wg-node", "local_address": []any{"10.0.0.2/32"},
-			"private_key": "private-key", "mtu": 1408,
-			"peers": []any{map[string]any{"server": "wg.example", "server_port": 51820, "public_key": "public-key",
-				"pre_shared_key": "pre-shared", "reserved": []any{1, 2, 3}}}},
 		map[string]any{"type": "selector", "tag": "PROXY", "outbounds": []any{"vless-node"}},
 	}})
 	result := ParseSubscription(string(config))
-	if len(result.Nodes) != 4 || result.Skipped != 0 {
+	if len(result.Nodes) != 3 || result.Skipped != 0 {
 		t.Fatalf("nodes %d skipped %d", len(result.Nodes), result.Skipped)
 	}
 	want := Node{Type: "vless", Name: "vless-node", Key: "vless|vless.example|443|00000000-0000-0000-0000-000000000000",
@@ -53,15 +49,6 @@ func TestParseSingBoxOutbounds(t *testing.T) {
 	}
 	if f := result.Nodes[2].Fields; f["obfs.type"] != "salamander" || f["obfs.password"] != "obfs-secret" {
 		t.Errorf("hysteria2 obfs %v", f)
-	}
-	wantWG := Node{Type: "wireguard", Name: "wg-node", Key: "wireguard|wg.example|51820|private-key",
-		Fields: jsonValue(t, map[string]any{
-			"server": "wg.example", "server_port": 51820, "local_address": []any{"10.0.0.2/32"},
-			"private_key": "private-key", "mtu": 1408, "peer_public_key": "public-key",
-			"pre_shared_key": "pre-shared", "reserved": []any{1, 2, 3},
-		}).(map[string]any)}
-	if !reflect.DeepEqual(result.Nodes[3], wantWG) {
-		t.Errorf("wireguard\n got %#v\nwant %#v", result.Nodes[3], wantWG)
 	}
 }
 
