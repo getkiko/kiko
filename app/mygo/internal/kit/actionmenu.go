@@ -60,7 +60,7 @@ func ActionMenu(c *ui.Context, anchor ui.Element, open *bool, groups []ActionGro
 	if label == "" {
 		label = locales.CommonActions()
 	}
-	return ui.PopoverBase(c, anchor, open, func(panel ui.Element) {
+	return popoverBase(c, anchor, open, func(panel ui.Element) {
 		w, h := c.Size()
 		Popup(c, panel).Width(min(width, max(w-16, 160))).Radius(16).Padding(6).Label(label)
 		AttachPopover(c, panel, anchor, ui.AnchorBottomEnd, ui.AnchorTopEnd, 6, max(min(h*0.7, 560), 200))

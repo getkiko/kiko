@@ -178,7 +178,7 @@ func TypePicker(c *ui.Context, anchor ui.Element, menu *MenuAnchor, placeholder 
 	k := T(c)
 	query := &menu.Query
 	chosen := ""
-	ui.PopoverBase(c, anchor, &menu.Open, func(panel ui.Element) {
+	popoverBase(c, anchor, &menu.Open, func(panel ui.Element) {
 		_, h := c.Size()
 		Popup(c, panel).Margin(6, 0, 0, 0).Width(width).MaxHeight(min(h*2/3+48, PopoverRoom(c, anchor, 6))).
 			Padding(6).Gap(6).Radius(16).Label(placeholder)

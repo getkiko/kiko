@@ -26,19 +26,22 @@ var allowedDeps = []string{
 	"pkg/subscription",
 }
 
+// TestDependencies checks every package of Kiko's repository proxyui
+// links, also those of its other modules (app, core), which go.work puts
+// beside this one.
 func TestDependencies(t *testing.T) {
-	const module = "github.com/getkiko/kiko/app/mygo/"
+	const repo, module = "github.com/getkiko/kiko/", "github.com/getkiko/kiko/app/mygo/"
 	out, err := exec.Command("go", "list", "-deps", ".").Output()
 	if err != nil {
-		t.Skipf("go list: %v", err)
+		t.Fatalf("go list: %v", err)
 	}
 	for _, pkg := range strings.Fields(string(out)) {
-		rel, ok := strings.CutPrefix(pkg, module)
-		if !ok {
+		if !strings.HasPrefix(pkg, repo) {
 			continue
 		}
-		if !slices.Contains(allowedDeps, rel) {
-			t.Errorf("proxyui links %s", rel)
+		rel, ok := strings.CutPrefix(pkg, module)
+		if !ok || !slices.Contains(allowedDeps, rel) {
+			t.Errorf("proxyui links %s", pkg)
 		}
 	}
 }

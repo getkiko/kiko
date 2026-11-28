@@ -160,7 +160,7 @@ func ConfirmPopover(c *ui.Context, anchor ui.Element, s *ConfirmState, o Confirm
 	if !s.Open {
 		s.Error = ""
 	}
-	return ui.PopoverBase(c, anchor, &s.Open, func(panel ui.Element) {
+	return popoverBase(c, anchor, &s.Open, func(panel ui.Element) {
 		Popup(c, panel).Width(280).Padding(14).Label(o.Title)
 		AttachPopover(c, panel, anchor, ui.AnchorBottomStart, ui.AnchorTopStart, 6, 0)
 		PopoverBody(c, 8, func() { confirmBody(c, s, o) })

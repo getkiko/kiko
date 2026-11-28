@@ -152,7 +152,7 @@ func EntityCard(c *ui.Context, key any, o EntityCardOptions) ui.Element {
 // button: "Enable" or "Disable" with onEnabledChange, then items, each closing
 // the menu and running with the button as its anchor.
 func entityMenu(c *ui.Context, more ui.Element, open *bool, enabled bool, onEnabledChange func(bool), items []EntityMenuItem) {
-	ui.PopoverBase(c, more, open, func(panel ui.Element) {
+	popoverBase(c, more, open, func(panel ui.Element) {
 		Popup(c, panel).Width(190).Padding(5).Radius(14).Clip().Label(locales.CommonMoreActions())
 		AttachPopover(c, panel, more, ui.AnchorBottomEnd, ui.AnchorTopEnd, 4, 0)
 		PopoverBody(c, 1, func() { entityMenuItems(c, more, open, enabled, onEnabledChange, items) })

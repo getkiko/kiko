@@ -202,7 +202,7 @@ func searchSelectPanel(c *ui.Context, trigger ui.Element, s *searchSelectState, 
 	if placeholder == "" {
 		placeholder = locales.KitFilterNameOrCode()
 	}
-	ui.PopoverBase(c, trigger, &s.open, func(panel ui.Element) {
+	popoverBase(c, trigger, &s.open, func(panel ui.Element) {
 		w, h := c.Size()
 		panelW := min(width, max(w-32, 200))
 		Popup(c, panel).Width(panelW).Padding(6).Gap(4).Label(locales.KitChooseLabel(o.Label))

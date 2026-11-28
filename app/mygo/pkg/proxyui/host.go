@@ -200,3 +200,12 @@ type Insets = kit.Insets
 // It holds for every dialog of Kiko's kit, until called again; none by
 // default. Call it on the UI thread, as before the first frame.
 func SetInsets(in Insets) { kit.SetInsets(in) }
+
+// PopoversShown is how many popovers of the editor and the chain editor
+// (menus, pickers, delete confirmations, the chain's "+ Add") have been
+// built open so far, counting each build. A press outside such a popover
+// closes it and goes on to what is under the pointer: a host whose own
+// dialog holds the editor sees whether one was open between two of its
+// builds, and then keeps that press, and its release, from closing the
+// dialog too.
+func PopoversShown() int { return kit.PopoversShown() }

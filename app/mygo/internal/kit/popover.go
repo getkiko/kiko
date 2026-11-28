@@ -24,3 +24,23 @@ func AttachPopover(c *ui.Context, panel, anchor ui.Element, at, self ui.Anchor, 
 func PopoverBody(c *ui.Context, gap float32, fn func()) ui.Element {
 	return ui.Scroll(c).Grow(1).Shrink(1).MinHeight(0).Gap(gap).Children(fn)
 }
+
+// popoverBase is ui.PopoverBase, counted while open (PopoversShown). Every
+// popover of the kit opens through it.
+func popoverBase(c *ui.Context, anchor ui.Element, open *bool, fn func(panel ui.Element)) ui.Element {
+	if *open {
+		popoversShown++
+	}
+	return ui.PopoverBase(c, anchor, open, fn)
+}
+
+// popoversShown counts the popovers built open, as dialogsShown counts the
+// dialogs. Views build on the UI thread only.
+var popoversShown int
+
+// PopoversShown is how many of the kit's popovers have been built open so
+// far: one that grew between two frames' builds of a view had a popover of
+// the kit open in that time. A press outside such a popover closes it and
+// goes on to what is under the pointer (ui.PopoverBase); a host's own
+// dialog under the popover keeps that press from closing it too.
+func PopoversShown() int { return popoversShown }

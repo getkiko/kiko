@@ -65,9 +65,13 @@
 //	outbounds, err := proxyui.SingBox(lib.Doc(), vm.Chain)
 //
 // Escape and a click outside close the editor's dialogs; while
-// editor.Open() a sheet around it leaves Escape to them. The dialogs
-// center in the window: an app drawing its own title bar or sidebar keeps
-// them clear of those with SetInsets.
+// editor.Open() a sheet around it leaves Escape to them. A press outside
+// one of the popovers (menus, pickers, confirmations, the chain's "+ Add")
+// closes it and goes on to what is under the pointer: a dialog of the
+// app's own under it keeps that click from closing it too while
+// PopoversShown grew since its last build. The dialogs center in the
+// window: an app drawing its own title bar or sidebar keeps them clear of
+// those with SetInsets.
 //
 // # Language
 //

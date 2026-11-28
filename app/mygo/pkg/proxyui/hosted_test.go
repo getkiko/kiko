@@ -74,3 +74,31 @@ func TestDialogInsets(t *testing.T) {
 		}
 	}
 }
+
+// PopoversShown grows with each build while a popover is open (the add
+// menu, a card's more menu) and stands while none is.
+func TestPopoversShown(t *testing.T) {
+	x := newHarness(t, libraryDoc(), spaceOptions)
+	x.tt.Frame()
+	n := PopoversShown()
+	x.tt.Frame()
+	if PopoversShown() != n {
+		t.Fatalf("grew without a popover: %d, then %d", n, PopoversShown())
+	}
+	for _, open := range []func(){func() { x.click("添加出站") }, func() { x.more("编辑 香港 01") }} {
+		open()
+		n = PopoversShown()
+		x.tt.Frame()
+		if PopoversShown() <= n {
+			t.Errorf("did not grow with a popover open: %d, then %d; texts %q", n, PopoversShown(), x.tt.Texts())
+		}
+		x.tt.Key(0, ui.KeyEscape)
+		x.tt.Frame()
+		x.tt.Frame()
+		n = PopoversShown()
+		x.tt.Frame()
+		if PopoversShown() != n {
+			t.Errorf("grew once closed: %d, then %d", n, PopoversShown())
+		}
+	}
+}

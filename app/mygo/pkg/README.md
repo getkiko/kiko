@@ -29,6 +29,10 @@ shows a host and its use; in short:
   the app does not run.
 - An app drawing its own title bar or sidebar keeps the editor's dialogs
   and popovers clear of them with `proxyui.SetInsets`.
+- An app showing the editor inside a dialog of its own ignores that
+  dialog's backdrop clicks while `proxyui.PopoversShown` grew since the
+  dialog's last build: a press outside one of the editor's popovers closes
+  it and goes on to what is under the pointer.
 - `proxyui.ChainEditor` edits a chain of the library's outbounds that no
   outbound owns (`ChainOptions.NoTitle` drops its title under a label
   of the app's); `proxyui.SingBox` writes the outbounds to run.
