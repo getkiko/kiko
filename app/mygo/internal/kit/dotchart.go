@@ -16,7 +16,8 @@ const (
 	ChartPink
 )
 
-func (t ChartTone) color(k *Tokens) ui.Color {
+// Color is the tone's color in the theme of k.
+func (t ChartTone) Color(k *Tokens) ui.Color {
 	switch t {
 	case ChartGreen:
 		return ui.Hex("#30B34C")
@@ -54,7 +55,7 @@ type DotChartOptions struct {
 // that keeps its place in time.
 func DotChart(c *ui.Context, values []*float64, o DotChartOptions) ui.Element {
 	k := T(c)
-	color := o.Tone.color(k)
+	color := o.Tone.Color(k)
 	columns := o.Columns
 	if columns <= 0 {
 		columns = 44

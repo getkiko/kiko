@@ -11,16 +11,17 @@ import (
 	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
-// This file is the node region table (after FlClash's defaultFilters): a
-// user-editable list of regions, each a regular expression over node
-// names, and the patterns of subscription info nodes (traffic left,
-// expiry, notices). Selector and URLTest groups may take their members
-// from it (Outbound.Filter), so membership follows subscription updates.
+// This file is the node region table: a user-editable list of regions,
+// each a regular expression over node names, and the patterns of
+// subscription info nodes (traffic left, expiry, notices). Selector and
+// URLTest groups may take their members from it (Outbound.Filter), so
+// membership follows subscription updates. The table of a document
+// without one is package regiontable's, which the app sets at start
+// (SetDefaultRegions).
 //
-// Go's regexp (RE2) has no lookaround, so the defaults write FlClash's
-// (?<![a-z])hk(?![a-z]) as (?:^|[^a-z])hk(?:[^a-z]|$); CompileNodePattern
-// rewrites those two lookarounds the same way in patterns pasted from
-// FlClash.
+// Go's regexp (RE2) has no lookaround: CompileNodePattern rewrites the
+// word boundaries (?<![a-z]) and (?![a-z]) of patterns pasted from
+// FlClash as (?:^|[^a-z]) and (?:[^a-z]|$).
 
 // Region is a named node region.
 type Region struct {
@@ -202,27 +203,22 @@ const (
 	wordAfter  = `(?:[^a-z]|$)`
 )
 
-func word(w string) string { return wordBefore + w + wordAfter }
+// defaultRegions makes the region table of a document that has none
+// (SetDefaultRegions).
+var defaultRegions func() *RegionSettings
 
-// DefaultRegions is the region table of a document that has none.
+// SetDefaultRegions makes table the region table of documents without
+// one, as the app does at start (package regiontable); before it, they
+// have an empty table.
+func SetDefaultRegions(table func() *RegionSettings) { defaultRegions = table }
+
+// DefaultRegions is the region table of a document that has none: the
+// one SetDefaultRegions gave, else an empty one.
 func DefaultRegions() *RegionSettings {
-	return &RegionSettings{
-		Regions: []Region{
-			{"hk", locales.CountryHongKong(), "🇭🇰", `(?i)🇭🇰|港|` + word("hk") + `|hong\s*kong`},
-			{"tw", locales.CountryTaiwan(), "🇹🇼", `(?i)🇹🇼|台湾|台灣|台北|新北|彰化|` + word("tw") + `|taiwan`},
-			{"jp", locales.CountryJapan(), "🇯🇵", `(?i)🇯🇵|日本|东京|東京|大阪|埼玉|` + word("jp") + `|japan|tokyo|osaka`},
-			{"sg", locales.CountrySingapore(), "🇸🇬", `(?i)🇸🇬|新加坡|狮城|獅城|` + word("sg") + `|singapore`},
-			{"us", locales.CountryUnitedStates(), "🇺🇸", `(?i)🇺🇸|美国|美國|美西|美东|美東|洛杉矶|圣何塞|西雅图|硅谷|纽约|` + word("usa?") + `|united\s*states`},
-			{"kr", locales.CountrySouthKorea(), "🇰🇷", `(?i)🇰🇷|韩国|韓國|首尔|首爾|` + word("kr") + `|korea|seoul`},
-			{"uk", locales.CountryUnitedKingdom(), "🇬🇧", `(?i)🇬🇧|英国|英國|伦敦|倫敦|` + word("(?:uk|gb)") + `|united\s*kingdom|britain|london`},
-		},
-		Info: []Region{
-			{"traffic", locales.ModelRegionTrafficLeft(), "", `(?i)剩余|剩餘|已用|流量\s*[:：]|traffic|remaining`},
-			{"expire", locales.CommonExpiry(), "", `(?i)到期|过期|過期|有效期|expir`},
-			{"reset", locales.ModelRegionReset(), "", `(?i)重置|reset`},
-			{"notice", locales.ModelRegionNotice(), "", `(?i)官网|官網|网址|網址|域名|公告|套餐|客服|群组|群組|频道|頻道|website|telegram|` + word("tg")},
-		},
+	if defaultRegions != nil {
+		return defaultRegions()
 	}
+	return &RegionSettings{}
 }
 
 // Regions is the document's region table, the defaults when it has none.

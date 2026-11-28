@@ -8,6 +8,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
+	"github.com/getkiko/kiko/app/mygo/internal/tailscalemark"
 )
 
 // Small pieces shared by the endpoint sheets: status dots and rows,
@@ -34,7 +35,7 @@ func statusDot(c *ui.Context, t stateTone) ui.Element {
 // stateMark is Tailscale's state glyph beside its words, in place of the
 // dot: the logo's dots in the state's color, as the Overview card draws it.
 func stateMark(c *ui.Context, t stateTone) ui.Element {
-	return kit.TailscaleMark(c, 14, toneColor(kit.T(c), t))
+	return tailscalemark.Mark(c, 14, toneColor(kit.T(c), t))
 }
 
 // stateButton is a hero card's runtime state at its bottom right, a

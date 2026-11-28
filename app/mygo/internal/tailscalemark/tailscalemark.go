@@ -1,4 +1,7 @@
-package kit
+// Package tailscalemark draws Tailscale's logo, a trademark of
+// Tailscale Inc., by which the app names Tailscale. It is apart from
+// kit, whose code is all Kiko's own (see app/mygo/pkg/LICENSE).
+package tailscalemark
 
 import (
 	"math"
@@ -16,18 +19,18 @@ var tailscaleDots = [9]bool{
 	false, true, false,
 }
 
-// MarkMotion is how the logo's dots move.
-type MarkMotion int
+// Motion is how the logo's dots move.
+type Motion int
 
 const (
-	// MarkStill draws the dots at rest.
-	MarkStill MarkMotion = iota
-	// MarkBreathe brightens the solid dots one after another, slowly and
+	// Still draws the dots at rest.
+	Still Motion = iota
+	// Breathe brightens the solid dots one after another, slowly and
 	// gently: a device that is online.
-	MarkBreathe
-	// MarkFlow runs a faster wave through all nine dots: a device that is
+	Breathe
+	// Flow runs a faster wave through all nine dots: a device that is
 	// connecting.
-	MarkFlow
+	Flow
 )
 
 const (
@@ -55,14 +58,14 @@ func markWave(elapsed, period time.Duration, phase float64) float64 {
 // breathing logo dims each solid dot by up to 40% in turn, the faint ones
 // staying; the flowing logo runs the wave through all nine dots, solid
 // ones dimming by up to 45% and faint ones lighting up to 0.55.
-func markAlpha(motion MarkMotion, index int, elapsed time.Duration) float32 {
+func markAlpha(motion Motion, index int, elapsed time.Duration) float32 {
 	solid := tailscaleDots[index]
 	rest := float32(1)
 	if !solid {
 		rest = markFaint
 	}
 	switch motion {
-	case MarkBreathe:
+	case Breathe:
 		if !solid {
 			return rest
 		}
@@ -73,7 +76,7 @@ func markAlpha(motion MarkMotion, index int, elapsed time.Duration) float32 {
 			}
 		}
 		return 0.6 + 0.4*float32(markWave(elapsed, markBreathePeriod, float64(order)/4))
-	case MarkFlow:
+	case Flow:
 		w := float32(markWave(elapsed, markFlowPeriod, float64(index)/9))
 		if solid {
 			return 0.55 + 0.45*w
@@ -121,19 +124,19 @@ func (s *markState) retarget(color ui.Color, now time.Time, d time.Duration) {
 	}
 }
 
-// TailscaleMark is Tailscale's logo, side DIPs square, its dots in color.
-func TailscaleMark(c *ui.Context, side float32, color ui.Color) ui.Element {
-	return TailscaleMarkMoving(c, side, color, MarkStill)
+// Mark is Tailscale's logo, side DIPs square, its dots in color.
+func Mark(c *ui.Context, side float32, color ui.Color) ui.Element {
+	return Moving(c, side, color, Still)
 }
 
-// TailscaleMarkMoving is TailscaleMark with its dots moving as motion
+// Moving is Mark with its dots moving as motion
 // says: the dots breathe or flow while drawn, and the mark asks the
 // window for frames only then and while its color changes. With less
 // motion asked for the dots stay still and a new color shows at once.
-func TailscaleMarkMoving(c *ui.Context, side float32, color ui.Color, motion MarkMotion) ui.Element {
+func Moving(c *ui.Context, side float32, color ui.Color, motion Motion) ui.Element {
 	d := markColorMotion
 	if c.Preferences().ReduceMotion {
-		motion, d = MarkStill, 0
+		motion, d = Still, 0
 	}
 	box := ui.Box(c).Size(side, side).Shrink(0).Label("Tailscale")
 	st := ui.Local(box, "mark", func() markState { return markState{} })
@@ -153,7 +156,7 @@ func TailscaleMarkMoving(c *ui.Context, side float32, color ui.Color, motion Mar
 		switch {
 		case moving:
 			p.AnimationFrameRate(60)
-		case motion != MarkStill:
+		case motion != Still:
 			p.AnimationFrameRate(markFrameRate)
 		}
 	})

@@ -10,6 +10,8 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/plugins/updater"
 	"github.com/egoist/mygo/plugins/updater/native"
+	// The node region table of documents without one.
+	_ "github.com/getkiko/kiko/app/mygo/internal/regiontable"
 	"github.com/getkiko/kiko/app/mygo/internal/servers"
 )
 

@@ -11,6 +11,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
+	"github.com/getkiko/kiko/app/mygo/internal/areachart"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 )
 
@@ -29,7 +30,7 @@ type metricsState struct {
 	advance int
 	// trends keep the trends' motion: memory, connections, upload and
 	// download.
-	trends [4]kit.AreaChartState
+	trends [4]areachart.State
 }
 
 // trendGlide is how long a trend takes to glide in a new sample.
@@ -372,7 +373,7 @@ type metricView struct {
 	// and trend keeps its motion; live draws the trend, while the core
 	// runs.
 	advance int
-	trend   *kit.AreaChartState
+	trend   *areachart.State
 	live    bool
 }
 
@@ -402,12 +403,12 @@ func metricCard(c *ui.Context, m metricView) {
 		// moves, while the core is stopped.
 		if !m.live {
 			if m.trend != nil {
-				*m.trend = kit.AreaChartState{} // starts at rest when it shows again
+				*m.trend = areachart.State{} // starts at rest when it shows again
 			}
 			ui.Box(c).FillWidth().Grow(1).MinHeight(52).Margin(8, 0, 0)
 			return
 		}
-		kit.AreaChart(c, m.values, kit.AreaChartOptions{
+		areachart.Chart(c, m.values, areachart.Options{
 			Label: locales.OverviewTrend(m.label), Color: m.color, Height: 52, Fill: true, Format: m.format,
 			Columns: metricColumnsShown, MinimumScale: m.floor,
 			Advance: m.advance, AdvanceDuration: trendGlide, State: m.trend,

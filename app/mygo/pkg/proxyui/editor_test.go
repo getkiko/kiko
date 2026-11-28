@@ -147,7 +147,9 @@ func TestViewWithLatency(t *testing.T) {
 	lat := &fakeLatency{results: map[string]LatencyResult{}}
 	ms := 42.0
 	lat.results["out_hk"] = LatencyResult{ID: "out_hk", MedianConnectMs: &ms, SuccessSamples: 1}
-	x := newHarness(t, libraryDoc(), Options{Latency: lat})
+	doc := libraryDoc()
+	doc.NodeRegions = &model.RegionSettings{Regions: []model.Region{{ID: "hk", Label: "香港", Flag: "🇭🇰", Pattern: "香港"}}}
+	x := newHarness(t, doc, Options{Latency: lat})
 	for _, text := range []string{"42 ms", "🇭🇰", "· 香港"} {
 		if !x.tt.HasText(text) {
 			t.Errorf("missing %q in %q", text, x.tt.Texts())

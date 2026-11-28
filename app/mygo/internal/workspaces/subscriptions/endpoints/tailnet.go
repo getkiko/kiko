@@ -13,6 +13,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
+	"github.com/getkiko/kiko/app/mygo/internal/tailscalemark"
 	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
 )
 
@@ -115,7 +116,7 @@ type TailscaleSummary struct {
 
 	// Motion is how the logo's dots move: breathing while online, flowing
 	// while connecting, still otherwise and with the core stopped.
-	Motion kit.MarkMotion
+	Motion tailscalemark.Motion
 
 	tone  stateTone
 	peers []tailnetPeer
@@ -130,17 +131,17 @@ var reConnectingState = regexp.MustCompile(`connecting|starting|reconnect`)
 // tailscaleMotion is the logo's motion for a live status and its state
 // line: online breathes, connecting flows; a needed login, an expired
 // or broken connection, an error and no live state stay still.
-func tailscaleMotion(live *api.TailscaleStatus, line stateLine) kit.MarkMotion {
+func tailscaleMotion(live *api.TailscaleStatus, line stateLine) tailscalemark.Motion {
 	switch {
 	case live == nil:
-		return kit.MarkStill
+		return tailscalemark.Still
 	case line.tone == toneOK:
-		return kit.MarkBreathe
+		return tailscalemark.Breathe
 	case line.tone == toneWarn && reConnectingState.MatchString(strings.ToLower(live.BackendState)) &&
 		line.text == tailscaleStateLabel(live.StateText, live.BackendState):
-		return kit.MarkFlow
+		return tailscalemark.Flow
 	}
-	return kit.MarkStill
+	return tailscalemark.Still
 }
 
 // tailscaleLine is a Tailscale endpoint's state line, "Not running" without a

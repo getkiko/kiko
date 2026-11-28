@@ -3,6 +3,7 @@ package overview
 import (
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
+	"github.com/getkiko/kiko/app/mygo/internal/tailscalemark"
 	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
@@ -57,7 +58,7 @@ func (w *Workspace) tailscaleCard(c *ui.Context) {
 			alpha = 0.18
 		}
 		ui.Box(c).Absolute().Top(-26).Right(-26).Size(84, 84).Radius(42).Background(glow.Alpha(alpha)).PassThrough()
-		kit.TailscaleMarkMoving(c, 34, m.StateColor(c), m.Motion)
+		tailscalemark.Moving(c, 34, m.StateColor(c), m.Motion)
 		ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(2).AlignItems(ui.Start).Children(func() {
 			ui.Text(c, "Tailscale").FontSize(kit.FontCaption).TextColor(caption).SingleLine().Ellipsis("…").
 				Shrink(1).MinWidth(0)

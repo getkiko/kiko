@@ -1,4 +1,4 @@
-package kit
+package tailscalemark
 
 import (
 	"image/color"
@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
+	"github.com/getkiko/kiko/app/mygo/internal/kit"
 )
 
 func TestMarkAlphaStillKeepsRestingDots(t *testing.T) {
@@ -15,7 +16,7 @@ func TestMarkAlphaStillKeepsRestingDots(t *testing.T) {
 			want = 1
 		}
 		for _, at := range []time.Duration{0, 700 * time.Millisecond, 5 * time.Second} {
-			if got := markAlpha(MarkStill, i, at); got != want {
+			if got := markAlpha(Still, i, at); got != want {
 				t.Errorf("still dot %d at %v: %v, want %v", i, at, got, want)
 			}
 		}
@@ -32,7 +33,7 @@ func TestMarkAlphaBreatheDimsSolidDotsInTurn(t *testing.T) {
 	// Faint dots stay; solid ones stay within 0.6 to 1.
 	for at := time.Duration(0); at < 2*markBreathePeriod; at += 100 * time.Millisecond {
 		for i := range tailscaleDots {
-			got := markAlpha(MarkBreathe, i, at)
+			got := markAlpha(Breathe, i, at)
 			if !tailscaleDots[i] && got != markFaint {
 				t.Fatalf("faint dot %d moves: %v", i, got)
 			}
@@ -45,7 +46,7 @@ func TestMarkAlphaBreatheDimsSolidDotsInTurn(t *testing.T) {
 	peak := func(i int) time.Duration {
 		best, at := float32(-1), time.Duration(0)
 		for d := time.Duration(0); d < markBreathePeriod; d += 10 * time.Millisecond {
-			if a := markAlpha(MarkBreathe, i, d); a > best+1e-4 {
+			if a := markAlpha(Breathe, i, d); a > best+1e-4 {
 				best, at = a, d
 			}
 		}
@@ -62,7 +63,7 @@ func TestMarkAlphaFlowIsFasterAndReachesFaintDots(t *testing.T) {
 	}
 	lit := float32(0)
 	for at := time.Duration(0); at < markFlowPeriod; at += 10 * time.Millisecond {
-		lit = max(lit, markAlpha(MarkFlow, 0, at))
+		lit = max(lit, markAlpha(Flow, 0, at))
 	}
 	if lit < 0.5 {
 		t.Errorf("flow does not light faint dots: %v", lit)
@@ -102,11 +103,11 @@ func TestMarkStateColorEasesToTheNewColor(t *testing.T) {
 
 // markView draws a 100 DIP mark in the color and motion held by the
 // pointers; its middle dot sits at (50, 50).
-func markView(col *ui.Color, motion *MarkMotion) func(c *ui.Context) {
+func markView(col *ui.Color, motion *Motion) func(c *ui.Context) {
 	return func(c *ui.Context) {
-		Apply(c)
+		kit.Apply(c)
 		c.Root().Background(ui.RGB(255, 255, 255)).Padding(0).Children(func() {
-			TailscaleMarkMoving(c, 100, *col, *motion)
+			Moving(c, 100, *col, *motion)
 		})
 	}
 }
@@ -114,7 +115,7 @@ func markView(col *ui.Color, motion *MarkMotion) func(c *ui.Context) {
 func pixel(tt *ui.Tester, x, y int) color.RGBA { return tt.Image().RGBAAt(x, y) }
 
 func TestTailscaleMarkColorsAndStillIsIdle(t *testing.T) {
-	col, motion := ui.RGB(0, 160, 0), MarkStill
+	col, motion := ui.RGB(0, 160, 0), Still
 	tt := ui.NewTester(markView(&col, &motion), 120, 120)
 	tt.Frame()
 	if p := pixel(tt, 50, 50); p.G < 140 || p.R > 40 {
@@ -127,7 +128,7 @@ func TestTailscaleMarkColorsAndStillIsIdle(t *testing.T) {
 }
 
 func TestTailscaleMarkBreathesAndStopsWithLessMotion(t *testing.T) {
-	col, motion := ui.RGB(0, 160, 0), MarkBreathe
+	col, motion := ui.RGB(0, 160, 0), Breathe
 	tt := ui.NewTester(markView(&col, &motion), 120, 120)
 	tt.Frame()
 	seen := map[uint8]bool{}
@@ -155,7 +156,7 @@ func TestTailscaleMarkBreathesAndStopsWithLessMotion(t *testing.T) {
 }
 
 func TestTailscaleMarkRecolorsSmoothlyAndAtOnceWithLessMotion(t *testing.T) {
-	col, motion := ui.RGB(0, 160, 0), MarkStill
+	col, motion := ui.RGB(0, 160, 0), Still
 	tt := ui.NewTester(markView(&col, &motion), 120, 120)
 	tt.Frame()
 	col = ui.RGB(200, 0, 0)

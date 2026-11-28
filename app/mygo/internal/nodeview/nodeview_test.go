@@ -7,6 +7,8 @@ import (
 
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
+	// The default region table.
+	_ "github.com/getkiko/kiko/app/mygo/internal/regiontable"
 )
 
 func TestSections(t *testing.T) {

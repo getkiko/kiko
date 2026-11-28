@@ -20,6 +20,10 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
+
+	// The views show the regions of the app's default table, as the
+	// app does.
+	_ "github.com/getkiko/kiko/app/mygo/internal/regiontable"
 )
 
 // Server is a fake kiko-server. It answers /info, /store (with

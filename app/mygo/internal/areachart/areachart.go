@@ -1,16 +1,20 @@
-package kit
+// Package areachart draws the Overview's smooth area charts, after
+// FlClash's speed chart (GPL-3.0). It is apart from kit, whose code is
+// all Kiko's own (see app/mygo/pkg/LICENSE).
+package areachart
 
 import (
 	"math"
 	"time"
 
 	"github.com/egoist/mygo/ui"
+	"github.com/getkiko/kiko/app/mygo/internal/kit"
 )
 
-// AreaChartOptions describe an area chart.
-type AreaChartOptions struct {
+// Options describe an area chart.
+type Options struct {
 	Label string
-	Tone  ChartTone
+	Tone  kit.ChartTone
 	// Color, when set, colors the line instead of Tone; the area under it
 	// takes the same color, faint.
 	Color ui.Color
@@ -36,13 +40,13 @@ type AreaChartOptions struct {
 	AdvanceDuration time.Duration
 	// State keeps the glide and the top from frame to frame; nil draws
 	// each frame at rest.
-	State *AreaChartState
+	State *State
 }
 
-// AreaChartState is what an area chart keeps between frames. Its motion
+// State is what an area chart keeps between frames. Its motion
 // runs in the chart's drawing, which asks to be painted again while it
 // moves: the view is built only as samples come or the pointer moves.
-type AreaChartState struct {
+type State struct {
 	ready bool
 	// The glide goes from from to to, in samples appended, along ease out
 	// from start over duration.
@@ -56,7 +60,7 @@ type AreaChartState struct {
 }
 
 // advance returns how far the glide is at now, and whether it moves.
-func (st *AreaChartState) advance(now time.Time) (float64, bool) {
+func (st *State) advance(now time.Time) (float64, bool) {
 	if st.duration <= 0 {
 		return st.to, false
 	}
@@ -69,7 +73,7 @@ func (st *AreaChartState) advance(now time.Time) (float64, bool) {
 
 // step moves the top along its spring to now, and reports whether it
 // still moves.
-func (st *AreaChartState) step(now time.Time) bool {
+func (st *State) step(now time.Time) bool {
 	dt := now.Sub(st.at).Seconds()
 	if dt > 0 {
 		st.at = now
@@ -90,9 +94,9 @@ func (st *AreaChartState) step(now time.Time) bool {
 
 // follow heads the glide for advance, over d (at once for 0), and the
 // top for target, at now; still sets them there at once.
-func (st *AreaChartState) follow(now time.Time, advance int, d time.Duration, target float64, still bool) {
+func (st *State) follow(now time.Time, advance int, d time.Duration, target float64, still bool) {
 	if !st.ready || still {
-		*st = AreaChartState{ready: true, from: float64(advance), to: float64(advance), scale: target, target: target, at: now}
+		*st = State{ready: true, from: float64(advance), to: float64(advance), scale: target, target: target, at: now}
 		return
 	}
 	if to := float64(advance); to != st.to {
@@ -139,7 +143,7 @@ var areaKernel = func() (k [areaTaps]float64) {
 	return
 }()
 
-// AreaChart is a compact trend, as FlClash draws traffic: the latest
+// Chart is a compact trend, as FlClash draws traffic: the latest
 // samples smoothed into rounded hills over a faint area of the line's
 // color, edge to edge, without axes. The bottom stands for 0 and the top
 // for the peak of the curve shown (at least MinimumScale): the top eases
@@ -148,9 +152,9 @@ var areaKernel = func() (k [areaTaps]float64) {
 // young history starts at the right; a nil sample after it counts as 0.
 // Hovering marks the nearest sample on the curve and, with Format, reads
 // its value out.
-func AreaChart(c *ui.Context, values []*float64, o AreaChartOptions) ui.Element {
-	k := T(c)
-	color := o.Tone.color(k)
+func Chart(c *ui.Context, values []*float64, o Options) ui.Element {
+	k := kit.T(c)
+	color := o.Tone.Color(k)
 	if o.Color != (ui.Color{}) {
 		color = o.Color
 	}
@@ -240,7 +244,7 @@ func AreaChart(c *ui.Context, values []*float64, o AreaChartOptions) ui.Element 
 	}
 	st := o.State
 	if st == nil {
-		st = &AreaChartState{}
+		st = &State{}
 	}
 	st.follow(c.Now(), o.Advance, o.AdvanceDuration, math.Log(float64(target)), c.Preferences().ReduceMotion)
 

@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	"github.com/getkiko/kiko/app/mygo/internal/model"
+	// The default region table.
+	_ "github.com/getkiko/kiko/app/mygo/internal/regiontable"
 )
 
 func TestRegionOf(t *testing.T) {
