@@ -1,0 +1,170 @@
+# Texts
+"组件"
+"1 个订阅 · 1 个节点"
+"搜索组件与节点"
+"跳到分区"
+"跳到 订阅"
+"1"
+"跳到 入站"
+"1"
+"跳到 出站"
+"5"
+"跳到 端点"
+"0"
+"全部测速"
+"组件"
+"订阅"
+"1 个"
+"编辑 机场 A"
+"机场 A"
+"3.00 GB"
+"/ 100 GB"
+""
+"查看 机场 A 的节点"
+"1 节点 ›"
+"更新 机场 A"
+"更多操作"
+"添加订阅"
+"＋ 添加订阅"
+"入站"
+"1 个"
+"编辑 mixed-in"
+"mixed-in"
+"MIXED"
+":7890"
+"0.0.0.0"
+"—"
+"更多操作"
+"添加入站"
+"＋ 添加入站"
+"出站"
+"5 个"
+"从剪贴板导入"
+"按地区自动创建"
+"策略组"
+"1 个"
+"编辑 节点选择"
+"节"
+"节点选择"
+"手动 · 1"
+"切换 节点选择"
+"→"
+"🇭🇰"
+"香港 SS"
+"测速 节点选择"
+"测速"
+"更多操作"
+"添加策略组"
+"＋ 添加策略组"
+"手动出站"
+"4 个"
+"编辑 直连"
+"直"
+"直连"
+"DIRECT"
+"被 2 处使用"
+"更多操作"
+"编辑 香港 SS"
+"🇭🇰"
+"香港 SS"
+"SS"
+"hk.example:8388"
+"· 香港"
+"测速 香港 SS"
+"测速"
+"更多操作"
+"编辑 日本 VLESS"
+"🇯🇵"
+"日本 VLESS"
+"VLESS"
+"jp.example:443"
+"· 日本"
+"测速 日本 VLESS"
+"测速"
+"更多操作"
+"编辑 链式节点"
+"链"
+"链式节点"
+"链"
+"Trojan"
+"chain.example:443"
+"测速 链式节点"
+"测速"
+"更多操作"
+"添加出站"
+"＋ 添加出站"
+"端点"
+"0 个 · 0 个 USB/IP"
+"端点与 USB/IP"
+"Endpoint"
+"0"
+"添加端点"
+"＋ 添加端点"
+"USB/IP"
+"0"
+"连接向导"
+"连接向导"
+"添加 USB/IP"
+"＋ 添加 USB/IP"
+# Access
+role=3 name="组件" box=20,16,96,19
+role=3 name="1 个订阅 · 1 个节点" box=20,35,96,13
+role=11 name="搜索组件与节点" placeholder="搜索组件与节点" box=789,24,196,15 focusable
+role=32 name="跳到分区" box=1007,16,204,32
+role=7 name="跳到 订阅" box=1009,18,50,28 checked focusable segment
+role=7 name="跳到 入站" box=1059,18,50,28 focusable segment
+role=7 name="跳到 出站" box=1109,18,50,28 focusable segment
+role=7 name="跳到 端点" box=1159,18,50,28 focusable segment
+role=4 name="全部测速" box=1226,17,30,30 focusable
+role=13 name="组件" box=0,64,1280,936 pos=0/11
+role=29 name="订阅 1 个" box=0,64,1280,52 pos=1/11
+role=3 name="订阅" box=20,82,26,15
+role=3 name="1 个" box=54,84,21,13
+role=29 name="编辑 机场 A 更多操作 添加订阅" box=0,116,1280,154 pos=2/11
+role=4 name="编辑 机场 A" box=20,128,301,120 focusable
+role=4 name="更多操作" box=287,140,21,21 focusable
+role=4 name="添加订阅" box=333,128,301,120 focusable
+role=29 name="入站 1 个" box=0,270,1280,52 pos=3/11
+role=3 name="入站" box=20,289,26,15
+role=3 name="1 个" box=54,290,21,13
+role=29 name="编辑 mixed-in 更多操作 添加入站" box=0,323,1280,141 pos=4/11
+role=4 name="编辑 mixed-in" box=20,335,301,107 focusable
+role=4 name="更多操作" box=287,347,21,21 focusable
+role=4 name="添加入站" box=333,335,301,107 focusable
+role=29 name="出站 5 个 从剪贴板导入 按地区自动创建" box=0,464,1280,52 pos=5/11
+role=3 name="出站" box=20,482,26,15
+role=3 name="5 个" box=54,483,21,13
+role=4 name="从剪贴板导入" box=1194,475,30,30 focusable
+role=4 name="按地区自动创建" box=1226,475,30,30 focusable
+role=29 name="策略组 1 个" box=0,516,1280,52 pos=6/11
+role=3 name="策略组" box=24,537,1201,15
+role=3 name="1 个" box=1233,537,23,14
+role=29 name="编辑 节点选择 更多操作 添加策略组" box=0,568,1280,76 pos=7/11
+role=4 name="编辑 节点选择" box=20,568,301,76 focusable
+role=4 name="更多操作" box=287,580,21,21 focusable
+role=4 name="添加策略组" box=333,568,301,76 focusable
+role=29 name="手动出站 4 个" box=0,644,1280,56 pos=8/11
+role=3 name="手动出站" box=24,669,1201,15
+role=3 name="4 个" box=1233,669,23,14
+role=29 name="编辑 直连 更多操作 编辑 香港 SS 更多操作 编辑 日本 VLESS 更多操作 编辑 链式节点 更多操作 添加出站" box=0,700,1280,179 pos=9/11
+role=4 name="编辑 直连" box=20,700,301,73 focusable
+role=4 name="更多操作" box=287,712,21,21 focusable
+role=4 name="编辑 香港 SS" box=333,700,301,73 focusable
+role=4 name="更多操作" box=600,712,21,21 focusable
+role=4 name="编辑 日本 VLESS" box=646,700,301,73 focusable
+role=4 name="更多操作" box=913,712,21,21 focusable
+role=4 name="编辑 链式节点" box=959,700,301,73 focusable
+role=4 name="更多操作" box=1226,712,21,21 focusable
+role=4 name="添加出站" box=20,785,301,72 focusable
+role=29 name="端点 0 个 · 0 个 USB/IP" box=0,879,1280,52 pos=10/11
+role=3 name="端点" box=20,898,26,15
+role=3 name="0 个 · 0 个 USB/IP" box=54,899,91,13
+role=29 name="端点与 USB/IP" box=0,932,1280,348 pos=11/11
+role=2 name="端点与 USB/IP" box=20,944,1240,312
+role=3 name="Endpoint" box=24,952,56,15
+role=3 name="0" box=88,953,7,13
+role=4 name="添加端点" box=20,984,1240,104 focusable
+role=3 name="USB/IP" box=24,1120,43,15 offscreen
+role=3 name="0" box=75,1121,7,13 offscreen
+role=4 name="连接向导" box=1167,1115,89,26 focusable offscreen
+role=4 name="添加 USB/IP" box=20,1152,1240,104 focusable offscreen

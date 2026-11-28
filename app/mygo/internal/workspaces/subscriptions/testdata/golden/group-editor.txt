@@ -1,0 +1,191 @@
+# Texts
+"组件"
+"1 个订阅 · 1 个节点"
+"搜索组件与节点"
+"跳到分区"
+"跳到 订阅"
+"1"
+"跳到 入站"
+"1"
+"跳到 出站"
+"5"
+"跳到 端点"
+"0"
+"全部测速"
+"组件"
+"订阅"
+"1 个"
+"编辑 机场 A"
+"机场 A"
+"3.00 GB"
+"/ 100 GB"
+""
+"查看 机场 A 的节点"
+"1 节点 ›"
+"更新 机场 A"
+"更多操作"
+"添加订阅"
+"＋ 添加订阅"
+"入站"
+"1 个"
+"编辑 mixed-in"
+"mixed-in"
+"MIXED"
+":7890"
+"0.0.0.0"
+"—"
+"更多操作"
+"添加入站"
+"＋ 添加入站"
+"出站"
+"5 个"
+"从剪贴板导入"
+"按地区自动创建"
+"策略组"
+"1 个"
+"编辑 节点选择"
+"节"
+"节点选择"
+"手动 · 1"
+"切换 节点选择"
+"→"
+"🇭🇰"
+"香港 SS"
+"测速 节点选择"
+"测速"
+"更多操作"
+"添加策略组"
+"＋ 添加策略组"
+"手动出站"
+"4 个"
+"编辑 直连"
+"直"
+"直连"
+"DIRECT"
+"被 2 处使用"
+"更多操作"
+"编辑 香港 SS"
+"🇭🇰"
+"香港 SS"
+"SS"
+"hk.example:8388"
+"· 香港"
+"测速 香港 SS"
+"测速"
+"更多操作"
+"编辑 日本 VLESS"
+"🇯🇵"
+"日本 VLESS"
+"VLESS"
+"jp.example:443"
+"· 日本"
+"测速 日本 VLESS"
+"测速"
+"更多操作"
+"编辑 链式节点"
+"链"
+"链式节点"
+"链"
+"Trojan"
+"chain.example:443"
+"测速 链式节点"
+"测速"
+"更多操作"
+"添加出站"
+"＋ 添加出站"
+"端点"
+"0 个 · 0 个 USB/IP"
+"端点与 USB/IP"
+"Endpoint"
+"0"
+"添加端点"
+"＋ 添加端点"
+"USB/IP"
+"0"
+"连接向导"
+"连接向导"
+"添加 USB/IP"
+"＋ 添加 USB/IP"
+"编辑策略组"
+"编辑策略组"
+"名称"
+"选择方式"
+"手动"
+"最快"
+"故障转移"
+"负载均衡"
+"智能"
+"关闭"
+"来源"
+"按地区"
+"＋ 选择地区…"
+"＋ 选择地区…"
+"名称包含任一"
+"名称包含任一"
+"名称包含任一"
+"名称不含"
+"名称不含"
+"名称不含"
+"跳过流量、到期等信息节点"
+"跳过流量、到期等信息节点"
+"手动添加"
+"＋ 添加节点"
+"＋ 添加节点"
+"HK"
+"香港 SS"
+"展开选项"
+"选项"
+"最终成员"
+"1"
+"搜索最终成员"
+"最终成员"
+"收起 香港"
+"HK"
+"香港"
+"1"
+"香港 SS"
+"手动"
+"删除"
+"删除"
+"取消"
+"取消"
+"保存"
+"保存"
+# Access
+role=15 name="编辑策略组" box=190,160,900,680
+role=3 name="编辑策略组" box=214,185,79,19
+role=11 name="名称" value="节点选择" placeholder="名称" box=316,187,180,15 focusable focused
+role=32 name="选择方式" box=518,178,510,32
+role=7 name="手动" box=520,180,101,28 checked focusable segment
+role=7 name="最快" box=621,180,101,28 focusable segment
+role=7 name="故障转移" box=722,180,101,28 focusable segment
+role=7 name="负载均衡" box=823,180,101,28 focusable segment
+role=7 name="智能" box=924,180,101,28 focusable segment
+role=4 name="关闭" box=1040,182,26,26 focusable
+role=14 name="来源" box=190,230,379,551
+role=3 name="按地区" box=210,246,339,13
+role=4 name="＋ 选择地区…" box=210,266,85,24 focusable
+role=3 name="名称包含任一" box=210,308,339,13
+role=2 name="名称包含任一" box=210,329,339,30
+role=11 name="名称包含任一" placeholder="输入后回车" box=218,337,325,14 focusable
+role=3 name="名称不含" box=210,377,339,13
+role=2 name="名称不含" box=210,398,339,30
+role=11 name="名称不含" placeholder="输入后回车" box=218,406,325,14 focusable
+role=6 name="跳过流量、到期等信息节点" box=210,436,339,16 checked focusable
+role=3 name="手动添加" box=210,476,258,13
+role=4 name="＋ 添加节点" box=475,470,75,24 focusable
+role=3 name="HK" box=222,510,15,12
+role=3 name="香港 SS" box=247,509,296,15
+role=4 name="展开选项" box=210,731,339,33 focusable
+role=3 name="最终成员" box=586,250,52,15
+role=3 name="1" box=646,250,8,14
+role=11 name="搜索最终成员" placeholder="搜索" box=942,250,123,14 focusable
+role=13 name="最终成员" box=570,282,519,498 pos=0/2
+role=29 name="收起 香港" box=570,282,519,34 pos=1/2
+role=4 name="收起 香港" box=570,282,519,34 focusable
+role=29 name="香港 SS 手动" box=570,316,519,30 pos=2/2
+role=3 name="香港 SS" box=610,324,369,15
+role=3 name="手动" box=993,326,20,12
+role=4 name="删除" box=214,796,54,30 focusable
+role=4 name="取消" box=950,796,54,30 focusable
+role=4 name="保存" box=1012,796,54,30 focusable
