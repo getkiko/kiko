@@ -73,7 +73,7 @@ type inboundsSection struct {
 	// grid's ＋ card.
 	add kit.MenuAnchor
 	// confirm is a card's "Restore defaults" (action "reset") or Delete.
-	confirm cardConfirm
+	confirm kit.CardConfirm
 }
 
 func (s *inboundsSection) init(w *Workspace) {
@@ -94,7 +94,7 @@ func (s *inboundsSection) grid(c *ui.Context, doc *model.Doc, inbounds []*model.
 	for i, in := range inbounds {
 		ids[i] = in.ID
 	}
-	reorderGrid(c, "inbounds", ids, s.w.reorderInbound, func(i int) { s.card(c, doc, inbounds[i]) }, func() {
+	kit.ReorderGrid(c, "inbounds", 0, ids, s.w.reorderInbound, func(i int) { s.card(c, doc, inbounds[i]) }, func() {
 		s.add.Card("card", kit.AddCard(c.Key("add-inbound"), locales.SubAddInbound()))
 	})
 }
@@ -103,17 +103,17 @@ func (s *inboundsSection) grid(c *ui.Context, doc *model.Doc, inbounds []*model.
 // their buttons when the list built them in this pass, and the editor.
 func (s *inboundsSection) overlays(c *ui.Context, doc *model.Doc) {
 	if anchor, _, ok := s.add.At(); ok {
-		var items []pickerItem
+		var items []kit.PickerItem
 		for _, t := range model.InboundTypes {
-			items = append(items, pickerItem{id: t, label: inboundAddLabel(t), search: t + " " + typeLabel(t), icon: kit.SymServer})
+			items = append(items, kit.PickerItem{ID: t, Label: inboundAddLabel(t), Search: t + " " + typeLabel(t), Icon: kit.SymServer})
 		}
-		if t := typePicker(c, anchor, &s.add, locales.SubSearchInboundTypes(), 240, []pickerGroup{{label: locales.SubInboundTypes(), items: items}}); t != "" {
+		if t := kit.TypePicker(c, anchor, &s.add, locales.SubSearchInboundTypes(), 240, []kit.PickerGroup{{Label: locales.SubInboundTypes(), Items: items}}); t != "" {
 			s.editor.openAdd(doc, t)
 		}
 	}
-	if at, ok := s.confirm.anchor(); ok {
-		p := inboundConfirm{reset: s.confirm.action == "reset", id: s.confirm.id, tag: s.confirm.title}
-		inboundConfirmPopover(c, at, &s.confirm.state, p, func(done func(error)) {
+	if at, title, ok := s.confirm.Anchor(); ok {
+		p := inboundConfirm{reset: s.confirm.Action == "reset", id: s.confirm.ID, tag: title}
+		inboundConfirmPopover(c, at, &s.confirm.State, p, func(done func(error)) {
 			done(s.w.store.Update(func(d *model.Doc) {
 				if p.reset {
 					resetInboundFields(d, p.id)
@@ -145,7 +145,7 @@ func (s *inboundsSection) card(c *ui.Context, doc *model.Doc, in *model.Inbound)
 	opts := kit.HeroCardOptions{
 		Label:     locales.CommonEditTitle(title),
 		Muted:     !in.Enabled,
-		Header:    func() { cardTitle(c, func() { kit.HeroDot(c, in.Enabled) }, title, invalid) },
+		Header:    func() { kit.CardTitle(c, func() { kit.HeroDot(c, in.Enabled) }, title, invalid) },
 		HeaderEnd: func() { kit.HeroTag(c, strings.ToUpper(in.Type)) },
 		Main: func() {
 			if mono {
@@ -177,10 +177,10 @@ func (s *inboundsSection) card(c *ui.Context, doc *model.Doc, in *model.Inbound)
 			})
 		},
 		Menu: []kit.EntityMenuItem{
-			{Label: locales.CommonRestoreDefaults(), Icon: kit.SymRotateCcw, Run: func(ui.Element) { s.confirm.start(id, "reset") }},
-			{Label: locales.CommonDelete(), Icon: kit.SymTrash2, Danger: true, Run: func(ui.Element) { s.confirm.start(id, "delete") }},
+			{Label: locales.CommonRestoreDefaults(), Icon: kit.SymRotateCcw, Run: func(ui.Element) { s.confirm.Start(id, "reset") }},
+			{Label: locales.CommonDelete(), Icon: kit.SymTrash2, Danger: true, Run: func(ui.Element) { s.confirm.Start(id, "delete") }},
 		},
-		KeepMore: s.confirm.showing(id),
+		KeepMore: s.confirm.Showing(id),
 		OnOpen:   func() { s.editor.openEdit(s.w.store.Doc(), id) },
 	}
 	if p, ref, ok := keptInbound(in); ok {
@@ -189,7 +189,7 @@ func (s *inboundsSection) card(c *ui.Context, doc *model.Doc, in *model.Inbound)
 		}
 	}
 	more := kit.HeroCard(c, id, opts)
-	s.confirm.track(id, in.Tag, more)
+	s.confirm.Track(id, in.Tag, more)
 }
 
 // keptInbound reports the plugin built in that keeps in and its

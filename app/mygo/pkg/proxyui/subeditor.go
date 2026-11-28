@@ -1,4 +1,4 @@
-package subscriptions
+package proxyui
 
 import (
 	"context"
@@ -11,26 +11,18 @@ import (
 	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/forms"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
+	"github.com/getkiko/kiko/app/mygo/internal/nodeview"
 	"github.com/getkiko/kiko/app/mygo/internal/timefmt"
-	"github.com/getkiko/kiko/app/mygo/pkg/subscription"
 )
-
-// subscriptionHeaders are the request headers of a subscription fetch;
-// a subscription's own User-Agent replaces the default one.
-var subscriptionHeaders = map[string]string{
-	"User-Agent": "clash-verge/v2.5.4",
-	"Accept":     "text/plain, application/octet-stream, application/json;q=0.9, */*;q=0.8",
-}
 
 // subEditor is the dialog adding or editing a subscription and fetching
 // its nodes. It edits a copy: "Update subscription" keeps the fetched
 // body, traffic and nodes in the copy too, and only Save writes them to the document; closing drops them.
 type subEditor struct {
-	w     *Workspace
+	e     *Editor
 	open  bool
 	add   bool // titled "Add subscription", without "Delete subscription"
 	draft model.Subscription
@@ -57,11 +49,11 @@ func (e *subEditor) openAdd(doc *model.Doc) {
 	e.open, e.add = true, true
 	e.draft = model.Subscription{ID: model.NewID("sub"), Tag: fmt.Sprintf(locales.SubDefaultName(), len(doc.Subscriptions)+1), Enabled: true}
 	e.chain = nil
-	e.w.store.BeginEdit()
+	e.e.beginEdit()
 }
 
 func (e *subEditor) openEdit(doc *model.Doc, id string) {
-	sub := findSubscription(doc, id)
+	sub := model.FindSubscription(doc, id)
 	if sub == nil {
 		return
 	}
@@ -70,7 +62,7 @@ func (e *subEditor) openEdit(doc *model.Doc, id string) {
 	e.open, e.add = true, false
 	e.draft = model.Clone(*sub)
 	e.prefix, e.chain = sub.NamePrefix, slices.Clone(sub.Chain)
-	e.w.store.BeginEdit()
+	e.e.beginEdit()
 }
 
 func (e *subEditor) reset() {
@@ -94,7 +86,7 @@ func (e *subEditor) close() {
 	}
 	e.cancelFetch()
 	e.open = false
-	e.w.store.EndEdit()
+	e.e.endEdit()
 }
 
 // write puts the draft into doc: a new subscription is added, an existing
@@ -104,7 +96,7 @@ func (e *subEditor) write(doc *model.Doc) {
 	draft := e.draft
 	draft.Tag = strings.TrimSpace(draft.Tag)
 	draft.Chain, draft.Detour = slices.Clone(draft.Chain), model.Ref{}
-	sub := findSubscription(doc, draft.ID)
+	sub := model.FindSubscription(doc, draft.ID)
 	if sub == nil {
 		copied := draft
 		doc.Subscriptions = append(doc.Subscriptions, &copied)
@@ -134,27 +126,27 @@ func (e *subEditor) committed() {
 
 func (e *subEditor) save() {
 	if e.busy {
-		e.w.env.Toast(locales.SubWaitForUpdate())
+		e.e.h.Toast(locales.SubWaitForUpdate())
 		return
 	}
 	if strings.TrimSpace(e.draft.Tag) == "" {
-		e.w.env.Toast(locales.SubEnterName())
+		e.e.h.Toast(locales.SubEnterName())
 		return
 	}
 	if u, err := url.Parse(strings.TrimSpace(e.draft.URL)); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-		e.w.env.Toast(locales.SubEnterValidUrl())
+		e.e.h.Toast(locales.SubEnterValidUrl())
 		return
 	}
-	doc := e.w.store.Doc()
+	doc := e.e.h.Doc()
 	var owners []string
-	for _, o := range subscriptionNodes(doc, e.draft.ID) {
+	for _, o := range model.SubscriptionNodes(doc, e.draft.ID) {
 		owners = append(owners, o.ID)
 	}
-	if issue, ok := model.ChainError(doc, owners, e.draft.Chain); !ok {
-		e.w.env.Toast(locales.CommonProxyChainIssue(issue.Message))
+	if issue, ok := model.ChainError(doc, owners, e.draft.Chain); !ok && !e.e.o.NoChains {
+		e.e.h.Toast(locales.CommonProxyChainIssue(issue.Message))
 		return
 	}
-	if !e.w.update(e.write) {
+	if !e.e.update(e.write) {
 		return
 	}
 	e.committed()
@@ -179,11 +171,13 @@ func (e *subEditor) fetch() {
 	ctx, cancel := context.WithCancel(context.Background())
 	e.cancel = cancel
 	e.busy, e.msg, e.msgWarn = true, locales.SubFetching(), false
-	userAgent := e.draft.UserAgent
-	client := e.w.env.API
-	env.Go(e.w.env, func(context.Context) (fetchOutcome, error) {
-		return fetchSubscription(ctx, client, requested, userAgent)
-	}, func(out fetchOutcome, err error) {
+	userAgent, allows := e.draft.UserAgent, e.e.o.allowsFunc()
+	h := e.e.h
+	var out fetchOutcome
+	var err error
+	h.Go(func(context.Context) {
+		out, err = fetchSubscription(ctx, h, requested, userAgent, allows)
+	}, func() {
 		if request != e.request || ctx.Err() != nil {
 			return
 		}
@@ -209,28 +203,18 @@ func (e *subEditor) fetch() {
 			e.draft.UpdatedAt, e.draft.LastError = time.Now().UnixMilli(), ""
 		}
 		// Preview the outcome on a copy of the document; saving applies it.
-		work := model.Clone(e.w.store.Doc())
+		work := model.Clone(e.e.h.Doc())
 		e.write(work)
 		e.msg = applyNodes(work, id, out.result, out.skipped, nil, e.draft.UpdatedAt)
-		e.nodes = len(subscriptionNodes(work, id))
+		e.nodes = len(model.SubscriptionNodes(work, id))
 		e.msgWarn = len(out.result.Nodes) == 0
 	})
-}
-
-// fetchOutcome is what a fetch brings back.
-type fetchOutcome struct {
-	phase   string
-	fetched bool
-	text    string
-	traffic *model.Traffic
-	result  subscription.Result
-	skipped int
 }
 
 func (e *subEditor) delete(done func(error)) {
 	e.cancelFetch()
 	id := e.draft.ID
-	if err := e.w.store.Update(func(doc *model.Doc) { removeSubscription(doc, id) }); err != nil {
+	if err := e.e.h.Update(func(doc *model.Doc) { model.RemoveSubscription(doc, id) }); err != nil {
 		done(err)
 		return
 	}
@@ -243,8 +227,8 @@ func (e *subEditor) view(c *ui.Context) {
 		return
 	}
 	k := kit.T(c)
-	doc := e.w.store.Doc()
-	nodes := subscriptionNodes(doc, e.draft.ID)
+	doc := e.e.h.Doc()
+	nodes := model.SubscriptionNodes(doc, e.draft.ID)
 	nodeCount := len(nodes)
 	if e.fetched != nil {
 		nodeCount = e.nodes
@@ -260,9 +244,9 @@ func (e *subEditor) view(c *ui.Context) {
 				ui.Row(c).Gap(8).MinWidth(0).Children(func() {
 					fieldLabel(c, locales.SubName())
 					if t := e.draft.Traffic; t != nil {
-						used := formatTraffic(t.Upload + t.Download)
-						text := used + " / " + formatTraffic(t.Total)
-						if d := formatExpireDate(t.Expire); d != "" {
+						used := nodeview.FormatTraffic(t.Upload + t.Download)
+						text := used + " / " + nodeview.FormatTraffic(t.Total)
+						if d := nodeview.FormatExpireDate(t.Expire); d != "" {
 							text += locales.SubExpiresOn(d)
 						}
 						ui.Text(c, text).FontSize(kit.FontTable).TextColor(k.Label2).FontFeatures("tnum").SingleLine().
@@ -280,7 +264,9 @@ func (e *subEditor) view(c *ui.Context) {
 		for i, o := range nodes {
 			owners[i] = o.ID
 		}
-		forms.ChainEditor(c, "chain", doc, &e.draft.Chain, owners, locales.SubEachNode())
+		if !e.e.o.NoChains {
+			forms.ChainEditor(c, "chain", doc, &e.draft.Chain, owners, locales.SubEachNode())
+		}
 		ui.Column(c).Gap(5).Shrink(0).Children(func() {
 			fieldLabel(c, locales.SubUrl())
 			ui.Row(c).Gap(8).Children(func() {
@@ -331,4 +317,9 @@ func (e *subEditor) view(c *ui.Context) {
 	if !open {
 		e.close()
 	}
+}
+
+// fieldLabel is the caption above an editor's own fields.
+func fieldLabel(c *ui.Context, text string) ui.Element {
+	return ui.Text(c, text).FontSize(kit.FontTable).TextColor(kit.T(c).Label3).SingleLine()
 }

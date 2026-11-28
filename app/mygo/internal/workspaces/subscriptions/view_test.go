@@ -21,6 +21,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/store"
 	"github.com/getkiko/kiko/app/mygo/internal/testkit"
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 type fixture struct {
@@ -95,6 +96,40 @@ func (f *fixture) save(name string) {
 	}
 }
 
+// openOutbound opens the editor of outbound id, not a group (proxyui's).
+func (f *fixture) openOutbound(id string) {
+	f.w.proxy.OpenOutbound(f.w.host(), f.w.proxyOptions(), id)
+}
+
+// openSubscription opens the editor of subscription id (proxyui's).
+func (f *fixture) openSubscription(id string) {
+	f.w.proxy.OpenSubscription(f.w.host(), f.w.proxyOptions(), id)
+}
+
+// typeInto replaces the text of the text field label with text.
+func (f *fixture) typeInto(label, text string) {
+	f.t.Helper()
+	field, ok := f.tt.AccessByRole(ui.RoleTextField, label)
+	if !ok {
+		f.t.Fatalf("no field %q", label)
+	}
+	f.tt.ClickAt(field.Bounds.X+field.Bounds.W/2, field.Bounds.Y+field.Bounds.H/2)
+	f.tt.Frame()
+	f.tt.Key(ui.Cmd, ui.KeyA)
+	f.tt.Type(text)
+	f.tt.Frame()
+}
+
+// subByTag is the subscription tagged tag, or nil.
+func subByTag(doc *model.Doc, tag string) *model.Subscription {
+	for _, s := range doc.Subscriptions {
+		if s.Tag == tag {
+			return s
+		}
+	}
+	return nil
+}
+
 func outboundOf(id, typ, tag string, fields model.Fields) *model.Outbound {
 	return &model.Outbound{Entity: model.Entity{ID: id, Tag: tag, Enabled: true}, Kind: "outbound", Type: typ, Fields: fields}
 }
@@ -162,15 +197,15 @@ func TestAddSubscriptionFetchesNodes(t *testing.T) {
 			SubscriptionUserinfo: "upload=1024; download=1024; total=1073741824; expire=0"})(w, r)
 	})
 	f.click("添加订阅")
-	if !f.w.subs.editor.open || f.w.subs.editor.draft.Tag != "订阅 2" || !f.tt.HasText("添加订阅") {
-		t.Fatalf("draft %+v; texts %q", f.w.subs.editor.draft, f.tt.Texts())
+	if name, _ := f.tt.AccessByRole(ui.RoleTextField, locales.SubName()); !f.w.proxy.Open() || name.Value != "订阅 2" || !f.tt.HasText("添加订阅") {
+		t.Fatalf("name %q; texts %q", name.Value, f.tt.Texts())
 	}
-	f.w.subs.editor.draft.URL = "https://sub.example/b"
-	f.w.subs.editor.draft.NamePrefix = "B-"
+	f.typeInto(locales.SubUrl(), "https://sub.example/b")
+	f.typeInto(locales.SubNamePrefix(), "B-")
 	saves := f.srv.Saves()
 	f.click("更新订阅")
 	testkit.UntilText(t, f.tt, "解析到 2 个节点")
-	if f.srv.Saves() != saves || findSubscription(f.store.Doc(), f.w.subs.editor.draft.ID) != nil {
+	if f.srv.Saves() != saves || subByTag(f.store.Doc(), "订阅 2") != nil {
 		t.Fatal("fetch saved before 保存")
 	}
 	f.mu.Lock()
@@ -180,17 +215,20 @@ func TestAddSubscriptionFetchesNodes(t *testing.T) {
 	if body["url"] != "https://sub.example/b" || headers["User-Agent"] != "clash-verge/v2.5.4" {
 		t.Errorf("fetch request %v", body)
 	}
-	id := f.w.subs.editor.draft.ID
 	f.click("保存")
-	if f.w.subs.editor.open {
+	if f.w.proxy.Open() {
 		t.Error("editor still open")
 	}
-	doc := f.saved(func(d *model.Doc) bool { return len(subscriptionNodes(d, id)) == 2 })
-	sub := findSubscription(doc, id)
+	doc := f.saved(func(d *model.Doc) bool {
+		s := subByTag(d, "订阅 2")
+		return s != nil && len(model.SubscriptionNodes(d, s.ID)) == 2
+	})
+	sub := subByTag(doc, "订阅 2")
+	id := sub.ID
 	if sub == nil || sub.Tag != "订阅 2" || sub.Traffic == nil || sub.Traffic.Total != 1<<30 || sub.UpdatedAt == 0 {
 		t.Fatalf("subscription %+v", sub)
 	}
-	nodes := subscriptionNodes(doc, id)
+	nodes := model.SubscriptionNodes(doc, id)
 	if nodes[0].Tag != "B-节点1" || nodes[1].Tag != "B-节点2" || nodes[1].Fields["__key"] != "trojan|b.example|443|pw" {
 		t.Errorf("nodes %q %q %v", nodes[0].Tag, nodes[1].Tag, nodes[1].Fields["__key"])
 	}
@@ -206,13 +244,13 @@ func TestAddSubscriptionFetchesNodes(t *testing.T) {
 func TestSubscriptionFetchFailure(t *testing.T) {
 	f := newFixture(t, sampleDoc())
 	f.srv.Route("POST", "/fetch", testkit.JSON(api.FetchResult{Status: 403, Body: "forbidden"}))
-	f.w.subs.editor.openEdit(f.store.Doc(), "sub_a")
+	f.openSubscription("sub_a")
 	f.tt.Frame()
 	f.click("更新订阅")
 	testkit.UntilText(t, f.tt, "拉取失败（forbidden）")
 	f.click("保存")
-	doc := f.saved(func(d *model.Doc) bool { s := findSubscription(d, "sub_a"); return s != nil && s.LastError != "" })
-	if len(subscriptionNodes(doc, "sub_a")) != 1 {
+	doc := f.saved(func(d *model.Doc) bool { s := model.FindSubscription(d, "sub_a"); return s != nil && s.LastError != "" })
+	if len(model.SubscriptionNodes(doc, "sub_a")) != 1 {
 		t.Error("failed fetch changed the nodes")
 	}
 }
@@ -224,7 +262,7 @@ func TestSubscriptionFetchRolledBackOnClose(t *testing.T) {
 	f.srv.Route("POST", "/fetch", testkit.JSON(api.FetchResult{Status: 200, Body: links,
 		SubscriptionUserinfo: "upload=1; download=1; total=2"}))
 	saves := f.srv.Saves()
-	f.w.subs.editor.openEdit(f.store.Doc(), "sub_a")
+	f.openSubscription("sub_a")
 	f.tt.Frame()
 	f.click("更新订阅")
 	testkit.UntilText(t, f.tt, "解析到 2 个节点")
@@ -233,15 +271,15 @@ func TestSubscriptionFetchRolledBackOnClose(t *testing.T) {
 	}
 	f.click("取消")
 	f.tt.Frame()
-	if f.w.subs.editor.open || f.srv.Saves() != saves {
-		t.Fatalf("open %v saves %d → %d", f.w.subs.editor.open, saves, f.srv.Saves())
+	if f.w.proxy.Open() || f.srv.Saves() != saves {
+		t.Fatalf("open %v saves %d → %d", f.w.proxy.Open(), saves, f.srv.Saves())
 	}
 	doc := f.store.Doc()
-	nodes := subscriptionNodes(doc, "sub_a")
-	if len(nodes) != 1 || nodes[0].ID != "out_node" || findSubscription(doc, "sub_a").Traffic.Total != 100<<30 {
-		t.Errorf("rolled back doc: %d nodes, traffic %+v", len(nodes), findSubscription(doc, "sub_a").Traffic)
+	nodes := model.SubscriptionNodes(doc, "sub_a")
+	if len(nodes) != 1 || nodes[0].ID != "out_node" || model.FindSubscription(doc, "sub_a").Traffic.Total != 100<<30 {
+		t.Errorf("rolled back doc: %d nodes, traffic %+v", len(nodes), model.FindSubscription(doc, "sub_a").Traffic)
 	}
-	if model.DecodeDoc(f.srv.Store().Doc) == nil || len(subscriptionNodes(model.DecodeDoc(f.srv.Store().Doc), "sub_a")) != 1 {
+	if model.DecodeDoc(f.srv.Store().Doc) == nil || len(model.SubscriptionNodes(model.DecodeDoc(f.srv.Store().Doc), "sub_a")) != 1 {
 		t.Error("server doc changed")
 	}
 }
@@ -254,15 +292,15 @@ func TestRefreshSubscriptionFromCard(t *testing.T) {
 	f.srv.Route("POST", "/fetch", testkit.JSON(api.FetchResult{Status: 200, Body: links,
 		SubscriptionUserinfo: "upload=1; download=1; total=2"}))
 	f.click("更新 机场 A")
-	doc := f.saved(func(d *model.Doc) bool { return len(subscriptionNodes(d, "sub_a")) == 2 })
-	sub := findSubscription(doc, "sub_a")
+	doc := f.saved(func(d *model.Doc) bool { return len(model.SubscriptionNodes(d, "sub_a")) == 2 })
+	sub := model.FindSubscription(doc, "sub_a")
 	if sub.Traffic == nil || sub.Traffic.Total != 2 || sub.UpdatedAt == 0 || sub.LastError != "" || sub.Raw != links {
 		t.Errorf("subscription %+v", sub)
 	}
-	if f.w.subs.editor.open || f.w.subs.refreshing["sub_a"] {
-		t.Errorf("editor open %v, refreshing %v", f.w.subs.editor.open, f.w.subs.refreshing)
+	if f.w.proxy.Open() || f.w.proxy.Refreshing("sub_a") {
+		t.Errorf("editor open %v, refreshing %v", f.w.proxy.Open(), f.w.proxy.Refreshing("sub_a"))
 	}
-	if nodes := subscriptionNodes(doc, "sub_a"); nodes[0].Tag != "N1" {
+	if nodes := model.SubscriptionNodes(doc, "sub_a"); nodes[0].Tag != "N1" {
 		t.Errorf("nodes %q", nodes[0].Tag)
 	}
 }
@@ -274,10 +312,10 @@ func TestRefreshSubscriptionFailure(t *testing.T) {
 	f.srv.Route("POST", "/fetch", testkit.JSON(api.FetchResult{Status: 403, Body: "forbidden"}))
 	f.click("更新 机场 A")
 	doc := f.saved(func(d *model.Doc) bool {
-		s := findSubscription(d, "sub_a")
+		s := model.FindSubscription(d, "sub_a")
 		return s != nil && s.LastError == "拉取失败（forbidden）"
 	})
-	if len(subscriptionNodes(doc, "sub_a")) != 1 || findSubscription(doc, "sub_a").Traffic.Total != 100<<30 {
+	if len(model.SubscriptionNodes(doc, "sub_a")) != 1 || model.FindSubscription(doc, "sub_a").Traffic.Total != 100<<30 {
 		t.Error("failed refresh changed the nodes or the traffic")
 	}
 	// The card's bottom line says "Fetch failed", the whole failure in its hint.
@@ -290,8 +328,8 @@ func TestEditOutboundAndSave(t *testing.T) {
 	if !f.tt.HasText("编辑出站 · 香港 SS") {
 		t.Fatalf("editor %q", f.tt.Texts())
 	}
-	f.w.outbounds.editor.draft.Tag = "香港 SS 2"
-	f.w.outbounds.editor.draft.Fields["server"] = "hk2.example"
+	f.typeInto(locales.CommonName(), "香港 SS 2")
+	f.typeInto("服务器地址", "hk2.example")
 	f.click("保存")
 	doc := f.saved(func(d *model.Doc) bool {
 		return slices.ContainsFunc(d.Outbounds, func(o *model.Outbound) bool { return o.Tag == "香港 SS 2" })
@@ -301,7 +339,7 @@ func TestEditOutboundAndSave(t *testing.T) {
 			t.Errorf("server %v", o.Fields["server"])
 		}
 	}
-	if f.w.outbounds.editor.open {
+	if f.w.proxy.Open() {
 		t.Error("editor still open")
 	}
 }
@@ -347,8 +385,13 @@ func TestSelectorMemberPicker(t *testing.T) {
 
 func TestDeleteOutboundWithConfirm(t *testing.T) {
 	f := newFixture(t, sampleDoc())
-	f.w.outbounds.remove.start("out_vless", "")
+	body, ok := f.tt.Find("编辑 日本 VLESS")
+	if !ok {
+		t.Fatal("no card")
+	}
+	f.tt.ClickAt(body.X+body.W-11-13, body.Y+11+13)
 	f.tt.Frame()
+	f.click("删除")
 	if !f.tt.HasText("「日本 VLESS」将从出站列表中删除。") {
 		t.Fatalf("confirm %q", f.tt.Texts())
 	}
@@ -413,7 +456,7 @@ func TestClipboardImport(t *testing.T) {
 	f.tt.SetClipboard("")
 	f.click("从剪贴板导入")
 	f.tt.Frame()
-	if f.w.outbounds.editor.open {
+	if f.w.proxy.Open() {
 		t.Error("empty clipboard opened the editor")
 	}
 	f.tt.SetClipboard("trojan://pw@c.example:443#香港 SS\nhy2://pw@d.example:443#HY2\nfoo://x")
@@ -430,8 +473,8 @@ func TestClipboardImport(t *testing.T) {
 	// One link opens the editor to confirm.
 	f.tt.SetClipboard("vless://00000000-0000-0000-0000-000000000000@e.example:443?security=tls#单个")
 	f.click("从剪贴板导入")
-	if !f.w.outbounds.editor.open || !f.w.outbounds.editor.isNew || f.w.outbounds.editor.draft.Tag != "单个" {
-		t.Fatalf("editor %+v", f.w.outbounds.editor.draft)
+	if !f.w.proxy.Open() {
+		t.Fatal("editor not open")
 	}
 	if !strings.Contains(strings.Join(f.tt.Texts(), "|"), "添加出站 · 单个") {
 		t.Errorf("title missing: %q", f.tt.Texts())
@@ -458,10 +501,10 @@ func TestEditorPreviews(t *testing.T) {
 		t.Skip("previews only")
 	}
 	f := newFixture(t, sampleDoc())
-	f.w.subs.editor.openEdit(f.store.Doc(), "sub_a")
+	f.openSubscription("sub_a")
 	f.tt.Frame()
 	f.save("sub-editor.png")
-	f.w.subs.editor.close()
+	f.w.proxy.Close()
 	f.w.subs.nodes.show("sub_a", "")
 	f.tt.Frame()
 	f.save("nodes-sheet.png")
@@ -475,12 +518,12 @@ func TestEditorPreviews(t *testing.T) {
 	f.save("selector-editor-dark.png")
 	f.tt.SetDark(false)
 	f.w.outbounds.editor.close()
-	f.w.outbounds.editor.openEdit(f.store.Doc(), "out_ss")
+	f.openOutbound("out_ss")
 	f.tt.Frame()
 	f.save("outbound-editor.png")
-	f.w.outbounds.editor.close()
-	f.w.outbounds.add.Open = true
+	f.w.proxy.Close()
 	f.tt.Frame()
+	f.click("添加出站")
 	f.tt.Frame()
 	f.save("add-menu.png")
 }

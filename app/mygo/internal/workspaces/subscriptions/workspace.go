@@ -24,6 +24,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/store"
 	"github.com/getkiko/kiko/app/mygo/internal/workspaces/subscriptions/endpoints"
+	"github.com/getkiko/kiko/app/mygo/pkg/proxyui"
 )
 
 // section is a section of the page built by another package: its
@@ -38,6 +39,11 @@ type section interface {
 type Workspace struct {
 	env   *env.Env
 	store *store.Store
+
+	// proxy is the subscriptions' and outbounds' cards and editors,
+	// groups excepted (proxyui); popts its options (proxyOptions).
+	proxy proxyui.Editor
+	popts proxyui.Options
 
 	subs      subsSection
 	inbounds  inboundsSection
@@ -98,7 +104,7 @@ func (w *Workspace) SetActive(active bool) {
 // overlayOpen reports whether an editor or the nodes sheet is open over
 // the page, which keeps Cmd+F from the page's search.
 func (w *Workspace) overlayOpen() bool {
-	return w.subs.editor.open || w.inbounds.editor.open || w.outbounds.editor.open || w.subs.nodes.sheet.Shown() ||
+	return w.proxy.Open() || w.inbounds.editor.open || w.outbounds.editor.open || w.subs.nodes.sheet.Shown() ||
 		w.outbounds.sheet.state.Shown()
 }
 
@@ -125,7 +131,8 @@ func (w *Workspace) View(c *ui.Context) {
 			ui.List(c.Key("subscriptions-content"), &w.list, len(rows.rows), func(i int) { w.row(c, doc, rows, i) }).
 				Grow(1).MinHeight(0).Label(locales.ConsoleComponents())
 		}
-		w.subs.overlays(c, doc)
+		w.proxy.Overlays(c, w.host(), w.proxyOptions())
+		w.subs.overlays(c)
 		w.inbounds.overlays(c, doc)
 		w.outbounds.overlays(c, doc)
 		w.endpoints.Overlays(c)
@@ -224,14 +231,14 @@ func (w *Workspace) row(c *ui.Context, doc *model.Doc, rows *pageRows, i int) {
 		case rowCardGrid:
 			switch r.sec {
 			case secSubs:
-				w.subs.grid(c, doc, rows.subs, rows.subHits)
+				w.subs.grid(c, rows.subs)
 			case secInbounds:
 				w.inbounds.grid(c, doc, rows.inbounds)
 			case secOutbounds:
 				if r.plugin != nil {
-					w.outbounds.pluginGrid(c, doc, *r.plugin)
+					w.outbounds.pluginGrid(c, *r.plugin)
 				} else {
-					w.outbounds.grid(c, doc, rows.manual)
+					w.outbounds.grid(c, rows.manual)
 				}
 			}
 		case rowSubHeading:
@@ -264,11 +271,11 @@ func (w *Workspace) update(fn func(doc *model.Doc)) bool {
 // reorderTopLevel moves the outbounds list's item key to target's place,
 // saving only when both are still listed and the order changes.
 func (w *Workspace) reorderTopLevel(key, target string) {
-	keys := topLevelKeys(w.store.Doc())
+	keys := model.TopLevelKeys(w.store.Doc())
 	if key == target || !slices.Contains(keys, key) || !slices.Contains(keys, target) {
 		return
 	}
-	w.update(func(d *model.Doc) { reorderTopLevelTo(d, key, target) })
+	w.update(func(d *model.Doc) { model.ReorderTopLevel(d, key, target) })
 }
 
 // reorderInbound moves inbound id to target's place, saving only when

@@ -421,8 +421,8 @@ func (s *outboundsSection) groupGrid(c *ui.Context, groups []groupView, searchin
 	for i := range groups {
 		keys[i] = groups[i].id
 	}
-	reorderGrid(c, "outbounds-groups", keys, s.w.reorderTopLevel, func(i int) { s.groupCard(c, &groups[i], searching) }, func() {
-		if kit.AddCardHeight(c.Key("add-group"), locales.SubAddGroup(), cardHeight).Clicked() {
+	kit.ReorderGrid(c, "outbounds-groups", 0, keys, s.w.reorderTopLevel, func(i int) { s.groupCard(c, &groups[i], searching) }, func() {
+		if kit.AddCardHeight(c.Key("add-group"), locales.SubAddGroup(), kit.CardHeight).Clicked() {
 			s.editor.openAdd(model.ModeManual)
 		}
 	})
@@ -461,7 +461,9 @@ func (s *outboundsSection) groupCard(c *ui.Context, g *groupView, searching bool
 		summary = fmt.Sprintf(locales.SubHitsCount(), g.hits)
 	}
 	muted := !g.o.Enabled
-	opts.Header = func() { cardTitle(c, func() { kit.HeroInitial(c, nodeview.GroupInitial(title)) }, title, g.invalid) }
+	opts.Header = func() {
+		kit.CardTitle(c, func() { kit.HeroInitial(c, nodeview.GroupInitial(title)) }, title, g.invalid)
+	}
 	opts.HeaderEnd = func() {
 		ui.Text(c, summary).FontSize(kit.FontCaption).FontWeight(400).TextColor(k.Label3).
 			FontFeatures("tnum").SingleLine().Ellipsis("…").Shrink(1).MinWidth(0)
@@ -472,9 +474,9 @@ func (s *outboundsSection) groupCard(c *ui.Context, g *groupView, searching bool
 	opts.Main = func() {
 		if g.o.Type == model.ModeLoadBalance && len(g.all) > 0 {
 			if n, total, ok := s.available(g); ok {
-				cardDetail(c, muted, fmt.Sprintf(locales.SubAvailableOf(), n, total))
+				kit.CardDetail(c, muted, fmt.Sprintf(locales.SubAvailableOf(), n, total))
 			} else {
-				cardDetail(c, muted, fmt.Sprintf(locales.SubMemberCount(), len(g.all)))
+				kit.CardDetail(c, muted, fmt.Sprintf(locales.SubMemberCount(), len(g.all)))
 			}
 		} else {
 			s.groupCurrent(c, g, current, muted)
@@ -489,35 +491,6 @@ func (s *outboundsSection) groupCard(c *ui.Context, g *groupView, searching bool
 	if refocus {
 		s.sheet.state.Refocus = false
 	}
-}
-
-// heroLink is a link on a hero card's bottom line, as "Switch": text in the
-// accent color, underlined while hovered, label naming the button; it
-// takes the click from the card around it. Busy, the work it started
-// under way, it takes no clicks and shows the turning spinner before its
-// text in Label3. Read Clicked on it.
-func heroLink(c *ui.Context, text, label string, busy bool) ui.Element {
-	k := kit.T(c)
-	if busy {
-		var cover ui.Element
-		ui.Row(c).Height(19).PaddingX(3).Gap(4).AlignItems(ui.Center).Shrink(0).Children(func() {
-			kit.SpinnerIn(c, 12, k.Label2)
-			ui.Text(c, text).FontSize(kit.FontTable).TextColor(k.Label3).SingleLine()
-			cover = kit.BusyCover(c, label)
-		})
-		return cover
-	}
-	b := ui.ButtonBase(c).Height(19).PaddingX(3).Radius(5).AlignItems(ui.Center).Shrink(0).Label(label)
-	if b.Pressed() {
-		b.Opacity(0.6)
-	}
-	b.Children(func() {
-		t := ui.Text(c, text).FontSize(kit.FontTable).TextColor(k.Accent).SingleLine()
-		if b.Hovered() {
-			t.Underline()
-		}
-	})
-	return b
 }
 
 // groupCurrent is the member group g uses now, "→ 🇭🇰 Hong Kong 01", or
@@ -542,14 +515,14 @@ func (s *outboundsSection) groupCurrent(c *ui.Context, g *groupView, current *gr
 			case g.o.Type == model.ModeManual || g.o.Type == model.ModeFallback:
 				text = locales.CommonNotSelected()
 			}
-			cardDetail(c, true, text)
+			kit.CardDetail(c, true, text)
 			return
 		}
 		ui.Text(c, "→").FontSize(kit.FontTable).TextColor(k.Label3).SingleLine().Shrink(0)
 		if current.flag != "" {
 			ui.Text(c, current.flag).FontSize(kit.FontTable).SingleLine().Shrink(0)
 		}
-		cardDetail(c, muted, current.name)
+		kit.CardDetail(c, muted, current.name)
 	})
 	if b.Clicked() {
 		s.sheet.show(id)
@@ -571,7 +544,7 @@ func (s *outboundsSection) groupLatency(c *ui.Context, title, server string, run
 	result := s.w.store.Latency[server]
 	text, fg, bg, ok := nodeview.LatencyTag(k, result)
 	if !ok {
-		if testable && heroLink(c, locales.CommonTestLatency(), locales.SubTestLatencyTitle(title), false).Clicked() {
+		if testable && kit.HeroLink(c, locales.CommonTestLatency(), locales.SubTestLatencyTitle(title), false).Clicked() {
 			measure()
 		}
 		return

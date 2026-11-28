@@ -25,7 +25,7 @@ func (w *Workspace) browserItems(o *model.Outbound) []kit.EntityMenuItem {
 	}
 	off := !o.Enabled
 	if o.SubID != "" {
-		sub := findSubscription(w.store.Doc(), o.SubID)
+		sub := model.FindSubscription(w.store.Doc(), o.SubID)
 		off = off || sub == nil || !sub.Enabled
 	}
 	id := o.ID

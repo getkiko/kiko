@@ -23,12 +23,7 @@ func protocolLabel(t string) string {
 }
 
 // typeLabel is the display name of a protocol type.
-func typeLabel(t string) string {
-	if label := locales.T(schema.TypeLabel[t]); label != "" {
-		return label
-	}
-	return t
-}
+func typeLabel(t string) string { return kit.TypeLabel(t) }
 
 // outboundEndpoint is an outbound card's address: "Built-in outbound" for direct and
 // block, the signal address of burrow, server:port otherwise.
@@ -81,40 +76,6 @@ func nodeEndpoint(o *model.Outbound) string {
 	return jsv.Text(o.Fields["signal_address"])
 }
 
-// invalidBadge is the "Needs fix" chip of a card needing a fix.
-func invalidBadge(c *ui.Context) { kit.Badge(c, locales.CommonNeedsFix(), kit.DangerTone) }
-
-// cardHeight is the least height of the outbound and group cards: a
-// title and a line of detail.
-const cardHeight = 72
-
-// cardDetail is a line of detail under a card's title, in Label2, Label3
-// while the card is muted.
-func cardDetail(c *ui.Context, muted bool, text string) ui.Element {
-	k := kit.T(c)
-	color := k.Label2
-	if muted {
-		color = k.Label3
-	}
-	return ui.Text(c, text).FontSize(kit.FontTable).TextColor(color).FontFeatures("tnum").SingleLine().
-		Ellipsis("…").Shrink(1).MinWidth(0)
-}
-
-// cardMono is cardDetail for an address.
-func cardMono(c *ui.Context, muted bool, text string) ui.Element {
-	return cardDetail(c, muted, text).Font(kit.MonoFont)
-}
-
-// cardTitle is the title of an outbound or group card: lead (its flag or
-// initial), the name and "Needs fix" when invalid.
-func cardTitle(c *ui.Context, lead func(), name string, invalid bool) {
-	lead()
-	kit.HeroName(c, name)
-	if invalid {
-		invalidBadge(c)
-	}
-}
-
 // subHeading is the small heading of a group of cards inside a section,
 // as Selector and URLTest under Outbounds.
 func subHeading(c *ui.Context, title, count string) {
@@ -164,38 +125,3 @@ func groupBatch(id string) string            { return "components/group:" + id }
 func subBatch(id string) string              { return "components/sub:" + id }
 func groupRegionBatch(id, rid string) string { return "components/group-region:" + id + "\x00" + rid }
 func subRegionBatch(id, rid string) string   { return "components/sub-region:" + id + "\x00" + rid }
-
-// cardConfirm is a confirmation started from a card's more menu, shown
-// at that card's more button (HeroCard's result) as last built.
-type cardConfirm struct {
-	state kit.ConfirmState
-	// id is the card's, "" before a confirmation starts; action is what
-	// it confirms, for a card offering several.
-	id, action string
-	// at and title are the card's more button and title as last built.
-	at    ui.Element
-	title string
-}
-
-// start opens the confirmation of action for the card id.
-func (p *cardConfirm) start(id, action string) {
-	p.id, p.action, p.state = id, action, kit.ConfirmState{Open: true}
-}
-
-// showing tells that the card id's confirmation is open, which keeps
-// its more button shown (HeroCardOptions.KeepMore).
-func (p *cardConfirm) showing(id string) bool { return p.id == id && p.state.Open }
-
-// track records the more button and title of the card id as it is
-// built.
-func (p *cardConfirm) track(id, title string, more ui.Element) {
-	if p.id == id {
-		p.at, p.title = more, title
-	}
-}
-
-// anchor is the more button to show the confirmation at in this pass;
-// ok is false before one starts or when its card was not built.
-func (p *cardConfirm) anchor() (at ui.Element, ok bool) {
-	return p.at, p.id != "" && p.at.Valid()
-}

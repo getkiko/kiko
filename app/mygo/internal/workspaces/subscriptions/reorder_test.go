@@ -78,10 +78,11 @@ func TestReorderWithoutChangeDoesNotSave(t *testing.T) {
 // is open does not leave the store editing after it closes.
 func TestSubEditorReopenEndsEdit(t *testing.T) {
 	f := newFixture(t, sampleDoc())
-	f.w.subs.editor.openEdit(f.store.Doc(), "sub_a")
-	f.w.subs.editor.openAdd(f.store.Doc())
-	f.w.subs.editor.openEdit(f.store.Doc(), "sub_a")
-	f.w.subs.editor.close()
+	h, o := f.w.host(), f.w.proxyOptions()
+	f.w.proxy.OpenSubscription(h, o, "sub_a")
+	f.w.proxy.AddSubscription(h, o)
+	f.w.proxy.OpenSubscription(h, o, "sub_a")
+	f.w.proxy.Close()
 	if f.store.Editing() {
 		t.Fatal("store still editing")
 	}
@@ -101,12 +102,12 @@ func TestOutboundFormStartsFresh(t *testing.T) {
 	if len(f.tt.Texts()) <= closed {
 		t.Fatalf("group did not open: %q", f.tt.Texts())
 	}
-	f.w.outbounds.editor.openEdit(f.store.Doc(), "out_ss2")
+	f.openOutbound("out_ss2")
 	f.tt.Frame()
 	if !f.tt.HasText("编辑出站 · 台湾 SS") || len(f.tt.Texts()) != closed {
 		t.Fatalf("form state carried over: %d → %d %q", closed, len(f.tt.Texts()), f.tt.Texts())
 	}
-	f.w.outbounds.editor.close()
+	f.w.proxy.Close()
 	if f.store.Editing() {
 		t.Error("store still editing")
 	}

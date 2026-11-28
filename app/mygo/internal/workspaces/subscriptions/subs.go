@@ -14,22 +14,16 @@ import (
 	"github.com/getkiko/kiko/app/mygo/pkg/subscription"
 )
 
-// subsSection is the Subscriptions section: subscription cards, each
-// opening its nodes in a side sheet, with the subscription editor.
+// subsSection is the Subscriptions section: subscription cards (with
+// their editor, package proxyui's), each opening its nodes in a side
+// sheet.
 type subsSection struct {
-	w      *Workspace
-	editor subEditor
-	nodes  nodesSheet
-	// refreshing are the subscriptions being fetched again
-	// (refreshSubscription).
-	refreshing map[string]bool
-	// remove is the confirmation of a card's "Delete subscription".
-	remove cardConfirm
+	w     *Workspace
+	nodes nodesSheet
 }
 
 func (s *subsSection) init(w *Workspace) {
 	s.w = w
-	s.editor.w = w
 	s.nodes.w = w
 }
 
@@ -50,38 +44,17 @@ func (s *subsSection) heading(c *ui.Context, doc *model.Doc, count int) {
 	kit.SectionHeading(c, locales.SubSectionSubscriptions(), fmt.Sprintf(locales.CommonCountItems2(), count), nil)
 }
 
-// grid is the cards of items, reordered by dragging, then "+ Add subscription",
-// opening the editor; hits counts a
-// subscription's nodes matching the search, nil without one.
-func (s *subsSection) grid(c *ui.Context, doc *model.Doc, items []model.TopLevelItem, hits map[string]int) {
-	keys := make([]string, len(items))
-	for i, item := range items {
-		keys[i] = item.Key()
-	}
-	reorderGrid(c, "subs", keys, s.w.reorderTopLevel, func(i int) {
-		s.subCard(c, doc, items[i], hits[items[i].Subscription.ID])
-	}, func() {
-		if kit.AddCard(c.Key("add-subscription"), locales.SubAddSubscription()).Clicked() {
-			s.editor.openAdd(doc)
-		}
-	})
+// grid is the cards of items, reordered by dragging, then "+ Add
+// subscription", opening the editor (proxyui); a card's node count opens
+// the nodes sheet, telling the nodes matching the search
+// (pageRows.subHits).
+func (s *subsSection) grid(c *ui.Context, items []model.TopLevelItem) {
+	s.w.proxy.SubscriptionGrid(c, s.w.host(), s.w.proxyOptions(), items)
 }
 
-// overlays are the section's editor, the nodes sheet and the
-// confirmation of "Delete subscription" at its card's more button, when the list built
-// that card in this pass.
-func (s *subsSection) overlays(c *ui.Context, doc *model.Doc) {
-	if at, ok := s.remove.anchor(); ok && findSubscription(doc, s.remove.id) != nil {
-		id, title := s.remove.id, s.remove.title
-		kit.ConfirmPopover(c, at, &s.remove.state, kit.ConfirmOptions{
-			Title: locales.CommonDeleteTitleConfirm(title), Message: fmt.Sprintf(locales.SubDeleteWithNodesMsg(), len(subscriptionNodes(doc, id))),
-			Confirm: locales.CommonDelete(), Danger: true,
-			Run: func(done func(error)) {
-				done(s.w.store.Update(func(d *model.Doc) { removeSubscription(d, id) }))
-			},
-		})
-	}
-	s.editor.view(c)
+// overlays are the nodes sheet; the editor and the confirmation of
+// "Delete subscription" are proxyui's.
+func (s *subsSection) overlays(c *ui.Context) {
 	s.nodes.view(c)
 }
 
@@ -182,7 +155,7 @@ func (n *nodesSheet) rowsOf(doc *model.Doc, sub *model.Subscription, query strin
 	if n.rows.built && n.rows.key == key {
 		return &n.rows
 	}
-	nodes := subscriptionNodes(doc, sub.ID)
+	nodes := model.SubscriptionNodes(doc, sub.ID)
 	byTag := map[string]*model.Outbound{}
 	var names []string
 	for _, o := range nodes {
@@ -238,7 +211,7 @@ func (n *nodesSheet) view(c *ui.Context) {
 		return
 	}
 	doc := n.w.store.Doc()
-	sub := findSubscription(doc, n.id)
+	sub := model.FindSubscription(doc, n.id)
 	if sub == nil {
 		n.sheet = kit.SideSheetState{}
 		return
@@ -248,36 +221,36 @@ func (n *nodesSheet) view(c *ui.Context) {
 	query := strings.ToLower(strings.TrimSpace(n.query))
 	rows := n.rowsOf(doc, sub, query)
 	var nodeIDs []string
-	for _, o := range subscriptionNodes(doc, id) {
+	for _, o := range model.SubscriptionNodes(doc, id) {
 		nodeIDs = append(nodeIDs, o.ID)
 	}
 	// Busy while the batch of the subscription's test is under way.
 	batch := subBatch(id)
 	testing := n.w.store.BatchTesting(batch)
 	kit.SideSheet(c, &n.sheet, sub.Tag, func() {
-		n.w.subs.refreshButton(c, sub, 32, 15)
+		n.w.proxy.RefreshButton(c, n.w.host(), n.w.proxyOptions(), sub, 32, 15)
 		kit.IconButton(c, kit.SymPencil, locales.SubEditSubscription(), kit.IconButtonOptions{Size: 32, IconSize: 16}).OnClick(func() {
 			n.sheet.Open = false
-			n.w.subs.editor.openEdit(n.w.store.Doc(), id)
+			n.w.proxy.OpenSubscription(n.w.host(), n.w.proxyOptions(), id)
 		})
 	}, func() {
-		usage := usageOf(sub, c.Now())
+		usage := nodeview.UsageOf(sub, c.Now())
 		count := fmt.Sprintf(locales.SubNodeCount(), rows.total)
 		if query != "" {
 			count = fmt.Sprintf(locales.SubShownOfNodes(), rows.shown, rows.total)
 		}
-		for _, part := range []string{usage.traffic, usage.expiry} {
+		for _, part := range []string{usage.Traffic, usage.Expiry} {
 			if part != "" {
 				count += " · " + part
 			}
 		}
 		ui.Row(c).Gap(10).Padding(0, 18, 4).AlignItems(ui.Center).MinWidth(0).Shrink(0).Children(func() {
-			if usage.bar {
-				usageBar(c, usage)
+			if usage.Bar {
+				nodeview.UsageBar(c, usage)
 			}
 			text := ui.Text(c, count).FontSize(kit.FontCaption).TextColor(k.Label2).FontFeatures("tnum").SingleLine().
 				Ellipsis("…").MinWidth(0)
-			if !usage.bar {
+			if !usage.Bar {
 				text.Grow(1)
 			}
 		})

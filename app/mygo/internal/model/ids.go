@@ -297,3 +297,77 @@ func RemoveSubscription(doc *Doc, id string) {
 	doc.Outbounds = slices.DeleteFunc(slices.Clone(doc.Outbounds), func(o *Outbound) bool { return o.SubID == id })
 	PruneOutboundMembers(doc, pruned...)
 }
+
+// FindSubscription returns the subscription with id, or nil.
+func FindSubscription(doc *Doc, id string) *Subscription {
+	for _, s := range doc.Subscriptions {
+		if s.ID == id {
+			return s
+		}
+	}
+	return nil
+}
+
+// SubscriptionNodes are the outbounds fetched by subscription id.
+func SubscriptionNodes(doc *Doc, id string) []*Outbound {
+	var out []*Outbound
+	for _, o := range doc.Outbounds {
+		if o.SubID == id {
+			out = append(out, o)
+		}
+	}
+	return out
+}
+
+// PutOutbound replaces the outbound with o's id, or appends o.
+func PutOutbound(doc *Doc, o *Outbound) {
+	if i := slices.IndexFunc(doc.Outbounds, func(x *Outbound) bool { return x.ID == o.ID }); i >= 0 {
+		doc.Outbounds[i] = o
+		return
+	}
+	doc.Outbounds = append(doc.Outbounds, o)
+}
+
+// TopLevelKeys are the keys OutboundOrder orders: manual outbounds' ids
+// and "sub:" subscription keys, in their current order.
+func TopLevelKeys(doc *Doc) []string {
+	var known []string
+	for _, o := range doc.Outbounds {
+		if o.SubID == "" {
+			known = append(known, o.ID)
+		}
+	}
+	for _, s := range doc.Subscriptions {
+		known = append(known, "sub:"+s.ID)
+	}
+	order := doc.OutboundOrder
+	if order == nil {
+		order = known
+	}
+	var out []string
+	for _, key := range order {
+		if slices.Contains(known, key) {
+			out = append(out, key)
+		}
+	}
+	for _, key := range known {
+		if !slices.Contains(out, key) {
+			out = append(out, key)
+		}
+	}
+	return out
+}
+
+// ReorderTopLevel moves the outbounds list's item key (TopLevelKeys) to
+// targetKey's place.
+func ReorderTopLevel(doc *Doc, key, targetKey string) {
+	order := TopLevelKeys(doc)
+	from, to := slices.Index(order, key), slices.Index(order, targetKey)
+	if from < 0 || to < 0 || from == to {
+		return
+	}
+	item := order[from]
+	order = slices.Delete(order, from, from+1)
+	order = slices.Insert(order, to, item)
+	doc.OutboundOrder = order
+}

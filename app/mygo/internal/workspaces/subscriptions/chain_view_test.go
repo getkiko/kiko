@@ -90,7 +90,7 @@ func (f *fixture) hopsShown(hops ...string) {
 // first hop, and a hop's × removes it.
 func TestOutboundEditorBuildsChain(t *testing.T) {
 	f := newFixture(t, chainFixtureDoc())
-	f.w.outbounds.editor.openEdit(f.store.Doc(), "out_my")
+	f.openOutbound("out_my")
 	f.tt.Frame()
 	testkit.UntilText(t, f.tt, "本机")
 	f.hopsShown()
@@ -135,7 +135,7 @@ func TestOutboundEditorReordersChain(t *testing.T) {
 		}
 	}
 	f := newFixture(t, doc)
-	f.w.outbounds.editor.openEdit(f.store.Doc(), "out_my")
+	f.openOutbound("out_my")
 	f.tt.Frame()
 	f.hopsShown("日本 01", "香港 01")
 	from, _ := f.tt.Find("第 2 跳 香港 01")
@@ -162,13 +162,13 @@ func TestOutboundEditorMarksHopAtFault(t *testing.T) {
 		}
 	}
 	f := newFixture(t, doc)
-	f.w.outbounds.editor.openEdit(f.store.Doc(), "out_my")
+	f.openOutbound("out_my")
 	f.tt.Frame()
 	testkit.UntilText(t, f.tt, "第 2 跳起只能选择具体的服务器，「自选」是策略组")
 	f.hopsShown("日本 01", "自选")
 	f.shoot("chain-editor-error")
 	f.click("保存")
-	if !f.w.outbounds.editor.open {
+	if !f.w.proxy.Open() {
 		t.Fatal("a chain at fault saved")
 	}
 }
@@ -182,12 +182,12 @@ func TestOutboundEditorRefusesCycle(t *testing.T) {
 		}
 	}
 	f := newFixture(t, doc)
-	f.w.outbounds.editor.openEdit(f.store.Doc(), "out_my")
+	f.openOutbound("out_my")
 	f.tt.Frame()
 	f.addHop("添加一跳：＋ 添加", "香港")
 	testkit.UntilText(t, f.tt, "循环依赖：马来西亚服务器 → 香港 01 → 马来西亚服务器，请调整代理链")
 	f.click("保存")
-	if !f.w.outbounds.editor.open {
+	if !f.w.proxy.Open() {
 		t.Fatal("a chain with a cycle saved")
 	}
 }
