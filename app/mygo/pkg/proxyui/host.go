@@ -45,8 +45,8 @@ type CardOptions = kit.HeroCardOptions
 // hops.
 type ChainOptions = forms.ChainOptions
 
-// Host is what the editor needs of the app showing it. Every method is
-// called on the UI thread.
+// Host is what the editor needs of the app showing it. Its methods are
+// called on the UI thread, but Fetch, which runs in Go's work.
 type Host interface {
 	// Doc is the library as it is now. The editor does not change it:
 	// it changes copies through Update.
@@ -56,8 +56,8 @@ type Host interface {
 	// as it was and is shown as a toast.
 	Update(fn func(doc *Doc)) error
 	// Fetch downloads url with headers, as a subscription's fetch does:
-	// the status, the body and the Subscription-Userinfo header. It runs
-	// on a goroutine (Go) and stops as ctx ends.
+	// the status, the body and the Subscription-Userinfo header. It is
+	// called off the UI thread, in Go's work, and stops as ctx ends.
 	Fetch(ctx context.Context, url string, headers map[string]string) (FetchResult, error)
 	// Go runs work on a goroutine, then done on the UI thread.
 	Go(work func(ctx context.Context), done func())

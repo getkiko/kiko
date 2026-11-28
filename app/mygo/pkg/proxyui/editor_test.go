@@ -110,7 +110,7 @@ func (x *harness) more(card string) {
 }
 
 func libraryDoc() *Doc {
-	doc := &Doc{Version: 1, Platform: "linux"}
+	doc := NewDoc("linux")
 	doc.Subscriptions = []*Subscription{{ID: "sub_a", Tag: "机场 A", URL: "https://sub.example/a", Enabled: true,
 		Traffic: &model.Traffic{Upload: 1 << 30, Download: 2 << 30, Total: 100 << 30}}}
 	node := outboundOf("out_node", "trojan", "A-新加坡", model.Fields{"server": "sg.example", "server_port": 443.0, "password": "p",
@@ -326,12 +326,12 @@ func TestNewOutboundNeedsFields(t *testing.T) {
 // editor, several are added, others are skipped.
 func TestImportClipboard(t *testing.T) {
 	x := newHarness(t, libraryDoc(), spaceOptions)
-	x.e.ImportClipboard(x.h, x.o, "socks://a.example:1080#S")
-	if x.h.lastToast() != "剪贴板中没有可识别的链接" && x.e.Open() {
-		t.Fatalf("socks imported: %q", x.h.toasts)
+	x.e.ImportClipboard(x.h, x.o, shareLinks["vmess"])
+	if x.h.lastToast() != "未识别到支持的出站链接" || x.e.Open() {
+		t.Fatalf("vmess imported: %q", x.h.toasts)
 	}
-	x.e.ImportClipboard(x.h, x.o, "trojan://pw@c.example:443#C\ntrojan://pw@d.example:443#D\nsocks://a.example:1080#S")
-	if len(x.h.doc.Outbounds) != 4 || !strings.Contains(x.h.lastToast(), "1") {
+	x.e.ImportClipboard(x.h, x.o, "trojan://pw@c.example:443#C\ntrojan://pw@d.example:443#D\n"+shareLinks["vmess"])
+	if len(x.h.doc.Outbounds) != 4 || x.h.lastToast() != "已导入 2 个出站，跳过 1 个" {
 		t.Fatalf("outbounds %d, toast %q", len(x.h.doc.Outbounds), x.h.toasts)
 	}
 	x.e.ImportClipboard(x.h, x.o, "trojan://pw@e.example:443#E")
