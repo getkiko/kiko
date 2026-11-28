@@ -1,6 +1,8 @@
 package subscription
 
 import (
+	"errors"
+	"fmt"
 	"strings"
 )
 
@@ -78,20 +80,70 @@ func (p *proxy) singBoxType() string {
 	return ""
 }
 
-// toSingBox writes the proxy as a sing-box outbound; ok is false for a
-// type sing-box does not have or a node without an address.
-func (p *proxy) toSingBox() (map[string]any, bool) {
+// quicType reports a protocol that runs over QUIC. sing-box's QUIC
+// clients take standard TLS only: no uTLS, no REALITY.
+func quicType(typ string) bool {
+	return typ == "hysteria" || typ == "hysteria2" || typ == "tuic"
+}
+
+// noTLSType reports an outbound type whose sing-box options have no TLS
+// block: sing-box refuses one ("unknown field"), and dropping it would
+// send the node's credentials in the clear.
+func noTLSType(typ string) bool {
+	switch typ {
+	case "socks", "shadowsocks", "shadowsocksr", "wireguard", "ssh":
+		return true
+	}
+	return false
+}
+
+var (
+	errNoAddress   = errors.New("the node has no server address and port")
+	errQUICReality = errors.New("QUIC cannot carry REALITY")
+)
+
+// convertible returns why the proxy cannot be written as a sing-box
+// outbound, nil when it can.
+func (p *proxy) convertible() error {
 	typ := p.singBoxType()
-	if typ == "" || p.Host == "" || p.Port < 1 || p.Port > 65535 {
+	if typ == "" {
+		return fmt.Errorf("sing-box has no %s outbound", p.Type)
+	}
+	// Hysteria's port hopping dials server_ports, which stand in for
+	// server_port.
+	hopping := (typ == "hysteria" || typ == "hysteria2") && len(p.ServerPorts) > 0 && p.Port == 0
+	if p.Host == "" || (p.Port < 1 || p.Port > 65535) && !hopping {
+		return errNoAddress
+	}
+	if noTLSType(typ) && p.TLS {
+		// Clash's socks5 with tls: true
+		return fmt.Errorf("sing-box's %s outbound has no TLS", typ)
+	}
+	if p.RealityKey != "" && (quicType(typ) || p.Network == "quic") {
+		return errQUICReality
+	}
+	return nil
+}
+
+// toSingBox writes the proxy as a sing-box outbound; ok is false when it
+// is not convertible.
+func (p *proxy) toSingBox() (map[string]any, bool) {
+	if p.convertible() != nil {
 		return nil, false
 	}
+	typ := p.singBoxType()
 	o := map[string]any{"type": typ, "tag": p.Remark}
 	if p.Remark == "" {
-		o["tag"] = p.Host + ":" + itoa(p.Port)
+		o["tag"] = p.Host
+		if p.Port > 0 {
+			o["tag"] = p.Host + ":" + itoa(p.Port)
+		}
 	}
 	if typ != "wireguard" {
 		o["server"] = p.Host
-		o["server_port"] = float64(p.Port)
+		if p.Port > 0 {
+			o["server_port"] = float64(p.Port)
+		}
 	}
 	setStr := func(key, value string) {
 		if value != "" {
@@ -267,12 +319,16 @@ func (p *proxy) transport(typ string) map[string]any {
 }
 
 // tlsOptions is the TLS block: always for the QUIC protocols, AnyTLS and
-// Trojan, when enabled for the others.
+// Trojan, when enabled for the others, never for the types without one
+// (convertible refuses those with TLS enabled). Over QUIC it is standard
+// TLS: a uTLS fingerprint (Clash's client-fingerprint) is dropped, as
+// QUIC clients ignore it, and REALITY is refused by convertible.
 func (p *proxy) tlsOptions(typ string) map[string]any {
+	if noTLSType(typ) {
+		return nil
+	}
 	switch typ {
 	case "hysteria", "hysteria2", "tuic", "anytls", "trojan":
-	case "shadowsocks", "shadowsocksr", "wireguard":
-		return nil
 	case "http":
 		if !p.TLS && !p.HTTPSProxy {
 			return nil
@@ -300,6 +356,9 @@ func (p *proxy) tlsOptions(typ string) map[string]any {
 			alpn[i] = a
 		}
 		tls["alpn"] = alpn
+	}
+	if quicType(typ) || p.Network == "quic" {
+		return tls
 	}
 	if p.Fingerprint != "" {
 		tls["utls"] = map[string]any{"enabled": true, "fingerprint": p.Fingerprint}

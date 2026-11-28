@@ -200,14 +200,27 @@ func parseSingBoxOutbound(outbound map[string]any) (Node, bool) {
 	}
 	server, _ := endpoint["server"].(string)
 	port, _ := endpoint["server_port"].(float64)
-	if server == "" || !jsv.IsInteger(port) || port < 1 || port > 65535 {
+	// Hysteria's port hopping dials server_ports, which stand in for
+	// server_port.
+	hops, _ := outbound["server_ports"].([]any)
+	hopping := (typ == "hysteria" || typ == "hysteria2") && len(hops) > 0 && port == 0
+	if server == "" || (!jsv.IsInteger(port) || port < 1 || port > 65535) && !hopping {
+		return Node{}, false
+	}
+	tls, _ := outbound["tls"].(map[string]any)
+	if noTLSType(typ) && tls != nil && tls["enabled"] == true {
+		// sing-box refuses the block; dropping it would send the
+		// credentials in the clear.
 		return Node{}, false
 	}
 	fields := map[string]any{}
 	if typ == "burrow" {
 		fields["signal_address"] = formatBurrowSignalAddress(server, port, outbound["signal_path"])
 	} else {
-		fields["server"], fields["server_port"] = server, port
+		fields["server"] = server
+		if port > 0 {
+			fields["server_port"] = port
+		}
 	}
 	copyScalarFields(outbound, fields, singBoxExcluded)
 	switch {
@@ -235,7 +248,11 @@ func parseSingBoxOutbound(outbound map[string]any) (Node, bool) {
 	flattenOption(fields, "obfs", outbound["obfs"])
 	flattenOption(fields, "handshake", outbound["handshake"])
 	applySingBoxTransport(fields, outbound["transport"])
-	if fields["tls.reality.enabled"] == true {
+	if quicType(typ) || fields["transport.type"] == "quic" {
+		if !quicStandardTLS(fields) {
+			return Node{}, false
+		}
+	} else if fields["tls.reality.enabled"] == true {
 		fields["tls.utls.enabled"] = true
 		if !jsv.Truthy(fields["tls.utls.fingerprint"]) {
 			fields["tls.utls.fingerprint"] = "chrome"
@@ -243,7 +260,10 @@ func parseSingBoxOutbound(outbound map[string]any) (Node, bool) {
 	}
 	name, _ := outbound["tag"].(string)
 	if name == "" {
-		name = server + ":" + jsv.FormatNumber(port)
+		name = server
+		if port > 0 {
+			name = server + ":" + jsv.FormatNumber(port)
+		}
 	}
 	return Node{Type: typ, Name: name, Fields: fields, Key: identityKey(typ, server, jsv.FormatNumber(port), fields)}, true
 }

@@ -23,13 +23,13 @@ func LinkOutbound(line string) (map[string]any, error) {
 		scheme, _, _ := strings.Cut(line, "://")
 		return nil, fmt.Errorf("the %s link cannot be read", strings.ToLower(scheme))
 	}
-	o, ok := p.toSingBox()
-	if !ok {
-		if p.singBoxType() == "" {
-			return nil, fmt.Errorf("sing-box has no %s outbound", p.Type)
+	if err := p.convertible(); err != nil {
+		if err == errNoAddress {
+			return nil, errors.New("the link has no server address and port")
 		}
-		return nil, errors.New("the link has no server address and port")
+		return nil, err
 	}
+	o, _ := p.toSingBox()
 	return o, nil
 }
 
