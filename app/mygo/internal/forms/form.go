@@ -87,6 +87,39 @@ type Context struct {
 	// Narrow, with Inline, stands the labels above their controls, as
 	// LabeledRow not inline, in narrow windows; the rows keep their gap.
 	Narrow bool
+	// InlineTLS edits an entity that keeps its TLS settings itself, with
+	// no shared library: the TLS fields show as its own fields, and the
+	// dialer fields, the references to other entities and the library's
+	// selects do not show (InlineTLSFields).
+	InlineTLS bool
+}
+
+// InlineTLSFields are the fields of table a form with Context.InlineTLS
+// shows: all but the dialer fields (the dialer group and the network
+// config's keys) and the references to outbounds, inbounds and DNS
+// servers. A save checks these.
+func InlineTLSFields(table []schema.Field) []schema.Field {
+	var out []schema.Field
+	for _, f := range table {
+		if inlineTLSField(f) {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+func inlineTLSField(f schema.Field) bool {
+	switch f.Type {
+	case schema.Ref, schema.RefIn, schema.RefDNS:
+		return false
+	}
+	if f.Group == "dialer" {
+		return false
+	}
+	if slot, _, ok := model.NetworkField(f); ok && slot != "tls" {
+		return false
+	}
+	return true
 }
 
 // Inline forms' measures.
@@ -210,9 +243,12 @@ func (f *form) draft(key, text string) {
 // problems.
 func (f *form) prepare() {
 	platform := f.fc.platform()
-	if f.fc.EditNetworkConfig {
+	switch {
+	case f.fc.EditNetworkConfig:
 		f.shown = f.values
-	} else {
+	case f.fc.InlineTLS:
+		f.shown = model.FlattenTLSFields(f.values)
+	default:
 		f.shown = model.EffectiveNetworkFields(f.all, f.values, f.fc.NetworkRefs, f.fc.NetworkConfigs, platform)
 		if problems := model.NetworkReferenceErrors(f.all, f.fc.NetworkRefs, f.fc.NetworkConfigs, locales.FormsCurrentItem()); len(problems) > 0 {
 			f.errors[NetworkRefsKey] = problems[0]
@@ -229,7 +265,12 @@ func (f *form) prepare() {
 		}
 	}
 	for _, field := range f.all {
-		if !f.fc.EditNetworkConfig {
+		switch {
+		case f.fc.InlineTLS:
+			if !inlineTLSField(field) {
+				continue
+			}
+		case !f.fc.EditNetworkConfig:
 			if _, _, ok := model.NetworkField(field); ok {
 				continue
 			}
@@ -354,7 +395,7 @@ func (f *form) build() {
 			}
 		})
 	}
-	if !f.fc.EditNetworkConfig && f.fc.OnNetworkRefs != nil {
+	if !f.fc.EditNetworkConfig && !f.fc.InlineTLS && f.fc.OnNetworkRefs != nil {
 		NetworkConfigSelect(f.c, "network-refs", f.all, f.shown, f.fc.NetworkRefs, f.fc.NetworkConfigs, f.fc.platform(), f.fc.OnNetworkRefs)
 	}
 	for _, g := range advancedGroups(adv) {

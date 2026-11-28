@@ -27,18 +27,44 @@ const (
 
 // ChainEditor edits *chain, the proxy chain of owners (the outbound or
 // endpoint edited, or every node of a subscription), as the path traffic
-// takes, left to right and wrapping: this host, a chip for each hop,
+// takes, left to right and wrapping: this device, a chip for each hop,
 // dragged onto another to take its place and removed by its ×, "+ Add"
 // offering what may stand next, then ownerName. A hop at fault is marked
 // and its problem, or a cycle, shows below. It reports whether the chain
 // changed.
 func ChainEditor(c *ui.Context, key any, doc *model.Doc, chain *[]string, owners []string, ownerName string) bool {
+	return ChainEditorWith(c, key, doc, chain, owners, ChainOptions{End: ownerName})
+}
+
+// ChainOptions are what ChainEditorWith shows at the ends of a chain and
+// how long it may grow.
+type ChainOptions struct {
+	// Start names where traffic starts, left of the first hop; "This
+	// device" when empty. End names where it goes after the last hop,
+	// as the outbound the chain is of; nothing when empty.
+	Start, End string
+	// Max is the most hops the chain takes: "+ Add" goes once it has
+	// that many. 0 is no limit.
+	Max int
+}
+
+// ChainEditorWith is ChainEditor with the chain's ends named by opts and
+// its length limited to opts.Max hops. owners may be empty, for a chain
+// that belongs to no outbound of doc.
+func ChainEditorWith(c *ui.Context, key any, doc *model.Doc, chain *[]string, owners []string, opts ChainOptions) bool {
 	k := kit.T(c)
 	changed := false
+	start := opts.Start
+	if start == "" {
+		start = locales.CommonThisDevice()
+	}
 	ui.Column(c.Key(key)).Gap(6).Shrink(0).Children(func() {
 		ui.Text(c, locales.FormsProxyChain()).FontSize(kit.FontTable).TextColor(k.Label2).SingleLine()
 		issue, ok := model.ChainError(doc, owners, *chain)
-		options := ChainCandidates(doc, owners, *chain)
+		var options []kit.Option
+		if opts.Max <= 0 || len(*chain) < opts.Max {
+			options = ChainCandidates(doc, owners, *chain)
+		}
 		ui.Row(c.Key("hops")).Wrap().GapX(4).GapY(6).AlignItems(ui.Center).Shrink(0).Children(func() {
 			end := func(text string) {
 				ui.Text(c, text).FontSize(kit.FontTable).TextColor(k.Label3).SingleLine().Shrink(0)
@@ -46,7 +72,7 @@ func ChainEditor(c *ui.Context, key any, doc *model.Doc, chain *[]string, owners
 			arrow := func() {
 				ui.Text(c, "→").FontSize(kit.FontTable).TextColor(k.Label4).SingleLine().Shrink(0)
 			}
-			end(locales.CommonThisDevice())
+			end(start)
 			for i, id := range *chain {
 				arrow()
 				if chainChip(c, doc, chain, i, id, !ok && issue.Hop == i, k) {
@@ -73,8 +99,10 @@ func ChainEditor(c *ui.Context, key any, doc *model.Doc, chain *[]string, owners
 					changed = true
 				}
 			}
-			arrow()
-			end(ownerName)
+			if opts.End != "" {
+				arrow()
+				end(opts.End)
+			}
 		})
 		if !ok {
 			kit.FormError(c, issue.Message)
