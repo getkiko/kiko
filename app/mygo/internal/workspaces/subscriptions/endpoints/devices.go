@@ -14,7 +14,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
 )
 
 // localDevices lists the server host's USB devices for a sheet.

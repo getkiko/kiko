@@ -14,8 +14,8 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/nodeview"
 	"github.com/getkiko/kiko/app/mygo/internal/plugin"
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
-	"github.com/getkiko/kiko/app/mygo/internal/subscription"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/subscription"
 )
 
 // builtinTypes and groupTypes are the outbound types that are not nodes.
@@ -273,7 +273,7 @@ func (s *outboundsSection) importClipboard(text string) {
 
 // copyLink puts an outbound's share link on the clipboard.
 func (s *outboundsSection) copyLink(c *ui.Context, o *model.Outbound) {
-	link, ok := subscription.FormatOutboundLink(o)
+	link, ok := subscription.FormatOutboundLink(o.Type, o.Tag, o.Fields)
 	if !ok {
 		s.w.env.Toast(locales.SubOutboundMissingLinkFields())
 		return
@@ -412,7 +412,7 @@ func (s *outboundsSection) cardOptions(c *ui.Context, o *model.Outbound, title s
 func (s *outboundsSection) heroCard(c *ui.Context, o *model.Outbound, title string, opts kit.HeroCardOptions) {
 	id := o.ID
 	opts.Menu = append(opts.Menu, s.w.browserItems(o)...)
-	if _, ok := subscription.FormatOutboundLink(o); ok {
+	if _, ok := subscription.FormatOutboundLink(o.Type, o.Tag, o.Fields); ok {
 		opts.Menu = append(opts.Menu, kit.EntityMenuItem{Label: locales.SettingsCopyLink(), Icon: kit.SymCopy, Run: func(ui.Element) { s.copyLink(c, o) }})
 	}
 	opts.Menu = append(opts.Menu, kit.EntityMenuItem{Label: locales.CommonDelete(), Icon: kit.SymTrash2, Danger: true, Run: func(ui.Element) {

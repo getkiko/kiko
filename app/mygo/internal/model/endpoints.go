@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
 )
 
 // This file holds the WireGuard migration: sing-box 1.13 removed the

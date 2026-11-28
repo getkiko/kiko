@@ -10,7 +10,6 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/subscription"
 )
 
 // subUsage is what a subscription's card and nodes sheet show of its
@@ -40,13 +39,13 @@ func usageOf(sub *model.Subscription, now time.Time) subUsage {
 	if t.Total > 0 {
 		u.bar = true
 		u.fraction = math.Min(math.Max(used/t.Total, 0), 1)
-		u.used, u.total = subscription.FormatTraffic(used), subscription.FormatTraffic(t.Total)
+		u.used, u.total = formatTraffic(used), formatTraffic(t.Total)
 		u.traffic = u.used + " / " + u.total
 	} else if used > 0 {
-		u.used = subscription.FormatTraffic(used)
+		u.used = formatTraffic(used)
 		u.traffic = locales.SubTrafficUsed(u.used)
 	}
-	if date := subscription.FormatExpireDate(t.Expire); date != "" {
+	if date := formatExpireDate(t.Expire); date != "" {
 		days := int(math.Ceil((t.Expire - float64(now.Unix())) / 86400))
 		if days <= 0 {
 			u.expired, u.expiry = true, locales.SubExpired()

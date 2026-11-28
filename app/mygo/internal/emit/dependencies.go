@@ -8,7 +8,7 @@ import (
 
 	"github.com/getkiko/kiko/app/mygo/locales"
 
-	"github.com/getkiko/kiko/app/mygo/internal/schema"
+	"github.com/getkiko/kiko/app/mygo/pkg/schema"
 )
 
 func depObject(v any) map[string]any {

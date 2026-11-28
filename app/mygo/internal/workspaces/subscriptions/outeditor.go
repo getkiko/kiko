@@ -6,9 +6,9 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/nodeview"
-	"github.com/getkiko/kiko/app/mygo/internal/schema"
-	"github.com/getkiko/kiko/app/mygo/internal/subscription"
 	"github.com/getkiko/kiko/app/mygo/locales"
+	"github.com/getkiko/kiko/app/mygo/pkg/schema"
+	"github.com/getkiko/kiko/app/mygo/pkg/subscription"
 )
 
 // outEditor is the dialog adding or editing an outbound: the name, the member picker of groups, and the protocol form.
@@ -196,7 +196,7 @@ func (e *outEditor) view(c *ui.Context) {
 		e.groupView(c, doc, o)
 		return
 	}
-	link, hasLink := subscription.FormatOutboundLink(o)
+	link, hasLink := subscription.FormatOutboundLink(o.Type, o.Tag, o.Fields)
 	open := true
 	kit.Dialog(c, &open, locales.SubOutboundDialogTitle(verb, name), 600, func() {
 		fc := forms.Context{

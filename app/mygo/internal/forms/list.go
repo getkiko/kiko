@@ -9,7 +9,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
-	"github.com/getkiko/kiko/app/mygo/internal/schema"
+	"github.com/getkiko/kiko/app/mygo/pkg/schema"
 )
 
 // listState is a list field's item editor: closed, adding (index -1) or

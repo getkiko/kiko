@@ -10,7 +10,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
 )
 
 func itoa(n int) string { return strconv.Itoa(n) }

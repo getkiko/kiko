@@ -11,7 +11,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/nodeview"
-	"github.com/getkiko/kiko/app/mygo/internal/subscription"
+	"github.com/getkiko/kiko/app/mygo/pkg/subscription"
 )
 
 // subsSection is the Subscriptions section: subscription cards, each
@@ -411,7 +411,7 @@ func (n *nodesSheet) row(c *ui.Context, rows *nodeRows, i int) {
 	if line.Hovered() {
 		line.Background(k.RowHover)
 	}
-	link, linked := subscription.FormatOutboundLink(o)
+	link, linked := subscription.FormatOutboundLink(o.Type, o.Tag, o.Fields)
 	line.ContextMenu(func(m *ui.Menu) {
 		if m.Item(locales.CommonTestLatency()).Disabled(testing).Chosen() {
 			n.w.measureLatency([]string{o.ID})

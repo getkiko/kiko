@@ -12,7 +12,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
 )
 
 // udpPathPeersKey holds a Tailscale endpoint's per-peer UDP path rules,

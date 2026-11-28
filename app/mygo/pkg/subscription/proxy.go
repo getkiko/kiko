@@ -23,7 +23,8 @@ type proxy struct {
 	AlterID            int
 	Flow               string
 
-	// Network is the V2Ray transport: tcp, ws, grpc, http (h2), httpupgrade.
+	// Network is the V2Ray transport: tcp, ws, grpc, http (h2), httpupgrade,
+	// quic.
 	Network       string
 	TransportHost string
 	Path          string
@@ -259,6 +260,8 @@ func (p *proxy) transport(typ string) map[string]any {
 			t["host"] = p.TransportHost
 		}
 		return t
+	case "quic":
+		return map[string]any{"type": "quic"}
 	}
 	return nil
 }
@@ -275,7 +278,7 @@ func (p *proxy) tlsOptions(typ string) map[string]any {
 			return nil
 		}
 	default:
-		if !p.TLS && p.RealityKey == "" {
+		if !p.TLS && p.RealityKey == "" && p.Network != "quic" {
 			return nil
 		}
 	}

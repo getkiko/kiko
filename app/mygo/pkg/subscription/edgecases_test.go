@@ -118,7 +118,7 @@ func TestParseHysteria2PortHopping(t *testing.T) {
 	if f := result.Nodes[0].Fields; !reflect.DeepEqual(f["server_ports"], want) {
 		t.Errorf("clash ports %+v", f)
 	}
-	link, _ := FormatOutboundLink(outbound("hysteria2", map[string]any{"server": "h.example", "server_port": 443.0,
+	link, _ := formatLink(outbound("hysteria2", map[string]any{"server": "h.example", "server_port": 443.0,
 		"password": "pw", "server_ports": want}))
 	if f := mustLink(t, link).Fields; !reflect.DeepEqual(f["server_ports"], want) {
 		t.Errorf("%s → %+v", link, f)
@@ -192,9 +192,35 @@ func TestUniqueTagsPastTakenTags(t *testing.T) {
 	}
 }
 
+// Many nodes of one name are numbered past the numbers taken, in linear
+// time: 20000 once took seconds.
+func TestUniqueTagsMany(t *testing.T) {
+	var outbounds []any
+	for _, tag := range []string{"a", "a 3", "a", "a", "a", "a 5", "a"} {
+		outbounds = append(outbounds, map[string]any{"tag": tag})
+	}
+	for range 20000 {
+		outbounds = append(outbounds, map[string]any{"tag": "a"})
+	}
+	uniqueTags(outbounds)
+	seen := map[string]bool{}
+	var tags []string
+	for _, o := range outbounds {
+		tag := o.(map[string]any)["tag"].(string)
+		if seen[tag] {
+			t.Fatalf("%q twice", tag)
+		}
+		seen[tag] = true
+		tags = append(tags, tag)
+	}
+	if !reflect.DeepEqual(tags[:8], []string{"a", "a 3", "a 2", "a 4", "a 5", "a 5 2", "a 6", "a 7"}) {
+		t.Errorf("tags %v", tags[:8])
+	}
+}
+
 func TestFormatShadowsocksUserinfo(t *testing.T) {
 	// "aes-128-gcm:>>>?" encodes to Base64 with "+" and "/".
-	link, _ := FormatOutboundLink(outbound("shadowsocks", map[string]any{
+	link, _ := formatLink(outbound("shadowsocks", map[string]any{
 		"server": "ss.example", "server_port": 8388.0, "method": "aes-128-gcm", "password": ">>>??"}))
 	userinfo := strings.TrimPrefix(link[:strings.Index(link, "@")], "ss://")
 	if strings.ContainsAny(userinfo, "+/=") {
@@ -203,7 +229,7 @@ func TestFormatShadowsocksUserinfo(t *testing.T) {
 	if f := mustLink(t, link).Fields; f["password"] != ">>>??" {
 		t.Errorf("%s → %+v", link, f)
 	}
-	link, _ = FormatOutboundLink(outbound("shadowsocks", map[string]any{
+	link, _ = formatLink(outbound("shadowsocks", map[string]any{
 		"server": "ss.example", "server_port": 8388.0, "method": "2022-blake3-aes-128-gcm", "password": "YWJj+ZGVm/w=="}))
 	if !strings.HasPrefix(link, "ss://2022-blake3-aes-128-gcm:YWJj%2BZGVm%2Fw%3D%3D@") {
 		t.Errorf("SIP022 link %s", link)

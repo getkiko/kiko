@@ -3,8 +3,8 @@ package model
 import (
 	"strings"
 
-	"github.com/getkiko/kiko/app/mygo/internal/schema"
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/schema"
 )
 
 // This file holds the reference checks and tab warnings: which entities

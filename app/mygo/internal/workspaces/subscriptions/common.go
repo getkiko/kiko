@@ -10,8 +10,8 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/schema"
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/schema"
 )
 
 // protocolLabel capitalizes a protocol type for chips, as "Vless".

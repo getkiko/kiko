@@ -28,8 +28,8 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/schema"
 	"github.com/getkiko/kiko/app/mygo/locales"
+	"github.com/getkiko/kiko/app/mygo/pkg/schema"
 )
 
 // RefOption is an entity a reference field may name.

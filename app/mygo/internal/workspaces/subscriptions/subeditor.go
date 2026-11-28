@@ -15,8 +15,8 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/forms"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/subscription"
 	"github.com/getkiko/kiko/app/mygo/internal/timefmt"
+	"github.com/getkiko/kiko/app/mygo/pkg/subscription"
 )
 
 // subscriptionHeaders are the request headers of a subscription fetch;
@@ -260,9 +260,9 @@ func (e *subEditor) view(c *ui.Context) {
 				ui.Row(c).Gap(8).MinWidth(0).Children(func() {
 					fieldLabel(c, locales.SubName())
 					if t := e.draft.Traffic; t != nil {
-						used := subscription.FormatTraffic(t.Upload + t.Download)
-						text := used + " / " + subscription.FormatTraffic(t.Total)
-						if d := subscription.FormatExpireDate(t.Expire); d != "" {
+						used := formatTraffic(t.Upload + t.Download)
+						text := used + " / " + formatTraffic(t.Total)
+						if d := formatExpireDate(t.Expire); d != "" {
 							text += locales.SubExpiresOn(d)
 						}
 						ui.Text(c, text).FontSize(kit.FontTable).TextColor(k.Label2).FontFeatures("tnum").SingleLine().

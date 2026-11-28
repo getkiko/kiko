@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
 )
 
 var reListSeparator = regexp.MustCompile(`[,\n]`)

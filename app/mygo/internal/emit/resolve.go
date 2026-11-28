@@ -5,8 +5,8 @@ import (
 	"sort"
 
 	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
 	"github.com/getkiko/kiko/app/mygo/locales"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
 )
 
 // emitInboundResolve adds, for each SOCKS, HTTP or mixed inbound resolving

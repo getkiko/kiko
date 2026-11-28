@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/schema"
+	"github.com/getkiko/kiko/app/mygo/pkg/schema"
 )
 
 // Selected cases ported from the former TypeScript console's route

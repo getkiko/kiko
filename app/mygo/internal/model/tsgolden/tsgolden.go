@@ -2,8 +2,10 @@
 // console against the Go port.
 //
 // The recordings are frozen: each Go package keeps its calls in
-// testdata/ts-calls.jsonl.gz. The recorder and the TypeScript it ran were
-// removed together with that console.
+// testdata/ts-calls.jsonl.gz, except the public package schema
+// (app/mygo/pkg/schema), whose calls this package replays from
+// testdata/schema-calls.jsonl.gz. The recorder and the TypeScript it ran
+// were removed together with that console.
 //
 // Results are compared as JSON after both sides pass through the same Go
 // type, so representation differences (omitted empty fields) do not count,

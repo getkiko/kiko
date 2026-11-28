@@ -8,7 +8,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/schema"
+	"github.com/getkiko/kiko/app/mygo/pkg/schema"
 )
 
 // This file emits proxy chains (model.Outbound.Chain). The owner's detour

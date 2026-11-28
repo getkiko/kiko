@@ -15,7 +15,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/getkiko/kiko/app/mygo/internal/api"
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
 )
 
 // This file holds the built-in rule set catalog, rule set references and

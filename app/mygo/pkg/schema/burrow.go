@@ -5,9 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/getkiko/kiko/app/mygo/locales"
-
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
 )
 
 // This file holds the compact signal address of Burrow forms and its
@@ -105,22 +103,22 @@ func hpNormalizePath(path string) string {
 func ParseBurrowSignalAddress(raw string) (BurrowSignalAddress, string) {
 	input := strings.TrimSpace(raw)
 	if input == "" {
-		return BurrowSignalAddress{}, locales.SchemaErrSignalRequired()
+		return BurrowSignalAddress{}, say("schemaErrSignalRequired", nil)
 	}
 	if hpSpace.MatchString(input) {
-		return BurrowSignalAddress{}, locales.SchemaErrSignalSpaces()
+		return BurrowSignalAddress{}, say("schemaErrSignalSpaces", nil)
 	}
 	scheme := ""
 	rest := input
 	if m := hpScheme.FindStringSubmatch(input); m != nil {
 		scheme = strings.ToLower(m[1])
 		if scheme != "ws" && scheme != "wss" {
-			return BurrowSignalAddress{}, locales.SchemaErrSignalScheme()
+			return BurrowSignalAddress{}, say("schemaErrSignalScheme", nil)
 		}
 		rest = input[len(m[0]):]
 	}
 	if strings.ContainsAny(rest, "?#") {
-		return BurrowSignalAddress{}, locales.SchemaErrSignalQuery()
+		return BurrowSignalAddress{}, say("schemaErrSignalQuery", nil)
 	}
 	authority, path := rest, ""
 	if slash := strings.Index(rest, "/"); slash >= 0 {
@@ -128,38 +126,38 @@ func ParseBurrowSignalAddress(raw string) (BurrowSignalAddress, string) {
 		path = hpNormalizePath(rest[slash:])
 	}
 	if authority == "" || strings.Contains(authority, "@") {
-		return BurrowSignalAddress{}, locales.SchemaErrSignalServerFormat()
+		return BurrowSignalAddress{}, say("schemaErrSignalServerFormat", nil)
 	}
 	var hostname, portText string
 	if strings.HasPrefix(authority, "[") {
 		m := hpBracketed.FindStringSubmatch(authority)
 		if m == nil {
-			return BurrowSignalAddress{}, locales.SchemaErrIpv6Bracket()
+			return BurrowSignalAddress{}, say("schemaErrIpv6Bracket", nil)
 		}
 		hostname, portText = m[1], m[2]
 		if !hpIPv6(hostname) {
-			return BurrowSignalAddress{}, locales.SchemaErrIpv6Invalid()
+			return BurrowSignalAddress{}, say("schemaErrIpv6Invalid", nil)
 		}
 	} else {
 		m := hpHostPort.FindStringSubmatch(authority)
 		if m == nil {
 			if strings.Contains(authority, ":") {
-				return BurrowSignalAddress{}, locales.SchemaErrIpv6NeedsBrackets()
+				return BurrowSignalAddress{}, say("schemaErrIpv6NeedsBrackets", nil)
 			}
-			return BurrowSignalAddress{}, locales.SchemaErrSignalAddrFormat()
+			return BurrowSignalAddress{}, say("schemaErrSignalAddrFormat", nil)
 		}
 		hostname, portText = m[1], m[2]
 	}
 	port := jsv.StringToNumber(portText)
 	if !jsv.IsInteger(port) || port < 1 || port > 65535 {
-		return BurrowSignalAddress{}, locales.SchemaErrSignalPortRange()
+		return BurrowSignalAddress{}, say("schemaErrSignalPortRange", nil)
 	}
 	isIP := IsIPAddress(hostname)
 	if !isIP && hpDottedQuad.MatchString(hostname) {
-		return BurrowSignalAddress{}, locales.SchemaErrIpv4Invalid()
+		return BurrowSignalAddress{}, say("schemaErrIpv4Invalid", nil)
 	}
 	if !isIP && !hpDomainName(hostname) {
-		return BurrowSignalAddress{}, locales.SchemaErrSignalDomain()
+		return BurrowSignalAddress{}, say("schemaErrSignalDomain", nil)
 	}
 	server := hostname
 	if scheme != "" {
@@ -185,7 +183,7 @@ func ValidateSignalServerIP(value string, _ map[string]any) string {
 	if IsIPAddress(strings.TrimSpace(value)) {
 		return ""
 	}
-	return locales.SchemaErrEnterIpAddress()
+	return say("schemaErrEnterIpAddress", nil)
 }
 
 // IsBurrowDomainAddress reports a signal address naming a domain.

@@ -11,9 +11,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/getkiko/kiko/app/mygo/locales"
-
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
 )
 
 // FieldActionSpec is a generator button: its accessible name and what it
@@ -24,10 +22,10 @@ type FieldActionSpec struct {
 }
 
 // FieldActions are the generator buttons inside inputs (FIELD_ACTIONS).
-var FieldActions = locales.Lazy(func() map[Action]FieldActionSpec {
+var FieldActions = lazy(func() map[Action]FieldActionSpec {
 	return map[Action]FieldActionSpec{
-		ActionUUID:       {Label: locales.SchemaActionGenerate(), Run: randomUUID},
-		ActionRandomPort: {Label: locales.SchemaRandomPort(), Run: func() string { return "" }},
+		ActionUUID:       {Label: say("schemaActionGenerate", nil), Run: randomUUID},
+		ActionRandomPort: {Label: say("schemaRandomPort", nil), Run: func() string { return "" }},
 		ActionBase64:     {Label: "Base64", Run: func() string { return "" }},
 	}
 })
@@ -67,81 +65,81 @@ var (
 )
 
 // ItemSpecs are the formats of list items (ITEM_SPEC).
-var ItemSpecs = locales.Lazy(func() map[ItemKind]ItemSpec {
+var ItemSpecs = lazy(func() map[ItemKind]ItemSpec {
 	return map[ItemKind]ItemSpec{
 		ItemCIDR: {
-			Label: locales.SchemaSubnet(), Placeholder: "172.18.0.1/30", Hint: locales.SchemaSubnetHint(),
+			Label: say("schemaSubnet", nil), Placeholder: "172.18.0.1/30", Hint: say("schemaSubnetHint", nil),
 			Examples: []string{"192.168.0.0/16", "10.0.0.0/8", "fd00::/8"},
 			Validate: func(s string) string {
 				if IsCIDR(s) {
 					return ""
 				}
-				return locales.SchemaErrInvalidCidr()
+				return say("schemaErrInvalidCidr", nil)
 			},
 		},
 		ItemIP: {
-			Label: locales.SchemaIpAddress(), Placeholder: "127.0.0.1", Hint: locales.SchemaIpAddressHint(),
+			Label: say("schemaIpAddress", nil), Placeholder: "127.0.0.1", Hint: say("schemaIpAddressHint", nil),
 			Examples: []string{"127.0.0.1", "::1"},
 			Validate: func(s string) string {
 				if IsIPv4(s) || IsIPv6(s) {
 					return ""
 				}
-				return locales.SchemaErrInvalidIp()
+				return say("schemaErrInvalidIp", nil)
 			},
 		},
 		ItemRuleSet: {
-			Label: locales.CommonRuleSet(), Placeholder: "geoip-cn", Hint: locales.SchemaRuleSetTagHint(),
+			Label: say("commonRuleSet", nil), Placeholder: "geoip-cn", Hint: say("schemaRuleSetTagHint", nil),
 			Validate: func(s string) string {
 				if reRuleSetTag.MatchString(s) {
 					return ""
 				}
-				return locales.SchemaErrTagChars()
+				return say("schemaErrTagChars", nil)
 			},
 		},
 		ItemInterface: {
-			Label: locales.SchemaInterface(), Placeholder: "eth0", Hint: locales.SchemaInterfaceHint(),
+			Label: say("schemaInterface", nil), Placeholder: "eth0", Hint: say("schemaInterfaceHint", nil),
 			Examples: []string{"eth0", "wlan0", "en0"},
 			Validate: func(s string) string {
 				if reInterface.MatchString(s) {
 					return ""
 				}
-				return locales.SchemaErrInterfaceChars()
+				return say("schemaErrInterfaceChars", nil)
 			},
 		},
 		ItemUID: {
-			Label: "UID", Placeholder: "1000", Hint: locales.SchemaUidHint(), Numeric: true,
+			Label: "UID", Placeholder: "1000", Hint: say("schemaUidHint", nil), Numeric: true,
 			Validate: digitsOnly,
 		},
 		ItemUIDRange: {
-			Label: locales.SchemaUidRange(), Placeholder: "1000:2000", Hint: locales.SchemaRangeHint(),
+			Label: say("schemaUidRange", nil), Placeholder: "1000:2000", Hint: say("schemaRangeHint", nil),
 			Examples: []string{"0:999", "10000:19999"},
 			Validate: func(s string) string {
 				m := reUIDRange.FindStringSubmatch(s)
 				if m == nil {
-					return locales.SchemaErrRangeFormat()
+					return say("schemaErrRangeFormat", nil)
 				}
 				if jsv.StringToNumber(m[1]) > jsv.StringToNumber(m[2]) {
-					return locales.SchemaErrRangeOrder()
+					return say("schemaErrRangeOrder", nil)
 				}
 				return ""
 			},
 		},
 		ItemPackage: {
-			Label: locales.CommonAppPackageName(), Placeholder: "com.android.chrome", Hint: locales.SchemaPackageHint(),
+			Label: say("commonAppPackageName", nil), Placeholder: "com.android.chrome", Hint: say("schemaPackageHint", nil),
 			Examples: []string{"com.android.chrome", "com.tencent.mm"},
 			Validate: func(s string) string {
 				if rePackage.MatchString(s) {
 					return ""
 				}
-				return locales.SchemaErrPackageFormat()
+				return say("schemaErrPackageFormat", nil)
 			},
 		},
 		ItemAndroidUser: {
-			Label: locales.SchemaAndroidUser(), Placeholder: "0", Hint: locales.SchemaAndroidUserHint(), Numeric: true,
+			Label: say("schemaAndroidUser", nil), Placeholder: "0", Hint: say("schemaAndroidUserHint", nil), Numeric: true,
 			Examples: []string{"0", "10"},
 			Validate: digitsOnly,
 		},
-		ItemText: {Label: locales.SchemaItem()},
+		ItemText: {Label: say("schemaItem", nil)},
 	}
 })
 
@@ -149,7 +147,7 @@ func digitsOnly(s string) string {
 	if reDigits.MatchString(s) {
 		return ""
 	}
-	return locales.SchemaErrDigitsOnly()
+	return say("schemaErrDigitsOnly", nil)
 }
 
 // IsIPv4 reports a dotted IPv4 address. Octets with leading zeros are
@@ -219,28 +217,28 @@ func FieldAvailable(f Field, platform string) bool {
 // FieldHint returns a field's hint on platform.
 func FieldHint(f Field, platform string) string {
 	if hint, ok := f.HintByPlatform[platform]; ok {
-		return locales.T(hint)
+		return text(hint)
 	}
-	return locales.T(f.Hint)
+	return text(f.Hint)
 }
 
 // Localized is f with its texts in the language the app shows: the
 // tables keep them in Simplified Chinese, the source of the catalogs.
 func (f Field) Localized() Field {
-	f.Label = locales.T(f.Label)
-	f.Placeholder = locales.T(f.Placeholder)
-	f.Hint = locales.T(f.Hint)
+	f.Label = text(f.Label)
+	f.Placeholder = text(f.Placeholder)
+	f.Hint = text(f.Hint)
 	if len(f.HintByPlatform) > 0 {
 		hints := make(map[string]string, len(f.HintByPlatform))
 		for platform, hint := range f.HintByPlatform {
-			hints[platform] = locales.T(hint)
+			hints[platform] = text(hint)
 		}
 		f.HintByPlatform = hints
 	}
 	if len(f.Presets) > 0 {
 		presets := make([]Preset, len(f.Presets))
 		for i, p := range f.Presets {
-			presets[i] = Preset{Value: p.Value, Label: locales.T(p.Label)}
+			presets[i] = Preset{Value: p.Value, Label: text(p.Label)}
 		}
 		f.Presets = presets
 	}
@@ -447,7 +445,7 @@ func FieldValidationError(field Field, schema []Field, values map[string]any, pl
 	}
 	value := values[field.Key]
 	if field.Required && emptyFieldValue(value) {
-		return locales.CommonRequired()
+		return say("commonRequired", nil)
 	}
 	if emptyFieldValue(value) {
 		return ""
@@ -455,21 +453,21 @@ func FieldValidationError(field Field, schema []Field, values map[string]any, pl
 	if field.Type == Number {
 		n := jsv.Number(value)
 		if !jsv.IsFinite(n) {
-			return locales.SchemaErrInvalidNumber()
+			return say("schemaErrInvalidNumber", nil)
 		}
 		if field.Min != nil && n < *field.Min {
-			return locales.SchemaErrMin(jsv.FormatNumber(*field.Min))
+			return say("schemaErrMin", map[string]any{"formatNumber": jsv.FormatNumber(*field.Min)})
 		}
 		if field.Max != nil && n > *field.Max {
-			return locales.SchemaErrMax(jsv.FormatNumber(*field.Max))
+			return say("schemaErrMax", map[string]any{"formatNumber": jsv.FormatNumber(*field.Max)})
 		}
 		// sing-box reads every numeric option as an integer.
 		if !jsv.IsInteger(n) {
-			return locales.SchemaErrInteger()
+			return say("schemaErrInteger", nil)
 		}
 	}
 	if field.Type == Duration && !IsDuration(strings.TrimSpace(jsv.String(value))) {
-		return locales.SchemaErrDuration()
+		return say("schemaErrDuration", nil)
 	}
 	if field.ValidateOnSave && !onSave {
 		return ""
@@ -509,7 +507,7 @@ func FormValidationErrors(schema []Field, values map[string]any, platform string
 // realityRequiresUTLS is the uTLS switch's validator.
 func realityRequiresUTLS(_ string, values map[string]any) string {
 	if jsv.Truthy(values["tls.reality.enabled"]) && values["tls.utls.enabled"] != true {
-		return locales.SchemaErrRealityNeedsUtls()
+		return say("schemaErrRealityNeedsUtls", nil)
 	}
 	return ""
 }
@@ -526,7 +524,7 @@ func shadowsocks2022PasswordError(value string, values map[string]any) string {
 	}
 	compact := reSpaceAnyKind.ReplaceAllString(strings.TrimSpace(value), "")
 	if compact == "" || !reBase64.MatchString(compact) {
-		return locales.SchemaErrBase64Password()
+		return say("schemaErrBase64Password", nil)
 	}
 	normalized := strings.NewReplacer("-", "+", "_", "/").Replace(compact)
 	for len(normalized)%4 != 0 {
@@ -534,10 +532,10 @@ func shadowsocks2022PasswordError(value string, values map[string]any) string {
 	}
 	decoded, err := base64.StdEncoding.DecodeString(normalized)
 	if err != nil {
-		return locales.SchemaErrBase64Password()
+		return say("schemaErrBase64Password", nil)
 	}
 	if len(decoded) != requiredBytes {
-		return fmt.Sprintf(locales.SchemaErrBase64Length(), requiredBytes, len(decoded))
+		return fmt.Sprintf(say("schemaErrBase64Length", nil), requiredBytes, len(decoded))
 	}
 	return ""
 }
@@ -603,7 +601,7 @@ func ServiceUnavailableReason(typ, platform string) string {
 	if typ == "usbip-server" {
 		role = "Server"
 	}
-	return locales.SchemaUsbipUnsupported(PlatformLabel[platform], role)
+	return say("schemaUsbipUnsupported", map[string]any{"platformLabel": PlatformLabel[platform], "role": role})
 }
 
 // UsbDeviceMatch selects USB devices of a USB/IP service; numbers are
@@ -662,7 +660,7 @@ func UsbDevicesError(typ string, fields map[string]any) string {
 		item, _ := entry.(map[string]any)
 		for _, key := range []string{"vendor_id", "product_id"} {
 			if _, set, valid := usbID(item, key); set && !valid {
-				return fmt.Sprintf(locales.SchemaErrUsbIdRange(), index+1, key)
+				return fmt.Sprintf(say("schemaErrUsbIdRange", nil), index+1, key)
 			}
 		}
 		filled := false
@@ -672,7 +670,7 @@ func UsbDevicesError(typ string, fields map[string]any) string {
 			}
 		}
 		if !filled {
-			return fmt.Sprintf(locales.SchemaErrUsbNoCondition(), index+1)
+			return fmt.Sprintf(say("schemaErrUsbNoCondition", nil), index+1)
 		}
 	}
 	provider := "default"
@@ -680,7 +678,7 @@ func UsbDevicesError(typ string, fields map[string]any) string {
 		provider = jsv.String(fields["provider"])
 	}
 	if typ == "usbip-server" && provider == "default" && len(NormalizeUsbDevices(anyList(raw))) == 0 {
-		return locales.SchemaErrUsbNoDevice()
+		return say("schemaErrUsbNoDevice", nil)
 	}
 	return ""
 }

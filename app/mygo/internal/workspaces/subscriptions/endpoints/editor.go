@@ -9,7 +9,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/forms"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/schema"
+	"github.com/getkiko/kiko/app/mygo/pkg/schema"
 )
 
 // editor adds or edits an endpoint or a USB/IP service on a copy, saved

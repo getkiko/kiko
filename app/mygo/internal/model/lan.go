@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
 )
 
 // This file holds the LAN device helpers: legacy source MAC / hostname

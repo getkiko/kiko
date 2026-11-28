@@ -115,3 +115,5 @@ Build output goes to `app/build/`, which is ignored by Git. See [docs/developmen
 ## License
 
 Kiko is licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later), the same license as sing-box. See [LICENSE](LICENSE).
+
+The Go packages under [`app/mygo/pkg/`](app/mygo/pkg) (share-link and subscription parsing, the protocol field tables, JavaScript-style value coercions) are additionally available under the MIT License. See [app/mygo/pkg/LICENSE](app/mygo/pkg/LICENSE).

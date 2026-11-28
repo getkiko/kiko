@@ -4,8 +4,8 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
 	"github.com/getkiko/kiko/app/mygo/locales"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
 )
 
 // detailsDialog shows a server's details: state, references and TLS.

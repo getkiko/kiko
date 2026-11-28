@@ -13,9 +13,9 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/schema"
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
-	"github.com/getkiko/kiko/app/mygo/internal/subscription"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/schema"
+	"github.com/getkiko/kiko/app/mygo/pkg/subscription"
 )
 
 // Document operations of the workspace, the subscriptions', inbounds' and
@@ -279,11 +279,11 @@ func fetchSubscription(ctx context.Context, client *api.Client, link, userAgent 
 		out.phase = locales.SubPhaseFetch()
 		return out, err
 	}
-	out.fetched, out.text, out.traffic = true, res.Body, subscription.ParseInfo(res.SubscriptionUserinfo)
+	out.fetched, out.text, out.traffic = true, res.Body, (*model.Traffic)(subscription.ParseInfo(res.SubscriptionUserinfo))
 	out.phase = locales.SubPhaseConvert()
 	conv, err := subscription.Convert(res.Body)
 	if err != nil {
-		return out, err
+		return out, convertError(err)
 	}
 	parsed, ok := subscription.ParseSingBoxConfig(conv.Config)
 	if !ok {
@@ -402,4 +402,18 @@ func importedOutbounds(doc *model.Doc, nodes []subscription.Node) []*model.Outbo
 		out = append(out, o)
 	}
 	return out
+}
+
+// convertError says an error of subscription.Convert in the app's
+// language.
+func convertError(err error) error {
+	switch {
+	case errors.Is(err, subscription.ErrEmptyBody):
+		return errors.New(locales.SubErrEmptyBody())
+	case errors.Is(err, subscription.ErrNoNodes):
+		return errors.New(locales.SubErrNoNodes())
+	case errors.Is(err, subscription.ErrNoOutbounds):
+		return errors.New(locales.SubErrConvert())
+	}
+	return err
 }

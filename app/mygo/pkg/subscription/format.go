@@ -7,8 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
 )
 
 func linkEndpoint(fields map[string]any) (string, int, bool) {
@@ -94,18 +93,18 @@ func withQuery(base string, q query, tag string) string {
 
 func b64encode(s string) string { return base64.StdEncoding.EncodeToString([]byte(s)) }
 
-// FormatOutboundLink returns the share link of an outbound that other
+// FormatOutboundLink returns the share link, named tag, of an outbound of
+// type typ whose fields are flattened as a Node's; it is a link other
 // clients read (Shadowsocks, VMess, VLESS, Trojan, Hysteria2, TUIC,
-// AnyTLS); ok is false when its type has none or fields are missing.
-func FormatOutboundLink(o *model.Outbound) (string, bool) {
-	host, port, ok := linkEndpoint(o.Fields)
+// AnyTLS). ok is false when its type has none or fields are missing.
+func FormatOutboundLink(typ, tag string, fields map[string]any) (string, bool) {
+	host, port, ok := linkEndpoint(fields)
 	if !ok {
 		return "", false
 	}
-	fields := o.Fields
 	required := func(key string) string { return jsv.Text(fields[key]) }
 	hp := host + ":" + strconv.Itoa(port)
-	switch o.Type {
+	switch typ {
 	case "shadowsocks":
 		method, password := required("method"), required("password")
 		if method == "" || password == "" {
@@ -127,7 +126,7 @@ func FormatOutboundLink(o *model.Outbound) (string, bool) {
 		if strings.HasPrefix(method, "2022-") {
 			userinfo = encodeURIComponent(method) + ":" + encodeURIComponent(password)
 		}
-		return withQuery("ss://"+userinfo+"@"+hp, q, o.Tag), true
+		return withQuery("ss://"+userinfo+"@"+hp, q, tag), true
 	case "vmess":
 		uuid := required("uuid")
 		if uuid == "" {
@@ -146,13 +145,15 @@ func FormatOutboundLink(o *model.Outbound) (string, bool) {
 				transportHost = joinValues(hosts)
 			}
 			transportPath = required("transport.path_http")
+		case "httpupgrade":
+			transportHost, transportPath = required("transport.host_hu"), required("transport.path_hu")
 		}
 		tls := ""
 		if q.get("security") == "tls" {
 			tls = "tls"
 		}
 		pairs := [][2]string{
-			{"v", "2"}, {"ps", o.Tag}, {"add", trimBrackets(host)}, {"port", strconv.Itoa(port)}, {"id", uuid},
+			{"v", "2"}, {"ps", tag}, {"add", trimBrackets(host)}, {"port", strconv.Itoa(port)}, {"id", uuid},
 			{"aid", jsv.StringOr(fields["alter_id"], "0")}, {"scy", firstNonEmpty(required("security"), "auto")},
 			{"net", transport}, {"type", "none"}, {"host", transportHost}, {"path", transportPath},
 			{"tls", tls}, {"sni", q.get("sni")}, {"alpn", q.get("alpn")}, {"fp", q.get("fp")},
@@ -174,7 +175,7 @@ func FormatOutboundLink(o *model.Outbound) (string, bool) {
 		if flow := required("flow"); flow != "" {
 			q.set("flow", flow)
 		}
-		return withQuery("vless://"+encodeURIComponent(uuid)+"@"+hp, q, o.Tag), true
+		return withQuery("vless://"+encodeURIComponent(uuid)+"@"+hp, q, tag), true
 	case "trojan":
 		password := required("password")
 		if password == "" {
@@ -184,7 +185,7 @@ func FormatOutboundLink(o *model.Outbound) (string, bool) {
 		if !q.has("security") {
 			q.set("security", "none")
 		}
-		return withQuery("trojan://"+encodeURIComponent(password)+"@"+hp, q, o.Tag), true
+		return withQuery("trojan://"+encodeURIComponent(password)+"@"+hp, q, tag), true
 	case "hysteria2":
 		password := required("password")
 		if password == "" {
@@ -211,7 +212,7 @@ func FormatOutboundLink(o *model.Outbound) (string, bool) {
 			}
 			q.set("mport", strings.Join(hops, ","))
 		}
-		return withQuery("hy2://"+encodeURIComponent(password)+"@"+hp, q, o.Tag), true
+		return withQuery("hy2://"+encodeURIComponent(password)+"@"+hp, q, tag), true
 	case "tuic":
 		uuid, password := required("uuid"), required("password")
 		if uuid == "" || password == "" {
@@ -225,7 +226,7 @@ func FormatOutboundLink(o *model.Outbound) (string, bool) {
 		if urm := required("udp_relay_mode"); urm != "" {
 			q.set("udp_relay_mode", urm)
 		}
-		return withQuery("tuic://"+encodeURIComponent(uuid)+":"+encodeURIComponent(password)+"@"+hp, q, o.Tag), true
+		return withQuery("tuic://"+encodeURIComponent(uuid)+":"+encodeURIComponent(password)+"@"+hp, q, tag), true
 	case "anytls":
 		password := required("password")
 		if password == "" {
@@ -233,7 +234,7 @@ func FormatOutboundLink(o *model.Outbound) (string, bool) {
 		}
 		q := linkQuery(fields, false)
 		q.del("security")
-		return withQuery("anytls://"+encodeURIComponent(password)+"@"+hp, q, o.Tag), true
+		return withQuery("anytls://"+encodeURIComponent(password)+"@"+hp, q, tag), true
 	}
 	return "", false
 }

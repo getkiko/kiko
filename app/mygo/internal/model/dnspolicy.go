@@ -5,8 +5,8 @@ import (
 
 	"github.com/getkiko/kiko/app/mygo/locales"
 
-	"github.com/getkiko/kiko/app/mygo/internal/schema"
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/schema"
 )
 
 // This file holds DNS query detours.

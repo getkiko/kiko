@@ -400,6 +400,7 @@ func (f *flowParser) value() (any, error) {
 				f.i++
 				return m, nil
 			}
+			start := f.i
 			var key string
 			if f.s[f.i] == '"' || f.s[f.i] == '\'' {
 				k, err := f.quoted()
@@ -420,9 +421,8 @@ func (f *flowParser) value() (any, error) {
 				}
 			}
 			m[key] = v
-			f.space()
-			if f.i < len(f.s) && f.s[f.i] == ',' {
-				f.i++
+			if err := f.entryEnd(start, '}'); err != nil {
+				return nil, err
 			}
 		}
 	case '[':
@@ -437,14 +437,14 @@ func (f *flowParser) value() (any, error) {
 				f.i++
 				return list, nil
 			}
+			start := f.i
 			v, err := f.value()
 			if err != nil {
 				return nil, err
 			}
 			list = append(list, v)
-			f.space()
-			if f.i < len(f.s) && f.s[f.i] == ',' {
-				f.i++
+			if err := f.entryEnd(start, ']'); err != nil {
+				return nil, err
 			}
 		}
 	case '"', '\'':
@@ -455,6 +455,29 @@ func (f *flowParser) value() (any, error) {
 		return nil, nil
 	}
 	return yamlPlain(text), nil
+}
+
+// entryEnd ends an entry of a flow collection that began at start: the
+// entry must have consumed something and be followed by a comma (taken)
+// or the collection's closer (left for the loop). Anything else, such as
+// a closer of the other kind, is an error, so a malformed collection can
+// never keep the loop from advancing.
+func (f *flowParser) entryEnd(start int, closer byte) error {
+	if f.i == start {
+		return errYAML
+	}
+	f.space()
+	if f.i >= len(f.s) {
+		return errYAML
+	}
+	switch f.s[f.i] {
+	case ',':
+		f.i++
+		return nil
+	case closer:
+		return nil
+	}
+	return errYAML
 }
 
 // plain reads a plain scalar inside a flow collection, up to , ] } or,

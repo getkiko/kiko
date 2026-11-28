@@ -10,7 +10,7 @@ import (
 
 	"github.com/getkiko/kiko/app/mygo/locales"
 
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
 )
 
 // This file holds the route policy: device scopes, condition trees, their

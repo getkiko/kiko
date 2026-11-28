@@ -2,6 +2,7 @@ package subscription
 
 import (
 	"encoding/base64"
+	"errors"
 	"strings"
 	"testing"
 )
@@ -53,14 +54,13 @@ func TestConvertRewritesSingBoxHosts(t *testing.T) {
 }
 
 func TestConvertEmptyAndUnknown(t *testing.T) {
-	if _, err := Convert("  "); err == nil || err.Error() != "订阅正文为空" {
+	if _, err := Convert("  "); !errors.Is(err, ErrEmptyBody) {
 		t.Errorf("empty: %v", err)
 	}
-	if _, err := Convert("hello world"); err == nil || err.Error() != "没有识别到支持的订阅节点" {
+	if _, err := Convert("hello world"); !errors.Is(err, ErrNoNodes) {
 		t.Errorf("unknown: %v", err)
 	}
-	if _, err := Convert("proxies:\n  - {name: s, type: snell, server: a.example, port: 1, psk: x}"); err == nil ||
-		err.Error() != "订阅节点无法转换为 sing-box 出站" {
+	if _, err := Convert("proxies:\n  - {name: s, type: snell, server: a.example, port: 1, psk: x}"); !errors.Is(err, ErrNoOutbounds) {
 		t.Errorf("snell: %v", err)
 	}
 }

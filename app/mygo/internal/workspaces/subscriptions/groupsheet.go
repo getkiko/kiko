@@ -12,7 +12,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/nodeview"
-	"github.com/getkiko/kiko/app/mygo/internal/subscription"
+	"github.com/getkiko/kiko/app/mygo/pkg/subscription"
 )
 
 // groupSheet is the side sheet of a strategy group's members, opened by
@@ -270,7 +270,7 @@ func (g *groupSheet) row(c *ui.Context, rows *groupSheetRows, current string, ch
 			}
 		}
 		if out != nil {
-			if link, ok := subscription.FormatOutboundLink(out); ok && m.Item(locales.CommonCopyShareLink()).Chosen() {
+			if link, ok := subscription.FormatOutboundLink(out.Type, out.Tag, out.Fields); ok && m.Item(locales.CommonCopyShareLink()).Chosen() {
 				c.WriteClipboard(link)
 				g.s.w.env.Toast(locales.CommonShareLinkCopied())
 			}

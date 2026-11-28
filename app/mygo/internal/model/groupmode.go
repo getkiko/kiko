@@ -5,7 +5,7 @@ import (
 
 	"github.com/getkiko/kiko/app/mygo/locales"
 
-	"github.com/getkiko/kiko/app/mygo/internal/schema"
+	"github.com/getkiko/kiko/app/mygo/pkg/schema"
 )
 
 // A policy group's type is its mode: how it chooses among its members.

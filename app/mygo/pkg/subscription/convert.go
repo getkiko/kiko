@@ -4,8 +4,13 @@ import (
 	"encoding/json"
 	"errors"
 	"strings"
+)
 
-	"github.com/getkiko/kiko/app/mygo/locales"
+// Errors of Convert.
+var (
+	ErrEmptyBody   = errors.New("the subscription is empty")
+	ErrNoNodes     = errors.New("no supported nodes in the subscription")
+	ErrNoOutbounds = errors.New("none of the subscription's nodes can be a sing-box outbound")
 )
 
 // Conversion is a subscription converted to sing-box: the configuration
@@ -26,7 +31,7 @@ type Conversion struct {
 func Convert(content string) (Conversion, error) {
 	content = strings.TrimSpace(content)
 	if content == "" {
-		return Conversion{}, errors.New(locales.SubErrEmptyBody())
+		return Conversion{}, ErrEmptyBody
 	}
 	mappings := hostsMapping(content)
 	if config, count, ok := singBoxConfig(content, mappings); ok {
@@ -34,7 +39,7 @@ func Convert(content string) (Conversion, error) {
 	}
 	proxies := explodeContent(content)
 	if len(proxies) == 0 {
-		return Conversion{}, errors.New(locales.SubErrNoNodes())
+		return Conversion{}, ErrNoNodes
 	}
 	outbounds := []any{}
 	for _, p := range proxies {
@@ -46,7 +51,7 @@ func Convert(content string) (Conversion, error) {
 		}
 	}
 	if len(outbounds) == 0 {
-		return Conversion{}, errors.New(locales.SubErrConvert())
+		return Conversion{}, ErrNoOutbounds
 	}
 	uniqueTags(outbounds)
 	rewriteHosts(outbounds, mappings)
@@ -61,14 +66,23 @@ func Convert(content string) (Conversion, error) {
 // uniqueTags numbers repeated tags, as the converter's node list does,
 // past the tags already taken ("A", "A", "A 2" become "A", "A 2",
 // "A 2 2", where counting each tag alone repeated "A 2").
+//
+// next keeps where each tag's count goes on: the numbers below it are
+// taken and stay taken, so a body of many nodes of one name is not
+// numbered in quadratic time.
 func uniqueTags(outbounds []any) {
 	used := map[string]bool{}
+	next := map[string]int{}
 	for _, o := range outbounds {
 		m := o.(map[string]any)
 		base, _ := m["tag"].(string)
 		tag := base
-		for n := 2; used[tag]; n++ {
-			tag = base + " " + itoa(n)
+		if used[tag] {
+			n := max(next[base], 2)
+			for used[base+" "+itoa(n)] {
+				n++
+			}
+			tag, next[base] = base+" "+itoa(n), n+1
 		}
 		used[tag] = true
 		m["tag"] = tag

@@ -806,7 +806,7 @@
   },
   "commonFingerprint": "Fingerprint",
   "@commonFingerprint": {
-    "description": "internal/schema/tables_gen.go:861 init"
+    "description": "pkg/schema/tables_gen.go:861 init"
   },
   "commonFixConfig": "Fix the configuration",
   "@commonFixConfig": {
@@ -854,11 +854,11 @@
   },
   "commonHostname": "Hostname",
   "@commonHostname": {
-    "description": "internal/schema/tables_gen.go:2421 init"
+    "description": "pkg/schema/tables_gen.go:2421 init"
   },
   "commonHostnames": "Hostnames",
   "@commonHostnames": {
-    "description": "internal/schema/tables_gen.go:2421 init (sense: Hostnames)"
+    "description": "pkg/schema/tables_gen.go:2421 init (sense: Hostnames)"
   },
   "commonHosts": "Hosts",
   "@commonHosts": {
@@ -1087,7 +1087,7 @@
   },
   "commonNetworkInterface": "Network interface",
   "@commonNetworkInterface": {
-    "description": "internal/schema/tables_gen.go:1298 init"
+    "description": "pkg/schema/tables_gen.go:1298 init"
   },
   "commonNetworkProtocol": "Network",
   "@commonNetworkProtocol": {
@@ -1199,7 +1199,7 @@
   },
   "commonPassword": "Password",
   "@commonPassword": {
-    "description": "internal/schema/tables_gen.go:231 init"
+    "description": "pkg/schema/tables_gen.go:231 init"
   },
   "commonPath": "Path",
   "@commonPath": {
@@ -1235,7 +1235,7 @@
   },
   "commonPort": "Port",
   "@commonPort": {
-    "description": "internal/schema/tables_gen.go:1440 init"
+    "description": "pkg/schema/tables_gen.go:1440 init"
   },
   "commonPortRange": "Port must be 1–65535",
   "@commonPortRange": {
@@ -1275,7 +1275,7 @@
   },
   "commonProtocol": "Protocol",
   "@commonProtocol": {
-    "description": "internal/schema/tables_gen.go:43 init"
+    "description": "pkg/schema/tables_gen.go:43 init"
   },
   "commonProtocolDefault": "Protocol default",
   "@commonProtocolDefault": {
@@ -1373,11 +1373,11 @@
   },
   "commonRequestHeaders": "Headers",
   "@commonRequestHeaders": {
-    "description": "internal/schema/tables_gen.go:482 init"
+    "description": "pkg/schema/tables_gen.go:482 init"
   },
   "commonRequestHeadersFull": "Request headers",
   "@commonRequestHeadersFull": {
-    "description": "internal/schema/tables_gen.go:482 init (sense: Request headers)"
+    "description": "pkg/schema/tables_gen.go:482 init (sense: Request headers)"
   },
   "commonRequired": "Required",
   "@commonRequired": {
@@ -1637,7 +1637,7 @@
   },
   "commonUdpPath": "UDP path",
   "@commonUdpPath": {
-    "description": "internal/schema/tables_gen.go:2446 init"
+    "description": "pkg/schema/tables_gen.go:2446 init"
   },
   "commonUnavailable": "Unavailable",
   "@commonUnavailable": {
@@ -1714,7 +1714,7 @@
   },
   "commonUsername": "Username",
   "@commonUsername": {
-    "description": "internal/schema/tables_gen.go:230 init"
+    "description": "pkg/schema/tables_gen.go:230 init"
   },
   "commonValue": "Value",
   "@commonValue": {
@@ -1894,7 +1894,7 @@
   },
   "connDnsCacheDisabled": "Cache disabled",
   "@connDnsCacheDisabled": {
-    "description": "internal/schema/tables_gen.go:17 init (sense: Cache disabled)"
+    "description": "pkg/schema/tables_gen.go:17 init (sense: Cache disabled)"
   },
   "connDnsCacheHit": "Cache hit",
   "@connDnsCacheHit": {
@@ -3005,7 +3005,7 @@
   },
   "connIpAddresses": "IP addresses",
   "@connIpAddresses": {
-    "description": "internal/schema/schema.go:78  (sense: IP addresses)"
+    "description": "pkg/schema/schema.go:78  (sense: IP addresses)"
   },
   "connJsonFile": "JSON file",
   "@connJsonFile": {
@@ -14752,611 +14752,611 @@
   },
   "schemaAcceptRoutes": "Use Tailscale subnets",
   "@schemaAcceptRoutes": {
-    "description": "internal/schema/tables_gen.go:2425 init"
+    "description": "pkg/schema/tables_gen.go:2425 init"
   },
   "schemaAcceptRoutesHint": "e.g. reach the 192.168.31.0/24 LAN through a NAS node",
   "@schemaAcceptRoutesHint": {
-    "description": "internal/schema/tables_gen.go:2425 init"
+    "description": "pkg/schema/tables_gen.go:2425 init"
   },
   "schemaActionGenerate": "Generate",
   "@schemaActionGenerate": {
-    "description": "internal/schema/schema.go:26 "
+    "description": "pkg/schema/schema.go:26 "
   },
   "schemaAddressKey": "Address",
   "@schemaAddressKey": {
-    "description": "internal/schema/tables_gen.go:2470 init"
+    "description": "pkg/schema/tables_gen.go:2470 init"
   },
   "schemaAdvertiseExitNode": "Act as exit node",
   "@schemaAdvertiseExitNode": {
-    "description": "internal/schema/tables_gen.go:2426 init"
+    "description": "pkg/schema/tables_gen.go:2426 init"
   },
   "schemaAdvertiseRoutes": "Advertise routes",
   "@schemaAdvertiseRoutes": {
-    "description": "internal/schema/tables_gen.go:2423 init"
+    "description": "pkg/schema/tables_gen.go:2423 init"
   },
   "schemaAdvertiseRoutesHint": "Share subnets reachable from this machine, e.g. 192.168.31.0/24; takes effect after approval in the Tailscale admin console",
   "@schemaAdvertiseRoutesHint": {
-    "description": "internal/schema/tables_gen.go:2423 init"
+    "description": "pkg/schema/tables_gen.go:2423 init"
   },
   "schemaAdvertiseTags": "Advertise tags",
   "@schemaAdvertiseTags": {
-    "description": "internal/schema/tables_gen.go:2424 init"
+    "description": "pkg/schema/tables_gen.go:2424 init"
   },
   "schemaAllowCompression": "Allow compression",
   "@schemaAllowCompression": {
-    "description": "internal/schema/tables_gen.go:2586 init"
+    "description": "pkg/schema/tables_gen.go:2586 init"
   },
   "schemaAllowInsecureCrypto": "Allow insecure crypto",
   "@schemaAllowInsecureCrypto": {
-    "description": "internal/schema/tables_gen.go:2536 init"
+    "description": "pkg/schema/tables_gen.go:2536 init"
   },
   "schemaAlterId": "Alter ID",
   "@schemaAlterId": {
-    "description": "internal/schema/tables_gen.go:547 init"
+    "description": "pkg/schema/tables_gen.go:547 init"
   },
   "schemaAndroidUser": "Android user",
   "@schemaAndroidUser": {
-    "description": "internal/schema/schema.go:135 "
+    "description": "pkg/schema/schema.go:135 "
   },
   "schemaAndroidUserHint": "User ID; the main user is 0, a work profile is usually 10",
   "@schemaAndroidUserHint": {
-    "description": "internal/schema/schema.go:135 "
+    "description": "pkg/schema/schema.go:135 "
   },
   "schemaAndroidUserIdHint": "The main user is 0, a work profile is usually 10",
   "@schemaAndroidUserIdHint": {
-    "description": "internal/schema/tables_gen.go:214 init"
+    "description": "pkg/schema/tables_gen.go:214 init"
   },
   "schemaAuth": "Auth",
   "@schemaAuth": {
-    "description": "internal/schema/tables_gen.go:1303 init"
+    "description": "pkg/schema/tables_gen.go:1303 init"
   },
   "schemaAuthDigest": "Auth digest",
   "@schemaAuthDigest": {
-    "description": "internal/schema/tables_gen.go:2609 init"
+    "description": "pkg/schema/tables_gen.go:2609 init"
   },
   "schemaAuthEnabled": "Enable authentication",
   "@schemaAuthEnabled": {
-    "description": "internal/schema/tables_gen.go:229 init"
+    "description": "pkg/schema/tables_gen.go:229 init"
   },
   "schemaAuthGroup": "Auth group",
   "@schemaAuthGroup": {
-    "description": "internal/schema/tables_gen.go:2509 init"
+    "description": "pkg/schema/tables_gen.go:2509 init"
   },
   "schemaAuthKey": "Auth key",
   "@schemaAuthKey": {
-    "description": "internal/schema/tables_gen.go:2420 init"
+    "description": "pkg/schema/tables_gen.go:2420 init"
   },
   "schemaAuthKeyHint": "Optional; when empty, a sign-in link appears in the logs or endpoint management",
   "@schemaAuthKeyHint": {
-    "description": "internal/schema/tables_gen.go:2420 init"
+    "description": "pkg/schema/tables_gen.go:2420 init"
   },
   "schemaAuthRetry": "Auth retry",
   "@schemaAuthRetry": {
-    "description": "internal/schema/tables_gen.go:2580 init"
+    "description": "pkg/schema/tables_gen.go:2580 init"
   },
   "schemaAuthStr": "Auth string",
   "@schemaAuthStr": {
-    "description": "internal/schema/tables_gen.go:1304 init"
+    "description": "pkg/schema/tables_gen.go:1304 init"
   },
   "schemaAuthTimeout": "Auth timeout",
   "@schemaAuthTimeout": {
-    "description": "internal/schema/tables_gen.go:918 init"
+    "description": "pkg/schema/tables_gen.go:918 init"
   },
   "schemaAuthenticatedLength": "Authenticated length",
   "@schemaAuthenticatedLength": {
-    "description": "internal/schema/tables_gen.go:1700 init"
+    "description": "pkg/schema/tables_gen.go:1700 init"
   },
   "schemaAuto": "Auto",
   "@schemaAuto": {
-    "description": "internal/schema/tables_gen.go:1208 init"
+    "description": "pkg/schema/tables_gen.go:1208 init"
   },
   "schemaAutoRedirect": "Auto redirect",
   "@schemaAutoRedirect": {
-    "description": "internal/schema/tables_gen.go:192 init"
+    "description": "pkg/schema/tables_gen.go:192 init"
   },
   "schemaAutoRedirectFallbackIdx": "auto_redirect fallback rule index",
   "@schemaAutoRedirectFallbackIdx": {
-    "description": "internal/schema/tables_gen.go:198 init"
+    "description": "pkg/schema/tables_gen.go:198 init"
   },
   "schemaAutoRedirectHint": "Redirect with nftables, replacing part of auto_route",
   "@schemaAutoRedirectHint": {
-    "description": "internal/schema/tables_gen.go:192 init"
+    "description": "pkg/schema/tables_gen.go:192 init"
   },
   "schemaAutoRedirectInputMark": "auto_redirect input mark",
   "@schemaAutoRedirectInputMark": {
-    "description": "internal/schema/tables_gen.go:193 init"
+    "description": "pkg/schema/tables_gen.go:193 init"
   },
   "schemaAutoRedirectNfqueue": "auto_redirect nfqueue number",
   "@schemaAutoRedirectNfqueue": {
-    "description": "internal/schema/tables_gen.go:196 init"
+    "description": "pkg/schema/tables_gen.go:196 init"
   },
   "schemaAutoRedirectOutputMark": "auto_redirect output mark",
   "@schemaAutoRedirectOutputMark": {
-    "description": "internal/schema/tables_gen.go:194 init"
+    "description": "pkg/schema/tables_gen.go:194 init"
   },
   "schemaAutoRedirectResetMark": "auto_redirect reset mark",
   "@schemaAutoRedirectResetMark": {
-    "description": "internal/schema/tables_gen.go:195 init"
+    "description": "pkg/schema/tables_gen.go:195 init"
   },
   "schemaAutoRedirectTproxyMark": "auto_redirect TPROXY mark",
   "@schemaAutoRedirectTproxyMark": {
-    "description": "internal/schema/tables_gen.go:197 init"
+    "description": "pkg/schema/tables_gen.go:197 init"
   },
   "schemaAutoRoute": "Auto route",
   "@schemaAutoRoute": {
-    "description": "internal/schema/tables_gen.go:186 init"
+    "description": "pkg/schema/tables_gen.go:186 init"
   },
   "schemaAutoRouteHintAndroid": "Takes over all traffic via VpnService permission, no root needed",
   "@schemaAutoRouteHintAndroid": {
-    "description": "internal/schema/tables_gen.go:186 init"
+    "description": "pkg/schema/tables_gen.go:186 init"
   },
   "schemaAutoRouteHintApple": "Takes over all traffic, managed by the system NetworkExtension",
   "@schemaAutoRouteHintApple": {
-    "description": "internal/schema/tables_gen.go:186 init"
+    "description": "pkg/schema/tables_gen.go:186 init"
   },
   "schemaAutoRouteHintDesktop": "Writes the system routing table to take over all traffic; requires administrator privileges",
   "@schemaAutoRouteHintDesktop": {
-    "description": "internal/schema/tables_gen.go:186 init"
+    "description": "pkg/schema/tables_gen.go:186 init"
   },
   "schemaBaseMtu": "Base MTU",
   "@schemaBaseMtu": {
-    "description": "internal/schema/tables_gen.go:2538 init"
+    "description": "pkg/schema/tables_gen.go:2538 init"
   },
   "schemaBindAddressNoPort": "Bind address no port",
   "@schemaBindAddressNoPort": {
-    "description": "internal/schema/tables_gen.go:11 init"
+    "description": "pkg/schema/tables_gen.go:11 init"
   },
   "schemaBindAddressNoPortHint": "Bind the address without reserving a port",
   "@schemaBindAddressNoPortHint": {
-    "description": "internal/schema/tables_gen.go:1277 init"
+    "description": "pkg/schema/tables_gen.go:1277 init"
   },
   "schemaBindAddressNoPortKey": "Bind address no port",
   "@schemaBindAddressNoPortKey": {
-    "description": "internal/schema/tables_gen.go:1277 init"
+    "description": "pkg/schema/tables_gen.go:1277 init"
   },
   "schemaBindInterface": "Bind interface",
   "@schemaBindInterface": {
-    "description": "internal/schema/tables_gen.go:12 init"
+    "description": "pkg/schema/tables_gen.go:12 init"
   },
   "schemaBirthdayAttemptTimeout": "Birthday · Attempt timeout",
   "@schemaBirthdayAttemptTimeout": {
-    "description": "internal/schema/tables_gen.go:2306 init"
+    "description": "pkg/schema/tables_gen.go:2306 init"
   },
   "schemaBirthdayCandidates": "Birthday · Candidates",
   "@schemaBirthdayCandidates": {
-    "description": "internal/schema/tables_gen.go:2302 init"
+    "description": "pkg/schema/tables_gen.go:2302 init"
   },
   "schemaBirthdayMaxPort": "Birthday · Max port",
   "@schemaBirthdayMaxPort": {
-    "description": "internal/schema/tables_gen.go:2304 init"
+    "description": "pkg/schema/tables_gen.go:2304 init"
   },
   "schemaBirthdayMaxSuccess": "Birthday · Max success candidates",
   "@schemaBirthdayMaxSuccess": {
-    "description": "internal/schema/tables_gen.go:2308 init"
+    "description": "pkg/schema/tables_gen.go:2308 init"
   },
   "schemaBirthdayMinPort": "Birthday · Min port",
   "@schemaBirthdayMinPort": {
-    "description": "internal/schema/tables_gen.go:2303 init"
+    "description": "pkg/schema/tables_gen.go:2303 init"
   },
   "schemaBirthdaySelection": "Birthday · Selection",
   "@schemaBirthdaySelection": {
-    "description": "internal/schema/tables_gen.go:2301 init"
+    "description": "pkg/schema/tables_gen.go:2301 init"
   },
   "schemaBirthdaySuccessGrace": "Birthday · Success grace",
   "@schemaBirthdaySuccessGrace": {
-    "description": "internal/schema/tables_gen.go:2307 init"
+    "description": "pkg/schema/tables_gen.go:2307 init"
   },
   "schemaBirthdayWarmup": "Birthday · Warmup",
   "@schemaBirthdayWarmup": {
-    "description": "internal/schema/tables_gen.go:2305 init"
+    "description": "pkg/schema/tables_gen.go:2305 init"
   },
   "schemaBlockIpv6": "Block IPv6",
   "@schemaBlockIpv6": {
-    "description": "internal/schema/tables_gen.go:2595 init"
+    "description": "pkg/schema/tables_gen.go:2595 init"
   },
   "schemaBridgeName": "Bridge name",
   "@schemaBridgeName": {
-    "description": "internal/schema/tables_gen.go:1297 init"
+    "description": "pkg/schema/tables_gen.go:1297 init"
   },
   "schemaBrutalDebug": "Brutal debug",
   "@schemaBrutalDebug": {
-    "description": "internal/schema/tables_gen.go:744 init"
+    "description": "pkg/schema/tables_gen.go:744 init"
   },
   "schemaBrutalDebugKey": "Brutal debug",
   "@schemaBrutalDebugKey": {
-    "description": "internal/schema/tables_gen.go:1878 init"
+    "description": "pkg/schema/tables_gen.go:1878 init"
   },
   "schemaBrutalDownMbps": "Brutal download (Mbps)",
   "@schemaBrutalDownMbps": {
-    "description": "internal/schema/tables_gen.go:431 init"
+    "description": "pkg/schema/tables_gen.go:431 init"
   },
   "schemaBrutalEnabled": "Enable TCP Brutal",
   "@schemaBrutalEnabled": {
-    "description": "internal/schema/tables_gen.go:429 init"
+    "description": "pkg/schema/tables_gen.go:429 init"
   },
   "schemaBrutalUpMbps": "Brutal upload (Mbps)",
   "@schemaBrutalUpMbps": {
-    "description": "internal/schema/tables_gen.go:430 init"
+    "description": "pkg/schema/tables_gen.go:430 init"
   },
   "schemaCertPubKeySha": "Certificate public key SHA256",
   "@schemaCertPubKeySha": {
-    "description": "internal/schema/tables_gen.go:1487 init"
+    "description": "pkg/schema/tables_gen.go:1487 init"
   },
   "schemaCertPubKeySha256": "Certificate public key SHA-256",
   "@schemaCertPubKeySha256": {
-    "description": "internal/schema/tables_gen.go:831 init"
+    "description": "pkg/schema/tables_gen.go:831 init"
   },
   "schemaCertificate": "Certificate",
   "@schemaCertificate": {
-    "description": "internal/schema/tables_gen.go:98 init"
+    "description": "pkg/schema/tables_gen.go:98 init"
   },
   "schemaCertificatePath": "Certificate path",
   "@schemaCertificatePath": {
-    "description": "internal/schema/tables_gen.go:99 init"
+    "description": "pkg/schema/tables_gen.go:99 init"
   },
   "schemaCertificatePem": "Certificate PEM",
   "@schemaCertificatePem": {
-    "description": "internal/schema/tables_gen.go:242 init"
+    "description": "pkg/schema/tables_gen.go:242 init"
   },
   "schemaCertificateProvider": "Certificate provider",
   "@schemaCertificateProvider": {
-    "description": "internal/schema/tables_gen.go:100 init"
+    "description": "pkg/schema/tables_gen.go:100 init"
   },
   "schemaCipher": "Cipher",
   "@schemaCipher": {
-    "description": "internal/schema/tables_gen.go:2606 init"
+    "description": "pkg/schema/tables_gen.go:2606 init"
   },
   "schemaCipherSuites": "Cipher suites",
   "@schemaCipherSuites": {
-    "description": "internal/schema/tables_gen.go:101 init"
+    "description": "pkg/schema/tables_gen.go:101 init"
   },
   "schemaCipherSuitesKey": "Cipher suites",
   "@schemaCipherSuitesKey": {
-    "description": "internal/schema/tables_gen.go:240 init"
+    "description": "pkg/schema/tables_gen.go:240 init"
   },
   "schemaClientAuth": "Client authentication",
   "@schemaClientAuth": {
-    "description": "internal/schema/tables_gen.go:102 init"
+    "description": "pkg/schema/tables_gen.go:102 init"
   },
   "schemaClientCaPath": "Client CA certificate path",
   "@schemaClientCaPath": {
-    "description": "internal/schema/tables_gen.go:248 init"
+    "description": "pkg/schema/tables_gen.go:248 init"
   },
   "schemaClientCaPem": "Client CA certificate PEM",
   "@schemaClientCaPem": {
-    "description": "internal/schema/tables_gen.go:247 init"
+    "description": "pkg/schema/tables_gen.go:247 init"
   },
   "schemaClientCertAuth": "Client certificate authentication",
   "@schemaClientCertAuth": {
-    "description": "internal/schema/tables_gen.go:246 init"
+    "description": "pkg/schema/tables_gen.go:246 init"
   },
   "schemaClientCertPem": "Client certificate PEM",
   "@schemaClientCertPem": {
-    "description": "internal/schema/tables_gen.go:1488 init"
+    "description": "pkg/schema/tables_gen.go:1488 init"
   },
   "schemaClientCertPubKeySha": "Client certificate public key SHA256",
   "@schemaClientCertPubKeySha": {
-    "description": "internal/schema/tables_gen.go:249 init"
+    "description": "pkg/schema/tables_gen.go:249 init"
   },
   "schemaClientCertPubKeySha256": "Client certificate public key SHA-256",
   "@schemaClientCertPubKeySha256": {
-    "description": "internal/schema/tables_gen.go:105 init"
+    "description": "pkg/schema/tables_gen.go:105 init"
   },
   "schemaClientCertificate": "Client certificate",
   "@schemaClientCertificate": {
-    "description": "internal/schema/tables_gen.go:103 init"
+    "description": "pkg/schema/tables_gen.go:103 init"
   },
   "schemaClientCertificatePath": "Client certificate path",
   "@schemaClientCertificatePath": {
-    "description": "internal/schema/tables_gen.go:104 init"
+    "description": "pkg/schema/tables_gen.go:104 init"
   },
   "schemaClientKey": "Client key",
   "@schemaClientKey": {
-    "description": "internal/schema/tables_gen.go:835 init"
+    "description": "pkg/schema/tables_gen.go:835 init"
   },
   "schemaClientKeyPath": "Client key path",
   "@schemaClientKeyPath": {
-    "description": "internal/schema/tables_gen.go:836 init"
+    "description": "pkg/schema/tables_gen.go:836 init"
   },
   "schemaClientKeyPem": "Client key PEM",
   "@schemaClientKeyPem": {
-    "description": "internal/schema/tables_gen.go:1490 init"
+    "description": "pkg/schema/tables_gen.go:1490 init"
   },
   "schemaClientSubnet": "Client subnet",
   "@schemaClientSubnet": {
-    "description": "internal/schema/tables_gen.go:16 init"
+    "description": "pkg/schema/tables_gen.go:16 init"
   },
   "schemaClientVersionKey": "Client version",
   "@schemaClientVersionKey": {
-    "description": "internal/schema/tables_gen.go:2258 init"
+    "description": "pkg/schema/tables_gen.go:2258 init"
   },
   "schemaClientVersionVersion": "Client version",
   "@schemaClientVersionVersion": {
-    "description": "internal/schema/tables_gen.go:2520 init"
+    "description": "pkg/schema/tables_gen.go:2520 init"
   },
   "schemaCompression": "Compression",
   "@schemaCompression": {
-    "description": "internal/schema/tables_gen.go:2584 init"
+    "description": "pkg/schema/tables_gen.go:2584 init"
   },
   "schemaCompressionDisabled": "Disable compression",
   "@schemaCompressionDisabled": {
-    "description": "internal/schema/tables_gen.go:2527 init"
+    "description": "pkg/schema/tables_gen.go:2527 init"
   },
   "schemaCompressionLzo": "LZO compression",
   "@schemaCompressionLzo": {
-    "description": "internal/schema/tables_gen.go:2585 init"
+    "description": "pkg/schema/tables_gen.go:2585 init"
   },
   "schemaCompressionMode": "Compression mode",
   "@schemaCompressionMode": {
-    "description": "internal/schema/tables_gen.go:2528 init"
+    "description": "pkg/schema/tables_gen.go:2528 init"
   },
   "schemaCongestionControl": "Congestion control",
   "@schemaCongestionControl": {
-    "description": "internal/schema/tables_gen.go:917 init"
+    "description": "pkg/schema/tables_gen.go:917 init"
   },
   "schemaConnReceiveWindow": "Connection receive window",
   "@schemaConnReceiveWindow": {
-    "description": "internal/schema/tables_gen.go:76 init"
+    "description": "pkg/schema/tables_gen.go:76 init"
   },
   "schemaConnectTimeout": "Connect timeout",
   "@schemaConnectTimeout": {
-    "description": "internal/schema/tables_gen.go:13 init"
+    "description": "pkg/schema/tables_gen.go:13 init"
   },
   "schemaControlUrl": "Control server",
   "@schemaControlUrl": {
-    "description": "internal/schema/tables_gen.go:2430 init"
+    "description": "pkg/schema/tables_gen.go:2430 init"
   },
   "schemaCsdHint": "Object: wrapper_path",
   "@schemaCsdHint": {
-    "description": "internal/schema/tables_gen.go:2514 init"
+    "description": "pkg/schema/tables_gen.go:2514 init"
   },
   "schemaCurvePreferences": "Curve preferences",
   "@schemaCurvePreferences": {
-    "description": "internal/schema/tables_gen.go:106 init"
+    "description": "pkg/schema/tables_gen.go:106 init"
   },
   "schemaCurvePreferencesKey": "Curve preferences",
   "@schemaCurvePreferencesKey": {
-    "description": "internal/schema/tables_gen.go:241 init"
+    "description": "pkg/schema/tables_gen.go:241 init"
   },
   "schemaDataCiphers": "Data ciphers",
   "@schemaDataCiphers": {
-    "description": "internal/schema/tables_gen.go:2607 init"
+    "description": "pkg/schema/tables_gen.go:2607 init"
   },
   "schemaDataCiphersFallback": "Data ciphers fallback",
   "@schemaDataCiphersFallback": {
-    "description": "internal/schema/tables_gen.go:2608 init"
+    "description": "pkg/schema/tables_gen.go:2608 init"
   },
   "schemaDataDirectory": "Data directory",
   "@schemaDataDirectory": {
-    "description": "internal/schema/tables_gen.go:1415 init"
+    "description": "pkg/schema/tables_gen.go:1415 init"
   },
   "schemaDatagramVersion": "Datagram version",
   "@schemaDatagramVersion": {
-    "description": "internal/schema/tables_gen.go:38 init"
+    "description": "pkg/schema/tables_gen.go:38 init"
   },
   "schemaDebugOnly": "For debugging only",
   "@schemaDebugOnly": {
-    "description": "internal/schema/tables_gen.go:236 init"
+    "description": "pkg/schema/tables_gen.go:236 init"
   },
   "schemaDefaultRef": "Default",
   "@schemaDefaultRef": {
-    "description": "internal/schema/tables_gen.go:2381 init"
+    "description": "pkg/schema/tables_gen.go:2381 init"
   },
   "schemaDefaultReno": "Default (Reno)",
   "@schemaDefaultReno": {
-    "description": "internal/schema/tables_gen.go:2438 init"
+    "description": "pkg/schema/tables_gen.go:2438 init"
   },
   "schemaDetour": "Detour",
   "@schemaDetour": {
-    "description": "internal/schema/tables_gen.go:14 init"
+    "description": "pkg/schema/tables_gen.go:14 init"
   },
   "schemaDetourLabel": "Detour detour",
   "@schemaDetourLabel": {
-    "description": "internal/schema/tables_gen.go:2712 init"
+    "description": "pkg/schema/tables_gen.go:2712 init"
   },
   "schemaDeviceProvider": "Device provider provider",
   "@schemaDeviceProvider": {
-    "description": "internal/schema/tables_gen.go:2695 init"
+    "description": "pkg/schema/tables_gen.go:2695 init"
   },
   "schemaDeviceProviderHint": "default: export local devices matching devices (requires root/administrator); dynamic: devices are injected by API clients at runtime",
   "@schemaDeviceProviderHint": {
-    "description": "internal/schema/tables_gen.go:2695 init"
+    "description": "pkg/schema/tables_gen.go:2695 init"
   },
   "schemaDisableCache": "Disable cache",
   "@schemaDisableCache": {
-    "description": "internal/schema/tables_gen.go:17 init"
+    "description": "pkg/schema/tables_gen.go:17 init"
   },
   "schemaDisableForwarding": "Deny forwarding",
   "@schemaDisableForwarding": {
-    "description": "internal/schema/tables_gen.go:2443 init"
+    "description": "pkg/schema/tables_gen.go:2443 init"
   },
   "schemaDisableForwardingHint": "Includes local/remote TCP, Unix socket and SSH agent forwarding",
   "@schemaDisableForwardingHint": {
-    "description": "internal/schema/tables_gen.go:2443 init"
+    "description": "pkg/schema/tables_gen.go:2443 init"
   },
   "schemaDisableOptimisticCache": "Disable optimistic cache",
   "@schemaDisableOptimisticCache": {
-    "description": "internal/schema/tables_gen.go:18 init"
+    "description": "pkg/schema/tables_gen.go:18 init"
   },
   "schemaDisablePathMtu": "Disable path MTU discovery",
   "@schemaDisablePathMtu": {
-    "description": "internal/schema/tables_gen.go:78 init"
+    "description": "pkg/schema/tables_gen.go:78 init"
   },
   "schemaDisablePty": "Deny PTY",
   "@schemaDisablePty": {
-    "description": "internal/schema/tables_gen.go:2441 init"
+    "description": "pkg/schema/tables_gen.go:2441 init"
   },
   "schemaDisableSftp": "Deny SFTP",
   "@schemaDisableSftp": {
-    "description": "internal/schema/tables_gen.go:2442 init"
+    "description": "pkg/schema/tables_gen.go:2442 init"
   },
   "schemaDisableSni": "Disable SNI",
   "@schemaDisableSni": {
-    "description": "internal/schema/tables_gen.go:838 init"
+    "description": "pkg/schema/tables_gen.go:838 init"
   },
   "schemaDisableTcpKeepAlive": "Disable TCP keep-alive",
   "@schemaDisableTcpKeepAlive": {
-    "description": "internal/schema/tables_gen.go:15 init"
+    "description": "pkg/schema/tables_gen.go:15 init"
   },
   "schemaDisableUdpDirect": "Disable UDP direct",
   "@schemaDisableUdpDirect": {
-    "description": "internal/schema/tables_gen.go:2433 init"
+    "description": "pkg/schema/tables_gen.go:2433 init"
   },
   "schemaDisableUdpDirectHint": "All Tailscale endpoints carry peer traffic over DERP only; reapply the configuration after enabling",
   "@schemaDisableUdpDirectHint": {
-    "description": "internal/schema/tables_gen.go:2433 init"
+    "description": "pkg/schema/tables_gen.go:2433 init"
   },
   "schemaDnsAddress": "DNS address",
   "@schemaDnsAddress": {
-    "description": "internal/schema/tables_gen.go:185 init"
+    "description": "pkg/schema/tables_gen.go:185 init"
   },
   "schemaDnsAddressHint": "Derived from the interface address by default; on macOS desktop the derived address is set as the network service DNS. Custom addresses need a DNS hijack rule",
   "@schemaDnsAddressHint": {
-    "description": "internal/schema/tables_gen.go:185 init"
+    "description": "pkg/schema/tables_gen.go:185 init"
   },
   "schemaDnsMode": "DNS mode",
   "@schemaDnsMode": {
-    "description": "internal/schema/tables_gen.go:184 init"
+    "description": "pkg/schema/tables_gen.go:184 init"
   },
   "schemaDnsModeHint": "Default is decided by the current core version; hijack: hijack DNS and set system DNS; native: only set system DNS; disabled: leave DNS alone",
   "@schemaDnsModeHint": {
-    "description": "internal/schema/tables_gen.go:184 init"
+    "description": "pkg/schema/tables_gen.go:184 init"
   },
   "schemaDomainResolverConnHint": "A DNS server used to resolve this connection’s server domain",
   "@schemaDomainResolverConnHint": {
-    "description": "internal/schema/tables_gen.go:1312 init"
+    "description": "pkg/schema/tables_gen.go:1312 init"
   },
   "schemaDomainResolverHint": "A server from the DNS module, used to resolve this outbound’s server domain",
   "@schemaDomainResolverHint": {
-    "description": "internal/schema/tables_gen.go:1289 init"
+    "description": "pkg/schema/tables_gen.go:1289 init"
   },
   "schemaDown": "Download bandwidth",
   "@schemaDown": {
-    "description": "internal/schema/tables_gen.go:80 init"
+    "description": "pkg/schema/tables_gen.go:80 init"
   },
   "schemaDownMbps": "Download bandwidth (Mbps)",
   "@schemaDownMbps": {
-    "description": "internal/schema/tables_gen.go:81 init"
+    "description": "pkg/schema/tables_gen.go:81 init"
   },
   "schemaDownMbpsShort": "Download (Mbps)",
   "@schemaDownMbpsShort": {
-    "description": "internal/schema/tables_gen.go:740 init"
+    "description": "pkg/schema/tables_gen.go:740 init"
   },
   "schemaDpdInterval": "DPD interval",
   "@schemaDpdInterval": {
-    "description": "internal/schema/tables_gen.go:2540 init"
+    "description": "pkg/schema/tables_gen.go:2540 init"
   },
   "schemaDtlsLocalPort": "DTLS local port",
   "@schemaDtlsLocalPort": {
-    "description": "internal/schema/tables_gen.go:2526 init"
+    "description": "pkg/schema/tables_gen.go:2526 init"
   },
   "schemaDuplicateCn": "Allow duplicate CN",
   "@schemaDuplicateCn": {
-    "description": "internal/schema/tables_gen.go:2660 init"
+    "description": "pkg/schema/tables_gen.go:2660 init"
   },
   "schemaDurationExample": "e.g. 30s, 5m",
   "@schemaDurationExample": {
-    "description": "internal/schema/tables_gen.go:2540 init"
+    "description": "pkg/schema/tables_gen.go:2540 init"
   },
   "schemaEarlyDataHeaderName": "Early data header name",
   "@schemaEarlyDataHeaderName": {
-    "description": "internal/schema/tables_gen.go:484 init"
+    "description": "pkg/schema/tables_gen.go:484 init"
   },
   "schemaEchConfig": "ECH config",
   "@schemaEchConfig": {
-    "description": "internal/schema/tables_gen.go:1351 init"
+    "description": "pkg/schema/tables_gen.go:1351 init"
   },
   "schemaEchConfigPath": "ECH config path",
   "@schemaEchConfigPath": {
-    "description": "internal/schema/tables_gen.go:1352 init"
+    "description": "pkg/schema/tables_gen.go:1352 init"
   },
   "schemaEchEnabled": "Enable ECH",
   "@schemaEchEnabled": {
-    "description": "internal/schema/tables_gen.go:107 init"
+    "description": "pkg/schema/tables_gen.go:107 init"
   },
   "schemaEchKey": "ECH key",
   "@schemaEchKey": {
-    "description": "internal/schema/tables_gen.go:108 init"
+    "description": "pkg/schema/tables_gen.go:108 init"
   },
   "schemaEchKeyPath": "ECH key path",
   "@schemaEchKeyPath": {
-    "description": "internal/schema/tables_gen.go:109 init"
+    "description": "pkg/schema/tables_gen.go:109 init"
   },
   "schemaEchQueryServerName": "ECH query server name",
   "@schemaEchQueryServerName": {
-    "description": "internal/schema/tables_gen.go:1354 init"
+    "description": "pkg/schema/tables_gen.go:1354 init"
   },
   "schemaEchQueryServerNameShort": "ECH query server name",
   "@schemaEchQueryServerNameShort": {
-    "description": "internal/schema/tables_gen.go:1504 init"
+    "description": "pkg/schema/tables_gen.go:1504 init"
   },
   "schemaEdgeIpVersion": "Edge IP version",
   "@schemaEdgeIpVersion": {
-    "description": "internal/schema/tables_gen.go:39 init"
+    "description": "pkg/schema/tables_gen.go:39 init"
   },
   "schemaEphemeral": "Ephemeral",
   "@schemaEphemeral": {
-    "description": "internal/schema/tables_gen.go:2429 init"
+    "description": "pkg/schema/tables_gen.go:2429 init"
   },
   "schemaErrBase64Length": "Must decode to %d bytes from Base64, currently %d bytes",
   "@schemaErrBase64Length": {
-    "description": "internal/schema/schema.go:511 shadowsocks2022PasswordError"
+    "description": "pkg/schema/schema.go:511 shadowsocks2022PasswordError"
   },
   "schemaErrBase64Password": "Enter a valid Base64 password",
   "@schemaErrBase64Password": {
-    "description": "internal/schema/schema.go:500 shadowsocks2022PasswordError"
+    "description": "pkg/schema/schema.go:500 shadowsocks2022PasswordError"
   },
   "schemaErrDigitsOnly": "Must be digits only",
   "@schemaErrDigitsOnly": {
-    "description": "internal/schema/schema.go:146 digitsOnly"
+    "description": "pkg/schema/schema.go:146 digitsOnly"
   },
   "schemaErrDuration": "Enter a valid duration, e.g. 30s, 5m",
   "@schemaErrDuration": {
-    "description": "internal/schema/schema.go:443 FieldValidationError"
+    "description": "pkg/schema/schema.go:443 FieldValidationError"
   },
   "schemaErrEnterIpAddress": "Enter a valid IPv4 or IPv6 address",
   "@schemaErrEnterIpAddress": {
-    "description": "internal/schema/burrow.go:186 ValidateSignalServerIP"
+    "description": "pkg/schema/burrow.go:186 ValidateSignalServerIP"
   },
   "schemaErrInteger": "Enter a whole number",
   "@schemaErrInteger": {
-    "description": "internal/schema/schema.go:439 FieldValidationError"
+    "description": "pkg/schema/schema.go:439 FieldValidationError"
   },
   "schemaErrInterfaceChars": "Interface name contains invalid characters",
   "@schemaErrInterfaceChars": {
-    "description": "internal/schema/schema.go:103 "
+    "description": "pkg/schema/schema.go:103 "
   },
   "schemaErrInvalidCidr": "Not a valid CIDR, e.g. 192.168.0.0/16",
   "@schemaErrInvalidCidr": {
-    "description": "internal/schema/schema.go:74 "
+    "description": "pkg/schema/schema.go:74 "
   },
   "schemaErrInvalidIp": "Not a valid IP address",
   "@schemaErrInvalidIp": {
-    "description": "internal/schema/schema.go:84 "
+    "description": "pkg/schema/schema.go:84 "
   },
   "schemaErrInvalidNumber": "Enter a valid number",
   "@schemaErrInvalidNumber": {
-    "description": "internal/schema/schema.go:429 FieldValidationError"
+    "description": "pkg/schema/schema.go:429 FieldValidationError"
   },
   "schemaErrIpv4Invalid": "Invalid IPv4 address",
   "@schemaErrIpv4Invalid": {
-    "description": "internal/schema/burrow.go:157 ParseBurrowSignalAddress"
+    "description": "pkg/schema/burrow.go:157 ParseBurrowSignalAddress"
   },
   "schemaErrIpv6Bracket": "IPv6 format should be [address]:port",
   "@schemaErrIpv6Bracket": {
-    "description": "internal/schema/burrow.go:135 ParseBurrowSignalAddress"
+    "description": "pkg/schema/burrow.go:135 ParseBurrowSignalAddress"
   },
   "schemaErrIpv6Invalid": "Invalid IPv6 address",
   "@schemaErrIpv6Invalid": {
-    "description": "internal/schema/burrow.go:139 ParseBurrowSignalAddress"
+    "description": "pkg/schema/burrow.go:139 ParseBurrowSignalAddress"
   },
   "schemaErrIpv6NeedsBrackets": "IPv6 addresses need brackets, e.g. [2001:db8::1]:9960/path",
   "@schemaErrIpv6NeedsBrackets": {
-    "description": "internal/schema/burrow.go:145 ParseBurrowSignalAddress"
+    "description": "pkg/schema/burrow.go:145 ParseBurrowSignalAddress"
   },
   "schemaErrMax": "Maximum is {formatNumber}",
   "@schemaErrMax": {
-    "description": "internal/schema/schema.go:435 FieldValidationError",
+    "description": "pkg/schema/schema.go:435 FieldValidationError",
     "placeholders": {
       "formatNumber": {
         "type": "String"
@@ -15365,7 +15365,7 @@
   },
   "schemaErrMin": "Minimum is {formatNumber}",
   "@schemaErrMin": {
-    "description": "internal/schema/schema.go:432 FieldValidationError",
+    "description": "pkg/schema/schema.go:432 FieldValidationError",
     "placeholders": {
       "formatNumber": {
         "type": "String"
@@ -15374,1563 +15374,1563 @@
   },
   "schemaErrPackageFormat": "Package names look like com.example.app",
   "@schemaErrPackageFormat": {
-    "description": "internal/schema/schema.go:131 "
+    "description": "pkg/schema/schema.go:131 "
   },
   "schemaErrRangeFormat": "Format should be start:end, e.g. 1000:2000",
   "@schemaErrRangeFormat": {
-    "description": "internal/schema/schema.go:116 "
+    "description": "pkg/schema/schema.go:116 "
   },
   "schemaErrRangeOrder": "Start cannot be greater than end",
   "@schemaErrRangeOrder": {
-    "description": "internal/schema/schema.go:119 "
+    "description": "pkg/schema/schema.go:119 "
   },
   "schemaErrRealityNeedsUtls": "REALITY clients must enable uTLS",
   "@schemaErrRealityNeedsUtls": {
-    "description": "internal/schema/schema.go:483 realityRequiresUTLS"
+    "description": "pkg/schema/schema.go:483 realityRequiresUTLS"
   },
   "schemaErrSignalAddrFormat": "Signaling address should be server:port/path",
   "@schemaErrSignalAddrFormat": {
-    "description": "internal/schema/burrow.go:147 ParseBurrowSignalAddress"
+    "description": "pkg/schema/burrow.go:147 ParseBurrowSignalAddress"
   },
   "schemaErrSignalDomain": "Invalid signaling server domain",
   "@schemaErrSignalDomain": {
-    "description": "internal/schema/burrow.go:160 ParseBurrowSignalAddress"
+    "description": "pkg/schema/burrow.go:160 ParseBurrowSignalAddress"
   },
   "schemaErrSignalPortRange": "Signaling port must be 1-65535",
   "@schemaErrSignalPortRange": {
-    "description": "internal/schema/burrow.go:153 ParseBurrowSignalAddress"
+    "description": "pkg/schema/burrow.go:153 ParseBurrowSignalAddress"
   },
   "schemaErrSignalQuery": "Signaling address cannot contain a query or fragment",
   "@schemaErrSignalQuery": {
-    "description": "internal/schema/burrow.go:121 ParseBurrowSignalAddress"
+    "description": "pkg/schema/burrow.go:121 ParseBurrowSignalAddress"
   },
   "schemaErrSignalRequired": "Enter a signaling address",
   "@schemaErrSignalRequired": {
-    "description": "internal/schema/burrow.go:106 ParseBurrowSignalAddress"
+    "description": "pkg/schema/burrow.go:106 ParseBurrowSignalAddress"
   },
   "schemaErrSignalScheme": "Only ws:// or wss:// is supported",
   "@schemaErrSignalScheme": {
-    "description": "internal/schema/burrow.go:116 ParseBurrowSignalAddress"
+    "description": "pkg/schema/burrow.go:116 ParseBurrowSignalAddress"
   },
   "schemaErrSignalServerFormat": "Invalid signaling server format",
   "@schemaErrSignalServerFormat": {
-    "description": "internal/schema/burrow.go:129 ParseBurrowSignalAddress"
+    "description": "pkg/schema/burrow.go:129 ParseBurrowSignalAddress"
   },
   "schemaErrSignalSpaces": "Signaling address cannot contain spaces",
   "@schemaErrSignalSpaces": {
-    "description": "internal/schema/burrow.go:109 ParseBurrowSignalAddress"
+    "description": "pkg/schema/burrow.go:109 ParseBurrowSignalAddress"
   },
   "schemaErrTagChars": "Only letters, digits, _ . - allowed",
   "@schemaErrTagChars": {
-    "description": "internal/schema/schema.go:93 "
+    "description": "pkg/schema/schema.go:93 "
   },
   "schemaErrUsbIdRange": "%[2]s of item %[1]d must be a decimal integer from 0 to 65535",
   "@schemaErrUsbIdRange": {
-    "description": "internal/schema/schema.go:636 UsbDevicesError"
+    "description": "pkg/schema/schema.go:636 UsbDevicesError"
   },
   "schemaErrUsbNoCondition": "Item %d needs at least one match condition",
   "@schemaErrUsbNoCondition": {
-    "description": "internal/schema/schema.go:646 UsbDevicesError"
+    "description": "pkg/schema/schema.go:646 UsbDevicesError"
   },
   "schemaErrUsbNoDevice": "default mode needs at least one device to export",
   "@schemaErrUsbNoDevice": {
-    "description": "internal/schema/schema.go:654 UsbDevicesError"
+    "description": "pkg/schema/schema.go:654 UsbDevicesError"
   },
   "schemaExcludeInterface": "Exclude interface",
   "@schemaExcludeInterface": {
-    "description": "internal/schema/tables_gen.go:207 init"
+    "description": "pkg/schema/tables_gen.go:207 init"
   },
   "schemaExcludeInterfaceHint": "Traffic on these interfaces is not taken over",
   "@schemaExcludeInterfaceHint": {
-    "description": "internal/schema/tables_gen.go:207 init"
+    "description": "pkg/schema/tables_gen.go:207 init"
   },
   "schemaExcludeMac": "Exclude MAC address",
   "@schemaExcludeMac": {
-    "description": "internal/schema/tables_gen.go:209 init"
+    "description": "pkg/schema/tables_gen.go:209 init"
   },
   "schemaExcludeMacHint": "Linux only; requires auto_route and auto_redirect; cannot be used with include_mac_address",
   "@schemaExcludeMacHint": {
-    "description": "internal/schema/tables_gen.go:209 init"
+    "description": "pkg/schema/tables_gen.go:209 init"
   },
   "schemaExcludeMptcp": "Exclude MPTCP traffic",
   "@schemaExcludeMptcp": {
-    "description": "internal/schema/tables_gen.go:189 init"
+    "description": "pkg/schema/tables_gen.go:189 init"
   },
   "schemaExcludePackage": "Exclude package",
   "@schemaExcludePackage": {
-    "description": "internal/schema/tables_gen.go:216 init"
+    "description": "pkg/schema/tables_gen.go:216 init"
   },
   "schemaExcludePackageHint": "Traffic from these apps is not taken over",
   "@schemaExcludePackageHint": {
-    "description": "internal/schema/tables_gen.go:216 init"
+    "description": "pkg/schema/tables_gen.go:216 init"
   },
   "schemaExcludeUid": "Exclude UID",
   "@schemaExcludeUid": {
-    "description": "internal/schema/tables_gen.go:212 init"
+    "description": "pkg/schema/tables_gen.go:212 init"
   },
   "schemaExcludeUidHint": "Traffic from these UIDs is not taken over",
   "@schemaExcludeUidHint": {
-    "description": "internal/schema/tables_gen.go:212 init"
+    "description": "pkg/schema/tables_gen.go:212 init"
   },
   "schemaExcludeUidRange": "Exclude UID range",
   "@schemaExcludeUidRange": {
-    "description": "internal/schema/tables_gen.go:213 init"
+    "description": "pkg/schema/tables_gen.go:213 init"
   },
   "schemaExecutablePath": "Executable path",
   "@schemaExecutablePath": {
-    "description": "internal/schema/tables_gen.go:1419 init"
+    "description": "pkg/schema/tables_gen.go:1419 init"
   },
   "schemaExitNode": "Exit node",
   "@schemaExitNode": {
-    "description": "internal/schema/tables_gen.go:2427 init"
+    "description": "pkg/schema/tables_gen.go:2427 init"
   },
   "schemaExitNodeAllowLan": "Allow LAN access via exit node",
   "@schemaExitNodeAllowLan": {
-    "description": "internal/schema/tables_gen.go:2428 init"
+    "description": "pkg/schema/tables_gen.go:2428 init"
   },
   "schemaExitNodeConflict": "Cannot be used with “Act as exit node”",
   "@schemaExitNodeConflict": {
-    "description": "internal/schema/tables_gen.go:2427 init"
+    "description": "pkg/schema/tables_gen.go:2427 init"
   },
   "schemaExitNodePlaceholder": "Node name or IP",
   "@schemaExitNodePlaceholder": {
-    "description": "internal/schema/tables_gen.go:2427 init"
+    "description": "pkg/schema/tables_gen.go:2427 init"
   },
   "schemaExplicitExitNotify": "Explicit exit notify",
   "@schemaExplicitExitNotify": {
-    "description": "internal/schema/tables_gen.go:2598 init"
+    "description": "pkg/schema/tables_gen.go:2598 init"
   },
   "schemaExportedDevices": "Exported devices devices",
   "@schemaExportedDevices": {
-    "description": "internal/schema/tables_gen.go:2698 init"
+    "description": "pkg/schema/tables_gen.go:2698 init"
   },
   "schemaExternalAuthDisabled": "Disable external authentication",
   "@schemaExternalAuthDisabled": {
-    "description": "internal/schema/tables_gen.go:2532 init"
+    "description": "pkg/schema/tables_gen.go:2532 init"
   },
   "schemaExtraArgs": "Extra arguments",
   "@schemaExtraArgs": {
-    "description": "internal/schema/tables_gen.go:1420 init"
+    "description": "pkg/schema/tables_gen.go:1420 init"
   },
   "schemaFallbackDelay": "Fallback delay",
   "@schemaFallbackDelay": {
-    "description": "internal/schema/tables_gen.go:23 init"
+    "description": "pkg/schema/tables_gen.go:23 init"
   },
   "schemaFallbackDelayHint": "Happy Eyeballs fallback delay",
   "@schemaFallbackDelayHint": {
-    "description": "internal/schema/tables_gen.go:1293 init"
+    "description": "pkg/schema/tables_gen.go:1293 init"
   },
   "schemaFallbackDelayKey": "Fallback delay",
   "@schemaFallbackDelayKey": {
-    "description": "internal/schema/tables_gen.go:1293 init"
+    "description": "pkg/schema/tables_gen.go:1293 init"
   },
   "schemaFallbackNetworkType": "Fallback network type",
   "@schemaFallbackNetworkType": {
-    "description": "internal/schema/tables_gen.go:24 init"
+    "description": "pkg/schema/tables_gen.go:24 init"
   },
   "schemaFallbackNetworkTypeKey": "Fallback network type",
   "@schemaFallbackNetworkTypeKey": {
-    "description": "internal/schema/tables_gen.go:1292 init"
+    "description": "pkg/schema/tables_gen.go:1292 init"
   },
   "schemaFlavor": "Flavor",
   "@schemaFlavor": {
-    "description": "internal/schema/tables_gen.go:2506 init"
+    "description": "pkg/schema/tables_gen.go:2506 init"
   },
   "schemaFlow": "Flow",
   "@schemaFlow": {
-    "description": "internal/schema/tables_gen.go:452 init"
+    "description": "pkg/schema/tables_gen.go:452 init"
   },
   "schemaFormEntries": "Form entries",
   "@schemaFormEntries": {
-    "description": "internal/schema/tables_gen.go:2512 init"
+    "description": "pkg/schema/tables_gen.go:2512 init"
   },
   "schemaFortinetHostCheck": "Fortinet host check",
   "@schemaFortinetHostCheck": {
-    "description": "internal/schema/tables_gen.go:2517 init"
+    "description": "pkg/schema/tables_gen.go:2517 init"
   },
   "schemaFragment": "Fragment",
   "@schemaFragment": {
-    "description": "internal/schema/tables_gen.go:2583 init"
+    "description": "pkg/schema/tables_gen.go:2583 init"
   },
   "schemaGlobalPadding": "Global padding",
   "@schemaGlobalPadding": {
-    "description": "internal/schema/tables_gen.go:1699 init"
+    "description": "pkg/schema/tables_gen.go:1699 init"
   },
   "schemaGracePeriod": "Grace period",
   "@schemaGracePeriod": {
-    "description": "internal/schema/tables_gen.go:40 init"
+    "description": "pkg/schema/tables_gen.go:40 init"
   },
   "schemaGroupBasic": "Basic",
   "@schemaGroupBasic": {
-    "description": "internal/schema/tables_gen.go:2914 init"
+    "description": "pkg/schema/tables_gen.go:2914 init"
   },
   "schemaGroupDial": "Dial",
   "@schemaGroupDial": {
-    "description": "internal/schema/tables_gen.go:2916 init"
+    "description": "pkg/schema/tables_gen.go:2916 init"
   },
   "schemaGroupDialDesc": "Socket and routing options for outbound connections",
   "@schemaGroupDialDesc": {
-    "description": "internal/schema/tables_gen.go:2916 init"
+    "description": "pkg/schema/tables_gen.go:2916 init"
   },
   "schemaGroupHpProbe": "NAT detection and STUN",
   "@schemaGroupHpProbe": {
-    "description": "internal/schema/tables_gen.go:2924 init"
+    "description": "pkg/schema/tables_gen.go:2924 init"
   },
   "schemaGroupHpStrategy": "Strategy options",
   "@schemaGroupHpStrategy": {
-    "description": "internal/schema/tables_gen.go:2923 init"
+    "description": "pkg/schema/tables_gen.go:2923 init"
   },
   "schemaGroupListen": "Listen",
   "@schemaGroupListen": {
-    "description": "internal/schema/tables_gen.go:2915 init"
+    "description": "pkg/schema/tables_gen.go:2915 init"
   },
   "schemaGroupListenDesc": "Socket and TCP/UDP options",
   "@schemaGroupListenDesc": {
-    "description": "internal/schema/tables_gen.go:2915 init"
+    "description": "pkg/schema/tables_gen.go:2915 init"
   },
   "schemaGroupMultiplex": "Multiplex",
   "@schemaGroupMultiplex": {
-    "description": "internal/schema/tables_gen.go:2919 init"
+    "description": "pkg/schema/tables_gen.go:2919 init"
   },
   "schemaGroupOcAuth": "Authentication and devices",
   "@schemaGroupOcAuth": {
-    "description": "internal/schema/tables_gen.go:2927 init"
+    "description": "pkg/schema/tables_gen.go:2927 init"
   },
   "schemaGroupTlsDesc": "Certificates, SNI, ALPN, etc.",
   "@schemaGroupTlsDesc": {
-    "description": "internal/schema/tables_gen.go:2917 init"
+    "description": "pkg/schema/tables_gen.go:2917 init"
   },
   "schemaGroupTransport": "Transport",
   "@schemaGroupTransport": {
-    "description": "internal/schema/tables_gen.go:2918 init"
+    "description": "pkg/schema/tables_gen.go:2918 init"
   },
   "schemaGroupTunFilter": "TUN · App and user filters",
   "@schemaGroupTunFilter": {
-    "description": "internal/schema/tables_gen.go:2922 init"
+    "description": "pkg/schema/tables_gen.go:2922 init"
   },
   "schemaGroupTunNet": "TUN · Network and routing",
   "@schemaGroupTunNet": {
-    "description": "internal/schema/tables_gen.go:2920 init"
+    "description": "pkg/schema/tables_gen.go:2920 init"
   },
   "schemaGroupTunRedirectDesc": "Linux and Android only",
   "@schemaGroupTunRedirectDesc": {
-    "description": "internal/schema/tables_gen.go:2921 init"
+    "description": "pkg/schema/tables_gen.go:2921 init"
   },
   "schemaGroupVpnCrypto": "Encryption and keepalive",
   "@schemaGroupVpnCrypto": {
-    "description": "internal/schema/tables_gen.go:2926 init"
+    "description": "pkg/schema/tables_gen.go:2926 init"
   },
   "schemaGroupVpnTunnel": "Tunnel and routing",
   "@schemaGroupVpnTunnel": {
-    "description": "internal/schema/tables_gen.go:2925 init"
+    "description": "pkg/schema/tables_gen.go:2925 init"
   },
   "schemaHaConnections": "HA connections",
   "@schemaHaConnections": {
-    "description": "internal/schema/tables_gen.go:41 init"
+    "description": "pkg/schema/tables_gen.go:41 init"
   },
   "schemaHandshakePort": "Handshake port",
   "@schemaHandshakePort": {
-    "description": "internal/schema/tables_gen.go:1158 init"
+    "description": "pkg/schema/tables_gen.go:1158 init"
   },
   "schemaHandshakeRetries": "Handshake retries",
   "@schemaHandshakeRetries": {
-    "description": "internal/schema/tables_gen.go:1613 init"
+    "description": "pkg/schema/tables_gen.go:1613 init"
   },
   "schemaHandshakeServer": "Handshake server",
   "@schemaHandshakeServer": {
-    "description": "internal/schema/tables_gen.go:1157 init"
+    "description": "pkg/schema/tables_gen.go:1157 init"
   },
   "schemaHandshakeServerHint": "Disguise as visiting this site",
   "@schemaHandshakeServerHint": {
-    "description": "internal/schema/tables_gen.go:1157 init"
+    "description": "pkg/schema/tables_gen.go:1157 init"
   },
   "schemaHandshakeTimeout": "Handshake timeout",
   "@schemaHandshakeTimeout": {
-    "description": "internal/schema/tables_gen.go:111 init"
+    "description": "pkg/schema/tables_gen.go:111 init"
   },
   "schemaHandshakeWindow": "Handshake window handshake_window",
   "@schemaHandshakeWindow": {
-    "description": "internal/schema/tables_gen.go:2621 init"
+    "description": "pkg/schema/tables_gen.go:2621 init"
   },
   "schemaHeadersHint": "Header names and values",
   "@schemaHeadersHint": {
-    "description": "internal/schema/tables_gen.go:482 init"
+    "description": "pkg/schema/tables_gen.go:482 init"
   },
   "schemaHeartbeat": "Heartbeat",
   "@schemaHeartbeat": {
-    "description": "internal/schema/tables_gen.go:920 init"
+    "description": "pkg/schema/tables_gen.go:920 init"
   },
   "schemaHopInterval": "Hop interval",
   "@schemaHopInterval": {
-    "description": "internal/schema/tables_gen.go:1317 init"
+    "description": "pkg/schema/tables_gen.go:1317 init"
   },
   "schemaHostKeyAlgorithms": "Host key algorithms",
   "@schemaHostKeyAlgorithms": {
-    "description": "internal/schema/tables_gen.go:2257 init"
+    "description": "pkg/schema/tables_gen.go:2257 init"
   },
   "schemaHostnameDefault": "System hostname by default",
   "@schemaHostnameDefault": {
-    "description": "internal/schema/tables_gen.go:2421 init"
+    "description": "pkg/schema/tables_gen.go:2421 init"
   },
   "schemaHttpKeepaliveDisabled": "Disable HTTP keep-alive",
   "@schemaHttpKeepaliveDisabled": {
-    "description": "internal/schema/tables_gen.go:2530 init"
+    "description": "pkg/schema/tables_gen.go:2530 init"
   },
   "schemaHttpPath": "HTTP path",
   "@schemaHttpPath": {
-    "description": "internal/schema/tables_gen.go:487 init"
+    "description": "pkg/schema/tables_gen.go:487 init"
   },
   "schemaHttpProxyEnabled": "Enable HTTP proxy",
   "@schemaHttpProxyEnabled": {
-    "description": "internal/schema/tables_gen.go:221 init"
+    "description": "pkg/schema/tables_gen.go:221 init"
   },
   "schemaIdleSessionCheckInterval": "Idle session check interval",
   "@schemaIdleSessionCheckInterval": {
-    "description": "internal/schema/tables_gen.go:2097 init"
+    "description": "pkg/schema/tables_gen.go:2097 init"
   },
   "schemaIdleSessionTimeout": "Idle session timeout",
   "@schemaIdleSessionTimeout": {
-    "description": "internal/schema/tables_gen.go:2098 init"
+    "description": "pkg/schema/tables_gen.go:2098 init"
   },
   "schemaIdleTimeout": "Idle timeout",
   "@schemaIdleTimeout": {
-    "description": "internal/schema/tables_gen.go:82 init"
+    "description": "pkg/schema/tables_gen.go:82 init"
   },
   "schemaIgnoreClientBandwidth": "Ignore client bandwidth",
   "@schemaIgnoreClientBandwidth": {
-    "description": "internal/schema/tables_gen.go:743 init"
+    "description": "pkg/schema/tables_gen.go:743 init"
   },
   "schemaImportedDevices": "Imported devices devices",
   "@schemaImportedDevices": {
-    "description": "internal/schema/tables_gen.go:2713 init"
+    "description": "pkg/schema/tables_gen.go:2713 init"
   },
   "schemaImportedDevicesHint": "Leave empty to import all devices exported by the server",
   "@schemaImportedDevicesHint": {
-    "description": "internal/schema/tables_gen.go:2713 init"
+    "description": "pkg/schema/tables_gen.go:2713 init"
   },
   "schemaInboundDetour": "Detour",
   "@schemaInboundDetour": {
-    "description": "internal/schema/tables_gen.go:264 init"
+    "description": "pkg/schema/tables_gen.go:264 init"
   },
   "schemaInboundDetourHint": "Hand the connection to another inbound",
   "@schemaInboundDetourHint": {
-    "description": "internal/schema/tables_gen.go:264 init"
+    "description": "pkg/schema/tables_gen.go:264 init"
   },
   "schemaIncludeAndroidUser": "Include Android user",
   "@schemaIncludeAndroidUser": {
-    "description": "internal/schema/tables_gen.go:214 init"
+    "description": "pkg/schema/tables_gen.go:214 init"
   },
   "schemaIncludeInterface": "Include interface",
   "@schemaIncludeInterface": {
-    "description": "internal/schema/tables_gen.go:206 init"
+    "description": "pkg/schema/tables_gen.go:206 init"
   },
   "schemaIncludeInterfaceHint": "Only take over traffic coming in on these interfaces",
   "@schemaIncludeInterfaceHint": {
-    "description": "internal/schema/tables_gen.go:206 init"
+    "description": "pkg/schema/tables_gen.go:206 init"
   },
   "schemaIncludeMac": "Include MAC address",
   "@schemaIncludeMac": {
-    "description": "internal/schema/tables_gen.go:208 init"
+    "description": "pkg/schema/tables_gen.go:208 init"
   },
   "schemaIncludeMacHint": "Linux only; requires auto_route and auto_redirect; cannot be used with exclude_mac_address",
   "@schemaIncludeMacHint": {
-    "description": "internal/schema/tables_gen.go:208 init"
+    "description": "pkg/schema/tables_gen.go:208 init"
   },
   "schemaIncludePackage": "Include package",
   "@schemaIncludePackage": {
-    "description": "internal/schema/tables_gen.go:215 init"
+    "description": "pkg/schema/tables_gen.go:215 init"
   },
   "schemaIncludePackageHint": "Only take over traffic from these apps",
   "@schemaIncludePackageHint": {
-    "description": "internal/schema/tables_gen.go:215 init"
+    "description": "pkg/schema/tables_gen.go:215 init"
   },
   "schemaIncludeUid": "Include UID",
   "@schemaIncludeUid": {
-    "description": "internal/schema/tables_gen.go:210 init"
+    "description": "pkg/schema/tables_gen.go:210 init"
   },
   "schemaIncludeUidHint": "Only take over traffic from these UIDs",
   "@schemaIncludeUidHint": {
-    "description": "internal/schema/tables_gen.go:210 init"
+    "description": "pkg/schema/tables_gen.go:210 init"
   },
   "schemaIncludeUidRange": "Include UID range",
   "@schemaIncludeUidRange": {
-    "description": "internal/schema/tables_gen.go:211 init"
+    "description": "pkg/schema/tables_gen.go:211 init"
   },
   "schemaInet4BindAddress": "IPv4 bind address",
   "@schemaInet4BindAddress": {
-    "description": "internal/schema/tables_gen.go:25 init"
+    "description": "pkg/schema/tables_gen.go:25 init"
   },
   "schemaInet6BindAddress": "IPv6 bind address",
   "@schemaInet6BindAddress": {
-    "description": "internal/schema/tables_gen.go:26 init"
+    "description": "pkg/schema/tables_gen.go:26 init"
   },
   "schemaInitialPacketSize": "Initial packet size",
   "@schemaInitialPacketSize": {
-    "description": "internal/schema/tables_gen.go:83 init"
+    "description": "pkg/schema/tables_gen.go:83 init"
   },
   "schemaInsecureConcurrency": "Insecure concurrency",
   "@schemaInsecureConcurrency": {
-    "description": "internal/schema/tables_gen.go:2315 init"
+    "description": "pkg/schema/tables_gen.go:2315 init"
   },
   "schemaInterface": "Network interface",
   "@schemaInterface": {
-    "description": "internal/schema/schema.go:97 "
+    "description": "pkg/schema/schema.go:97 "
   },
   "schemaInterfaceHint": "Network interface name",
   "@schemaInterfaceHint": {
-    "description": "internal/schema/schema.go:97 "
+    "description": "pkg/schema/schema.go:97 "
   },
   "schemaInterfaceMtu": "Interface MTU",
   "@schemaInterfaceMtu": {
-    "description": "internal/schema/tables_gen.go:2437 init"
+    "description": "pkg/schema/tables_gen.go:2437 init"
   },
   "schemaInterfaceName": "Interface name",
   "@schemaInterfaceName": {
-    "description": "internal/schema/tables_gen.go:187 init"
+    "description": "pkg/schema/tables_gen.go:187 init"
   },
   "schemaInterruptOnFail": "Interrupt connections of failed members",
   "@schemaInterruptOnFail": {
-    "description": "internal/schema/tables_gen.go:2407 init"
+    "description": "pkg/schema/tables_gen.go:2407 init"
   },
   "schemaInterruptOnSwitch": "Interrupt existing connections on switch",
   "@schemaInterruptOnSwitch": {
-    "description": "internal/schema/tables_gen.go:2382 init"
+    "description": "pkg/schema/tables_gen.go:2382 init"
   },
   "schemaIpAddress": "IP address",
   "@schemaIpAddress": {
-    "description": "internal/schema/schema.go:78 "
+    "description": "pkg/schema/schema.go:78 "
   },
   "schemaIpAddressHint": "IPv4 or IPv6 address",
   "@schemaIpAddressHint": {
-    "description": "internal/schema/schema.go:78 "
+    "description": "pkg/schema/schema.go:78 "
   },
   "schemaIproute2RuleIdx": "iproute2 rule index",
   "@schemaIproute2RuleIdx": {
-    "description": "internal/schema/tables_gen.go:1299 init"
+    "description": "pkg/schema/tables_gen.go:1299 init"
   },
   "schemaIproute2RuleIndex": "iproute2 rule index",
   "@schemaIproute2RuleIndex": {
-    "description": "internal/schema/tables_gen.go:200 init"
+    "description": "pkg/schema/tables_gen.go:200 init"
   },
   "schemaIproute2TableIdx": "iproute2 table index",
   "@schemaIproute2TableIdx": {
-    "description": "internal/schema/tables_gen.go:1300 init"
+    "description": "pkg/schema/tables_gen.go:1300 init"
   },
   "schemaIproute2TableIndex": "iproute2 table index",
   "@schemaIproute2TableIndex": {
-    "description": "internal/schema/tables_gen.go:199 init"
+    "description": "pkg/schema/tables_gen.go:199 init"
   },
   "schemaIpv6Disabled": "Disable IPv6",
   "@schemaIpv6Disabled": {
-    "description": "internal/schema/tables_gen.go:2529 init"
+    "description": "pkg/schema/tables_gen.go:2529 init"
   },
   "schemaItem": "Item",
   "@schemaItem": {
-    "description": "internal/schema/schema.go:139 "
+    "description": "pkg/schema/schema.go:139 "
   },
   "schemaKeepAlivePeriod": "Keep-alive period",
   "@schemaKeepAlivePeriod": {
-    "description": "internal/schema/tables_gen.go:84 init"
+    "description": "pkg/schema/tables_gen.go:84 init"
   },
   "schemaKernelRx": "Kernel TLS receive",
   "@schemaKernelRx": {
-    "description": "internal/schema/tables_gen.go:113 init"
+    "description": "pkg/schema/tables_gen.go:113 init"
   },
   "schemaKernelRxEnable": "Enable kernel TLS receive",
   "@schemaKernelRxEnable": {
-    "description": "internal/schema/tables_gen.go:251 init"
+    "description": "pkg/schema/tables_gen.go:251 init"
   },
   "schemaKernelTx": "Kernel TLS send",
   "@schemaKernelTx": {
-    "description": "internal/schema/tables_gen.go:114 init"
+    "description": "pkg/schema/tables_gen.go:114 init"
   },
   "schemaKernelTxEnable": "Enable kernel TLS send",
   "@schemaKernelTxEnable": {
-    "description": "internal/schema/tables_gen.go:250 init"
+    "description": "pkg/schema/tables_gen.go:250 init"
   },
   "schemaKeyDirection": "Key direction",
   "@schemaKeyDirection": {
-    "description": "internal/schema/tables_gen.go:2605 init"
+    "description": "pkg/schema/tables_gen.go:2605 init"
   },
   "schemaLbStrategy": "Strategy",
   "@schemaLbStrategy": {
-    "description": "internal/schema/tables_gen.go:2401 init"
+    "description": "pkg/schema/tables_gen.go:2401 init"
   },
   "schemaListen": "Listen address",
   "@schemaListen": {
-    "description": "internal/schema/tables_gen.go:85 init"
+    "description": "pkg/schema/tables_gen.go:85 init"
   },
   "schemaListenAllIpv4": "All IPv4 · 0.0.0.0",
   "@schemaListenAllIpv4": {
-    "description": "internal/schema/tables_gen.go:227 init"
+    "description": "pkg/schema/tables_gen.go:227 init"
   },
   "schemaListenAllIpv4Ipv6": "All IPv4 + IPv6 · ::",
   "@schemaListenAllIpv4Ipv6": {
-    "description": "internal/schema/tables_gen.go:227 init"
+    "description": "pkg/schema/tables_gen.go:227 init"
   },
   "schemaListenLocalOnly": "Local only · 127.0.0.1",
   "@schemaListenLocalOnly": {
-    "description": "internal/schema/tables_gen.go:227 init"
+    "description": "pkg/schema/tables_gen.go:227 init"
   },
   "schemaListenPlaceholder": ":: or 0.0.0.0",
   "@schemaListenPlaceholder": {
-    "description": "internal/schema/tables_gen.go:227 init"
+    "description": "pkg/schema/tables_gen.go:227 init"
   },
   "schemaListenPort": "Listen port",
   "@schemaListenPort": {
-    "description": "internal/schema/tables_gen.go:86 init"
+    "description": "pkg/schema/tables_gen.go:86 init"
   },
   "schemaListenPortKey": "Listen port",
   "@schemaListenPortKey": {
-    "description": "internal/schema/tables_gen.go:2431 init"
+    "description": "pkg/schema/tables_gen.go:2431 init"
   },
   "schemaListenPortNoDetourHint": "When set, detour cannot be used",
   "@schemaListenPortNoDetourHint": {
-    "description": "internal/schema/tables_gen.go:2473 init"
+    "description": "pkg/schema/tables_gen.go:2473 init"
   },
   "schemaLocalAddress": "Local address",
   "@schemaLocalAddress": {
-    "description": "internal/schema/tables_gen.go:2226 init"
+    "description": "pkg/schema/tables_gen.go:2226 init"
   },
   "schemaLocalHostname": "Local hostname",
   "@schemaLocalHostname": {
-    "description": "internal/schema/tables_gen.go:2521 init"
+    "description": "pkg/schema/tables_gen.go:2521 init"
   },
   "schemaLoopbackAddress": "Loopback address",
   "@schemaLoopbackAddress": {
-    "description": "internal/schema/tables_gen.go:191 init"
+    "description": "pkg/schema/tables_gen.go:191 init"
   },
   "schemaManaged": "Managed",
   "@schemaManaged": {
-    "description": "internal/schema/tables_gen.go:426 init"
+    "description": "pkg/schema/tables_gen.go:426 init"
   },
   "schemaMaxClients": "Max clients",
   "@schemaMaxClients": {
-    "description": "internal/schema/tables_gen.go:2659 init"
+    "description": "pkg/schema/tables_gen.go:2659 init"
   },
   "schemaMaxConcurrentAttempts": "Max concurrent attempts",
   "@schemaMaxConcurrentAttempts": {
-    "description": "internal/schema/tables_gen.go:2297 init"
+    "description": "pkg/schema/tables_gen.go:2297 init"
   },
   "schemaMaxConcurrentStreams": "Max concurrent streams",
   "@schemaMaxConcurrentStreams": {
-    "description": "internal/schema/tables_gen.go:87 init"
+    "description": "pkg/schema/tables_gen.go:87 init"
   },
   "schemaMaxConnections": "Max connections",
   "@schemaMaxConnections": {
-    "description": "internal/schema/tables_gen.go:1543 init"
+    "description": "pkg/schema/tables_gen.go:1543 init"
   },
   "schemaMaxEarlyData": "Max early data",
   "@schemaMaxEarlyData": {
-    "description": "internal/schema/tables_gen.go:483 init"
+    "description": "pkg/schema/tables_gen.go:483 init"
   },
   "schemaMaxFailures": "Max failures",
   "@schemaMaxFailures": {
-    "description": "internal/schema/tables_gen.go:2396 init"
+    "description": "pkg/schema/tables_gen.go:2396 init"
   },
   "schemaMaxStreams": "Max streams",
   "@schemaMaxStreams": {
-    "description": "internal/schema/tables_gen.go:1545 init"
+    "description": "pkg/schema/tables_gen.go:1545 init"
   },
   "schemaMaxTimeDifference": "Max time difference",
   "@schemaMaxTimeDifference": {
-    "description": "internal/schema/tables_gen.go:149 init"
+    "description": "pkg/schema/tables_gen.go:149 init"
   },
   "schemaMaxVersion": "Max version",
   "@schemaMaxVersion": {
-    "description": "internal/schema/tables_gen.go:239 init"
+    "description": "pkg/schema/tables_gen.go:239 init"
   },
   "schemaMethod": "Method",
   "@schemaMethod": {
-    "description": "internal/schema/tables_gen.go:423 init"
+    "description": "pkg/schema/tables_gen.go:423 init"
   },
   "schemaMinIdleSession": "Min idle sessions",
   "@schemaMinIdleSession": {
-    "description": "internal/schema/tables_gen.go:2099 init"
+    "description": "pkg/schema/tables_gen.go:2099 init"
   },
   "schemaMinStreams": "Min streams",
   "@schemaMinStreams": {
-    "description": "internal/schema/tables_gen.go:1544 init"
+    "description": "pkg/schema/tables_gen.go:1544 init"
   },
   "schemaMinVersion": "Min version",
   "@schemaMinVersion": {
-    "description": "internal/schema/tables_gen.go:238 init"
+    "description": "pkg/schema/tables_gen.go:238 init"
   },
   "schemaMobile": "Mobile",
   "@schemaMobile": {
-    "description": "internal/schema/tables_gen.go:2513 init"
+    "description": "pkg/schema/tables_gen.go:2513 init"
   },
   "schemaMobileHint": "Object: platform_version, device_type, device_unique_id (all required)",
   "@schemaMobileHint": {
-    "description": "internal/schema/tables_gen.go:2513 init"
+    "description": "pkg/schema/tables_gen.go:2513 init"
   },
   "schemaMode": "Mode",
   "@schemaMode": {
-    "description": "internal/schema/tables_gen.go:165 init"
+    "description": "pkg/schema/tables_gen.go:165 init"
   },
   "schemaModeKey": "Mode",
   "@schemaModeKey": {
-    "description": "internal/schema/tables_gen.go:2572 init"
+    "description": "pkg/schema/tables_gen.go:2572 init"
   },
   "schemaMptcpHint": "MPTCP, requires kernel support",
   "@schemaMptcpHint": {
-    "description": "internal/schema/tables_gen.go:266 init"
+    "description": "pkg/schema/tables_gen.go:266 init"
   },
   "schemaMssFix": "MSS fix",
   "@schemaMssFix": {
-    "description": "internal/schema/tables_gen.go:2610 init"
+    "description": "pkg/schema/tables_gen.go:2610 init"
   },
   "schemaMssFixDisabled": "Disable MSS fix",
   "@schemaMssFixDisabled": {
-    "description": "internal/schema/tables_gen.go:2611 init"
+    "description": "pkg/schema/tables_gen.go:2611 init"
   },
   "schemaMssFixMode": "MSS fix mode",
   "@schemaMssFixMode": {
-    "description": "internal/schema/tables_gen.go:2612 init"
+    "description": "pkg/schema/tables_gen.go:2612 init"
   },
   "schemaMultiplexEnabled": "Enable multiplex",
   "@schemaMultiplexEnabled": {
-    "description": "internal/schema/tables_gen.go:427 init"
+    "description": "pkg/schema/tables_gen.go:427 init"
   },
   "schemaNetns": "Network namespace",
   "@schemaNetns": {
-    "description": "internal/schema/tables_gen.go:27 init"
+    "description": "pkg/schema/tables_gen.go:27 init"
   },
   "schemaNetnsKey": "Network namespace",
   "@schemaNetnsKey": {
-    "description": "internal/schema/tables_gen.go:205 init"
+    "description": "pkg/schema/tables_gen.go:205 init"
   },
   "schemaNetnsPlaceholder": "default or /run/netns/default",
   "@schemaNetnsPlaceholder": {
-    "description": "internal/schema/tables_gen.go:205 init"
+    "description": "pkg/schema/tables_gen.go:205 init"
   },
   "schemaNetworkKey": "Network",
   "@schemaNetworkKey": {
-    "description": "internal/schema/tables_gen.go:425 init"
+    "description": "pkg/schema/tables_gen.go:425 init"
   },
   "schemaNetworkStrategy": "Network strategy",
   "@schemaNetworkStrategy": {
-    "description": "internal/schema/tables_gen.go:28 init"
+    "description": "pkg/schema/tables_gen.go:28 init"
   },
   "schemaNetworkStrategyHint": "Path selection strategy with multiple interfaces",
   "@schemaNetworkStrategyHint": {
-    "description": "internal/schema/tables_gen.go:1290 init"
+    "description": "pkg/schema/tables_gen.go:1290 init"
   },
   "schemaNetworkStrategyKey": "Network strategy",
   "@schemaNetworkStrategyKey": {
-    "description": "internal/schema/tables_gen.go:1290 init"
+    "description": "pkg/schema/tables_gen.go:1290 init"
   },
   "schemaNetworkType": "Network type",
   "@schemaNetworkType": {
-    "description": "internal/schema/tables_gen.go:29 init"
+    "description": "pkg/schema/tables_gen.go:29 init"
   },
   "schemaNetworkTypeHint": "Interface types this connection may use",
   "@schemaNetworkTypeHint": {
-    "description": "internal/schema/tables_gen.go:1291 init"
+    "description": "pkg/schema/tables_gen.go:1291 init"
   },
   "schemaNetworkTypeKey": "Network type",
   "@schemaNetworkTypeKey": {
-    "description": "internal/schema/tables_gen.go:1291 init"
+    "description": "pkg/schema/tables_gen.go:1291 init"
   },
   "schemaNoAuthIfEmpty": "Leave empty for no authentication",
   "@schemaNoAuthIfEmpty": {
-    "description": "internal/schema/tables_gen.go:340 init"
+    "description": "pkg/schema/tables_gen.go:340 init"
   },
   "schemaNoReturn": "Stay on current member after preferred one recovers",
   "@schemaNoReturn": {
-    "description": "internal/schema/tables_gen.go:2397 init"
+    "description": "pkg/schema/tables_gen.go:2397 init"
   },
   "schemaNoUdp": "Disable UDP (DTLS)",
   "@schemaNoUdp": {
-    "description": "internal/schema/tables_gen.go:2525 init"
+    "description": "pkg/schema/tables_gen.go:2525 init"
   },
   "schemaObfs": "Obfs",
   "@schemaObfs": {
-    "description": "internal/schema/tables_gen.go:1581 init"
+    "description": "pkg/schema/tables_gen.go:1581 init"
   },
   "schemaObfsHost": "Obfuscation host",
   "@schemaObfsHost": {
-    "description": "internal/schema/tables_gen.go:1394 init"
+    "description": "pkg/schema/tables_gen.go:1394 init"
   },
   "schemaObfsMode": "Obfuscation mode",
   "@schemaObfsMode": {
-    "description": "internal/schema/tables_gen.go:167 init"
+    "description": "pkg/schema/tables_gen.go:167 init"
   },
   "schemaObfsParam": "Obfs param",
   "@schemaObfsParam": {
-    "description": "internal/schema/tables_gen.go:1582 init"
+    "description": "pkg/schema/tables_gen.go:1582 init"
   },
   "schemaObfsPassword": "Obfuscation password",
   "@schemaObfsPassword": {
-    "description": "internal/schema/tables_gen.go:89 init"
+    "description": "pkg/schema/tables_gen.go:89 init"
   },
   "schemaObfsType": "Obfuscation type",
   "@schemaObfsType": {
-    "description": "internal/schema/tables_gen.go:741 init"
+    "description": "pkg/schema/tables_gen.go:741 init"
   },
   "schemaOpenvpnTlsHint": "Object: server_name, certificate(_path), client_certificate(_path), client_key(_path), peer_fingerprint, control_wrap, etc.",
   "@schemaOpenvpnTlsHint": {
-    "description": "internal/schema/tables_gen.go:2577 init"
+    "description": "pkg/schema/tables_gen.go:2577 init"
   },
   "schemaOverrideAddress": "Override address",
   "@schemaOverrideAddress": {
-    "description": "internal/schema/tables_gen.go:1219 init"
+    "description": "pkg/schema/tables_gen.go:1219 init"
   },
   "schemaOverridePort": "Override port",
   "@schemaOverridePort": {
-    "description": "internal/schema/tables_gen.go:1220 init"
+    "description": "pkg/schema/tables_gen.go:1220 init"
   },
   "schemaOvpnTlsHint": "Object: certificate(_path), key(_path), client_certificate(_path), verify_client_certificate, control_wrap, etc.",
   "@schemaOvpnTlsHint": {
-    "description": "internal/schema/tables_gen.go:2656 init"
+    "description": "pkg/schema/tables_gen.go:2656 init"
   },
   "schemaPackageHint": "Android package name",
   "@schemaPackageHint": {
-    "description": "internal/schema/schema.go:125 "
+    "description": "pkg/schema/schema.go:125 "
   },
   "schemaPacketEncoding": "Packet encoding",
   "@schemaPacketEncoding": {
-    "description": "internal/schema/tables_gen.go:1612 init"
+    "description": "pkg/schema/tables_gen.go:1612 init"
   },
   "schemaPadding": "Padding",
   "@schemaPadding": {
-    "description": "internal/schema/tables_gen.go:428 init"
+    "description": "pkg/schema/tables_gen.go:428 init"
   },
   "schemaPaddingScheme": "Padding scheme",
   "@schemaPaddingScheme": {
-    "description": "internal/schema/tables_gen.go:1003 init"
+    "description": "pkg/schema/tables_gen.go:1003 init"
   },
   "schemaPairTimeout": "Pairing timeout",
   "@schemaPairTimeout": {
-    "description": "internal/schema/tables_gen.go:1210 init"
+    "description": "pkg/schema/tables_gen.go:1210 init"
   },
   "schemaPasswordAuthDisabled": "Disable password authentication",
   "@schemaPasswordAuthDisabled": {
-    "description": "internal/schema/tables_gen.go:2533 init"
+    "description": "pkg/schema/tables_gen.go:2533 init"
   },
   "schemaPeerAddress": "Peer address",
   "@schemaPeerAddress": {
-    "description": "internal/schema/tables_gen.go:2600 init"
+    "description": "pkg/schema/tables_gen.go:2600 init"
   },
   "schemaPeerAddressIpv6": "Peer IPv6 address",
   "@schemaPeerAddressIpv6": {
-    "description": "internal/schema/tables_gen.go:2601 init"
+    "description": "pkg/schema/tables_gen.go:2601 init"
   },
   "schemaPeerPublicKey": "Peer public key",
   "@schemaPeerPublicKey": {
-    "description": "internal/schema/tables_gen.go:2224 init"
+    "description": "pkg/schema/tables_gen.go:2224 init"
   },
   "schemaPeers": "Peers",
   "@schemaPeers": {
-    "description": "internal/schema/tables_gen.go:2472 init"
+    "description": "pkg/schema/tables_gen.go:2472 init"
   },
   "schemaPermitWithoutStream": "Permit without stream",
   "@schemaPermitWithoutStream": {
-    "description": "internal/schema/tables_gen.go:491 init"
+    "description": "pkg/schema/tables_gen.go:491 init"
   },
   "schemaPfs": "Perfect forward secrecy",
   "@schemaPfs": {
-    "description": "internal/schema/tables_gen.go:2535 init"
+    "description": "pkg/schema/tables_gen.go:2535 init"
   },
   "schemaPingInterval": "Ping interval ping_interval",
   "@schemaPingInterval": {
-    "description": "internal/schema/tables_gen.go:2615 init"
+    "description": "pkg/schema/tables_gen.go:2615 init"
   },
   "schemaPingRestart": "Ping restart ping_restart",
   "@schemaPingRestart": {
-    "description": "internal/schema/tables_gen.go:2616 init"
+    "description": "pkg/schema/tables_gen.go:2616 init"
   },
   "schemaPingRestartDisabled": "Disable ping restart",
   "@schemaPingRestartDisabled": {
-    "description": "internal/schema/tables_gen.go:2596 init"
+    "description": "pkg/schema/tables_gen.go:2596 init"
   },
   "schemaPingTimeout": "Ping timeout",
   "@schemaPingTimeout": {
-    "description": "internal/schema/tables_gen.go:490 init"
+    "description": "pkg/schema/tables_gen.go:490 init"
   },
   "schemaPlugin": "Plugin",
   "@schemaPlugin": {
-    "description": "internal/schema/tables_gen.go:1537 init"
+    "description": "pkg/schema/tables_gen.go:1537 init"
   },
   "schemaPluginOpts": "Plugin options",
   "@schemaPluginOpts": {
-    "description": "internal/schema/tables_gen.go:1538 init"
+    "description": "pkg/schema/tables_gen.go:1538 init"
   },
   "schemaPortMappingEnabled": "Enable port mapping",
   "@schemaPortMappingEnabled": {
-    "description": "internal/schema/tables_gen.go:865 init"
+    "description": "pkg/schema/tables_gen.go:865 init"
   },
   "schemaPostQuantum": "Post-quantum",
   "@schemaPostQuantum": {
-    "description": "internal/schema/tables_gen.go:42 init"
+    "description": "pkg/schema/tables_gen.go:42 init"
   },
   "schemaPredictiveAttemptTimeout": "Predictive · Attempt timeout",
   "@schemaPredictiveAttemptTimeout": {
-    "description": "internal/schema/tables_gen.go:2300 init"
+    "description": "pkg/schema/tables_gen.go:2300 init"
   },
   "schemaPredictiveConcurrency": "Predictive · Concurrency",
   "@schemaPredictiveConcurrency": {
-    "description": "internal/schema/tables_gen.go:2299 init"
+    "description": "pkg/schema/tables_gen.go:2299 init"
   },
   "schemaPredictiveScanRange": "Predictive · Scan range",
   "@schemaPredictiveScanRange": {
-    "description": "internal/schema/tables_gen.go:2298 init"
+    "description": "pkg/schema/tables_gen.go:2298 init"
   },
   "schemaPrivateKey": "Private key",
   "@schemaPrivateKey": {
-    "description": "internal/schema/tables_gen.go:115 init"
+    "description": "pkg/schema/tables_gen.go:115 init"
   },
   "schemaPrivateKeyKey": "Private key",
   "@schemaPrivateKeyKey": {
-    "description": "internal/schema/tables_gen.go:2471 init"
+    "description": "pkg/schema/tables_gen.go:2471 init"
   },
   "schemaPrivateKeyPath": "Private key path",
   "@schemaPrivateKeyPath": {
-    "description": "internal/schema/tables_gen.go:116 init"
+    "description": "pkg/schema/tables_gen.go:116 init"
   },
   "schemaPrivateKeyPem": "Private key PEM",
   "@schemaPrivateKeyPem": {
-    "description": "internal/schema/tables_gen.go:244 init"
+    "description": "pkg/schema/tables_gen.go:244 init"
   },
   "schemaProtectPath": "Protect path",
   "@schemaProtectPath": {
-    "description": "internal/schema/tables_gen.go:30 init"
+    "description": "pkg/schema/tables_gen.go:30 init"
   },
   "schemaProtectPathHint": "Unix socket path for protecting sockets",
   "@schemaProtectPathHint": {
-    "description": "internal/schema/tables_gen.go:1281 init"
+    "description": "pkg/schema/tables_gen.go:1281 init"
   },
   "schemaProtectPathKey": "Protect path",
   "@schemaProtectPathKey": {
-    "description": "internal/schema/tables_gen.go:1281 init"
+    "description": "pkg/schema/tables_gen.go:1281 init"
   },
   "schemaProtocolParam": "Protocol param",
   "@schemaProtocolParam": {
-    "description": "internal/schema/tables_gen.go:1580 init"
+    "description": "pkg/schema/tables_gen.go:1580 init"
   },
   "schemaPsk": "Pre-shared key",
   "@schemaPsk": {
-    "description": "internal/schema/tables_gen.go:168 init"
+    "description": "pkg/schema/tables_gen.go:168 init"
   },
   "schemaPublicAddress": "Public address remote",
   "@schemaPublicAddress": {
-    "description": "internal/schema/tables_gen.go:2657 init"
+    "description": "pkg/schema/tables_gen.go:2657 init"
   },
   "schemaPublicPort": "Public port remote_port",
   "@schemaPublicPort": {
-    "description": "internal/schema/tables_gen.go:2658 init"
+    "description": "pkg/schema/tables_gen.go:2658 init"
   },
   "schemaPullFilters": "Pull filters",
   "@schemaPullFilters": {
-    "description": "internal/schema/tables_gen.go:2588 init"
+    "description": "pkg/schema/tables_gen.go:2588 init"
   },
   "schemaPullFiltersHint": "Array of objects: action (accept/ignore/reject), text",
   "@schemaPullFiltersHint": {
-    "description": "internal/schema/tables_gen.go:2588 init"
+    "description": "pkg/schema/tables_gen.go:2588 init"
   },
   "schemaPunchNetwork": "Hole punching network",
   "@schemaPunchNetwork": {
-    "description": "internal/schema/tables_gen.go:1207 init"
+    "description": "pkg/schema/tables_gen.go:1207 init"
   },
   "schemaPunchStrategy": "Hole punching strategy",
   "@schemaPunchStrategy": {
-    "description": "internal/schema/tables_gen.go:1211 init"
+    "description": "pkg/schema/tables_gen.go:1211 init"
   },
   "schemaPushHint": "Object: routes, dns, dns_servers, search_domains, redirect_gateway, block_outside_dns, etc.",
   "@schemaPushHint": {
-    "description": "internal/schema/tables_gen.go:2662 init"
+    "description": "pkg/schema/tables_gen.go:2662 init"
   },
   "schemaPushOptions": "Push options push",
   "@schemaPushOptions": {
-    "description": "internal/schema/tables_gen.go:2662 init"
+    "description": "pkg/schema/tables_gen.go:2662 init"
   },
   "schemaQueryOutbound": "Query outbound",
   "@schemaQueryOutbound": {
-    "description": "internal/schema/tables_gen.go:2717 init"
+    "description": "pkg/schema/tables_gen.go:2717 init"
   },
   "schemaQueryOutboundHint": "Outbound used for DNS requests",
   "@schemaQueryOutboundHint": {
-    "description": "internal/schema/tables_gen.go:2717 init"
+    "description": "pkg/schema/tables_gen.go:2717 init"
   },
   "schemaQueueLength": "Queue length",
   "@schemaQueueLength": {
-    "description": "internal/schema/tables_gen.go:2539 init"
+    "description": "pkg/schema/tables_gen.go:2539 init"
   },
   "schemaQuicCongestionControl": "QUIC congestion control",
   "@schemaQuicCongestionControl": {
-    "description": "internal/schema/tables_gen.go:1080 init"
+    "description": "pkg/schema/tables_gen.go:1080 init"
   },
   "schemaQuicEnabled": "Enable QUIC",
   "@schemaQuicEnabled": {
-    "description": "internal/schema/tables_gen.go:2317 init"
+    "description": "pkg/schema/tables_gen.go:2317 init"
   },
   "schemaQuicSessionReceiveWindow": "QUIC session receive window",
   "@schemaQuicSessionReceiveWindow": {
-    "description": "internal/schema/tables_gen.go:2320 init"
+    "description": "pkg/schema/tables_gen.go:2320 init"
   },
   "schemaRandomPort": "Random port",
   "@schemaRandomPort": {
-    "description": "internal/schema/schema.go:27 "
+    "description": "pkg/schema/schema.go:27 "
   },
   "schemaRangeHint": "Format start:end, inclusive",
   "@schemaRangeHint": {
-    "description": "internal/schema/schema.go:111 "
+    "description": "pkg/schema/schema.go:111 "
   },
   "schemaRealityEnabled": "Enable REALITY",
   "@schemaRealityEnabled": {
-    "description": "internal/schema/tables_gen.go:119 init"
+    "description": "pkg/schema/tables_gen.go:119 init"
   },
   "schemaRealityHandshakePort": "REALITY handshake port",
   "@schemaRealityHandshakePort": {
-    "description": "internal/schema/tables_gen.go:253 init"
+    "description": "pkg/schema/tables_gen.go:253 init"
   },
   "schemaRealityHandshakeServer": "REALITY handshake server",
   "@schemaRealityHandshakeServer": {
-    "description": "internal/schema/tables_gen.go:252 init"
+    "description": "pkg/schema/tables_gen.go:252 init"
   },
   "schemaRealityMaxTimeDiff": "REALITY max time difference",
   "@schemaRealityMaxTimeDiff": {
-    "description": "internal/schema/tables_gen.go:256 init"
+    "description": "pkg/schema/tables_gen.go:256 init"
   },
   "schemaRealityPrivateKey": "REALITY private key",
   "@schemaRealityPrivateKey": {
-    "description": "internal/schema/tables_gen.go:150 init"
+    "description": "pkg/schema/tables_gen.go:150 init"
   },
   "schemaRealityPublicKey": "REALITY public key",
   "@schemaRealityPublicKey": {
-    "description": "internal/schema/tables_gen.go:1366 init"
+    "description": "pkg/schema/tables_gen.go:1366 init"
   },
   "schemaRealityPublicKeyKey": "REALITY public key",
   "@schemaRealityPublicKeyKey": {
-    "description": "internal/schema/tables_gen.go:1499 init"
+    "description": "pkg/schema/tables_gen.go:1499 init"
   },
   "schemaReconnectTimeout": "Reconnect timeout",
   "@schemaReconnectTimeout": {
-    "description": "internal/schema/tables_gen.go:2541 init"
+    "description": "pkg/schema/tables_gen.go:2541 init"
   },
   "schemaRecordFragmentKey": "TLS record fragment",
   "@schemaRecordFragmentKey": {
-    "description": "internal/schema/tables_gen.go:1494 init"
+    "description": "pkg/schema/tables_gen.go:1494 init"
   },
   "schemaRedirectGateway": "Redirect default gateway",
   "@schemaRedirectGateway": {
-    "description": "internal/schema/tables_gen.go:2592 init"
+    "description": "pkg/schema/tables_gen.go:2592 init"
   },
   "schemaRedirectGatewayFlags": "Redirect flags",
   "@schemaRedirectGatewayFlags": {
-    "description": "internal/schema/tables_gen.go:2593 init"
+    "description": "pkg/schema/tables_gen.go:2593 init"
   },
   "schemaRedirectPrivate": "Redirect private subnets",
   "@schemaRedirectPrivate": {
-    "description": "internal/schema/tables_gen.go:2594 init"
+    "description": "pkg/schema/tables_gen.go:2594 init"
   },
   "schemaRegion": "Region",
   "@schemaRegion": {
-    "description": "internal/schema/tables_gen.go:44 init"
+    "description": "pkg/schema/tables_gen.go:44 init"
   },
   "schemaRelayServerPort": "Relay server port",
   "@schemaRelayServerPort": {
-    "description": "internal/schema/tables_gen.go:2432 init"
+    "description": "pkg/schema/tables_gen.go:2432 init"
   },
   "schemaRelayStaticEndpoints": "Relay static endpoints",
   "@schemaRelayStaticEndpoints": {
-    "description": "internal/schema/tables_gen.go:2434 init"
+    "description": "pkg/schema/tables_gen.go:2434 init"
   },
   "schemaRemoteRandom": "Pick server at random",
   "@schemaRemoteRandom": {
-    "description": "internal/schema/tables_gen.go:2579 init"
+    "description": "pkg/schema/tables_gen.go:2579 init"
   },
   "schemaRenegotiateBytes": "Renegotiation bytes",
   "@schemaRenegotiateBytes": {
-    "description": "internal/schema/tables_gen.go:2619 init"
+    "description": "pkg/schema/tables_gen.go:2619 init"
   },
   "schemaRenegotiateDisabled": "Disable renegotiation",
   "@schemaRenegotiateDisabled": {
-    "description": "internal/schema/tables_gen.go:2618 init"
+    "description": "pkg/schema/tables_gen.go:2618 init"
   },
   "schemaRenegotiateInterval": "Renegotiation interval",
   "@schemaRenegotiateInterval": {
-    "description": "internal/schema/tables_gen.go:2617 init"
+    "description": "pkg/schema/tables_gen.go:2617 init"
   },
   "schemaRenegotiatePackets": "Renegotiation packets",
   "@schemaRenegotiatePackets": {
-    "description": "internal/schema/tables_gen.go:2620 init"
+    "description": "pkg/schema/tables_gen.go:2620 init"
   },
   "schemaReplayWindow": "Replay window replay_window",
   "@schemaReplayWindow": {
-    "description": "internal/schema/tables_gen.go:2613 init"
+    "description": "pkg/schema/tables_gen.go:2613 init"
   },
   "schemaReplayWindowTime": "Replay window time",
   "@schemaReplayWindowTime": {
-    "description": "internal/schema/tables_gen.go:2614 init"
+    "description": "pkg/schema/tables_gen.go:2614 init"
   },
   "schemaReportedOs": "Reported OS",
   "@schemaReportedOs": {
-    "description": "internal/schema/tables_gen.go:2518 init"
+    "description": "pkg/schema/tables_gen.go:2518 init"
   },
   "schemaReserved": "Reserved",
   "@schemaReserved": {
-    "description": "internal/schema/tables_gen.go:2228 init"
+    "description": "pkg/schema/tables_gen.go:2228 init"
   },
   "schemaResolveClientSubnetHint": "Attach EDNS Client Subnet when resolving this server's domain",
   "@schemaResolveClientSubnetHint": {
-    "description": "internal/schema/tables_gen.go:2737 init"
+    "description": "pkg/schema/tables_gen.go:2737 init"
   },
   "schemaResolveDisableCacheHint": "Bypass the DNS cache when resolving this server's domain",
   "@schemaResolveDisableCacheHint": {
-    "description": "internal/schema/tables_gen.go:2735 init"
+    "description": "pkg/schema/tables_gen.go:2735 init"
   },
   "schemaResolveRewriteTtlHint": "Rewrite the TTL of this server's domain resolution results, in seconds",
   "@schemaResolveRewriteTtlHint": {
-    "description": "internal/schema/tables_gen.go:2736 init"
+    "description": "pkg/schema/tables_gen.go:2736 init"
   },
   "schemaResolveStrategy": "Resolve strategy",
   "@schemaResolveStrategy": {
-    "description": "internal/schema/tables_gen.go:2734 init"
+    "description": "pkg/schema/tables_gen.go:2734 init"
   },
   "schemaResolveStrategyHint": "Overrides the address selection strategy for resolving this server's domain",
   "@schemaResolveStrategyHint": {
-    "description": "internal/schema/tables_gen.go:2734 init"
+    "description": "pkg/schema/tables_gen.go:2734 init"
   },
   "schemaReuse": "Connection reuse",
   "@schemaReuse": {
-    "description": "internal/schema/tables_gen.go:1398 init"
+    "description": "pkg/schema/tables_gen.go:1398 init"
   },
   "schemaReuseAddr": "Reuse address",
   "@schemaReuseAddr": {
-    "description": "internal/schema/tables_gen.go:31 init"
+    "description": "pkg/schema/tables_gen.go:31 init"
   },
   "schemaReuseAddrHint": "SO_REUSEADDR, allows quick port rebinding",
   "@schemaReuseAddrHint": {
-    "description": "internal/schema/tables_gen.go:262 init"
+    "description": "pkg/schema/tables_gen.go:262 init"
   },
   "schemaRewriteTtl": "Rewrite TTL",
   "@schemaRewriteTtl": {
-    "description": "internal/schema/tables_gen.go:19 init"
+    "description": "pkg/schema/tables_gen.go:19 init"
   },
   "schemaRoom": "Room",
   "@schemaRoom": {
-    "description": "internal/schema/tables_gen.go:1205 init"
+    "description": "pkg/schema/tables_gen.go:1205 init"
   },
   "schemaRouteAddress": "Route address",
   "@schemaRouteAddress": {
-    "description": "internal/schema/tables_gen.go:201 init"
+    "description": "pkg/schema/tables_gen.go:201 init"
   },
   "schemaRouteAddressHint": "Only route these subnets into TUN; leave empty for all",
   "@schemaRouteAddressHint": {
-    "description": "internal/schema/tables_gen.go:201 init"
+    "description": "pkg/schema/tables_gen.go:201 init"
   },
   "schemaRouteAddressSet": "Route address set",
   "@schemaRouteAddressSet": {
-    "description": "internal/schema/tables_gen.go:202 init"
+    "description": "pkg/schema/tables_gen.go:202 init"
   },
   "schemaRouteAddressSetHint": "Rule set tags; matching addresses are routed into TUN",
   "@schemaRouteAddressSetHint": {
-    "description": "internal/schema/tables_gen.go:202 init"
+    "description": "pkg/schema/tables_gen.go:202 init"
   },
   "schemaRouteExcludeAddress": "Route exclude address",
   "@schemaRouteExcludeAddress": {
-    "description": "internal/schema/tables_gen.go:203 init"
+    "description": "pkg/schema/tables_gen.go:203 init"
   },
   "schemaRouteExcludeAddressHint": "Subnets that bypass TUN; filled with a default list when the TUN is created, edit freely",
   "@schemaRouteExcludeAddressHint": {
-    "description": "internal/schema/tables_gen.go:203 init"
+    "description": "pkg/schema/tables_gen.go:203 init"
   },
   "schemaRouteExcludeAddressSet": "Route exclude address set",
   "@schemaRouteExcludeAddressSet": {
-    "description": "internal/schema/tables_gen.go:204 init"
+    "description": "pkg/schema/tables_gen.go:204 init"
   },
   "schemaRouteExcludeSetHint": "Rule set tags; matching addresses bypass TUN",
   "@schemaRouteExcludeSetHint": {
-    "description": "internal/schema/tables_gen.go:204 init"
+    "description": "pkg/schema/tables_gen.go:204 init"
   },
   "schemaRouteGateway": "Route gateway",
   "@schemaRouteGateway": {
-    "description": "internal/schema/tables_gen.go:2590 init"
+    "description": "pkg/schema/tables_gen.go:2590 init"
   },
   "schemaRouteMetric": "Route metric",
   "@schemaRouteMetric": {
-    "description": "internal/schema/tables_gen.go:2591 init"
+    "description": "pkg/schema/tables_gen.go:2591 init"
   },
   "schemaRouteNoPull": "Do not pull server routes",
   "@schemaRouteNoPull": {
-    "description": "internal/schema/tables_gen.go:2587 init"
+    "description": "pkg/schema/tables_gen.go:2587 init"
   },
   "schemaRoutes": "Routes",
   "@schemaRoutes": {
-    "description": "internal/schema/tables_gen.go:2589 init"
+    "description": "pkg/schema/tables_gen.go:2589 init"
   },
   "schemaRoutingMark": "Routing mark",
   "@schemaRoutingMark": {
-    "description": "internal/schema/tables_gen.go:32 init"
+    "description": "pkg/schema/tables_gen.go:32 init"
   },
   "schemaRoutingMarkHint": "SO_MARK, used with ip rule",
   "@schemaRoutingMarkHint": {
-    "description": "internal/schema/tables_gen.go:261 init"
+    "description": "pkg/schema/tables_gen.go:261 init"
   },
   "schemaRoutingMarkKey": "Routing mark",
   "@schemaRoutingMarkKey": {
-    "description": "internal/schema/tables_gen.go:261 init"
+    "description": "pkg/schema/tables_gen.go:261 init"
   },
   "schemaRuleSetTagHint": "Rule set tag, must be defined under “Route”",
   "@schemaRuleSetTagHint": {
-    "description": "internal/schema/schema.go:88 "
+    "description": "pkg/schema/schema.go:88 "
   },
   "schemaSelectAlpn": "Select ALPN",
   "@schemaSelectAlpn": {
-    "description": "internal/schema/tables_gen.go:237 init"
+    "description": "pkg/schema/tables_gen.go:237 init"
   },
   "schemaServerAddress": "Server address",
   "@schemaServerAddress": {
-    "description": "internal/schema/tables_gen.go:20 init"
+    "description": "pkg/schema/tables_gen.go:20 init"
   },
   "schemaServerAddressPool": "Server address pool address",
   "@schemaServerAddressPool": {
-    "description": "internal/schema/tables_gen.go:2655 init"
+    "description": "pkg/schema/tables_gen.go:2655 init"
   },
   "schemaServerDomainResolver": "Domain resolver",
   "@schemaServerDomainResolver": {
-    "description": "internal/schema/tables_gen.go:1289 init"
+    "description": "pkg/schema/tables_gen.go:1289 init"
   },
   "schemaServerKey": "Server",
   "@schemaServerKey": {
-    "description": "internal/schema/tables_gen.go:2505 init"
+    "description": "pkg/schema/tables_gen.go:2505 init"
   },
   "schemaServerNameSni": "Server name (SNI)",
   "@schemaServerNameSni": {
-    "description": "internal/schema/tables_gen.go:152 init"
+    "description": "pkg/schema/tables_gen.go:152 init"
   },
   "schemaServerPasteHint": "You can paste user:password@host:port; http(s):// and socks5:// prefixes are supported",
   "@schemaServerPasteHint": {
-    "description": "internal/schema/tables_gen.go:1439 init"
+    "description": "pkg/schema/tables_gen.go:1439 init"
   },
   "schemaServerPlaceholder": "example.com or 1.2.3.4",
   "@schemaServerPlaceholder": {
-    "description": "internal/schema/tables_gen.go:1439 init"
+    "description": "pkg/schema/tables_gen.go:1439 init"
   },
   "schemaServerPort": "Server port",
   "@schemaServerPort": {
-    "description": "internal/schema/tables_gen.go:143 init"
+    "description": "pkg/schema/tables_gen.go:143 init"
   },
   "schemaServerPorts": "Server ports",
   "@schemaServerPorts": {
-    "description": "internal/schema/tables_gen.go:1334 init"
+    "description": "pkg/schema/tables_gen.go:1334 init"
   },
   "schemaServerPortsBackup": "Server ports",
   "@schemaServerPortsBackup": {
-    "description": "internal/schema/tables_gen.go:1870 init"
+    "description": "pkg/schema/tables_gen.go:1870 init"
   },
   "schemaServers": "Servers",
   "@schemaServers": {
-    "description": "internal/schema/tables_gen.go:2578 init"
+    "description": "pkg/schema/tables_gen.go:2578 init"
   },
   "schemaServersHint": "Array of objects: server, server_port, network",
   "@schemaServersHint": {
-    "description": "internal/schema/tables_gen.go:2578 init"
+    "description": "pkg/schema/tables_gen.go:2578 init"
   },
   "schemaSetSystemProxy": "Set as system proxy",
   "@schemaSetSystemProxy": {
-    "description": "internal/schema/tables_gen.go:232 init"
+    "description": "pkg/schema/tables_gen.go:232 init"
   },
   "schemaSignalAddress": "Signaling address",
   "@schemaSignalAddress": {
-    "description": "internal/schema/tables_gen.go:1204 init"
+    "description": "pkg/schema/tables_gen.go:1204 init"
   },
   "schemaSignalProofHint": "Only needed for UDP hole punching; must match the peer",
   "@schemaSignalProofHint": {
-    "description": "internal/schema/tables_gen.go:1209 init"
+    "description": "pkg/schema/tables_gen.go:1209 init"
   },
   "schemaSignalProofPassword": "Signaling proof password",
   "@schemaSignalProofPassword": {
-    "description": "internal/schema/tables_gen.go:1209 init"
+    "description": "pkg/schema/tables_gen.go:1209 init"
   },
   "schemaSignalServerIp": "Signaling server IP",
   "@schemaSignalServerIp": {
-    "description": "internal/schema/tables_gen.go:1206 init"
+    "description": "pkg/schema/tables_gen.go:1206 init"
   },
   "schemaSkipCertVerify": "Skip certificate verification",
   "@schemaSkipCertVerify": {
-    "description": "internal/schema/tables_gen.go:236 init"
+    "description": "pkg/schema/tables_gen.go:236 init"
   },
   "schemaSs2022PasswordHint": "2022-* methods need 16 or 32 bytes after Base64 decoding",
   "@schemaSs2022PasswordHint": {
-    "description": "internal/schema/tables_gen.go:1536 init"
+    "description": "pkg/schema/tables_gen.go:1536 init"
   },
   "schemaSshServerEnabled": "Enable SSH server",
   "@schemaSshServerEnabled": {
-    "description": "internal/schema/tables_gen.go:2440 init"
+    "description": "pkg/schema/tables_gen.go:2440 init"
   },
   "schemaSshServerHint": "Runs Tailscale SSH on port 22 of the tailnet; access is controlled by SSH ACLs in the admin console",
   "@schemaSshServerHint": {
-    "description": "internal/schema/tables_gen.go:2440 init"
+    "description": "pkg/schema/tables_gen.go:2440 init"
   },
   "schemaStableSide": "Stable side",
   "@schemaStableSide": {
-    "description": "internal/schema/tables_gen.go:1212 init"
+    "description": "pkg/schema/tables_gen.go:1212 init"
   },
   "schemaStack": "Stack",
   "@schemaStack": {
-    "description": "internal/schema/tables_gen.go:183 init"
+    "description": "pkg/schema/tables_gen.go:183 init"
   },
   "schemaStackHint": "By default the stack is chosen by the current core version",
   "@schemaStackHint": {
-    "description": "internal/schema/tables_gen.go:183 init"
+    "description": "pkg/schema/tables_gen.go:183 init"
   },
   "schemaStateDirectory": "State directory",
   "@schemaStateDirectory": {
-    "description": "internal/schema/tables_gen.go:2422 init"
+    "description": "pkg/schema/tables_gen.go:2422 init"
   },
   "schemaStateDirectoryHint": "Directory for Tailscale state, tailscale by default",
   "@schemaStateDirectoryHint": {
-    "description": "internal/schema/tables_gen.go:2422 init"
+    "description": "pkg/schema/tables_gen.go:2422 init"
   },
   "schemaStaticChallenge": "Static challenge",
   "@schemaStaticChallenge": {
-    "description": "internal/schema/tables_gen.go:2581 init"
+    "description": "pkg/schema/tables_gen.go:2581 init"
   },
   "schemaStaticChallengeEcho": "Echo static challenge input",
   "@schemaStaticChallengeEcho": {
-    "description": "internal/schema/tables_gen.go:2582 init"
+    "description": "pkg/schema/tables_gen.go:2582 init"
   },
   "schemaStaticKey": "Static key",
   "@schemaStaticKey": {
-    "description": "internal/schema/tables_gen.go:2603 init"
+    "description": "pkg/schema/tables_gen.go:2603 init"
   },
   "schemaStaticKeyPath": "Static key path",
   "@schemaStaticKeyPath": {
-    "description": "internal/schema/tables_gen.go:2604 init"
+    "description": "pkg/schema/tables_gen.go:2604 init"
   },
   "schemaStrategy": "Strategy",
   "@schemaStrategy": {
-    "description": "internal/schema/tables_gen.go:21 init"
+    "description": "pkg/schema/tables_gen.go:21 init"
   },
   "schemaStreamReceiveWindow": "Stream receive window",
   "@schemaStreamReceiveWindow": {
-    "description": "internal/schema/tables_gen.go:92 init"
+    "description": "pkg/schema/tables_gen.go:92 init"
   },
   "schemaStrictMode": "Strict mode",
   "@schemaStrictMode": {
-    "description": "internal/schema/tables_gen.go:1159 init"
+    "description": "pkg/schema/tables_gen.go:1159 init"
   },
   "schemaStrictRoute": "Strict route",
   "@schemaStrictRoute": {
-    "description": "internal/schema/tables_gen.go:188 init"
+    "description": "pkg/schema/tables_gen.go:188 init"
   },
   "schemaStrictRouteHint": "Prevents traffic from bypassing TUN; Windows and Linux only",
   "@schemaStrictRouteHint": {
-    "description": "internal/schema/tables_gen.go:188 init"
+    "description": "pkg/schema/tables_gen.go:188 init"
   },
   "schemaSubnet": "Subnet",
   "@schemaSubnet": {
-    "description": "internal/schema/schema.go:68 "
+    "description": "pkg/schema/schema.go:68 "
   },
   "schemaSubnetHint": "CIDR format, IPv4 or IPv6",
   "@schemaSubnetHint": {
-    "description": "internal/schema/schema.go:68 "
+    "description": "pkg/schema/schema.go:68 "
   },
   "schemaSystemInterface": "Create system TUN interface",
   "@schemaSystemInterface": {
-    "description": "internal/schema/tables_gen.go:2435 init"
+    "description": "pkg/schema/tables_gen.go:2435 init"
   },
   "schemaSystemInterfaceHint": "Requires privileges and must not conflict with an existing system interface",
   "@schemaSystemInterfaceHint": {
-    "description": "internal/schema/tables_gen.go:2475 init"
+    "description": "pkg/schema/tables_gen.go:2475 init"
   },
   "schemaSystemInterfaceName": "Interface name",
   "@schemaSystemInterfaceName": {
-    "description": "internal/schema/tables_gen.go:2436 init"
+    "description": "pkg/schema/tables_gen.go:2436 init"
   },
   "schemaTaildropDirectory": "Taildrop folder",
   "@schemaTaildropDirectory": {
-    "description": "internal/schema/tables_gen.go:2444 init"
+    "description": "pkg/schema/tables_gen.go:2444 init"
   },
   "schemaTaildropDirectoryHint": "Where received files are saved; relative paths are based on the working directory",
   "@schemaTaildropDirectoryHint": {
-    "description": "internal/schema/tables_gen.go:2444 init"
+    "description": "pkg/schema/tables_gen.go:2444 init"
   },
   "schemaTcpCongestionControl": "TCP congestion control",
   "@schemaTcpCongestionControl": {
-    "description": "internal/schema/tables_gen.go:2438 init"
+    "description": "pkg/schema/tables_gen.go:2438 init"
   },
   "schemaTcpCongestionHint": "TCP algorithm of the userspace network stack; CUBIC suits high-latency paths such as through a proxy",
   "@schemaTcpCongestionHint": {
-    "description": "internal/schema/tables_gen.go:2438 init"
+    "description": "pkg/schema/tables_gen.go:2438 init"
   },
   "schemaTcpKeepAlive": "TCP keep-alive idle time",
   "@schemaTcpKeepAlive": {
-    "description": "internal/schema/tables_gen.go:34 init"
+    "description": "pkg/schema/tables_gen.go:34 init"
   },
   "schemaTcpKeepAliveEnabled": "Enable TCP keep-alive",
   "@schemaTcpKeepAliveEnabled": {
-    "description": "internal/schema/tables_gen.go:2534 init"
+    "description": "pkg/schema/tables_gen.go:2534 init"
   },
   "schemaTcpKeepAliveIdle": "TCP keep-alive idle duration",
   "@schemaTcpKeepAliveIdle": {
-    "description": "internal/schema/tables_gen.go:1286 init"
+    "description": "pkg/schema/tables_gen.go:1286 init"
   },
   "schemaTcpKeepAliveInterval": "TCP keep-alive probe interval",
   "@schemaTcpKeepAliveInterval": {
-    "description": "internal/schema/tables_gen.go:35 init"
+    "description": "pkg/schema/tables_gen.go:35 init"
   },
   "schemaTcpKeepAliveProbe": "TCP keep-alive probe interval",
   "@schemaTcpKeepAliveProbe": {
-    "description": "internal/schema/tables_gen.go:1287 init"
+    "description": "pkg/schema/tables_gen.go:1287 init"
   },
   "schemaTestInterval": "Test interval",
   "@schemaTestInterval": {
-    "description": "internal/schema/tables_gen.go:2386 init"
+    "description": "pkg/schema/tables_gen.go:2386 init"
   },
   "schemaTestTimeout": "Test timeout",
   "@schemaTestTimeout": {
-    "description": "internal/schema/tables_gen.go:2394 init"
+    "description": "pkg/schema/tables_gen.go:2394 init"
   },
   "schemaTestUrl": "Test URL",
   "@schemaTestUrl": {
-    "description": "internal/schema/tables_gen.go:2385 init"
+    "description": "pkg/schema/tables_gen.go:2385 init"
   },
   "schemaTlsEnabled": "Enable TLS",
   "@schemaTlsEnabled": {
-    "description": "internal/schema/tables_gen.go:110 init"
+    "description": "pkg/schema/tables_gen.go:110 init"
   },
   "schemaTlsEngine": "TLS engine",
   "@schemaTlsEngine": {
-    "description": "internal/schema/tables_gen.go:807 init"
+    "description": "pkg/schema/tables_gen.go:807 init"
   },
   "schemaTlsFragment": "TLS fragment",
   "@schemaTlsFragment": {
-    "description": "internal/schema/tables_gen.go:845 init"
+    "description": "pkg/schema/tables_gen.go:845 init"
   },
   "schemaTlsFragmentFallbackDelay": "TLS fragment fallback delay",
   "@schemaTlsFragmentFallbackDelay": {
-    "description": "internal/schema/tables_gen.go:846 init"
+    "description": "pkg/schema/tables_gen.go:846 init"
   },
   "schemaTlsInsecure": "Skip certificate verification",
   "@schemaTlsInsecure": {
-    "description": "internal/schema/tables_gen.go:112 init"
+    "description": "pkg/schema/tables_gen.go:112 init"
   },
   "schemaTlsMaxVersion": "Max TLS version",
   "@schemaTlsMaxVersion": {
-    "description": "internal/schema/tables_gen.go:117 init"
+    "description": "pkg/schema/tables_gen.go:117 init"
   },
   "schemaTlsMinVersion": "Min TLS version",
   "@schemaTlsMinVersion": {
-    "description": "internal/schema/tables_gen.go:118 init"
+    "description": "pkg/schema/tables_gen.go:118 init"
   },
   "schemaTlsRecordFragment": "TLS record fragment",
   "@schemaTlsRecordFragment": {
-    "description": "internal/schema/tables_gen.go:856 init"
+    "description": "pkg/schema/tables_gen.go:856 init"
   },
   "schemaTlsSpoof": "TLS spoof",
   "@schemaTlsSpoof": {
-    "description": "internal/schema/tables_gen.go:858 init"
+    "description": "pkg/schema/tables_gen.go:858 init"
   },
   "schemaTlsSpoofMethod": "TLS spoof method",
   "@schemaTlsSpoofMethod": {
-    "description": "internal/schema/tables_gen.go:859 init"
+    "description": "pkg/schema/tables_gen.go:859 init"
   },
   "schemaTlsTimeout": "TLS timeout",
   "@schemaTlsTimeout": {
-    "description": "internal/schema/tables_gen.go:2597 init"
+    "description": "pkg/schema/tables_gen.go:2597 init"
   },
   "schemaToken": "Token",
   "@schemaToken": {
-    "description": "internal/schema/tables_gen.go:2511 init"
+    "description": "pkg/schema/tables_gen.go:2511 init"
   },
   "schemaTokenHint": "Object: mode (totp/hotp/stoken/oidc), secret, secret_path, pin, password, device_id, counter",
   "@schemaTokenHint": {
-    "description": "internal/schema/tables_gen.go:2511 init"
+    "description": "pkg/schema/tables_gen.go:2511 init"
   },
   "schemaTolerance": "Tolerance (ms)",
   "@schemaTolerance": {
-    "description": "internal/schema/tables_gen.go:2387 init"
+    "description": "pkg/schema/tables_gen.go:2387 init"
   },
   "schemaTopology": "Topology",
   "@schemaTopology": {
-    "description": "internal/schema/tables_gen.go:2602 init"
+    "description": "pkg/schema/tables_gen.go:2602 init"
   },
   "schemaTorrc": "Tor configuration",
   "@schemaTorrc": {
-    "description": "internal/schema/tables_gen.go:1435 init"
+    "description": "pkg/schema/tables_gen.go:1435 init"
   },
   "schemaTransportNetwork": "Network",
   "@schemaTransportNetwork": {
-    "description": "internal/schema/tables_gen.go:2573 init"
+    "description": "pkg/schema/tables_gen.go:2573 init"
   },
   "schemaTransportType": "Transport",
   "@schemaTransportType": {
-    "description": "internal/schema/tables_gen.go:480 init"
+    "description": "pkg/schema/tables_gen.go:480 init"
   },
   "schemaTrojanInterval": "Trojan interval",
   "@schemaTrojanInterval": {
-    "description": "internal/schema/tables_gen.go:2542 init"
+    "description": "pkg/schema/tables_gen.go:2542 init"
   },
   "schemaTrustedCertPem": "Trusted certificate PEM",
   "@schemaTrustedCertPem": {
-    "description": "internal/schema/tables_gen.go:1485 init"
+    "description": "pkg/schema/tables_gen.go:1485 init"
   },
   "schemaTsListenPortHint": "UDP port for WireGuard and peer-to-peer traffic, auto by default",
   "@schemaTsListenPortHint": {
-    "description": "internal/schema/tables_gen.go:2431 init"
+    "description": "pkg/schema/tables_gen.go:2431 init"
   },
   "schemaTunAddressHint": "Address of the TUN interface itself",
   "@schemaTunAddressHint": {
-    "description": "internal/schema/tables_gen.go:181 init"
+    "description": "pkg/schema/tables_gen.go:181 init"
   },
   "schemaTypeBlock": "Block",
   "@schemaTypeBlock": {
-    "description": "internal/schema/tables_gen.go:2955 init"
+    "description": "pkg/schema/tables_gen.go:2955 init"
   },
   "schemaTypeBurrow": "Burrow (hole punching)",
   "@schemaTypeBurrow": {
-    "description": "internal/schema/tables_gen.go:2963 init"
+    "description": "pkg/schema/tables_gen.go:2963 init"
   },
   "schemaTypeDirect": "Direct",
   "@schemaTypeDirect": {
-    "description": "internal/schema/tables_gen.go:2954 init"
+    "description": "pkg/schema/tables_gen.go:2954 init"
   },
   "schemaTypeFallback": "Fallback (failover)",
   "@schemaTypeFallback": {
-    "description": "internal/schema/tables_gen.go:2966 init"
+    "description": "pkg/schema/tables_gen.go:2966 init"
   },
   "schemaTypeLoadbalance": "LoadBalance (load balancing)",
   "@schemaTypeLoadbalance": {
-    "description": "internal/schema/tables_gen.go:2967 init"
+    "description": "pkg/schema/tables_gen.go:2967 init"
   },
   "schemaTypeOpenvpnClient": "OpenVPN client",
   "@schemaTypeOpenvpnClient": {
-    "description": "internal/schema/tables_gen.go:2934 init"
+    "description": "pkg/schema/tables_gen.go:2934 init"
   },
   "schemaTypeOpenvpnServer": "OpenVPN server",
   "@schemaTypeOpenvpnServer": {
-    "description": "internal/schema/tables_gen.go:2935 init"
+    "description": "pkg/schema/tables_gen.go:2935 init"
   },
   "schemaTypeSelector": "Selector (manual)",
   "@schemaTypeSelector": {
-    "description": "internal/schema/tables_gen.go:2964 init"
+    "description": "pkg/schema/tables_gen.go:2964 init"
   },
   "schemaTypeSmart": "Smart (smart selection)",
   "@schemaTypeSmart": {
-    "description": "internal/schema/tables_gen.go:2968 init"
+    "description": "pkg/schema/tables_gen.go:2968 init"
   },
   "schemaTypeTun": "TUN virtual interface",
   "@schemaTypeTun": {
-    "description": "internal/schema/tables_gen.go:2938 init"
+    "description": "pkg/schema/tables_gen.go:2938 init"
   },
   "schemaTypeUrltest": "URLTest (automatic)",
   "@schemaTypeUrltest": {
-    "description": "internal/schema/tables_gen.go:2965 init"
+    "description": "pkg/schema/tables_gen.go:2965 init"
   },
   "schemaUdpFiltering": "UDP filtering",
   "@schemaUdpFiltering": {
-    "description": "internal/schema/tables_gen.go:218 init"
+    "description": "pkg/schema/tables_gen.go:218 init"
   },
   "schemaUdpFragment": "Allow UDP fragmentation",
   "@schemaUdpFragment": {
-    "description": "internal/schema/tables_gen.go:37 init"
+    "description": "pkg/schema/tables_gen.go:37 init"
   },
   "schemaUdpMapping": "UDP mapping",
   "@schemaUdpMapping": {
-    "description": "internal/schema/tables_gen.go:217 init"
+    "description": "pkg/schema/tables_gen.go:217 init"
   },
   "schemaUdpMappingDefault": "Default endpoint_independent",
   "@schemaUdpMappingDefault": {
-    "description": "internal/schema/tables_gen.go:217 init"
+    "description": "pkg/schema/tables_gen.go:217 init"
   },
   "schemaUdpNatMax": "UDP NAT max",
   "@schemaUdpNatMax": {
-    "description": "internal/schema/tables_gen.go:219 init"
+    "description": "pkg/schema/tables_gen.go:219 init"
   },
   "schemaUdpNatMaxHint": "0 lets the platform choose based on memory",
   "@schemaUdpNatMaxHint": {
-    "description": "internal/schema/tables_gen.go:219 init"
+    "description": "pkg/schema/tables_gen.go:219 init"
   },
   "schemaUdpOverTcp": "Enable UDP over TCP",
   "@schemaUdpOverTcp": {
-    "description": "internal/schema/tables_gen.go:1466 init"
+    "description": "pkg/schema/tables_gen.go:1466 init"
   },
   "schemaUdpPathDefaultDirect": "Default (direct)",
   "@schemaUdpPathDefaultDirect": {
-    "description": "internal/schema/tables_gen.go:2446 init"
+    "description": "pkg/schema/tables_gen.go:2446 init"
   },
   "schemaUdpPathHint": "Which path Tailscale’s own UDP takes: via proxy punches holes through the detour, relay uses DERP only; LAN addresses always go direct",
   "@schemaUdpPathHint": {
-    "description": "internal/schema/tables_gen.go:2446 init"
+    "description": "pkg/schema/tables_gen.go:2446 init"
   },
   "schemaUdpPathPeers": "Peer UDP paths",
   "@schemaUdpPathPeers": {
-    "description": "internal/schema/tables_gen.go:2447 init"
+    "description": "pkg/schema/tables_gen.go:2447 init"
   },
   "schemaUdpPathPeersHint": "Array of objects: match (peer MagicDNS name, short hostname or * wildcard), path (detour / direct / relay); the first match in order wins",
   "@schemaUdpPathPeersHint": {
-    "description": "internal/schema/tables_gen.go:2447 init"
+    "description": "pkg/schema/tables_gen.go:2447 init"
   },
   "schemaUdpPathRelay": "Relay",
   "@schemaUdpPathRelay": {
-    "description": "internal/schema/tables_gen.go:2446 init"
+    "description": "pkg/schema/tables_gen.go:2446 init"
   },
   "schemaUdpPathViaProxy": "Via proxy",
   "@schemaUdpPathViaProxy": {
-    "description": "internal/schema/tables_gen.go:2446 init"
+    "description": "pkg/schema/tables_gen.go:2446 init"
   },
   "schemaUdpRelayMode": "UDP relay mode",
   "@schemaUdpRelayMode": {
-    "description": "internal/schema/tables_gen.go:2025 init"
+    "description": "pkg/schema/tables_gen.go:2025 init"
   },
   "schemaUdpSessionTimeout": "UDP session timeout",
   "@schemaUdpSessionTimeout": {
-    "description": "internal/schema/tables_gen.go:190 init"
+    "description": "pkg/schema/tables_gen.go:190 init"
   },
   "schemaUdpTimeout": "UDP timeout",
   "@schemaUdpTimeout": {
-    "description": "internal/schema/tables_gen.go:154 init"
+    "description": "pkg/schema/tables_gen.go:154 init"
   },
   "schemaUdpTimeoutKey": "UDP timeout",
   "@schemaUdpTimeoutKey": {
-    "description": "internal/schema/tables_gen.go:2439 init"
+    "description": "pkg/schema/tables_gen.go:2439 init"
   },
   "schemaUidHint": "User ID, digits only",
   "@schemaUidHint": {
-    "description": "internal/schema/schema.go:107 "
+    "description": "pkg/schema/schema.go:107 "
   },
   "schemaUidRange": "UID range",
   "@schemaUidRange": {
-    "description": "internal/schema/schema.go:111 "
+    "description": "pkg/schema/schema.go:111 "
   },
   "schemaUp": "Upload bandwidth",
   "@schemaUp": {
-    "description": "internal/schema/tables_gen.go:155 init"
+    "description": "pkg/schema/tables_gen.go:155 init"
   },
   "schemaUpMbps": "Upload bandwidth (Mbps)",
   "@schemaUpMbps": {
-    "description": "internal/schema/tables_gen.go:156 init"
+    "description": "pkg/schema/tables_gen.go:156 init"
   },
   "schemaUpMbpsShort": "Upload (Mbps)",
   "@schemaUpMbpsShort": {
-    "description": "internal/schema/tables_gen.go:739 init"
+    "description": "pkg/schema/tables_gen.go:739 init"
   },
   "schemaUsbipDetourHint": "Only detour applies: required when using a Tailscale endpoint; leave empty for LAN/system VPN",
   "@schemaUsbipDetourHint": {
-    "description": "internal/schema/tables_gen.go:2712 init"
+    "description": "pkg/schema/tables_gen.go:2712 init"
   },
   "schemaUsbipListenHint": "Use 127.0.0.1 for access over Tailscale only; 0.0.0.0 for LAN/VPN (no authentication, mind the firewall)",
   "@schemaUsbipListenHint": {
-    "description": "internal/schema/tables_gen.go:2696 init"
+    "description": "pkg/schema/tables_gen.go:2696 init"
   },
   "schemaUsbipServerDarwin": "Exporting devices requires disabling System Integrity Protection (SIP); not available on macOS",
   "@schemaUsbipServerDarwin": {
-    "description": "internal/schema/tables_gen.go:2975 init"
+    "description": "pkg/schema/tables_gen.go:2975 init"
   },
   "schemaUsbipServerHint": "IP or domain of the machine running the server; for Tailscale use 100.x.x.x or a MagicDNS name",
   "@schemaUsbipServerHint": {
-    "description": "internal/schema/tables_gen.go:2710 init"
+    "description": "pkg/schema/tables_gen.go:2710 init"
   },
   "schemaUsbipServerPlaceholder": "192.168.1.20 or 100.x.x.x",
   "@schemaUsbipServerPlaceholder": {
-    "description": "internal/schema/tables_gen.go:2710 init"
+    "description": "pkg/schema/tables_gen.go:2710 init"
   },
   "schemaUsbipUnsupported": "{platformLabel} does not support USB/IP {role}",
   "@schemaUsbipUnsupported": {
-    "description": "internal/schema/schema.go:577 ServiceUnavailableReason",
+    "description": "pkg/schema/schema.go:577 ServiceUnavailableReason",
     "placeholders": {
       "platformLabel": {
         "type": "String"
@@ -16942,71 +16942,71 @@
   },
   "schemaUseSystemInterface": "Use system interface",
   "@schemaUseSystemInterface": {
-    "description": "internal/schema/tables_gen.go:2475 init"
+    "description": "pkg/schema/tables_gen.go:2475 init"
   },
   "schemaUserKey": "User key",
   "@schemaUserKey": {
-    "description": "internal/schema/tables_gen.go:1408 init"
+    "description": "pkg/schema/tables_gen.go:1408 init"
   },
   "schemaUsersHint": "Array of objects: username, password",
   "@schemaUsersHint": {
-    "description": "internal/schema/tables_gen.go:2661 init"
+    "description": "pkg/schema/tables_gen.go:2661 init"
   },
   "schemaUsersLabel": "Users users",
   "@schemaUsersLabel": {
-    "description": "internal/schema/tables_gen.go:2661 init"
+    "description": "pkg/schema/tables_gen.go:2661 init"
   },
   "schemaUsersList": "Users",
   "@schemaUsersList": {
-    "description": "internal/schema/tables_gen.go:157 init"
+    "description": "pkg/schema/tables_gen.go:157 init"
   },
   "schemaUtlsEnabled": "Enable uTLS",
   "@schemaUtlsEnabled": {
-    "description": "internal/schema/tables_gen.go:860 init"
+    "description": "pkg/schema/tables_gen.go:860 init"
   },
   "schemaUtlsFingerprint": "uTLS fingerprint",
   "@schemaUtlsFingerprint": {
-    "description": "internal/schema/tables_gen.go:1373 init"
+    "description": "pkg/schema/tables_gen.go:1373 init"
   },
   "schemaUtlsFingerprintEnabled": "Enable uTLS fingerprint",
   "@schemaUtlsFingerprintEnabled": {
-    "description": "internal/schema/tables_gen.go:1497 init"
+    "description": "pkg/schema/tables_gen.go:1497 init"
   },
   "schemaUuidPlaceholder": "Leave empty or use the button on the right",
   "@schemaUuidPlaceholder": {
-    "description": "internal/schema/tables_gen.go:451 init"
+    "description": "pkg/schema/tables_gen.go:451 init"
   },
   "schemaVersion": "Version",
   "@schemaVersion": {
-    "description": "internal/schema/tables_gen.go:178 init"
+    "description": "pkg/schema/tables_gen.go:178 init"
   },
   "schemaVpnTlsHint": "Object: insecure, server_name, peer_fingerprint, certificate_authority(_path), client_certificate(_path), client_key(_path), etc.",
   "@schemaVpnTlsHint": {
-    "description": "internal/schema/tables_gen.go:2522 init"
+    "description": "pkg/schema/tables_gen.go:2522 init"
   },
   "schemaWgPeersHint": "Array of objects: address, port, public_key, pre_shared_key, allowed_ips, persistent_keepalive_interval, reserved",
   "@schemaWgPeersHint": {
-    "description": "internal/schema/tables_gen.go:2472 init"
+    "description": "pkg/schema/tables_gen.go:2472 init"
   },
   "schemaWildcardSni": "Wildcard SNI",
   "@schemaWildcardSni": {
-    "description": "internal/schema/tables_gen.go:1160 init"
+    "description": "pkg/schema/tables_gen.go:1160 init"
   },
   "schemaWorkers": "Workers",
   "@schemaWorkers": {
-    "description": "internal/schema/tables_gen.go:2477 init"
+    "description": "pkg/schema/tables_gen.go:2477 init"
   },
   "schemaWorkersHint": "Number of CPUs by default",
   "@schemaWorkersHint": {
-    "description": "internal/schema/tables_gen.go:2477 init"
+    "description": "pkg/schema/tables_gen.go:2477 init"
   },
   "schemaXmlPostDisabled": "Disable XML POST",
   "@schemaXmlPostDisabled": {
-    "description": "internal/schema/tables_gen.go:2531 init"
+    "description": "pkg/schema/tables_gen.go:2531 init"
   },
   "schemaZeroRttHandshake": "0-RTT handshake",
   "@schemaZeroRttHandshake": {
-    "description": "internal/schema/tables_gen.go:919 init"
+    "description": "pkg/schema/tables_gen.go:919 init"
   },
   "scriptsAddEntry": "Add entry",
   "@scriptsAddEntry": {
@@ -20047,15 +20047,15 @@
   },
   "subErrConvert": "Subscription nodes can't be converted to sing-box outbounds",
   "@subErrConvert": {
-    "description": "internal/subscription/convert.go:47 Convert"
+    "description": "internal/workspaces/subscriptions/docops.go convertError"
   },
   "subErrEmptyBody": "Subscription content is empty",
   "@subErrEmptyBody": {
-    "description": "internal/subscription/convert.go:27 Convert"
+    "description": "internal/workspaces/subscriptions/docops.go convertError"
   },
   "subErrNoNodes": "No supported subscription nodes found",
   "@subErrNoNodes": {
-    "description": "internal/subscription/convert.go:35 Convert"
+    "description": "internal/workspaces/subscriptions/docops.go convertError"
   },
   "subErrNoOutbounds": "Conversion result has no valid sing-box outbounds",
   "@subErrNoOutbounds": {

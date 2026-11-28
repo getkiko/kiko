@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
 )
 
 // clashValue reads a YAML value as Go's JSON-like values do.
@@ -143,7 +143,9 @@ func clashProxy(v any) (*proxy, bool) {
 	case "vmess":
 		p.Type, p.UUID, p.AlterID, p.Method = "vmess", m.str("uuid"), m.num("alterId", "alter-id"), m.str("cipher")
 		p.TLS, p.SNI = m.bool("tls"), m.str("servername", "sni")
-		clashTransport(p, m)
+		if !clashTransport(p, m) {
+			return nil, true
+		}
 	case "vless":
 		p.Type, p.UUID, p.Flow = "vless", m.str("uuid"), m.str("flow")
 		p.TLS, p.SNI = m.bool("tls"), m.str("servername", "sni")
@@ -152,13 +154,17 @@ func clashProxy(v any) (*proxy, bool) {
 		if p.RealityKey != "" {
 			p.TLS = true
 		}
-		clashTransport(p, m)
+		if !clashTransport(p, m) {
+			return nil, true
+		}
 	case "trojan":
 		p.Type, p.Password, p.SNI = "trojan", m.str("password"), m.str("sni", "servername")
 		p.TLS = true
 		reality := m.sub("reality-opts")
 		p.RealityKey, p.RealitySID = reality.str("public-key"), reality.str("short-id")
-		clashTransport(p, m)
+		if !clashTransport(p, m) {
+			return nil, true
+		}
 	case "hysteria":
 		p.Type, p.SNI = "hysteria", m.str("sni", "servername")
 		p.AuthStr = m.str("auth-str", "auth_str", "auth")
@@ -253,10 +259,12 @@ func clashSSPlugin(p *proxy, m clashMap) {
 	}
 }
 
-// clashTransport reads the network options of vmess, vless and trojan.
-func clashTransport(p *proxy, m clashMap) {
+// clashTransport reads the network options of vmess, vless and trojan; ok
+// is false for a network sing-box lacks (xhttp, kcp …), which is not tcp.
+func clashTransport(p *proxy, m clashMap) (ok bool) {
 	network := strings.ToLower(m.str("network"))
 	switch network {
+	case "", "tcp":
 	case "ws":
 		ws := m.sub("ws-opts")
 		p.Network = "ws"
@@ -288,5 +296,19 @@ func clashTransport(p *proxy, m clashMap) {
 		}
 		p.Network, p.Path = "httpupgrade", opts.str("path")
 		p.TransportHost = opts.sub("headers").first("Host")
+	case "quic":
+		if p.RealityKey != "" {
+			return false // QUIC cannot carry REALITY
+		}
+		// sing-box's QUIC client takes standard TLS, no uTLS, as
+		// quicStandardTLS.
+		p.Network, p.Fingerprint = "quic", ""
+		if !p.TLS {
+			// QUIC always runs TLS; V2Ray's default, as quicDefaultTLS.
+			p.TLS, p.SNI, p.Insecure = true, "quic.internal.v2fly.org", true
+		}
+	default:
+		return false
 	}
+	return true
 }

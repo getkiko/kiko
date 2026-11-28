@@ -5,8 +5,6 @@ import (
 	"encoding/json"
 	"reflect"
 	"testing"
-
-	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
 
 // jsonValue normalizes a literal as JSON decoding does (numbers float64).
@@ -126,9 +124,18 @@ func TestParseShadowrocketBase64Vless(t *testing.T) {
 	}
 }
 
-func outbound(typ string, fields map[string]any) *model.Outbound {
-	return &model.Outbound{Entity: model.Entity{ID: "out_test", Tag: "测试节点", Enabled: true}, Kind: "outbound", Type: typ, Fields: fields}
+// testOutbound is an outbound as an app keeps it: type, tag and flattened
+// fields.
+type testOutbound struct {
+	Type, Tag string
+	Fields    map[string]any
 }
+
+func outbound(typ string, fields map[string]any) *testOutbound {
+	return &testOutbound{Type: typ, Tag: "测试节点", Fields: fields}
+}
+
+func formatLink(o *testOutbound) (string, bool) { return FormatOutboundLink(o.Type, o.Tag, o.Fields) }
 
 func TestFormatVlessRoundTrip(t *testing.T) {
 	source := outbound("vless", map[string]any{
@@ -137,7 +144,7 @@ func TestFormatVlessRoundTrip(t *testing.T) {
 		"tls.utls.enabled": true, "tls.utls.fingerprint": "chrome", "transport.type": "ws", "transport.path": "/edge",
 		"transport.headers": map[string]any{"Host": "ws.example", "X-Test": "enabled"},
 	})
-	link, ok := FormatOutboundLink(source)
+	link, ok := formatLink(source)
 	if !ok {
 		t.Fatal("no link")
 	}
@@ -152,13 +159,13 @@ func TestFormatVlessRoundTrip(t *testing.T) {
 }
 
 func TestFormatShadowsocksAndVmess(t *testing.T) {
-	link, _ := FormatOutboundLink(outbound("shadowsocks", map[string]any{
+	link, _ := formatLink(outbound("shadowsocks", map[string]any{
 		"server": "ss.example", "server_port": 8388.0, "method": "aes-256-gcm", "password": "secret"}))
 	ss, ok := ParseLink(link)
 	if !ok || ss.Type != "shadowsocks" || ss.Fields["method"] != "aes-256-gcm" || ss.Fields["password"] != "secret" {
 		t.Errorf("%s → %+v", link, ss)
 	}
-	link, _ = FormatOutboundLink(outbound("vmess", map[string]any{
+	link, _ = formatLink(outbound("vmess", map[string]any{
 		"server": "vmess.example", "server_port": 443.0, "uuid": "00000000-0000-0000-0000-000000000000",
 		"security": "auto", "tls.enabled": true, "tls.server_name": "sni.example",
 		"transport.type": "grpc", "transport.service_name": "grpc-service"}))
@@ -170,14 +177,14 @@ func TestFormatShadowsocksAndVmess(t *testing.T) {
 }
 
 func TestFormatRemainingProtocols(t *testing.T) {
-	sources := []*model.Outbound{
+	sources := []*testOutbound{
 		outbound("trojan", map[string]any{"server": "trojan.example", "server_port": 443.0, "password": "secret", "tls.enabled": true}),
 		outbound("hysteria2", map[string]any{"server": "hy2.example", "server_port": 443.0, "password": "secret", "obfs.type": "salamander", "obfs.password": "obfs"}),
 		outbound("tuic", map[string]any{"server": "tuic.example", "server_port": 443.0, "uuid": "00000000-0000-0000-0000-000000000000", "password": "secret"}),
 		outbound("anytls", map[string]any{"server": "anytls.example", "server_port": 443.0, "password": "secret"}),
 	}
 	for _, source := range sources {
-		link, ok := FormatOutboundLink(source)
+		link, ok := formatLink(source)
 		if !ok {
 			t.Errorf("%s: no link", source.Type)
 			continue
@@ -187,7 +194,7 @@ func TestFormatRemainingProtocols(t *testing.T) {
 			t.Errorf("%s → %+v", link, n)
 		}
 	}
-	if _, ok := FormatOutboundLink(outbound("direct", map[string]any{})); ok {
+	if _, ok := formatLink(outbound("direct", map[string]any{})); ok {
 		t.Error("direct has a link")
 	}
 }

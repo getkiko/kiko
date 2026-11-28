@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
 )
 
 // explodeLink reads a share link as a proxy, as libsubconverter's
@@ -91,6 +91,8 @@ func nodeProxy(n Node) *proxy {
 		}
 	case "httpupgrade":
 		p.Network, p.Path, p.TransportHost = "httpupgrade", str("transport.path_hu"), str("transport.host_hu")
+	case "quic":
+		p.Network = "quic"
 	}
 	return p
 }
@@ -184,6 +186,9 @@ func explodeVmess(s string) *proxy {
 		p.Network, p.Path, p.TransportHost = "http", q.get("path"), q.get("obfsParam")
 	case "grpc":
 		p.Network, p.ServiceName = "grpc", q.get("path")
+	case "", "none":
+	default:
+		return nil // a transport sing-box lacks, not tcp
 	}
 	return p
 }

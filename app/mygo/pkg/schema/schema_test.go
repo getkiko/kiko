@@ -4,11 +4,11 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/getkiko/kiko/app/mygo/internal/schema"
+	"github.com/getkiko/kiko/app/mygo/pkg/schema"
 )
 
 // Ported from the former TypeScript console's schema tests, plus the form
-// helpers.
+// helpers. Without a localizer the messages are English.
 
 func byKey(fields []schema.Field, key string) (schema.Field, int) {
 	i := slices.IndexFunc(fields, func(f schema.Field) bool { return f.Key == key })
@@ -91,7 +91,7 @@ func TestFormValidation(t *testing.T) {
 	for _, e := range errs {
 		messages[e.Field.Key] = e.Message
 	}
-	if messages["server"] != "必填" || messages["server_port"] != "最大值为 65535" || messages["password"] != "Base64 解码后必须是 16 字节，当前为 5 字节" {
+	if messages["server"] != "Required" || messages["server_port"] != "Maximum is 65535" || messages["password"] != "Must decode to 16 bytes from Base64, currently 5 bytes" {
 		t.Errorf("errors %v", messages)
 	}
 	if got := schema.FieldValidationError(fields[0], fields, map[string]any{"server": "a"}, "linux", false); got != "" {
@@ -121,10 +121,10 @@ func TestServices(t *testing.T) {
 	if schema.ServiceAvailable("usbip-server", "darwin") || !schema.ServiceAvailable("usbip-client", "darwin") {
 		t.Error("availability")
 	}
-	if got := schema.ServiceUnavailableReason("usbip-client", "android"); got != "Android 不支持 USB/IP Client" {
+	if got := schema.ServiceUnavailableReason("usbip-client", "android"); got != "Android does not support USB/IP Client" {
 		t.Errorf("reason %q", got)
 	}
-	if got := schema.UsbDevicesError("usbip-server", map[string]any{"provider": "default"}); got != "default 模式至少需要一个要导出的设备" {
+	if got := schema.UsbDevicesError("usbip-server", map[string]any{"provider": "default"}); got != "default mode needs at least one device to export" {
 		t.Errorf("devices error %q", got)
 	}
 	if got := schema.EndpointAddress("openvpn-server", map[string]any{"listen": "::", "listen_port": float64(1194)}); got != "[::]:1194" {
@@ -179,7 +179,7 @@ func TestNumberAndDurationValidation(t *testing.T) {
 	check := func(f schema.Field, v any) string {
 		return schema.FieldValidationError(f, table, map[string]any{f.Key: v}, "linux", true)
 	}
-	if got := check(port, 1.5); got != "请输入整数" {
+	if got := check(port, 1.5); got != "Enter a whole number" {
 		t.Errorf("1.5: %q", got)
 	}
 	if got := check(port, "443"); got != "" {
@@ -221,5 +221,49 @@ func TestFieldVisibleBuiltSlice(t *testing.T) {
 	tls[0].Key = "other"
 	if !schema.FieldVisible(tls[1], tls, map[string]any{}) {
 		t.Error("stale parent")
+	}
+}
+
+type testLocalizer struct{ locale string }
+
+func (l *testLocalizer) Locale() string { return l.locale }
+func (l *testLocalizer) Text(s string) string {
+	if s == "服务器域名解析" {
+		return l.locale + ":" + s
+	}
+	return s
+}
+func (l *testLocalizer) Message(key string, args map[string]any) string {
+	if key == "schemaErrMax" {
+		return l.locale + ":" + args["formatNumber"].(string)
+	}
+	return ""
+}
+
+func TestLocalizer(t *testing.T) {
+	l := &testLocalizer{locale: "a"}
+	schema.SetLocalizer(l)
+	defer schema.SetLocalizer(nil)
+	fields := schema.OutboundSchema["vless"]
+	resolver, _ := byKey(fields, "domain_resolver.server")
+	if got := resolver.Localized().Label; got != "a:服务器域名解析" {
+		t.Errorf("label %q", got)
+	}
+	port, _ := byKey(fields, "server_port")
+	values := map[string]any{"server_port": float64(70000), "server": ""}
+	if got := schema.FieldValidationError(port, fields, values, "linux", true); got != "a:65535" {
+		t.Errorf("max %q", got)
+	}
+	server, _ := byKey(fields, "server")
+	if got := schema.FieldValidationError(server, fields, values, "linux", true); got != "Required" {
+		t.Errorf("fallback %q", got)
+	}
+	label := schema.ItemSpecs()[schema.ItemCIDR].Label
+	if label != "Subnet" {
+		t.Errorf("item label %q", label)
+	}
+	l.locale = "b"
+	if got := schema.FieldValidationError(port, fields, values, "linux", true); got != "b:65535" {
+		t.Errorf("after the change %q", got)
 	}
 }

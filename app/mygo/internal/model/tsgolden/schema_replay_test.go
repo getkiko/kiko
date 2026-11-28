@@ -1,10 +1,14 @@
-package schema_test
+package tsgolden_test
 
 import (
 	"testing"
 
 	"github.com/getkiko/kiko/app/mygo/internal/model/tsgolden"
-	"github.com/getkiko/kiko/app/mygo/internal/schema"
+	"github.com/getkiko/kiko/app/mygo/pkg/schema"
+
+	// The recorded messages are Simplified Chinese, which the app's
+	// catalogs say package schema's messages in.
+	_ "github.com/getkiko/kiko/app/mygo/locales"
 )
 
 func arg[T any](c tsgolden.Call, i int) T {
@@ -69,10 +73,10 @@ var schemaAdapters = map[string]tsgolden.Adapter{
 	},
 }
 
-// TestTypeScriptParity replays the schema calls recorded from the former
-// TypeScript console (see package tsgolden).
-func TestTypeScriptParity(t *testing.T) {
-	calls := tsgolden.Load(t, "testdata/ts-calls.jsonl.gz")
+// TestSchemaTypeScriptParity replays the calls of package schema
+// (app/mygo/pkg/schema) recorded from the former TypeScript console.
+func TestSchemaTypeScriptParity(t *testing.T) {
+	calls := tsgolden.Load(t, "testdata/schema-calls.jsonl.gz")
 	ran := tsgolden.Replay(t, calls, schemaAdapters, tsgolden.Options{})
 	tsgolden.Summary(t, ran, schemaAdapters)
 }

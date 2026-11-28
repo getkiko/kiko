@@ -2595,13 +2595,13 @@ func (msgs Messages) CommonFieldIssue(label string, message string) string {
 // CommonFingerprint says "Fingerprint"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:861 init
+// pkg/schema/tables_gen.go:861 init
 func CommonFingerprint() string { return In(i18n.Locale()).CommonFingerprint() }
 
 // CommonFingerprint says "Fingerprint"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:861 init
+// pkg/schema/tables_gen.go:861 init
 func (msgs Messages) CommonFingerprint() string {
 	return Catalog.Format(msgs.locale, "commonFingerprint", nil)
 }
@@ -2765,13 +2765,13 @@ func (msgs Messages) CommonHost() string {
 // CommonHostname says "Hostname"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2421 init
+// pkg/schema/tables_gen.go:2421 init
 func CommonHostname() string { return In(i18n.Locale()).CommonHostname() }
 
 // CommonHostname says "Hostname"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2421 init
+// pkg/schema/tables_gen.go:2421 init
 func (msgs Messages) CommonHostname() string {
 	return Catalog.Format(msgs.locale, "commonHostname", nil)
 }
@@ -2779,13 +2779,13 @@ func (msgs Messages) CommonHostname() string {
 // CommonHostnames says "Hostnames"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2421 init (sense: Hostnames)
+// pkg/schema/tables_gen.go:2421 init (sense: Hostnames)
 func CommonHostnames() string { return In(i18n.Locale()).CommonHostnames() }
 
 // CommonHostnames says "Hostnames"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2421 init (sense: Hostnames)
+// pkg/schema/tables_gen.go:2421 init (sense: Hostnames)
 func (msgs Messages) CommonHostnames() string {
 	return Catalog.Format(msgs.locale, "commonHostnames", nil)
 }
@@ -3571,13 +3571,13 @@ func (msgs Messages) CommonNetworkExpensive() string {
 // CommonNetworkInterface says "Network interface"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1298 init
+// pkg/schema/tables_gen.go:1298 init
 func CommonNetworkInterface() string { return In(i18n.Locale()).CommonNetworkInterface() }
 
 // CommonNetworkInterface says "Network interface"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1298 init
+// pkg/schema/tables_gen.go:1298 init
 func (msgs Messages) CommonNetworkInterface() string {
 	return Catalog.Format(msgs.locale, "commonNetworkInterface", nil)
 }
@@ -3967,13 +3967,13 @@ func (msgs Messages) CommonPairAgain() string {
 // CommonPassword says "Password"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:231 init
+// pkg/schema/tables_gen.go:231 init
 func CommonPassword() string { return In(i18n.Locale()).CommonPassword() }
 
 // CommonPassword says "Password"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:231 init
+// pkg/schema/tables_gen.go:231 init
 func (msgs Messages) CommonPassword() string {
 	return Catalog.Format(msgs.locale, "commonPassword", nil)
 }
@@ -4093,13 +4093,13 @@ func (msgs Messages) CommonPleaseSelect() string {
 // CommonPort says "Port"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1440 init
+// pkg/schema/tables_gen.go:1440 init
 func CommonPort() string { return In(i18n.Locale()).CommonPort() }
 
 // CommonPort says "Port"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1440 init
+// pkg/schema/tables_gen.go:1440 init
 func (msgs Messages) CommonPort() string {
 	return Catalog.Format(msgs.locale, "commonPort", nil)
 }
@@ -4233,13 +4233,13 @@ func (msgs Messages) CommonProfileName() string {
 // CommonProtocol says "Protocol"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:43 init
+// pkg/schema/tables_gen.go:43 init
 func CommonProtocol() string { return In(i18n.Locale()).CommonProtocol() }
 
 // CommonProtocol says "Protocol"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:43 init
+// pkg/schema/tables_gen.go:43 init
 func (msgs Messages) CommonProtocol() string {
 	return Catalog.Format(msgs.locale, "commonProtocol", nil)
 }
@@ -4551,13 +4551,13 @@ func (msgs Messages) CommonRequestBody() string {
 // CommonRequestHeaders says "Headers"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:482 init
+// pkg/schema/tables_gen.go:482 init
 func CommonRequestHeaders() string { return In(i18n.Locale()).CommonRequestHeaders() }
 
 // CommonRequestHeaders says "Headers"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:482 init
+// pkg/schema/tables_gen.go:482 init
 func (msgs Messages) CommonRequestHeaders() string {
 	return Catalog.Format(msgs.locale, "commonRequestHeaders", nil)
 }
@@ -4565,13 +4565,13 @@ func (msgs Messages) CommonRequestHeaders() string {
 // CommonRequestHeadersFull says "Request headers"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:482 init (sense: Request headers)
+// pkg/schema/tables_gen.go:482 init (sense: Request headers)
 func CommonRequestHeadersFull() string { return In(i18n.Locale()).CommonRequestHeadersFull() }
 
 // CommonRequestHeadersFull says "Request headers"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:482 init (sense: Request headers)
+// pkg/schema/tables_gen.go:482 init (sense: Request headers)
 func (msgs Messages) CommonRequestHeadersFull() string {
 	return Catalog.Format(msgs.locale, "commonRequestHeadersFull", nil)
 }
@@ -5467,13 +5467,13 @@ func (msgs Messages) CommonType() string {
 // CommonUdpPath says "UDP path"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2446 init
+// pkg/schema/tables_gen.go:2446 init
 func CommonUdpPath() string { return In(i18n.Locale()).CommonUdpPath() }
 
 // CommonUdpPath says "UDP path"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2446 init
+// pkg/schema/tables_gen.go:2446 init
 func (msgs Messages) CommonUdpPath() string {
 	return Catalog.Format(msgs.locale, "commonUdpPath", nil)
 }
@@ -5725,13 +5725,13 @@ func (msgs Messages) CommonUserID() string {
 // CommonUsername says "Username"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:230 init
+// pkg/schema/tables_gen.go:230 init
 func CommonUsername() string { return In(i18n.Locale()).CommonUsername() }
 
 // CommonUsername says "Username"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:230 init
+// pkg/schema/tables_gen.go:230 init
 func (msgs Messages) CommonUsername() string {
 	return Catalog.Format(msgs.locale, "commonUsername", nil)
 }
@@ -6377,13 +6377,13 @@ func (msgs Messages) ConnDnsCacheCoalesced() string {
 // ConnDnsCacheDisabled says "Cache disabled"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:17 init (sense: Cache disabled)
+// pkg/schema/tables_gen.go:17 init (sense: Cache disabled)
 func ConnDnsCacheDisabled() string { return In(i18n.Locale()).ConnDnsCacheDisabled() }
 
 // ConnDnsCacheDisabled says "Cache disabled"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:17 init (sense: Cache disabled)
+// pkg/schema/tables_gen.go:17 init (sense: Cache disabled)
 func (msgs Messages) ConnDnsCacheDisabled() string {
 	return Catalog.Format(msgs.locale, "connDnsCacheDisabled", nil)
 }
@@ -10051,13 +10051,13 @@ func (msgs Messages) ConnHttpWaterTipRunning() string {
 // ConnIpAddresses says "IP addresses"
 // in the language the app shows.
 //
-// internal/schema/schema.go:78 (sense: IP addresses)
+// pkg/schema/schema.go:78 (sense: IP addresses)
 func ConnIpAddresses() string { return In(i18n.Locale()).ConnIpAddresses() }
 
 // ConnIpAddresses says "IP addresses"
 // in the language of msgs.
 //
-// internal/schema/schema.go:78 (sense: IP addresses)
+// pkg/schema/schema.go:78 (sense: IP addresses)
 func (msgs Messages) ConnIpAddresses() string {
 	return Catalog.Format(msgs.locale, "connIpAddresses", nil)
 }
@@ -43909,13 +43909,13 @@ func (msgs Messages) RuleActionsSuffix(root string) string {
 // SchemaAcceptRoutes says "Use Tailscale subnets"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2425 init
+// pkg/schema/tables_gen.go:2425 init
 func SchemaAcceptRoutes() string { return In(i18n.Locale()).SchemaAcceptRoutes() }
 
 // SchemaAcceptRoutes says "Use Tailscale subnets"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2425 init
+// pkg/schema/tables_gen.go:2425 init
 func (msgs Messages) SchemaAcceptRoutes() string {
 	return Catalog.Format(msgs.locale, "schemaAcceptRoutes", nil)
 }
@@ -43923,13 +43923,13 @@ func (msgs Messages) SchemaAcceptRoutes() string {
 // SchemaAcceptRoutesHint says "e.g. reach the 192.168.31.0/24 LAN through a NAS node"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2425 init
+// pkg/schema/tables_gen.go:2425 init
 func SchemaAcceptRoutesHint() string { return In(i18n.Locale()).SchemaAcceptRoutesHint() }
 
 // SchemaAcceptRoutesHint says "e.g. reach the 192.168.31.0/24 LAN through a NAS node"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2425 init
+// pkg/schema/tables_gen.go:2425 init
 func (msgs Messages) SchemaAcceptRoutesHint() string {
 	return Catalog.Format(msgs.locale, "schemaAcceptRoutesHint", nil)
 }
@@ -43937,13 +43937,13 @@ func (msgs Messages) SchemaAcceptRoutesHint() string {
 // SchemaActionGenerate says "Generate"
 // in the language the app shows.
 //
-// internal/schema/schema.go:26
+// pkg/schema/schema.go:26
 func SchemaActionGenerate() string { return In(i18n.Locale()).SchemaActionGenerate() }
 
 // SchemaActionGenerate says "Generate"
 // in the language of msgs.
 //
-// internal/schema/schema.go:26
+// pkg/schema/schema.go:26
 func (msgs Messages) SchemaActionGenerate() string {
 	return Catalog.Format(msgs.locale, "schemaActionGenerate", nil)
 }
@@ -43951,13 +43951,13 @@ func (msgs Messages) SchemaActionGenerate() string {
 // SchemaAddressKey says "Address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2470 init
+// pkg/schema/tables_gen.go:2470 init
 func SchemaAddressKey() string { return In(i18n.Locale()).SchemaAddressKey() }
 
 // SchemaAddressKey says "Address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2470 init
+// pkg/schema/tables_gen.go:2470 init
 func (msgs Messages) SchemaAddressKey() string {
 	return Catalog.Format(msgs.locale, "schemaAddressKey", nil)
 }
@@ -43965,13 +43965,13 @@ func (msgs Messages) SchemaAddressKey() string {
 // SchemaAdvertiseExitNode says "Act as exit node"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2426 init
+// pkg/schema/tables_gen.go:2426 init
 func SchemaAdvertiseExitNode() string { return In(i18n.Locale()).SchemaAdvertiseExitNode() }
 
 // SchemaAdvertiseExitNode says "Act as exit node"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2426 init
+// pkg/schema/tables_gen.go:2426 init
 func (msgs Messages) SchemaAdvertiseExitNode() string {
 	return Catalog.Format(msgs.locale, "schemaAdvertiseExitNode", nil)
 }
@@ -43979,13 +43979,13 @@ func (msgs Messages) SchemaAdvertiseExitNode() string {
 // SchemaAdvertiseRoutes says "Advertise routes"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2423 init
+// pkg/schema/tables_gen.go:2423 init
 func SchemaAdvertiseRoutes() string { return In(i18n.Locale()).SchemaAdvertiseRoutes() }
 
 // SchemaAdvertiseRoutes says "Advertise routes"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2423 init
+// pkg/schema/tables_gen.go:2423 init
 func (msgs Messages) SchemaAdvertiseRoutes() string {
 	return Catalog.Format(msgs.locale, "schemaAdvertiseRoutes", nil)
 }
@@ -43993,13 +43993,13 @@ func (msgs Messages) SchemaAdvertiseRoutes() string {
 // SchemaAdvertiseRoutesHint says "Share subnets reachable from this machine, e.g. 192.168.31.0/24; takes effect after approval in the Tailscale admin c…"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2423 init
+// pkg/schema/tables_gen.go:2423 init
 func SchemaAdvertiseRoutesHint() string { return In(i18n.Locale()).SchemaAdvertiseRoutesHint() }
 
 // SchemaAdvertiseRoutesHint says "Share subnets reachable from this machine, e.g. 192.168.31.0/24; takes effect after approval in the Tailscale admin c…"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2423 init
+// pkg/schema/tables_gen.go:2423 init
 func (msgs Messages) SchemaAdvertiseRoutesHint() string {
 	return Catalog.Format(msgs.locale, "schemaAdvertiseRoutesHint", nil)
 }
@@ -44007,13 +44007,13 @@ func (msgs Messages) SchemaAdvertiseRoutesHint() string {
 // SchemaAdvertiseTags says "Advertise tags"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2424 init
+// pkg/schema/tables_gen.go:2424 init
 func SchemaAdvertiseTags() string { return In(i18n.Locale()).SchemaAdvertiseTags() }
 
 // SchemaAdvertiseTags says "Advertise tags"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2424 init
+// pkg/schema/tables_gen.go:2424 init
 func (msgs Messages) SchemaAdvertiseTags() string {
 	return Catalog.Format(msgs.locale, "schemaAdvertiseTags", nil)
 }
@@ -44021,13 +44021,13 @@ func (msgs Messages) SchemaAdvertiseTags() string {
 // SchemaAllowCompression says "Allow compression"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2586 init
+// pkg/schema/tables_gen.go:2586 init
 func SchemaAllowCompression() string { return In(i18n.Locale()).SchemaAllowCompression() }
 
 // SchemaAllowCompression says "Allow compression"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2586 init
+// pkg/schema/tables_gen.go:2586 init
 func (msgs Messages) SchemaAllowCompression() string {
 	return Catalog.Format(msgs.locale, "schemaAllowCompression", nil)
 }
@@ -44035,13 +44035,13 @@ func (msgs Messages) SchemaAllowCompression() string {
 // SchemaAllowInsecureCrypto says "Allow insecure crypto"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2536 init
+// pkg/schema/tables_gen.go:2536 init
 func SchemaAllowInsecureCrypto() string { return In(i18n.Locale()).SchemaAllowInsecureCrypto() }
 
 // SchemaAllowInsecureCrypto says "Allow insecure crypto"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2536 init
+// pkg/schema/tables_gen.go:2536 init
 func (msgs Messages) SchemaAllowInsecureCrypto() string {
 	return Catalog.Format(msgs.locale, "schemaAllowInsecureCrypto", nil)
 }
@@ -44049,13 +44049,13 @@ func (msgs Messages) SchemaAllowInsecureCrypto() string {
 // SchemaAlterId says "Alter ID"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:547 init
+// pkg/schema/tables_gen.go:547 init
 func SchemaAlterId() string { return In(i18n.Locale()).SchemaAlterId() }
 
 // SchemaAlterId says "Alter ID"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:547 init
+// pkg/schema/tables_gen.go:547 init
 func (msgs Messages) SchemaAlterId() string {
 	return Catalog.Format(msgs.locale, "schemaAlterId", nil)
 }
@@ -44063,13 +44063,13 @@ func (msgs Messages) SchemaAlterId() string {
 // SchemaAndroidUser says "Android user"
 // in the language the app shows.
 //
-// internal/schema/schema.go:135
+// pkg/schema/schema.go:135
 func SchemaAndroidUser() string { return In(i18n.Locale()).SchemaAndroidUser() }
 
 // SchemaAndroidUser says "Android user"
 // in the language of msgs.
 //
-// internal/schema/schema.go:135
+// pkg/schema/schema.go:135
 func (msgs Messages) SchemaAndroidUser() string {
 	return Catalog.Format(msgs.locale, "schemaAndroidUser", nil)
 }
@@ -44077,13 +44077,13 @@ func (msgs Messages) SchemaAndroidUser() string {
 // SchemaAndroidUserHint says "User ID; the main user is 0, a work profile is usually 10"
 // in the language the app shows.
 //
-// internal/schema/schema.go:135
+// pkg/schema/schema.go:135
 func SchemaAndroidUserHint() string { return In(i18n.Locale()).SchemaAndroidUserHint() }
 
 // SchemaAndroidUserHint says "User ID; the main user is 0, a work profile is usually 10"
 // in the language of msgs.
 //
-// internal/schema/schema.go:135
+// pkg/schema/schema.go:135
 func (msgs Messages) SchemaAndroidUserHint() string {
 	return Catalog.Format(msgs.locale, "schemaAndroidUserHint", nil)
 }
@@ -44091,13 +44091,13 @@ func (msgs Messages) SchemaAndroidUserHint() string {
 // SchemaAndroidUserIdHint says "The main user is 0, a work profile is usually 10"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:214 init
+// pkg/schema/tables_gen.go:214 init
 func SchemaAndroidUserIdHint() string { return In(i18n.Locale()).SchemaAndroidUserIdHint() }
 
 // SchemaAndroidUserIdHint says "The main user is 0, a work profile is usually 10"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:214 init
+// pkg/schema/tables_gen.go:214 init
 func (msgs Messages) SchemaAndroidUserIdHint() string {
 	return Catalog.Format(msgs.locale, "schemaAndroidUserIdHint", nil)
 }
@@ -44105,13 +44105,13 @@ func (msgs Messages) SchemaAndroidUserIdHint() string {
 // SchemaAuth says "Auth"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1303 init
+// pkg/schema/tables_gen.go:1303 init
 func SchemaAuth() string { return In(i18n.Locale()).SchemaAuth() }
 
 // SchemaAuth says "Auth"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1303 init
+// pkg/schema/tables_gen.go:1303 init
 func (msgs Messages) SchemaAuth() string {
 	return Catalog.Format(msgs.locale, "schemaAuth", nil)
 }
@@ -44119,13 +44119,13 @@ func (msgs Messages) SchemaAuth() string {
 // SchemaAuthDigest says "Auth digest"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2609 init
+// pkg/schema/tables_gen.go:2609 init
 func SchemaAuthDigest() string { return In(i18n.Locale()).SchemaAuthDigest() }
 
 // SchemaAuthDigest says "Auth digest"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2609 init
+// pkg/schema/tables_gen.go:2609 init
 func (msgs Messages) SchemaAuthDigest() string {
 	return Catalog.Format(msgs.locale, "schemaAuthDigest", nil)
 }
@@ -44133,13 +44133,13 @@ func (msgs Messages) SchemaAuthDigest() string {
 // SchemaAuthEnabled says "Enable authentication"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:229 init
+// pkg/schema/tables_gen.go:229 init
 func SchemaAuthEnabled() string { return In(i18n.Locale()).SchemaAuthEnabled() }
 
 // SchemaAuthEnabled says "Enable authentication"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:229 init
+// pkg/schema/tables_gen.go:229 init
 func (msgs Messages) SchemaAuthEnabled() string {
 	return Catalog.Format(msgs.locale, "schemaAuthEnabled", nil)
 }
@@ -44147,13 +44147,13 @@ func (msgs Messages) SchemaAuthEnabled() string {
 // SchemaAuthGroup says "Auth group"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2509 init
+// pkg/schema/tables_gen.go:2509 init
 func SchemaAuthGroup() string { return In(i18n.Locale()).SchemaAuthGroup() }
 
 // SchemaAuthGroup says "Auth group"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2509 init
+// pkg/schema/tables_gen.go:2509 init
 func (msgs Messages) SchemaAuthGroup() string {
 	return Catalog.Format(msgs.locale, "schemaAuthGroup", nil)
 }
@@ -44161,13 +44161,13 @@ func (msgs Messages) SchemaAuthGroup() string {
 // SchemaAuthKey says "Auth key"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2420 init
+// pkg/schema/tables_gen.go:2420 init
 func SchemaAuthKey() string { return In(i18n.Locale()).SchemaAuthKey() }
 
 // SchemaAuthKey says "Auth key"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2420 init
+// pkg/schema/tables_gen.go:2420 init
 func (msgs Messages) SchemaAuthKey() string {
 	return Catalog.Format(msgs.locale, "schemaAuthKey", nil)
 }
@@ -44175,13 +44175,13 @@ func (msgs Messages) SchemaAuthKey() string {
 // SchemaAuthKeyHint says "Optional; when empty, a sign-in link appears in the logs or endpoint management"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2420 init
+// pkg/schema/tables_gen.go:2420 init
 func SchemaAuthKeyHint() string { return In(i18n.Locale()).SchemaAuthKeyHint() }
 
 // SchemaAuthKeyHint says "Optional; when empty, a sign-in link appears in the logs or endpoint management"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2420 init
+// pkg/schema/tables_gen.go:2420 init
 func (msgs Messages) SchemaAuthKeyHint() string {
 	return Catalog.Format(msgs.locale, "schemaAuthKeyHint", nil)
 }
@@ -44189,13 +44189,13 @@ func (msgs Messages) SchemaAuthKeyHint() string {
 // SchemaAuthRetry says "Auth retry"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2580 init
+// pkg/schema/tables_gen.go:2580 init
 func SchemaAuthRetry() string { return In(i18n.Locale()).SchemaAuthRetry() }
 
 // SchemaAuthRetry says "Auth retry"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2580 init
+// pkg/schema/tables_gen.go:2580 init
 func (msgs Messages) SchemaAuthRetry() string {
 	return Catalog.Format(msgs.locale, "schemaAuthRetry", nil)
 }
@@ -44203,13 +44203,13 @@ func (msgs Messages) SchemaAuthRetry() string {
 // SchemaAuthStr says "Auth string"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1304 init
+// pkg/schema/tables_gen.go:1304 init
 func SchemaAuthStr() string { return In(i18n.Locale()).SchemaAuthStr() }
 
 // SchemaAuthStr says "Auth string"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1304 init
+// pkg/schema/tables_gen.go:1304 init
 func (msgs Messages) SchemaAuthStr() string {
 	return Catalog.Format(msgs.locale, "schemaAuthStr", nil)
 }
@@ -44217,13 +44217,13 @@ func (msgs Messages) SchemaAuthStr() string {
 // SchemaAuthTimeout says "Auth timeout"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:918 init
+// pkg/schema/tables_gen.go:918 init
 func SchemaAuthTimeout() string { return In(i18n.Locale()).SchemaAuthTimeout() }
 
 // SchemaAuthTimeout says "Auth timeout"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:918 init
+// pkg/schema/tables_gen.go:918 init
 func (msgs Messages) SchemaAuthTimeout() string {
 	return Catalog.Format(msgs.locale, "schemaAuthTimeout", nil)
 }
@@ -44231,13 +44231,13 @@ func (msgs Messages) SchemaAuthTimeout() string {
 // SchemaAuthenticatedLength says "Authenticated length"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1700 init
+// pkg/schema/tables_gen.go:1700 init
 func SchemaAuthenticatedLength() string { return In(i18n.Locale()).SchemaAuthenticatedLength() }
 
 // SchemaAuthenticatedLength says "Authenticated length"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1700 init
+// pkg/schema/tables_gen.go:1700 init
 func (msgs Messages) SchemaAuthenticatedLength() string {
 	return Catalog.Format(msgs.locale, "schemaAuthenticatedLength", nil)
 }
@@ -44245,13 +44245,13 @@ func (msgs Messages) SchemaAuthenticatedLength() string {
 // SchemaAuto says "Auto"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1208 init
+// pkg/schema/tables_gen.go:1208 init
 func SchemaAuto() string { return In(i18n.Locale()).SchemaAuto() }
 
 // SchemaAuto says "Auto"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1208 init
+// pkg/schema/tables_gen.go:1208 init
 func (msgs Messages) SchemaAuto() string {
 	return Catalog.Format(msgs.locale, "schemaAuto", nil)
 }
@@ -44259,13 +44259,13 @@ func (msgs Messages) SchemaAuto() string {
 // SchemaAutoRedirect says "Auto redirect"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:192 init
+// pkg/schema/tables_gen.go:192 init
 func SchemaAutoRedirect() string { return In(i18n.Locale()).SchemaAutoRedirect() }
 
 // SchemaAutoRedirect says "Auto redirect"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:192 init
+// pkg/schema/tables_gen.go:192 init
 func (msgs Messages) SchemaAutoRedirect() string {
 	return Catalog.Format(msgs.locale, "schemaAutoRedirect", nil)
 }
@@ -44273,13 +44273,13 @@ func (msgs Messages) SchemaAutoRedirect() string {
 // SchemaAutoRedirectFallbackIdx says "auto_redirect fallback rule index"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:198 init
+// pkg/schema/tables_gen.go:198 init
 func SchemaAutoRedirectFallbackIdx() string { return In(i18n.Locale()).SchemaAutoRedirectFallbackIdx() }
 
 // SchemaAutoRedirectFallbackIdx says "auto_redirect fallback rule index"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:198 init
+// pkg/schema/tables_gen.go:198 init
 func (msgs Messages) SchemaAutoRedirectFallbackIdx() string {
 	return Catalog.Format(msgs.locale, "schemaAutoRedirectFallbackIdx", nil)
 }
@@ -44287,13 +44287,13 @@ func (msgs Messages) SchemaAutoRedirectFallbackIdx() string {
 // SchemaAutoRedirectHint says "Redirect with nftables, replacing part of auto_route"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:192 init
+// pkg/schema/tables_gen.go:192 init
 func SchemaAutoRedirectHint() string { return In(i18n.Locale()).SchemaAutoRedirectHint() }
 
 // SchemaAutoRedirectHint says "Redirect with nftables, replacing part of auto_route"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:192 init
+// pkg/schema/tables_gen.go:192 init
 func (msgs Messages) SchemaAutoRedirectHint() string {
 	return Catalog.Format(msgs.locale, "schemaAutoRedirectHint", nil)
 }
@@ -44301,13 +44301,13 @@ func (msgs Messages) SchemaAutoRedirectHint() string {
 // SchemaAutoRedirectInputMark says "auto_redirect input mark"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:193 init
+// pkg/schema/tables_gen.go:193 init
 func SchemaAutoRedirectInputMark() string { return In(i18n.Locale()).SchemaAutoRedirectInputMark() }
 
 // SchemaAutoRedirectInputMark says "auto_redirect input mark"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:193 init
+// pkg/schema/tables_gen.go:193 init
 func (msgs Messages) SchemaAutoRedirectInputMark() string {
 	return Catalog.Format(msgs.locale, "schemaAutoRedirectInputMark", nil)
 }
@@ -44315,13 +44315,13 @@ func (msgs Messages) SchemaAutoRedirectInputMark() string {
 // SchemaAutoRedirectNfqueue says "auto_redirect nfqueue number"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:196 init
+// pkg/schema/tables_gen.go:196 init
 func SchemaAutoRedirectNfqueue() string { return In(i18n.Locale()).SchemaAutoRedirectNfqueue() }
 
 // SchemaAutoRedirectNfqueue says "auto_redirect nfqueue number"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:196 init
+// pkg/schema/tables_gen.go:196 init
 func (msgs Messages) SchemaAutoRedirectNfqueue() string {
 	return Catalog.Format(msgs.locale, "schemaAutoRedirectNfqueue", nil)
 }
@@ -44329,13 +44329,13 @@ func (msgs Messages) SchemaAutoRedirectNfqueue() string {
 // SchemaAutoRedirectOutputMark says "auto_redirect output mark"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:194 init
+// pkg/schema/tables_gen.go:194 init
 func SchemaAutoRedirectOutputMark() string { return In(i18n.Locale()).SchemaAutoRedirectOutputMark() }
 
 // SchemaAutoRedirectOutputMark says "auto_redirect output mark"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:194 init
+// pkg/schema/tables_gen.go:194 init
 func (msgs Messages) SchemaAutoRedirectOutputMark() string {
 	return Catalog.Format(msgs.locale, "schemaAutoRedirectOutputMark", nil)
 }
@@ -44343,13 +44343,13 @@ func (msgs Messages) SchemaAutoRedirectOutputMark() string {
 // SchemaAutoRedirectResetMark says "auto_redirect reset mark"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:195 init
+// pkg/schema/tables_gen.go:195 init
 func SchemaAutoRedirectResetMark() string { return In(i18n.Locale()).SchemaAutoRedirectResetMark() }
 
 // SchemaAutoRedirectResetMark says "auto_redirect reset mark"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:195 init
+// pkg/schema/tables_gen.go:195 init
 func (msgs Messages) SchemaAutoRedirectResetMark() string {
 	return Catalog.Format(msgs.locale, "schemaAutoRedirectResetMark", nil)
 }
@@ -44357,13 +44357,13 @@ func (msgs Messages) SchemaAutoRedirectResetMark() string {
 // SchemaAutoRedirectTproxyMark says "auto_redirect TPROXY mark"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:197 init
+// pkg/schema/tables_gen.go:197 init
 func SchemaAutoRedirectTproxyMark() string { return In(i18n.Locale()).SchemaAutoRedirectTproxyMark() }
 
 // SchemaAutoRedirectTproxyMark says "auto_redirect TPROXY mark"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:197 init
+// pkg/schema/tables_gen.go:197 init
 func (msgs Messages) SchemaAutoRedirectTproxyMark() string {
 	return Catalog.Format(msgs.locale, "schemaAutoRedirectTproxyMark", nil)
 }
@@ -44371,13 +44371,13 @@ func (msgs Messages) SchemaAutoRedirectTproxyMark() string {
 // SchemaAutoRoute says "Auto route"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:186 init
+// pkg/schema/tables_gen.go:186 init
 func SchemaAutoRoute() string { return In(i18n.Locale()).SchemaAutoRoute() }
 
 // SchemaAutoRoute says "Auto route"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:186 init
+// pkg/schema/tables_gen.go:186 init
 func (msgs Messages) SchemaAutoRoute() string {
 	return Catalog.Format(msgs.locale, "schemaAutoRoute", nil)
 }
@@ -44385,13 +44385,13 @@ func (msgs Messages) SchemaAutoRoute() string {
 // SchemaAutoRouteHintAndroid says "Takes over all traffic via VpnService permission, no root needed"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:186 init
+// pkg/schema/tables_gen.go:186 init
 func SchemaAutoRouteHintAndroid() string { return In(i18n.Locale()).SchemaAutoRouteHintAndroid() }
 
 // SchemaAutoRouteHintAndroid says "Takes over all traffic via VpnService permission, no root needed"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:186 init
+// pkg/schema/tables_gen.go:186 init
 func (msgs Messages) SchemaAutoRouteHintAndroid() string {
 	return Catalog.Format(msgs.locale, "schemaAutoRouteHintAndroid", nil)
 }
@@ -44399,13 +44399,13 @@ func (msgs Messages) SchemaAutoRouteHintAndroid() string {
 // SchemaAutoRouteHintApple says "Takes over all traffic, managed by the system NetworkExtension"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:186 init
+// pkg/schema/tables_gen.go:186 init
 func SchemaAutoRouteHintApple() string { return In(i18n.Locale()).SchemaAutoRouteHintApple() }
 
 // SchemaAutoRouteHintApple says "Takes over all traffic, managed by the system NetworkExtension"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:186 init
+// pkg/schema/tables_gen.go:186 init
 func (msgs Messages) SchemaAutoRouteHintApple() string {
 	return Catalog.Format(msgs.locale, "schemaAutoRouteHintApple", nil)
 }
@@ -44413,13 +44413,13 @@ func (msgs Messages) SchemaAutoRouteHintApple() string {
 // SchemaAutoRouteHintDesktop says "Writes the system routing table to take over all traffic; requires administrator privileges"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:186 init
+// pkg/schema/tables_gen.go:186 init
 func SchemaAutoRouteHintDesktop() string { return In(i18n.Locale()).SchemaAutoRouteHintDesktop() }
 
 // SchemaAutoRouteHintDesktop says "Writes the system routing table to take over all traffic; requires administrator privileges"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:186 init
+// pkg/schema/tables_gen.go:186 init
 func (msgs Messages) SchemaAutoRouteHintDesktop() string {
 	return Catalog.Format(msgs.locale, "schemaAutoRouteHintDesktop", nil)
 }
@@ -44427,13 +44427,13 @@ func (msgs Messages) SchemaAutoRouteHintDesktop() string {
 // SchemaBaseMtu says "Base MTU"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2538 init
+// pkg/schema/tables_gen.go:2538 init
 func SchemaBaseMtu() string { return In(i18n.Locale()).SchemaBaseMtu() }
 
 // SchemaBaseMtu says "Base MTU"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2538 init
+// pkg/schema/tables_gen.go:2538 init
 func (msgs Messages) SchemaBaseMtu() string {
 	return Catalog.Format(msgs.locale, "schemaBaseMtu", nil)
 }
@@ -44441,13 +44441,13 @@ func (msgs Messages) SchemaBaseMtu() string {
 // SchemaBindAddressNoPort says "Bind address no port"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:11 init
+// pkg/schema/tables_gen.go:11 init
 func SchemaBindAddressNoPort() string { return In(i18n.Locale()).SchemaBindAddressNoPort() }
 
 // SchemaBindAddressNoPort says "Bind address no port"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:11 init
+// pkg/schema/tables_gen.go:11 init
 func (msgs Messages) SchemaBindAddressNoPort() string {
 	return Catalog.Format(msgs.locale, "schemaBindAddressNoPort", nil)
 }
@@ -44455,13 +44455,13 @@ func (msgs Messages) SchemaBindAddressNoPort() string {
 // SchemaBindAddressNoPortHint says "Bind the address without reserving a port"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1277 init
+// pkg/schema/tables_gen.go:1277 init
 func SchemaBindAddressNoPortHint() string { return In(i18n.Locale()).SchemaBindAddressNoPortHint() }
 
 // SchemaBindAddressNoPortHint says "Bind the address without reserving a port"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1277 init
+// pkg/schema/tables_gen.go:1277 init
 func (msgs Messages) SchemaBindAddressNoPortHint() string {
 	return Catalog.Format(msgs.locale, "schemaBindAddressNoPortHint", nil)
 }
@@ -44469,13 +44469,13 @@ func (msgs Messages) SchemaBindAddressNoPortHint() string {
 // SchemaBindAddressNoPortKey says "Bind address no port"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1277 init
+// pkg/schema/tables_gen.go:1277 init
 func SchemaBindAddressNoPortKey() string { return In(i18n.Locale()).SchemaBindAddressNoPortKey() }
 
 // SchemaBindAddressNoPortKey says "Bind address no port"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1277 init
+// pkg/schema/tables_gen.go:1277 init
 func (msgs Messages) SchemaBindAddressNoPortKey() string {
 	return Catalog.Format(msgs.locale, "schemaBindAddressNoPortKey", nil)
 }
@@ -44483,13 +44483,13 @@ func (msgs Messages) SchemaBindAddressNoPortKey() string {
 // SchemaBindInterface says "Bind interface"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:12 init
+// pkg/schema/tables_gen.go:12 init
 func SchemaBindInterface() string { return In(i18n.Locale()).SchemaBindInterface() }
 
 // SchemaBindInterface says "Bind interface"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:12 init
+// pkg/schema/tables_gen.go:12 init
 func (msgs Messages) SchemaBindInterface() string {
 	return Catalog.Format(msgs.locale, "schemaBindInterface", nil)
 }
@@ -44497,13 +44497,13 @@ func (msgs Messages) SchemaBindInterface() string {
 // SchemaBirthdayAttemptTimeout says "Birthday · Attempt timeout"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2306 init
+// pkg/schema/tables_gen.go:2306 init
 func SchemaBirthdayAttemptTimeout() string { return In(i18n.Locale()).SchemaBirthdayAttemptTimeout() }
 
 // SchemaBirthdayAttemptTimeout says "Birthday · Attempt timeout"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2306 init
+// pkg/schema/tables_gen.go:2306 init
 func (msgs Messages) SchemaBirthdayAttemptTimeout() string {
 	return Catalog.Format(msgs.locale, "schemaBirthdayAttemptTimeout", nil)
 }
@@ -44511,13 +44511,13 @@ func (msgs Messages) SchemaBirthdayAttemptTimeout() string {
 // SchemaBirthdayCandidates says "Birthday · Candidates"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2302 init
+// pkg/schema/tables_gen.go:2302 init
 func SchemaBirthdayCandidates() string { return In(i18n.Locale()).SchemaBirthdayCandidates() }
 
 // SchemaBirthdayCandidates says "Birthday · Candidates"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2302 init
+// pkg/schema/tables_gen.go:2302 init
 func (msgs Messages) SchemaBirthdayCandidates() string {
 	return Catalog.Format(msgs.locale, "schemaBirthdayCandidates", nil)
 }
@@ -44525,13 +44525,13 @@ func (msgs Messages) SchemaBirthdayCandidates() string {
 // SchemaBirthdayMaxPort says "Birthday · Max port"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2304 init
+// pkg/schema/tables_gen.go:2304 init
 func SchemaBirthdayMaxPort() string { return In(i18n.Locale()).SchemaBirthdayMaxPort() }
 
 // SchemaBirthdayMaxPort says "Birthday · Max port"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2304 init
+// pkg/schema/tables_gen.go:2304 init
 func (msgs Messages) SchemaBirthdayMaxPort() string {
 	return Catalog.Format(msgs.locale, "schemaBirthdayMaxPort", nil)
 }
@@ -44539,13 +44539,13 @@ func (msgs Messages) SchemaBirthdayMaxPort() string {
 // SchemaBirthdayMaxSuccess says "Birthday · Max success candidates"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2308 init
+// pkg/schema/tables_gen.go:2308 init
 func SchemaBirthdayMaxSuccess() string { return In(i18n.Locale()).SchemaBirthdayMaxSuccess() }
 
 // SchemaBirthdayMaxSuccess says "Birthday · Max success candidates"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2308 init
+// pkg/schema/tables_gen.go:2308 init
 func (msgs Messages) SchemaBirthdayMaxSuccess() string {
 	return Catalog.Format(msgs.locale, "schemaBirthdayMaxSuccess", nil)
 }
@@ -44553,13 +44553,13 @@ func (msgs Messages) SchemaBirthdayMaxSuccess() string {
 // SchemaBirthdayMinPort says "Birthday · Min port"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2303 init
+// pkg/schema/tables_gen.go:2303 init
 func SchemaBirthdayMinPort() string { return In(i18n.Locale()).SchemaBirthdayMinPort() }
 
 // SchemaBirthdayMinPort says "Birthday · Min port"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2303 init
+// pkg/schema/tables_gen.go:2303 init
 func (msgs Messages) SchemaBirthdayMinPort() string {
 	return Catalog.Format(msgs.locale, "schemaBirthdayMinPort", nil)
 }
@@ -44567,13 +44567,13 @@ func (msgs Messages) SchemaBirthdayMinPort() string {
 // SchemaBirthdaySelection says "Birthday · Selection"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2301 init
+// pkg/schema/tables_gen.go:2301 init
 func SchemaBirthdaySelection() string { return In(i18n.Locale()).SchemaBirthdaySelection() }
 
 // SchemaBirthdaySelection says "Birthday · Selection"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2301 init
+// pkg/schema/tables_gen.go:2301 init
 func (msgs Messages) SchemaBirthdaySelection() string {
 	return Catalog.Format(msgs.locale, "schemaBirthdaySelection", nil)
 }
@@ -44581,13 +44581,13 @@ func (msgs Messages) SchemaBirthdaySelection() string {
 // SchemaBirthdaySuccessGrace says "Birthday · Success grace"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2307 init
+// pkg/schema/tables_gen.go:2307 init
 func SchemaBirthdaySuccessGrace() string { return In(i18n.Locale()).SchemaBirthdaySuccessGrace() }
 
 // SchemaBirthdaySuccessGrace says "Birthday · Success grace"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2307 init
+// pkg/schema/tables_gen.go:2307 init
 func (msgs Messages) SchemaBirthdaySuccessGrace() string {
 	return Catalog.Format(msgs.locale, "schemaBirthdaySuccessGrace", nil)
 }
@@ -44595,13 +44595,13 @@ func (msgs Messages) SchemaBirthdaySuccessGrace() string {
 // SchemaBirthdayWarmup says "Birthday · Warmup"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2305 init
+// pkg/schema/tables_gen.go:2305 init
 func SchemaBirthdayWarmup() string { return In(i18n.Locale()).SchemaBirthdayWarmup() }
 
 // SchemaBirthdayWarmup says "Birthday · Warmup"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2305 init
+// pkg/schema/tables_gen.go:2305 init
 func (msgs Messages) SchemaBirthdayWarmup() string {
 	return Catalog.Format(msgs.locale, "schemaBirthdayWarmup", nil)
 }
@@ -44609,13 +44609,13 @@ func (msgs Messages) SchemaBirthdayWarmup() string {
 // SchemaBlockIpv6 says "Block IPv6"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2595 init
+// pkg/schema/tables_gen.go:2595 init
 func SchemaBlockIpv6() string { return In(i18n.Locale()).SchemaBlockIpv6() }
 
 // SchemaBlockIpv6 says "Block IPv6"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2595 init
+// pkg/schema/tables_gen.go:2595 init
 func (msgs Messages) SchemaBlockIpv6() string {
 	return Catalog.Format(msgs.locale, "schemaBlockIpv6", nil)
 }
@@ -44623,13 +44623,13 @@ func (msgs Messages) SchemaBlockIpv6() string {
 // SchemaBridgeName says "Bridge name"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1297 init
+// pkg/schema/tables_gen.go:1297 init
 func SchemaBridgeName() string { return In(i18n.Locale()).SchemaBridgeName() }
 
 // SchemaBridgeName says "Bridge name"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1297 init
+// pkg/schema/tables_gen.go:1297 init
 func (msgs Messages) SchemaBridgeName() string {
 	return Catalog.Format(msgs.locale, "schemaBridgeName", nil)
 }
@@ -44637,13 +44637,13 @@ func (msgs Messages) SchemaBridgeName() string {
 // SchemaBrutalDebug says "Brutal debug"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:744 init
+// pkg/schema/tables_gen.go:744 init
 func SchemaBrutalDebug() string { return In(i18n.Locale()).SchemaBrutalDebug() }
 
 // SchemaBrutalDebug says "Brutal debug"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:744 init
+// pkg/schema/tables_gen.go:744 init
 func (msgs Messages) SchemaBrutalDebug() string {
 	return Catalog.Format(msgs.locale, "schemaBrutalDebug", nil)
 }
@@ -44651,13 +44651,13 @@ func (msgs Messages) SchemaBrutalDebug() string {
 // SchemaBrutalDebugKey says "Brutal debug"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1878 init
+// pkg/schema/tables_gen.go:1878 init
 func SchemaBrutalDebugKey() string { return In(i18n.Locale()).SchemaBrutalDebugKey() }
 
 // SchemaBrutalDebugKey says "Brutal debug"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1878 init
+// pkg/schema/tables_gen.go:1878 init
 func (msgs Messages) SchemaBrutalDebugKey() string {
 	return Catalog.Format(msgs.locale, "schemaBrutalDebugKey", nil)
 }
@@ -44665,13 +44665,13 @@ func (msgs Messages) SchemaBrutalDebugKey() string {
 // SchemaBrutalDownMbps says "Brutal download (Mbps)"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:431 init
+// pkg/schema/tables_gen.go:431 init
 func SchemaBrutalDownMbps() string { return In(i18n.Locale()).SchemaBrutalDownMbps() }
 
 // SchemaBrutalDownMbps says "Brutal download (Mbps)"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:431 init
+// pkg/schema/tables_gen.go:431 init
 func (msgs Messages) SchemaBrutalDownMbps() string {
 	return Catalog.Format(msgs.locale, "schemaBrutalDownMbps", nil)
 }
@@ -44679,13 +44679,13 @@ func (msgs Messages) SchemaBrutalDownMbps() string {
 // SchemaBrutalEnabled says "Enable TCP Brutal"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:429 init
+// pkg/schema/tables_gen.go:429 init
 func SchemaBrutalEnabled() string { return In(i18n.Locale()).SchemaBrutalEnabled() }
 
 // SchemaBrutalEnabled says "Enable TCP Brutal"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:429 init
+// pkg/schema/tables_gen.go:429 init
 func (msgs Messages) SchemaBrutalEnabled() string {
 	return Catalog.Format(msgs.locale, "schemaBrutalEnabled", nil)
 }
@@ -44693,13 +44693,13 @@ func (msgs Messages) SchemaBrutalEnabled() string {
 // SchemaBrutalUpMbps says "Brutal upload (Mbps)"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:430 init
+// pkg/schema/tables_gen.go:430 init
 func SchemaBrutalUpMbps() string { return In(i18n.Locale()).SchemaBrutalUpMbps() }
 
 // SchemaBrutalUpMbps says "Brutal upload (Mbps)"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:430 init
+// pkg/schema/tables_gen.go:430 init
 func (msgs Messages) SchemaBrutalUpMbps() string {
 	return Catalog.Format(msgs.locale, "schemaBrutalUpMbps", nil)
 }
@@ -44707,13 +44707,13 @@ func (msgs Messages) SchemaBrutalUpMbps() string {
 // SchemaCertPubKeySha says "Certificate public key SHA256"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1487 init
+// pkg/schema/tables_gen.go:1487 init
 func SchemaCertPubKeySha() string { return In(i18n.Locale()).SchemaCertPubKeySha() }
 
 // SchemaCertPubKeySha says "Certificate public key SHA256"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1487 init
+// pkg/schema/tables_gen.go:1487 init
 func (msgs Messages) SchemaCertPubKeySha() string {
 	return Catalog.Format(msgs.locale, "schemaCertPubKeySha", nil)
 }
@@ -44721,13 +44721,13 @@ func (msgs Messages) SchemaCertPubKeySha() string {
 // SchemaCertPubKeySha256 says "Certificate public key SHA-256"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:831 init
+// pkg/schema/tables_gen.go:831 init
 func SchemaCertPubKeySha256() string { return In(i18n.Locale()).SchemaCertPubKeySha256() }
 
 // SchemaCertPubKeySha256 says "Certificate public key SHA-256"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:831 init
+// pkg/schema/tables_gen.go:831 init
 func (msgs Messages) SchemaCertPubKeySha256() string {
 	return Catalog.Format(msgs.locale, "schemaCertPubKeySha256", nil)
 }
@@ -44735,13 +44735,13 @@ func (msgs Messages) SchemaCertPubKeySha256() string {
 // SchemaCertificate says "Certificate"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:98 init
+// pkg/schema/tables_gen.go:98 init
 func SchemaCertificate() string { return In(i18n.Locale()).SchemaCertificate() }
 
 // SchemaCertificate says "Certificate"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:98 init
+// pkg/schema/tables_gen.go:98 init
 func (msgs Messages) SchemaCertificate() string {
 	return Catalog.Format(msgs.locale, "schemaCertificate", nil)
 }
@@ -44749,13 +44749,13 @@ func (msgs Messages) SchemaCertificate() string {
 // SchemaCertificatePath says "Certificate path"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:99 init
+// pkg/schema/tables_gen.go:99 init
 func SchemaCertificatePath() string { return In(i18n.Locale()).SchemaCertificatePath() }
 
 // SchemaCertificatePath says "Certificate path"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:99 init
+// pkg/schema/tables_gen.go:99 init
 func (msgs Messages) SchemaCertificatePath() string {
 	return Catalog.Format(msgs.locale, "schemaCertificatePath", nil)
 }
@@ -44763,13 +44763,13 @@ func (msgs Messages) SchemaCertificatePath() string {
 // SchemaCertificatePem says "Certificate PEM"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:242 init
+// pkg/schema/tables_gen.go:242 init
 func SchemaCertificatePem() string { return In(i18n.Locale()).SchemaCertificatePem() }
 
 // SchemaCertificatePem says "Certificate PEM"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:242 init
+// pkg/schema/tables_gen.go:242 init
 func (msgs Messages) SchemaCertificatePem() string {
 	return Catalog.Format(msgs.locale, "schemaCertificatePem", nil)
 }
@@ -44777,13 +44777,13 @@ func (msgs Messages) SchemaCertificatePem() string {
 // SchemaCertificateProvider says "Certificate provider"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:100 init
+// pkg/schema/tables_gen.go:100 init
 func SchemaCertificateProvider() string { return In(i18n.Locale()).SchemaCertificateProvider() }
 
 // SchemaCertificateProvider says "Certificate provider"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:100 init
+// pkg/schema/tables_gen.go:100 init
 func (msgs Messages) SchemaCertificateProvider() string {
 	return Catalog.Format(msgs.locale, "schemaCertificateProvider", nil)
 }
@@ -44791,13 +44791,13 @@ func (msgs Messages) SchemaCertificateProvider() string {
 // SchemaCipher says "Cipher"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2606 init
+// pkg/schema/tables_gen.go:2606 init
 func SchemaCipher() string { return In(i18n.Locale()).SchemaCipher() }
 
 // SchemaCipher says "Cipher"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2606 init
+// pkg/schema/tables_gen.go:2606 init
 func (msgs Messages) SchemaCipher() string {
 	return Catalog.Format(msgs.locale, "schemaCipher", nil)
 }
@@ -44805,13 +44805,13 @@ func (msgs Messages) SchemaCipher() string {
 // SchemaCipherSuites says "Cipher suites"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:101 init
+// pkg/schema/tables_gen.go:101 init
 func SchemaCipherSuites() string { return In(i18n.Locale()).SchemaCipherSuites() }
 
 // SchemaCipherSuites says "Cipher suites"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:101 init
+// pkg/schema/tables_gen.go:101 init
 func (msgs Messages) SchemaCipherSuites() string {
 	return Catalog.Format(msgs.locale, "schemaCipherSuites", nil)
 }
@@ -44819,13 +44819,13 @@ func (msgs Messages) SchemaCipherSuites() string {
 // SchemaCipherSuitesKey says "Cipher suites"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:240 init
+// pkg/schema/tables_gen.go:240 init
 func SchemaCipherSuitesKey() string { return In(i18n.Locale()).SchemaCipherSuitesKey() }
 
 // SchemaCipherSuitesKey says "Cipher suites"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:240 init
+// pkg/schema/tables_gen.go:240 init
 func (msgs Messages) SchemaCipherSuitesKey() string {
 	return Catalog.Format(msgs.locale, "schemaCipherSuitesKey", nil)
 }
@@ -44833,13 +44833,13 @@ func (msgs Messages) SchemaCipherSuitesKey() string {
 // SchemaClientAuth says "Client authentication"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:102 init
+// pkg/schema/tables_gen.go:102 init
 func SchemaClientAuth() string { return In(i18n.Locale()).SchemaClientAuth() }
 
 // SchemaClientAuth says "Client authentication"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:102 init
+// pkg/schema/tables_gen.go:102 init
 func (msgs Messages) SchemaClientAuth() string {
 	return Catalog.Format(msgs.locale, "schemaClientAuth", nil)
 }
@@ -44847,13 +44847,13 @@ func (msgs Messages) SchemaClientAuth() string {
 // SchemaClientCaPath says "Client CA certificate path"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:248 init
+// pkg/schema/tables_gen.go:248 init
 func SchemaClientCaPath() string { return In(i18n.Locale()).SchemaClientCaPath() }
 
 // SchemaClientCaPath says "Client CA certificate path"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:248 init
+// pkg/schema/tables_gen.go:248 init
 func (msgs Messages) SchemaClientCaPath() string {
 	return Catalog.Format(msgs.locale, "schemaClientCaPath", nil)
 }
@@ -44861,13 +44861,13 @@ func (msgs Messages) SchemaClientCaPath() string {
 // SchemaClientCaPem says "Client CA certificate PEM"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:247 init
+// pkg/schema/tables_gen.go:247 init
 func SchemaClientCaPem() string { return In(i18n.Locale()).SchemaClientCaPem() }
 
 // SchemaClientCaPem says "Client CA certificate PEM"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:247 init
+// pkg/schema/tables_gen.go:247 init
 func (msgs Messages) SchemaClientCaPem() string {
 	return Catalog.Format(msgs.locale, "schemaClientCaPem", nil)
 }
@@ -44875,13 +44875,13 @@ func (msgs Messages) SchemaClientCaPem() string {
 // SchemaClientCertAuth says "Client certificate authentication"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:246 init
+// pkg/schema/tables_gen.go:246 init
 func SchemaClientCertAuth() string { return In(i18n.Locale()).SchemaClientCertAuth() }
 
 // SchemaClientCertAuth says "Client certificate authentication"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:246 init
+// pkg/schema/tables_gen.go:246 init
 func (msgs Messages) SchemaClientCertAuth() string {
 	return Catalog.Format(msgs.locale, "schemaClientCertAuth", nil)
 }
@@ -44889,13 +44889,13 @@ func (msgs Messages) SchemaClientCertAuth() string {
 // SchemaClientCertPem says "Client certificate PEM"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1488 init
+// pkg/schema/tables_gen.go:1488 init
 func SchemaClientCertPem() string { return In(i18n.Locale()).SchemaClientCertPem() }
 
 // SchemaClientCertPem says "Client certificate PEM"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1488 init
+// pkg/schema/tables_gen.go:1488 init
 func (msgs Messages) SchemaClientCertPem() string {
 	return Catalog.Format(msgs.locale, "schemaClientCertPem", nil)
 }
@@ -44903,13 +44903,13 @@ func (msgs Messages) SchemaClientCertPem() string {
 // SchemaClientCertPubKeySha says "Client certificate public key SHA256"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:249 init
+// pkg/schema/tables_gen.go:249 init
 func SchemaClientCertPubKeySha() string { return In(i18n.Locale()).SchemaClientCertPubKeySha() }
 
 // SchemaClientCertPubKeySha says "Client certificate public key SHA256"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:249 init
+// pkg/schema/tables_gen.go:249 init
 func (msgs Messages) SchemaClientCertPubKeySha() string {
 	return Catalog.Format(msgs.locale, "schemaClientCertPubKeySha", nil)
 }
@@ -44917,13 +44917,13 @@ func (msgs Messages) SchemaClientCertPubKeySha() string {
 // SchemaClientCertPubKeySha256 says "Client certificate public key SHA-256"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:105 init
+// pkg/schema/tables_gen.go:105 init
 func SchemaClientCertPubKeySha256() string { return In(i18n.Locale()).SchemaClientCertPubKeySha256() }
 
 // SchemaClientCertPubKeySha256 says "Client certificate public key SHA-256"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:105 init
+// pkg/schema/tables_gen.go:105 init
 func (msgs Messages) SchemaClientCertPubKeySha256() string {
 	return Catalog.Format(msgs.locale, "schemaClientCertPubKeySha256", nil)
 }
@@ -44931,13 +44931,13 @@ func (msgs Messages) SchemaClientCertPubKeySha256() string {
 // SchemaClientCertificate says "Client certificate"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:103 init
+// pkg/schema/tables_gen.go:103 init
 func SchemaClientCertificate() string { return In(i18n.Locale()).SchemaClientCertificate() }
 
 // SchemaClientCertificate says "Client certificate"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:103 init
+// pkg/schema/tables_gen.go:103 init
 func (msgs Messages) SchemaClientCertificate() string {
 	return Catalog.Format(msgs.locale, "schemaClientCertificate", nil)
 }
@@ -44945,13 +44945,13 @@ func (msgs Messages) SchemaClientCertificate() string {
 // SchemaClientCertificatePath says "Client certificate path"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:104 init
+// pkg/schema/tables_gen.go:104 init
 func SchemaClientCertificatePath() string { return In(i18n.Locale()).SchemaClientCertificatePath() }
 
 // SchemaClientCertificatePath says "Client certificate path"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:104 init
+// pkg/schema/tables_gen.go:104 init
 func (msgs Messages) SchemaClientCertificatePath() string {
 	return Catalog.Format(msgs.locale, "schemaClientCertificatePath", nil)
 }
@@ -44959,13 +44959,13 @@ func (msgs Messages) SchemaClientCertificatePath() string {
 // SchemaClientKey says "Client key"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:835 init
+// pkg/schema/tables_gen.go:835 init
 func SchemaClientKey() string { return In(i18n.Locale()).SchemaClientKey() }
 
 // SchemaClientKey says "Client key"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:835 init
+// pkg/schema/tables_gen.go:835 init
 func (msgs Messages) SchemaClientKey() string {
 	return Catalog.Format(msgs.locale, "schemaClientKey", nil)
 }
@@ -44973,13 +44973,13 @@ func (msgs Messages) SchemaClientKey() string {
 // SchemaClientKeyPath says "Client key path"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:836 init
+// pkg/schema/tables_gen.go:836 init
 func SchemaClientKeyPath() string { return In(i18n.Locale()).SchemaClientKeyPath() }
 
 // SchemaClientKeyPath says "Client key path"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:836 init
+// pkg/schema/tables_gen.go:836 init
 func (msgs Messages) SchemaClientKeyPath() string {
 	return Catalog.Format(msgs.locale, "schemaClientKeyPath", nil)
 }
@@ -44987,13 +44987,13 @@ func (msgs Messages) SchemaClientKeyPath() string {
 // SchemaClientKeyPem says "Client key PEM"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1490 init
+// pkg/schema/tables_gen.go:1490 init
 func SchemaClientKeyPem() string { return In(i18n.Locale()).SchemaClientKeyPem() }
 
 // SchemaClientKeyPem says "Client key PEM"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1490 init
+// pkg/schema/tables_gen.go:1490 init
 func (msgs Messages) SchemaClientKeyPem() string {
 	return Catalog.Format(msgs.locale, "schemaClientKeyPem", nil)
 }
@@ -45001,13 +45001,13 @@ func (msgs Messages) SchemaClientKeyPem() string {
 // SchemaClientSubnet says "Client subnet"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:16 init
+// pkg/schema/tables_gen.go:16 init
 func SchemaClientSubnet() string { return In(i18n.Locale()).SchemaClientSubnet() }
 
 // SchemaClientSubnet says "Client subnet"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:16 init
+// pkg/schema/tables_gen.go:16 init
 func (msgs Messages) SchemaClientSubnet() string {
 	return Catalog.Format(msgs.locale, "schemaClientSubnet", nil)
 }
@@ -45015,13 +45015,13 @@ func (msgs Messages) SchemaClientSubnet() string {
 // SchemaClientVersionKey says "Client version"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2258 init
+// pkg/schema/tables_gen.go:2258 init
 func SchemaClientVersionKey() string { return In(i18n.Locale()).SchemaClientVersionKey() }
 
 // SchemaClientVersionKey says "Client version"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2258 init
+// pkg/schema/tables_gen.go:2258 init
 func (msgs Messages) SchemaClientVersionKey() string {
 	return Catalog.Format(msgs.locale, "schemaClientVersionKey", nil)
 }
@@ -45029,13 +45029,13 @@ func (msgs Messages) SchemaClientVersionKey() string {
 // SchemaClientVersionVersion says "Client version"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2520 init
+// pkg/schema/tables_gen.go:2520 init
 func SchemaClientVersionVersion() string { return In(i18n.Locale()).SchemaClientVersionVersion() }
 
 // SchemaClientVersionVersion says "Client version"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2520 init
+// pkg/schema/tables_gen.go:2520 init
 func (msgs Messages) SchemaClientVersionVersion() string {
 	return Catalog.Format(msgs.locale, "schemaClientVersionVersion", nil)
 }
@@ -45043,13 +45043,13 @@ func (msgs Messages) SchemaClientVersionVersion() string {
 // SchemaCompression says "Compression"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2584 init
+// pkg/schema/tables_gen.go:2584 init
 func SchemaCompression() string { return In(i18n.Locale()).SchemaCompression() }
 
 // SchemaCompression says "Compression"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2584 init
+// pkg/schema/tables_gen.go:2584 init
 func (msgs Messages) SchemaCompression() string {
 	return Catalog.Format(msgs.locale, "schemaCompression", nil)
 }
@@ -45057,13 +45057,13 @@ func (msgs Messages) SchemaCompression() string {
 // SchemaCompressionDisabled says "Disable compression"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2527 init
+// pkg/schema/tables_gen.go:2527 init
 func SchemaCompressionDisabled() string { return In(i18n.Locale()).SchemaCompressionDisabled() }
 
 // SchemaCompressionDisabled says "Disable compression"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2527 init
+// pkg/schema/tables_gen.go:2527 init
 func (msgs Messages) SchemaCompressionDisabled() string {
 	return Catalog.Format(msgs.locale, "schemaCompressionDisabled", nil)
 }
@@ -45071,13 +45071,13 @@ func (msgs Messages) SchemaCompressionDisabled() string {
 // SchemaCompressionLzo says "LZO compression"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2585 init
+// pkg/schema/tables_gen.go:2585 init
 func SchemaCompressionLzo() string { return In(i18n.Locale()).SchemaCompressionLzo() }
 
 // SchemaCompressionLzo says "LZO compression"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2585 init
+// pkg/schema/tables_gen.go:2585 init
 func (msgs Messages) SchemaCompressionLzo() string {
 	return Catalog.Format(msgs.locale, "schemaCompressionLzo", nil)
 }
@@ -45085,13 +45085,13 @@ func (msgs Messages) SchemaCompressionLzo() string {
 // SchemaCompressionMode says "Compression mode"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2528 init
+// pkg/schema/tables_gen.go:2528 init
 func SchemaCompressionMode() string { return In(i18n.Locale()).SchemaCompressionMode() }
 
 // SchemaCompressionMode says "Compression mode"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2528 init
+// pkg/schema/tables_gen.go:2528 init
 func (msgs Messages) SchemaCompressionMode() string {
 	return Catalog.Format(msgs.locale, "schemaCompressionMode", nil)
 }
@@ -45099,13 +45099,13 @@ func (msgs Messages) SchemaCompressionMode() string {
 // SchemaCongestionControl says "Congestion control"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:917 init
+// pkg/schema/tables_gen.go:917 init
 func SchemaCongestionControl() string { return In(i18n.Locale()).SchemaCongestionControl() }
 
 // SchemaCongestionControl says "Congestion control"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:917 init
+// pkg/schema/tables_gen.go:917 init
 func (msgs Messages) SchemaCongestionControl() string {
 	return Catalog.Format(msgs.locale, "schemaCongestionControl", nil)
 }
@@ -45113,13 +45113,13 @@ func (msgs Messages) SchemaCongestionControl() string {
 // SchemaConnReceiveWindow says "Connection receive window"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:76 init
+// pkg/schema/tables_gen.go:76 init
 func SchemaConnReceiveWindow() string { return In(i18n.Locale()).SchemaConnReceiveWindow() }
 
 // SchemaConnReceiveWindow says "Connection receive window"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:76 init
+// pkg/schema/tables_gen.go:76 init
 func (msgs Messages) SchemaConnReceiveWindow() string {
 	return Catalog.Format(msgs.locale, "schemaConnReceiveWindow", nil)
 }
@@ -45127,13 +45127,13 @@ func (msgs Messages) SchemaConnReceiveWindow() string {
 // SchemaConnectTimeout says "Connect timeout"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:13 init
+// pkg/schema/tables_gen.go:13 init
 func SchemaConnectTimeout() string { return In(i18n.Locale()).SchemaConnectTimeout() }
 
 // SchemaConnectTimeout says "Connect timeout"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:13 init
+// pkg/schema/tables_gen.go:13 init
 func (msgs Messages) SchemaConnectTimeout() string {
 	return Catalog.Format(msgs.locale, "schemaConnectTimeout", nil)
 }
@@ -45141,13 +45141,13 @@ func (msgs Messages) SchemaConnectTimeout() string {
 // SchemaControlUrl says "Control server"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2430 init
+// pkg/schema/tables_gen.go:2430 init
 func SchemaControlUrl() string { return In(i18n.Locale()).SchemaControlUrl() }
 
 // SchemaControlUrl says "Control server"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2430 init
+// pkg/schema/tables_gen.go:2430 init
 func (msgs Messages) SchemaControlUrl() string {
 	return Catalog.Format(msgs.locale, "schemaControlUrl", nil)
 }
@@ -45155,13 +45155,13 @@ func (msgs Messages) SchemaControlUrl() string {
 // SchemaCsdHint says "Object: wrapper_path"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2514 init
+// pkg/schema/tables_gen.go:2514 init
 func SchemaCsdHint() string { return In(i18n.Locale()).SchemaCsdHint() }
 
 // SchemaCsdHint says "Object: wrapper_path"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2514 init
+// pkg/schema/tables_gen.go:2514 init
 func (msgs Messages) SchemaCsdHint() string {
 	return Catalog.Format(msgs.locale, "schemaCsdHint", nil)
 }
@@ -45169,13 +45169,13 @@ func (msgs Messages) SchemaCsdHint() string {
 // SchemaCurvePreferences says "Curve preferences"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:106 init
+// pkg/schema/tables_gen.go:106 init
 func SchemaCurvePreferences() string { return In(i18n.Locale()).SchemaCurvePreferences() }
 
 // SchemaCurvePreferences says "Curve preferences"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:106 init
+// pkg/schema/tables_gen.go:106 init
 func (msgs Messages) SchemaCurvePreferences() string {
 	return Catalog.Format(msgs.locale, "schemaCurvePreferences", nil)
 }
@@ -45183,13 +45183,13 @@ func (msgs Messages) SchemaCurvePreferences() string {
 // SchemaCurvePreferencesKey says "Curve preferences"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:241 init
+// pkg/schema/tables_gen.go:241 init
 func SchemaCurvePreferencesKey() string { return In(i18n.Locale()).SchemaCurvePreferencesKey() }
 
 // SchemaCurvePreferencesKey says "Curve preferences"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:241 init
+// pkg/schema/tables_gen.go:241 init
 func (msgs Messages) SchemaCurvePreferencesKey() string {
 	return Catalog.Format(msgs.locale, "schemaCurvePreferencesKey", nil)
 }
@@ -45197,13 +45197,13 @@ func (msgs Messages) SchemaCurvePreferencesKey() string {
 // SchemaDataCiphers says "Data ciphers"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2607 init
+// pkg/schema/tables_gen.go:2607 init
 func SchemaDataCiphers() string { return In(i18n.Locale()).SchemaDataCiphers() }
 
 // SchemaDataCiphers says "Data ciphers"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2607 init
+// pkg/schema/tables_gen.go:2607 init
 func (msgs Messages) SchemaDataCiphers() string {
 	return Catalog.Format(msgs.locale, "schemaDataCiphers", nil)
 }
@@ -45211,13 +45211,13 @@ func (msgs Messages) SchemaDataCiphers() string {
 // SchemaDataCiphersFallback says "Data ciphers fallback"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2608 init
+// pkg/schema/tables_gen.go:2608 init
 func SchemaDataCiphersFallback() string { return In(i18n.Locale()).SchemaDataCiphersFallback() }
 
 // SchemaDataCiphersFallback says "Data ciphers fallback"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2608 init
+// pkg/schema/tables_gen.go:2608 init
 func (msgs Messages) SchemaDataCiphersFallback() string {
 	return Catalog.Format(msgs.locale, "schemaDataCiphersFallback", nil)
 }
@@ -45225,13 +45225,13 @@ func (msgs Messages) SchemaDataCiphersFallback() string {
 // SchemaDataDirectory says "Data directory"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1415 init
+// pkg/schema/tables_gen.go:1415 init
 func SchemaDataDirectory() string { return In(i18n.Locale()).SchemaDataDirectory() }
 
 // SchemaDataDirectory says "Data directory"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1415 init
+// pkg/schema/tables_gen.go:1415 init
 func (msgs Messages) SchemaDataDirectory() string {
 	return Catalog.Format(msgs.locale, "schemaDataDirectory", nil)
 }
@@ -45239,13 +45239,13 @@ func (msgs Messages) SchemaDataDirectory() string {
 // SchemaDatagramVersion says "Datagram version"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:38 init
+// pkg/schema/tables_gen.go:38 init
 func SchemaDatagramVersion() string { return In(i18n.Locale()).SchemaDatagramVersion() }
 
 // SchemaDatagramVersion says "Datagram version"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:38 init
+// pkg/schema/tables_gen.go:38 init
 func (msgs Messages) SchemaDatagramVersion() string {
 	return Catalog.Format(msgs.locale, "schemaDatagramVersion", nil)
 }
@@ -45253,13 +45253,13 @@ func (msgs Messages) SchemaDatagramVersion() string {
 // SchemaDebugOnly says "For debugging only"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:236 init
+// pkg/schema/tables_gen.go:236 init
 func SchemaDebugOnly() string { return In(i18n.Locale()).SchemaDebugOnly() }
 
 // SchemaDebugOnly says "For debugging only"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:236 init
+// pkg/schema/tables_gen.go:236 init
 func (msgs Messages) SchemaDebugOnly() string {
 	return Catalog.Format(msgs.locale, "schemaDebugOnly", nil)
 }
@@ -45267,13 +45267,13 @@ func (msgs Messages) SchemaDebugOnly() string {
 // SchemaDefaultRef says "Default"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2381 init
+// pkg/schema/tables_gen.go:2381 init
 func SchemaDefaultRef() string { return In(i18n.Locale()).SchemaDefaultRef() }
 
 // SchemaDefaultRef says "Default"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2381 init
+// pkg/schema/tables_gen.go:2381 init
 func (msgs Messages) SchemaDefaultRef() string {
 	return Catalog.Format(msgs.locale, "schemaDefaultRef", nil)
 }
@@ -45281,13 +45281,13 @@ func (msgs Messages) SchemaDefaultRef() string {
 // SchemaDefaultReno says "Default (Reno)"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2438 init
+// pkg/schema/tables_gen.go:2438 init
 func SchemaDefaultReno() string { return In(i18n.Locale()).SchemaDefaultReno() }
 
 // SchemaDefaultReno says "Default (Reno)"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2438 init
+// pkg/schema/tables_gen.go:2438 init
 func (msgs Messages) SchemaDefaultReno() string {
 	return Catalog.Format(msgs.locale, "schemaDefaultReno", nil)
 }
@@ -45295,13 +45295,13 @@ func (msgs Messages) SchemaDefaultReno() string {
 // SchemaDetour says "Detour"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:14 init
+// pkg/schema/tables_gen.go:14 init
 func SchemaDetour() string { return In(i18n.Locale()).SchemaDetour() }
 
 // SchemaDetour says "Detour"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:14 init
+// pkg/schema/tables_gen.go:14 init
 func (msgs Messages) SchemaDetour() string {
 	return Catalog.Format(msgs.locale, "schemaDetour", nil)
 }
@@ -45309,13 +45309,13 @@ func (msgs Messages) SchemaDetour() string {
 // SchemaDetourLabel says "Detour detour"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2712 init
+// pkg/schema/tables_gen.go:2712 init
 func SchemaDetourLabel() string { return In(i18n.Locale()).SchemaDetourLabel() }
 
 // SchemaDetourLabel says "Detour detour"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2712 init
+// pkg/schema/tables_gen.go:2712 init
 func (msgs Messages) SchemaDetourLabel() string {
 	return Catalog.Format(msgs.locale, "schemaDetourLabel", nil)
 }
@@ -45323,13 +45323,13 @@ func (msgs Messages) SchemaDetourLabel() string {
 // SchemaDeviceProvider says "Device provider provider"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2695 init
+// pkg/schema/tables_gen.go:2695 init
 func SchemaDeviceProvider() string { return In(i18n.Locale()).SchemaDeviceProvider() }
 
 // SchemaDeviceProvider says "Device provider provider"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2695 init
+// pkg/schema/tables_gen.go:2695 init
 func (msgs Messages) SchemaDeviceProvider() string {
 	return Catalog.Format(msgs.locale, "schemaDeviceProvider", nil)
 }
@@ -45337,13 +45337,13 @@ func (msgs Messages) SchemaDeviceProvider() string {
 // SchemaDeviceProviderHint says "default: export local devices matching devices (requires root/administrator); dynamic: devices are injected by API cl…"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2695 init
+// pkg/schema/tables_gen.go:2695 init
 func SchemaDeviceProviderHint() string { return In(i18n.Locale()).SchemaDeviceProviderHint() }
 
 // SchemaDeviceProviderHint says "default: export local devices matching devices (requires root/administrator); dynamic: devices are injected by API cl…"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2695 init
+// pkg/schema/tables_gen.go:2695 init
 func (msgs Messages) SchemaDeviceProviderHint() string {
 	return Catalog.Format(msgs.locale, "schemaDeviceProviderHint", nil)
 }
@@ -45351,13 +45351,13 @@ func (msgs Messages) SchemaDeviceProviderHint() string {
 // SchemaDisableCache says "Disable cache"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:17 init
+// pkg/schema/tables_gen.go:17 init
 func SchemaDisableCache() string { return In(i18n.Locale()).SchemaDisableCache() }
 
 // SchemaDisableCache says "Disable cache"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:17 init
+// pkg/schema/tables_gen.go:17 init
 func (msgs Messages) SchemaDisableCache() string {
 	return Catalog.Format(msgs.locale, "schemaDisableCache", nil)
 }
@@ -45365,13 +45365,13 @@ func (msgs Messages) SchemaDisableCache() string {
 // SchemaDisableForwarding says "Deny forwarding"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2443 init
+// pkg/schema/tables_gen.go:2443 init
 func SchemaDisableForwarding() string { return In(i18n.Locale()).SchemaDisableForwarding() }
 
 // SchemaDisableForwarding says "Deny forwarding"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2443 init
+// pkg/schema/tables_gen.go:2443 init
 func (msgs Messages) SchemaDisableForwarding() string {
 	return Catalog.Format(msgs.locale, "schemaDisableForwarding", nil)
 }
@@ -45379,13 +45379,13 @@ func (msgs Messages) SchemaDisableForwarding() string {
 // SchemaDisableForwardingHint says "Includes local/remote TCP, Unix socket and SSH agent forwarding"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2443 init
+// pkg/schema/tables_gen.go:2443 init
 func SchemaDisableForwardingHint() string { return In(i18n.Locale()).SchemaDisableForwardingHint() }
 
 // SchemaDisableForwardingHint says "Includes local/remote TCP, Unix socket and SSH agent forwarding"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2443 init
+// pkg/schema/tables_gen.go:2443 init
 func (msgs Messages) SchemaDisableForwardingHint() string {
 	return Catalog.Format(msgs.locale, "schemaDisableForwardingHint", nil)
 }
@@ -45393,13 +45393,13 @@ func (msgs Messages) SchemaDisableForwardingHint() string {
 // SchemaDisableOptimisticCache says "Disable optimistic cache"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:18 init
+// pkg/schema/tables_gen.go:18 init
 func SchemaDisableOptimisticCache() string { return In(i18n.Locale()).SchemaDisableOptimisticCache() }
 
 // SchemaDisableOptimisticCache says "Disable optimistic cache"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:18 init
+// pkg/schema/tables_gen.go:18 init
 func (msgs Messages) SchemaDisableOptimisticCache() string {
 	return Catalog.Format(msgs.locale, "schemaDisableOptimisticCache", nil)
 }
@@ -45407,13 +45407,13 @@ func (msgs Messages) SchemaDisableOptimisticCache() string {
 // SchemaDisablePathMtu says "Disable path MTU discovery"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:78 init
+// pkg/schema/tables_gen.go:78 init
 func SchemaDisablePathMtu() string { return In(i18n.Locale()).SchemaDisablePathMtu() }
 
 // SchemaDisablePathMtu says "Disable path MTU discovery"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:78 init
+// pkg/schema/tables_gen.go:78 init
 func (msgs Messages) SchemaDisablePathMtu() string {
 	return Catalog.Format(msgs.locale, "schemaDisablePathMtu", nil)
 }
@@ -45421,13 +45421,13 @@ func (msgs Messages) SchemaDisablePathMtu() string {
 // SchemaDisablePty says "Deny PTY"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2441 init
+// pkg/schema/tables_gen.go:2441 init
 func SchemaDisablePty() string { return In(i18n.Locale()).SchemaDisablePty() }
 
 // SchemaDisablePty says "Deny PTY"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2441 init
+// pkg/schema/tables_gen.go:2441 init
 func (msgs Messages) SchemaDisablePty() string {
 	return Catalog.Format(msgs.locale, "schemaDisablePty", nil)
 }
@@ -45435,13 +45435,13 @@ func (msgs Messages) SchemaDisablePty() string {
 // SchemaDisableSftp says "Deny SFTP"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2442 init
+// pkg/schema/tables_gen.go:2442 init
 func SchemaDisableSftp() string { return In(i18n.Locale()).SchemaDisableSftp() }
 
 // SchemaDisableSftp says "Deny SFTP"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2442 init
+// pkg/schema/tables_gen.go:2442 init
 func (msgs Messages) SchemaDisableSftp() string {
 	return Catalog.Format(msgs.locale, "schemaDisableSftp", nil)
 }
@@ -45449,13 +45449,13 @@ func (msgs Messages) SchemaDisableSftp() string {
 // SchemaDisableSni says "Disable SNI"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:838 init
+// pkg/schema/tables_gen.go:838 init
 func SchemaDisableSni() string { return In(i18n.Locale()).SchemaDisableSni() }
 
 // SchemaDisableSni says "Disable SNI"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:838 init
+// pkg/schema/tables_gen.go:838 init
 func (msgs Messages) SchemaDisableSni() string {
 	return Catalog.Format(msgs.locale, "schemaDisableSni", nil)
 }
@@ -45463,13 +45463,13 @@ func (msgs Messages) SchemaDisableSni() string {
 // SchemaDisableTcpKeepAlive says "Disable TCP keep-alive"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:15 init
+// pkg/schema/tables_gen.go:15 init
 func SchemaDisableTcpKeepAlive() string { return In(i18n.Locale()).SchemaDisableTcpKeepAlive() }
 
 // SchemaDisableTcpKeepAlive says "Disable TCP keep-alive"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:15 init
+// pkg/schema/tables_gen.go:15 init
 func (msgs Messages) SchemaDisableTcpKeepAlive() string {
 	return Catalog.Format(msgs.locale, "schemaDisableTcpKeepAlive", nil)
 }
@@ -45477,13 +45477,13 @@ func (msgs Messages) SchemaDisableTcpKeepAlive() string {
 // SchemaDisableUdpDirect says "Disable UDP direct"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2433 init
+// pkg/schema/tables_gen.go:2433 init
 func SchemaDisableUdpDirect() string { return In(i18n.Locale()).SchemaDisableUdpDirect() }
 
 // SchemaDisableUdpDirect says "Disable UDP direct"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2433 init
+// pkg/schema/tables_gen.go:2433 init
 func (msgs Messages) SchemaDisableUdpDirect() string {
 	return Catalog.Format(msgs.locale, "schemaDisableUdpDirect", nil)
 }
@@ -45491,13 +45491,13 @@ func (msgs Messages) SchemaDisableUdpDirect() string {
 // SchemaDisableUdpDirectHint says "All Tailscale endpoints carry peer traffic over DERP only; reapply the configuration after enabling"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2433 init
+// pkg/schema/tables_gen.go:2433 init
 func SchemaDisableUdpDirectHint() string { return In(i18n.Locale()).SchemaDisableUdpDirectHint() }
 
 // SchemaDisableUdpDirectHint says "All Tailscale endpoints carry peer traffic over DERP only; reapply the configuration after enabling"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2433 init
+// pkg/schema/tables_gen.go:2433 init
 func (msgs Messages) SchemaDisableUdpDirectHint() string {
 	return Catalog.Format(msgs.locale, "schemaDisableUdpDirectHint", nil)
 }
@@ -45505,13 +45505,13 @@ func (msgs Messages) SchemaDisableUdpDirectHint() string {
 // SchemaDnsAddress says "DNS address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:185 init
+// pkg/schema/tables_gen.go:185 init
 func SchemaDnsAddress() string { return In(i18n.Locale()).SchemaDnsAddress() }
 
 // SchemaDnsAddress says "DNS address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:185 init
+// pkg/schema/tables_gen.go:185 init
 func (msgs Messages) SchemaDnsAddress() string {
 	return Catalog.Format(msgs.locale, "schemaDnsAddress", nil)
 }
@@ -45519,13 +45519,13 @@ func (msgs Messages) SchemaDnsAddress() string {
 // SchemaDnsAddressHint says "Derived from the interface address by default; on macOS desktop the derived address is set as the network service DNS…"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:185 init
+// pkg/schema/tables_gen.go:185 init
 func SchemaDnsAddressHint() string { return In(i18n.Locale()).SchemaDnsAddressHint() }
 
 // SchemaDnsAddressHint says "Derived from the interface address by default; on macOS desktop the derived address is set as the network service DNS…"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:185 init
+// pkg/schema/tables_gen.go:185 init
 func (msgs Messages) SchemaDnsAddressHint() string {
 	return Catalog.Format(msgs.locale, "schemaDnsAddressHint", nil)
 }
@@ -45533,13 +45533,13 @@ func (msgs Messages) SchemaDnsAddressHint() string {
 // SchemaDnsMode says "DNS mode"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:184 init
+// pkg/schema/tables_gen.go:184 init
 func SchemaDnsMode() string { return In(i18n.Locale()).SchemaDnsMode() }
 
 // SchemaDnsMode says "DNS mode"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:184 init
+// pkg/schema/tables_gen.go:184 init
 func (msgs Messages) SchemaDnsMode() string {
 	return Catalog.Format(msgs.locale, "schemaDnsMode", nil)
 }
@@ -45547,13 +45547,13 @@ func (msgs Messages) SchemaDnsMode() string {
 // SchemaDnsModeHint says "Default is decided by the current core version; hijack: hijack DNS and set system DNS; native: only set system DNS; d…"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:184 init
+// pkg/schema/tables_gen.go:184 init
 func SchemaDnsModeHint() string { return In(i18n.Locale()).SchemaDnsModeHint() }
 
 // SchemaDnsModeHint says "Default is decided by the current core version; hijack: hijack DNS and set system DNS; native: only set system DNS; d…"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:184 init
+// pkg/schema/tables_gen.go:184 init
 func (msgs Messages) SchemaDnsModeHint() string {
 	return Catalog.Format(msgs.locale, "schemaDnsModeHint", nil)
 }
@@ -45561,13 +45561,13 @@ func (msgs Messages) SchemaDnsModeHint() string {
 // SchemaDomainResolverConnHint says "A DNS server used to resolve this connection’s server domain"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1312 init
+// pkg/schema/tables_gen.go:1312 init
 func SchemaDomainResolverConnHint() string { return In(i18n.Locale()).SchemaDomainResolverConnHint() }
 
 // SchemaDomainResolverConnHint says "A DNS server used to resolve this connection’s server domain"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1312 init
+// pkg/schema/tables_gen.go:1312 init
 func (msgs Messages) SchemaDomainResolverConnHint() string {
 	return Catalog.Format(msgs.locale, "schemaDomainResolverConnHint", nil)
 }
@@ -45575,13 +45575,13 @@ func (msgs Messages) SchemaDomainResolverConnHint() string {
 // SchemaDomainResolverHint says "A server from the DNS module, used to resolve this outbound’s server domain"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1289 init
+// pkg/schema/tables_gen.go:1289 init
 func SchemaDomainResolverHint() string { return In(i18n.Locale()).SchemaDomainResolverHint() }
 
 // SchemaDomainResolverHint says "A server from the DNS module, used to resolve this outbound’s server domain"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1289 init
+// pkg/schema/tables_gen.go:1289 init
 func (msgs Messages) SchemaDomainResolverHint() string {
 	return Catalog.Format(msgs.locale, "schemaDomainResolverHint", nil)
 }
@@ -45589,13 +45589,13 @@ func (msgs Messages) SchemaDomainResolverHint() string {
 // SchemaDown says "Download bandwidth"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:80 init
+// pkg/schema/tables_gen.go:80 init
 func SchemaDown() string { return In(i18n.Locale()).SchemaDown() }
 
 // SchemaDown says "Download bandwidth"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:80 init
+// pkg/schema/tables_gen.go:80 init
 func (msgs Messages) SchemaDown() string {
 	return Catalog.Format(msgs.locale, "schemaDown", nil)
 }
@@ -45603,13 +45603,13 @@ func (msgs Messages) SchemaDown() string {
 // SchemaDownMbps says "Download bandwidth (Mbps)"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:81 init
+// pkg/schema/tables_gen.go:81 init
 func SchemaDownMbps() string { return In(i18n.Locale()).SchemaDownMbps() }
 
 // SchemaDownMbps says "Download bandwidth (Mbps)"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:81 init
+// pkg/schema/tables_gen.go:81 init
 func (msgs Messages) SchemaDownMbps() string {
 	return Catalog.Format(msgs.locale, "schemaDownMbps", nil)
 }
@@ -45617,13 +45617,13 @@ func (msgs Messages) SchemaDownMbps() string {
 // SchemaDownMbpsShort says "Download (Mbps)"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:740 init
+// pkg/schema/tables_gen.go:740 init
 func SchemaDownMbpsShort() string { return In(i18n.Locale()).SchemaDownMbpsShort() }
 
 // SchemaDownMbpsShort says "Download (Mbps)"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:740 init
+// pkg/schema/tables_gen.go:740 init
 func (msgs Messages) SchemaDownMbpsShort() string {
 	return Catalog.Format(msgs.locale, "schemaDownMbpsShort", nil)
 }
@@ -45631,13 +45631,13 @@ func (msgs Messages) SchemaDownMbpsShort() string {
 // SchemaDpdInterval says "DPD interval"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2540 init
+// pkg/schema/tables_gen.go:2540 init
 func SchemaDpdInterval() string { return In(i18n.Locale()).SchemaDpdInterval() }
 
 // SchemaDpdInterval says "DPD interval"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2540 init
+// pkg/schema/tables_gen.go:2540 init
 func (msgs Messages) SchemaDpdInterval() string {
 	return Catalog.Format(msgs.locale, "schemaDpdInterval", nil)
 }
@@ -45645,13 +45645,13 @@ func (msgs Messages) SchemaDpdInterval() string {
 // SchemaDtlsLocalPort says "DTLS local port"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2526 init
+// pkg/schema/tables_gen.go:2526 init
 func SchemaDtlsLocalPort() string { return In(i18n.Locale()).SchemaDtlsLocalPort() }
 
 // SchemaDtlsLocalPort says "DTLS local port"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2526 init
+// pkg/schema/tables_gen.go:2526 init
 func (msgs Messages) SchemaDtlsLocalPort() string {
 	return Catalog.Format(msgs.locale, "schemaDtlsLocalPort", nil)
 }
@@ -45659,13 +45659,13 @@ func (msgs Messages) SchemaDtlsLocalPort() string {
 // SchemaDuplicateCn says "Allow duplicate CN"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2660 init
+// pkg/schema/tables_gen.go:2660 init
 func SchemaDuplicateCn() string { return In(i18n.Locale()).SchemaDuplicateCn() }
 
 // SchemaDuplicateCn says "Allow duplicate CN"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2660 init
+// pkg/schema/tables_gen.go:2660 init
 func (msgs Messages) SchemaDuplicateCn() string {
 	return Catalog.Format(msgs.locale, "schemaDuplicateCn", nil)
 }
@@ -45673,13 +45673,13 @@ func (msgs Messages) SchemaDuplicateCn() string {
 // SchemaDurationExample says "e.g. 30s, 5m"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2540 init
+// pkg/schema/tables_gen.go:2540 init
 func SchemaDurationExample() string { return In(i18n.Locale()).SchemaDurationExample() }
 
 // SchemaDurationExample says "e.g. 30s, 5m"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2540 init
+// pkg/schema/tables_gen.go:2540 init
 func (msgs Messages) SchemaDurationExample() string {
 	return Catalog.Format(msgs.locale, "schemaDurationExample", nil)
 }
@@ -45687,13 +45687,13 @@ func (msgs Messages) SchemaDurationExample() string {
 // SchemaEarlyDataHeaderName says "Early data header name"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:484 init
+// pkg/schema/tables_gen.go:484 init
 func SchemaEarlyDataHeaderName() string { return In(i18n.Locale()).SchemaEarlyDataHeaderName() }
 
 // SchemaEarlyDataHeaderName says "Early data header name"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:484 init
+// pkg/schema/tables_gen.go:484 init
 func (msgs Messages) SchemaEarlyDataHeaderName() string {
 	return Catalog.Format(msgs.locale, "schemaEarlyDataHeaderName", nil)
 }
@@ -45701,13 +45701,13 @@ func (msgs Messages) SchemaEarlyDataHeaderName() string {
 // SchemaEchConfig says "ECH config"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1351 init
+// pkg/schema/tables_gen.go:1351 init
 func SchemaEchConfig() string { return In(i18n.Locale()).SchemaEchConfig() }
 
 // SchemaEchConfig says "ECH config"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1351 init
+// pkg/schema/tables_gen.go:1351 init
 func (msgs Messages) SchemaEchConfig() string {
 	return Catalog.Format(msgs.locale, "schemaEchConfig", nil)
 }
@@ -45715,13 +45715,13 @@ func (msgs Messages) SchemaEchConfig() string {
 // SchemaEchConfigPath says "ECH config path"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1352 init
+// pkg/schema/tables_gen.go:1352 init
 func SchemaEchConfigPath() string { return In(i18n.Locale()).SchemaEchConfigPath() }
 
 // SchemaEchConfigPath says "ECH config path"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1352 init
+// pkg/schema/tables_gen.go:1352 init
 func (msgs Messages) SchemaEchConfigPath() string {
 	return Catalog.Format(msgs.locale, "schemaEchConfigPath", nil)
 }
@@ -45729,13 +45729,13 @@ func (msgs Messages) SchemaEchConfigPath() string {
 // SchemaEchEnabled says "Enable ECH"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:107 init
+// pkg/schema/tables_gen.go:107 init
 func SchemaEchEnabled() string { return In(i18n.Locale()).SchemaEchEnabled() }
 
 // SchemaEchEnabled says "Enable ECH"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:107 init
+// pkg/schema/tables_gen.go:107 init
 func (msgs Messages) SchemaEchEnabled() string {
 	return Catalog.Format(msgs.locale, "schemaEchEnabled", nil)
 }
@@ -45743,13 +45743,13 @@ func (msgs Messages) SchemaEchEnabled() string {
 // SchemaEchKey says "ECH key"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:108 init
+// pkg/schema/tables_gen.go:108 init
 func SchemaEchKey() string { return In(i18n.Locale()).SchemaEchKey() }
 
 // SchemaEchKey says "ECH key"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:108 init
+// pkg/schema/tables_gen.go:108 init
 func (msgs Messages) SchemaEchKey() string {
 	return Catalog.Format(msgs.locale, "schemaEchKey", nil)
 }
@@ -45757,13 +45757,13 @@ func (msgs Messages) SchemaEchKey() string {
 // SchemaEchKeyPath says "ECH key path"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:109 init
+// pkg/schema/tables_gen.go:109 init
 func SchemaEchKeyPath() string { return In(i18n.Locale()).SchemaEchKeyPath() }
 
 // SchemaEchKeyPath says "ECH key path"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:109 init
+// pkg/schema/tables_gen.go:109 init
 func (msgs Messages) SchemaEchKeyPath() string {
 	return Catalog.Format(msgs.locale, "schemaEchKeyPath", nil)
 }
@@ -45771,13 +45771,13 @@ func (msgs Messages) SchemaEchKeyPath() string {
 // SchemaEchQueryServerName says "ECH query server name"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1354 init
+// pkg/schema/tables_gen.go:1354 init
 func SchemaEchQueryServerName() string { return In(i18n.Locale()).SchemaEchQueryServerName() }
 
 // SchemaEchQueryServerName says "ECH query server name"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1354 init
+// pkg/schema/tables_gen.go:1354 init
 func (msgs Messages) SchemaEchQueryServerName() string {
 	return Catalog.Format(msgs.locale, "schemaEchQueryServerName", nil)
 }
@@ -45785,13 +45785,13 @@ func (msgs Messages) SchemaEchQueryServerName() string {
 // SchemaEchQueryServerNameShort says "ECH query server name"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1504 init
+// pkg/schema/tables_gen.go:1504 init
 func SchemaEchQueryServerNameShort() string { return In(i18n.Locale()).SchemaEchQueryServerNameShort() }
 
 // SchemaEchQueryServerNameShort says "ECH query server name"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1504 init
+// pkg/schema/tables_gen.go:1504 init
 func (msgs Messages) SchemaEchQueryServerNameShort() string {
 	return Catalog.Format(msgs.locale, "schemaEchQueryServerNameShort", nil)
 }
@@ -45799,13 +45799,13 @@ func (msgs Messages) SchemaEchQueryServerNameShort() string {
 // SchemaEdgeIpVersion says "Edge IP version"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:39 init
+// pkg/schema/tables_gen.go:39 init
 func SchemaEdgeIpVersion() string { return In(i18n.Locale()).SchemaEdgeIpVersion() }
 
 // SchemaEdgeIpVersion says "Edge IP version"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:39 init
+// pkg/schema/tables_gen.go:39 init
 func (msgs Messages) SchemaEdgeIpVersion() string {
 	return Catalog.Format(msgs.locale, "schemaEdgeIpVersion", nil)
 }
@@ -45813,13 +45813,13 @@ func (msgs Messages) SchemaEdgeIpVersion() string {
 // SchemaEphemeral says "Ephemeral"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2429 init
+// pkg/schema/tables_gen.go:2429 init
 func SchemaEphemeral() string { return In(i18n.Locale()).SchemaEphemeral() }
 
 // SchemaEphemeral says "Ephemeral"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2429 init
+// pkg/schema/tables_gen.go:2429 init
 func (msgs Messages) SchemaEphemeral() string {
 	return Catalog.Format(msgs.locale, "schemaEphemeral", nil)
 }
@@ -45827,13 +45827,13 @@ func (msgs Messages) SchemaEphemeral() string {
 // SchemaErrBase64Length says "Must decode to %d bytes from Base64, currently %d bytes"
 // in the language the app shows.
 //
-// internal/schema/schema.go:511 shadowsocks2022PasswordError
+// pkg/schema/schema.go:511 shadowsocks2022PasswordError
 func SchemaErrBase64Length() string { return In(i18n.Locale()).SchemaErrBase64Length() }
 
 // SchemaErrBase64Length says "Must decode to %d bytes from Base64, currently %d bytes"
 // in the language of msgs.
 //
-// internal/schema/schema.go:511 shadowsocks2022PasswordError
+// pkg/schema/schema.go:511 shadowsocks2022PasswordError
 func (msgs Messages) SchemaErrBase64Length() string {
 	return Catalog.Format(msgs.locale, "schemaErrBase64Length", nil)
 }
@@ -45841,13 +45841,13 @@ func (msgs Messages) SchemaErrBase64Length() string {
 // SchemaErrBase64Password says "Enter a valid Base64 password"
 // in the language the app shows.
 //
-// internal/schema/schema.go:500 shadowsocks2022PasswordError
+// pkg/schema/schema.go:500 shadowsocks2022PasswordError
 func SchemaErrBase64Password() string { return In(i18n.Locale()).SchemaErrBase64Password() }
 
 // SchemaErrBase64Password says "Enter a valid Base64 password"
 // in the language of msgs.
 //
-// internal/schema/schema.go:500 shadowsocks2022PasswordError
+// pkg/schema/schema.go:500 shadowsocks2022PasswordError
 func (msgs Messages) SchemaErrBase64Password() string {
 	return Catalog.Format(msgs.locale, "schemaErrBase64Password", nil)
 }
@@ -45855,13 +45855,13 @@ func (msgs Messages) SchemaErrBase64Password() string {
 // SchemaErrDigitsOnly says "Must be digits only"
 // in the language the app shows.
 //
-// internal/schema/schema.go:146 digitsOnly
+// pkg/schema/schema.go:146 digitsOnly
 func SchemaErrDigitsOnly() string { return In(i18n.Locale()).SchemaErrDigitsOnly() }
 
 // SchemaErrDigitsOnly says "Must be digits only"
 // in the language of msgs.
 //
-// internal/schema/schema.go:146 digitsOnly
+// pkg/schema/schema.go:146 digitsOnly
 func (msgs Messages) SchemaErrDigitsOnly() string {
 	return Catalog.Format(msgs.locale, "schemaErrDigitsOnly", nil)
 }
@@ -45869,13 +45869,13 @@ func (msgs Messages) SchemaErrDigitsOnly() string {
 // SchemaErrDuration says "Enter a valid duration, e.g. 30s, 5m"
 // in the language the app shows.
 //
-// internal/schema/schema.go:443 FieldValidationError
+// pkg/schema/schema.go:443 FieldValidationError
 func SchemaErrDuration() string { return In(i18n.Locale()).SchemaErrDuration() }
 
 // SchemaErrDuration says "Enter a valid duration, e.g. 30s, 5m"
 // in the language of msgs.
 //
-// internal/schema/schema.go:443 FieldValidationError
+// pkg/schema/schema.go:443 FieldValidationError
 func (msgs Messages) SchemaErrDuration() string {
 	return Catalog.Format(msgs.locale, "schemaErrDuration", nil)
 }
@@ -45883,13 +45883,13 @@ func (msgs Messages) SchemaErrDuration() string {
 // SchemaErrEnterIpAddress says "Enter a valid IPv4 or IPv6 address"
 // in the language the app shows.
 //
-// internal/schema/burrow.go:186 ValidateSignalServerIP
+// pkg/schema/burrow.go:186 ValidateSignalServerIP
 func SchemaErrEnterIpAddress() string { return In(i18n.Locale()).SchemaErrEnterIpAddress() }
 
 // SchemaErrEnterIpAddress says "Enter a valid IPv4 or IPv6 address"
 // in the language of msgs.
 //
-// internal/schema/burrow.go:186 ValidateSignalServerIP
+// pkg/schema/burrow.go:186 ValidateSignalServerIP
 func (msgs Messages) SchemaErrEnterIpAddress() string {
 	return Catalog.Format(msgs.locale, "schemaErrEnterIpAddress", nil)
 }
@@ -45897,13 +45897,13 @@ func (msgs Messages) SchemaErrEnterIpAddress() string {
 // SchemaErrInteger says "Enter a whole number"
 // in the language the app shows.
 //
-// internal/schema/schema.go:439 FieldValidationError
+// pkg/schema/schema.go:439 FieldValidationError
 func SchemaErrInteger() string { return In(i18n.Locale()).SchemaErrInteger() }
 
 // SchemaErrInteger says "Enter a whole number"
 // in the language of msgs.
 //
-// internal/schema/schema.go:439 FieldValidationError
+// pkg/schema/schema.go:439 FieldValidationError
 func (msgs Messages) SchemaErrInteger() string {
 	return Catalog.Format(msgs.locale, "schemaErrInteger", nil)
 }
@@ -45911,13 +45911,13 @@ func (msgs Messages) SchemaErrInteger() string {
 // SchemaErrInterfaceChars says "Interface name contains invalid characters"
 // in the language the app shows.
 //
-// internal/schema/schema.go:103
+// pkg/schema/schema.go:103
 func SchemaErrInterfaceChars() string { return In(i18n.Locale()).SchemaErrInterfaceChars() }
 
 // SchemaErrInterfaceChars says "Interface name contains invalid characters"
 // in the language of msgs.
 //
-// internal/schema/schema.go:103
+// pkg/schema/schema.go:103
 func (msgs Messages) SchemaErrInterfaceChars() string {
 	return Catalog.Format(msgs.locale, "schemaErrInterfaceChars", nil)
 }
@@ -45925,13 +45925,13 @@ func (msgs Messages) SchemaErrInterfaceChars() string {
 // SchemaErrInvalidCidr says "Not a valid CIDR, e.g. 192.168.0.0/16"
 // in the language the app shows.
 //
-// internal/schema/schema.go:74
+// pkg/schema/schema.go:74
 func SchemaErrInvalidCidr() string { return In(i18n.Locale()).SchemaErrInvalidCidr() }
 
 // SchemaErrInvalidCidr says "Not a valid CIDR, e.g. 192.168.0.0/16"
 // in the language of msgs.
 //
-// internal/schema/schema.go:74
+// pkg/schema/schema.go:74
 func (msgs Messages) SchemaErrInvalidCidr() string {
 	return Catalog.Format(msgs.locale, "schemaErrInvalidCidr", nil)
 }
@@ -45939,13 +45939,13 @@ func (msgs Messages) SchemaErrInvalidCidr() string {
 // SchemaErrInvalidIp says "Not a valid IP address"
 // in the language the app shows.
 //
-// internal/schema/schema.go:84
+// pkg/schema/schema.go:84
 func SchemaErrInvalidIp() string { return In(i18n.Locale()).SchemaErrInvalidIp() }
 
 // SchemaErrInvalidIp says "Not a valid IP address"
 // in the language of msgs.
 //
-// internal/schema/schema.go:84
+// pkg/schema/schema.go:84
 func (msgs Messages) SchemaErrInvalidIp() string {
 	return Catalog.Format(msgs.locale, "schemaErrInvalidIp", nil)
 }
@@ -45953,13 +45953,13 @@ func (msgs Messages) SchemaErrInvalidIp() string {
 // SchemaErrInvalidNumber says "Enter a valid number"
 // in the language the app shows.
 //
-// internal/schema/schema.go:429 FieldValidationError
+// pkg/schema/schema.go:429 FieldValidationError
 func SchemaErrInvalidNumber() string { return In(i18n.Locale()).SchemaErrInvalidNumber() }
 
 // SchemaErrInvalidNumber says "Enter a valid number"
 // in the language of msgs.
 //
-// internal/schema/schema.go:429 FieldValidationError
+// pkg/schema/schema.go:429 FieldValidationError
 func (msgs Messages) SchemaErrInvalidNumber() string {
 	return Catalog.Format(msgs.locale, "schemaErrInvalidNumber", nil)
 }
@@ -45967,13 +45967,13 @@ func (msgs Messages) SchemaErrInvalidNumber() string {
 // SchemaErrIpv4Invalid says "Invalid IPv4 address"
 // in the language the app shows.
 //
-// internal/schema/burrow.go:157 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:157 ParseBurrowSignalAddress
 func SchemaErrIpv4Invalid() string { return In(i18n.Locale()).SchemaErrIpv4Invalid() }
 
 // SchemaErrIpv4Invalid says "Invalid IPv4 address"
 // in the language of msgs.
 //
-// internal/schema/burrow.go:157 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:157 ParseBurrowSignalAddress
 func (msgs Messages) SchemaErrIpv4Invalid() string {
 	return Catalog.Format(msgs.locale, "schemaErrIpv4Invalid", nil)
 }
@@ -45981,13 +45981,13 @@ func (msgs Messages) SchemaErrIpv4Invalid() string {
 // SchemaErrIpv6Bracket says "IPv6 format should be [address]:port"
 // in the language the app shows.
 //
-// internal/schema/burrow.go:135 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:135 ParseBurrowSignalAddress
 func SchemaErrIpv6Bracket() string { return In(i18n.Locale()).SchemaErrIpv6Bracket() }
 
 // SchemaErrIpv6Bracket says "IPv6 format should be [address]:port"
 // in the language of msgs.
 //
-// internal/schema/burrow.go:135 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:135 ParseBurrowSignalAddress
 func (msgs Messages) SchemaErrIpv6Bracket() string {
 	return Catalog.Format(msgs.locale, "schemaErrIpv6Bracket", nil)
 }
@@ -45995,13 +45995,13 @@ func (msgs Messages) SchemaErrIpv6Bracket() string {
 // SchemaErrIpv6Invalid says "Invalid IPv6 address"
 // in the language the app shows.
 //
-// internal/schema/burrow.go:139 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:139 ParseBurrowSignalAddress
 func SchemaErrIpv6Invalid() string { return In(i18n.Locale()).SchemaErrIpv6Invalid() }
 
 // SchemaErrIpv6Invalid says "Invalid IPv6 address"
 // in the language of msgs.
 //
-// internal/schema/burrow.go:139 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:139 ParseBurrowSignalAddress
 func (msgs Messages) SchemaErrIpv6Invalid() string {
 	return Catalog.Format(msgs.locale, "schemaErrIpv6Invalid", nil)
 }
@@ -46009,13 +46009,13 @@ func (msgs Messages) SchemaErrIpv6Invalid() string {
 // SchemaErrIpv6NeedsBrackets says "IPv6 addresses need brackets, e.g. [2001:db8::1]:9960/path"
 // in the language the app shows.
 //
-// internal/schema/burrow.go:145 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:145 ParseBurrowSignalAddress
 func SchemaErrIpv6NeedsBrackets() string { return In(i18n.Locale()).SchemaErrIpv6NeedsBrackets() }
 
 // SchemaErrIpv6NeedsBrackets says "IPv6 addresses need brackets, e.g. [2001:db8::1]:9960/path"
 // in the language of msgs.
 //
-// internal/schema/burrow.go:145 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:145 ParseBurrowSignalAddress
 func (msgs Messages) SchemaErrIpv6NeedsBrackets() string {
 	return Catalog.Format(msgs.locale, "schemaErrIpv6NeedsBrackets", nil)
 }
@@ -46023,13 +46023,13 @@ func (msgs Messages) SchemaErrIpv6NeedsBrackets() string {
 // SchemaErrMax says "Maximum is {formatNumber}"
 // in the language the app shows.
 //
-// internal/schema/schema.go:435 FieldValidationError
+// pkg/schema/schema.go:435 FieldValidationError
 func SchemaErrMax(formatNumber string) string { return In(i18n.Locale()).SchemaErrMax(formatNumber) }
 
 // SchemaErrMax says "Maximum is {formatNumber}"
 // in the language of msgs.
 //
-// internal/schema/schema.go:435 FieldValidationError
+// pkg/schema/schema.go:435 FieldValidationError
 func (msgs Messages) SchemaErrMax(formatNumber string) string {
 	return Catalog.Format(msgs.locale, "schemaErrMax", map[string]any{"formatNumber": formatNumber})
 }
@@ -46037,13 +46037,13 @@ func (msgs Messages) SchemaErrMax(formatNumber string) string {
 // SchemaErrMin says "Minimum is {formatNumber}"
 // in the language the app shows.
 //
-// internal/schema/schema.go:432 FieldValidationError
+// pkg/schema/schema.go:432 FieldValidationError
 func SchemaErrMin(formatNumber string) string { return In(i18n.Locale()).SchemaErrMin(formatNumber) }
 
 // SchemaErrMin says "Minimum is {formatNumber}"
 // in the language of msgs.
 //
-// internal/schema/schema.go:432 FieldValidationError
+// pkg/schema/schema.go:432 FieldValidationError
 func (msgs Messages) SchemaErrMin(formatNumber string) string {
 	return Catalog.Format(msgs.locale, "schemaErrMin", map[string]any{"formatNumber": formatNumber})
 }
@@ -46051,13 +46051,13 @@ func (msgs Messages) SchemaErrMin(formatNumber string) string {
 // SchemaErrPackageFormat says "Package names look like com.example.app"
 // in the language the app shows.
 //
-// internal/schema/schema.go:131
+// pkg/schema/schema.go:131
 func SchemaErrPackageFormat() string { return In(i18n.Locale()).SchemaErrPackageFormat() }
 
 // SchemaErrPackageFormat says "Package names look like com.example.app"
 // in the language of msgs.
 //
-// internal/schema/schema.go:131
+// pkg/schema/schema.go:131
 func (msgs Messages) SchemaErrPackageFormat() string {
 	return Catalog.Format(msgs.locale, "schemaErrPackageFormat", nil)
 }
@@ -46065,13 +46065,13 @@ func (msgs Messages) SchemaErrPackageFormat() string {
 // SchemaErrRangeFormat says "Format should be start:end, e.g. 1000:2000"
 // in the language the app shows.
 //
-// internal/schema/schema.go:116
+// pkg/schema/schema.go:116
 func SchemaErrRangeFormat() string { return In(i18n.Locale()).SchemaErrRangeFormat() }
 
 // SchemaErrRangeFormat says "Format should be start:end, e.g. 1000:2000"
 // in the language of msgs.
 //
-// internal/schema/schema.go:116
+// pkg/schema/schema.go:116
 func (msgs Messages) SchemaErrRangeFormat() string {
 	return Catalog.Format(msgs.locale, "schemaErrRangeFormat", nil)
 }
@@ -46079,13 +46079,13 @@ func (msgs Messages) SchemaErrRangeFormat() string {
 // SchemaErrRangeOrder says "Start cannot be greater than end"
 // in the language the app shows.
 //
-// internal/schema/schema.go:119
+// pkg/schema/schema.go:119
 func SchemaErrRangeOrder() string { return In(i18n.Locale()).SchemaErrRangeOrder() }
 
 // SchemaErrRangeOrder says "Start cannot be greater than end"
 // in the language of msgs.
 //
-// internal/schema/schema.go:119
+// pkg/schema/schema.go:119
 func (msgs Messages) SchemaErrRangeOrder() string {
 	return Catalog.Format(msgs.locale, "schemaErrRangeOrder", nil)
 }
@@ -46093,13 +46093,13 @@ func (msgs Messages) SchemaErrRangeOrder() string {
 // SchemaErrRealityNeedsUtls says "REALITY clients must enable uTLS"
 // in the language the app shows.
 //
-// internal/schema/schema.go:483 realityRequiresUTLS
+// pkg/schema/schema.go:483 realityRequiresUTLS
 func SchemaErrRealityNeedsUtls() string { return In(i18n.Locale()).SchemaErrRealityNeedsUtls() }
 
 // SchemaErrRealityNeedsUtls says "REALITY clients must enable uTLS"
 // in the language of msgs.
 //
-// internal/schema/schema.go:483 realityRequiresUTLS
+// pkg/schema/schema.go:483 realityRequiresUTLS
 func (msgs Messages) SchemaErrRealityNeedsUtls() string {
 	return Catalog.Format(msgs.locale, "schemaErrRealityNeedsUtls", nil)
 }
@@ -46107,13 +46107,13 @@ func (msgs Messages) SchemaErrRealityNeedsUtls() string {
 // SchemaErrSignalAddrFormat says "Signaling address should be server:port/path"
 // in the language the app shows.
 //
-// internal/schema/burrow.go:147 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:147 ParseBurrowSignalAddress
 func SchemaErrSignalAddrFormat() string { return In(i18n.Locale()).SchemaErrSignalAddrFormat() }
 
 // SchemaErrSignalAddrFormat says "Signaling address should be server:port/path"
 // in the language of msgs.
 //
-// internal/schema/burrow.go:147 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:147 ParseBurrowSignalAddress
 func (msgs Messages) SchemaErrSignalAddrFormat() string {
 	return Catalog.Format(msgs.locale, "schemaErrSignalAddrFormat", nil)
 }
@@ -46121,13 +46121,13 @@ func (msgs Messages) SchemaErrSignalAddrFormat() string {
 // SchemaErrSignalDomain says "Invalid signaling server domain"
 // in the language the app shows.
 //
-// internal/schema/burrow.go:160 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:160 ParseBurrowSignalAddress
 func SchemaErrSignalDomain() string { return In(i18n.Locale()).SchemaErrSignalDomain() }
 
 // SchemaErrSignalDomain says "Invalid signaling server domain"
 // in the language of msgs.
 //
-// internal/schema/burrow.go:160 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:160 ParseBurrowSignalAddress
 func (msgs Messages) SchemaErrSignalDomain() string {
 	return Catalog.Format(msgs.locale, "schemaErrSignalDomain", nil)
 }
@@ -46135,13 +46135,13 @@ func (msgs Messages) SchemaErrSignalDomain() string {
 // SchemaErrSignalPortRange says "Signaling port must be 1-65535"
 // in the language the app shows.
 //
-// internal/schema/burrow.go:153 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:153 ParseBurrowSignalAddress
 func SchemaErrSignalPortRange() string { return In(i18n.Locale()).SchemaErrSignalPortRange() }
 
 // SchemaErrSignalPortRange says "Signaling port must be 1-65535"
 // in the language of msgs.
 //
-// internal/schema/burrow.go:153 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:153 ParseBurrowSignalAddress
 func (msgs Messages) SchemaErrSignalPortRange() string {
 	return Catalog.Format(msgs.locale, "schemaErrSignalPortRange", nil)
 }
@@ -46149,13 +46149,13 @@ func (msgs Messages) SchemaErrSignalPortRange() string {
 // SchemaErrSignalQuery says "Signaling address cannot contain a query or fragment"
 // in the language the app shows.
 //
-// internal/schema/burrow.go:121 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:121 ParseBurrowSignalAddress
 func SchemaErrSignalQuery() string { return In(i18n.Locale()).SchemaErrSignalQuery() }
 
 // SchemaErrSignalQuery says "Signaling address cannot contain a query or fragment"
 // in the language of msgs.
 //
-// internal/schema/burrow.go:121 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:121 ParseBurrowSignalAddress
 func (msgs Messages) SchemaErrSignalQuery() string {
 	return Catalog.Format(msgs.locale, "schemaErrSignalQuery", nil)
 }
@@ -46163,13 +46163,13 @@ func (msgs Messages) SchemaErrSignalQuery() string {
 // SchemaErrSignalRequired says "Enter a signaling address"
 // in the language the app shows.
 //
-// internal/schema/burrow.go:106 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:106 ParseBurrowSignalAddress
 func SchemaErrSignalRequired() string { return In(i18n.Locale()).SchemaErrSignalRequired() }
 
 // SchemaErrSignalRequired says "Enter a signaling address"
 // in the language of msgs.
 //
-// internal/schema/burrow.go:106 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:106 ParseBurrowSignalAddress
 func (msgs Messages) SchemaErrSignalRequired() string {
 	return Catalog.Format(msgs.locale, "schemaErrSignalRequired", nil)
 }
@@ -46177,13 +46177,13 @@ func (msgs Messages) SchemaErrSignalRequired() string {
 // SchemaErrSignalScheme says "Only ws:// or wss:// is supported"
 // in the language the app shows.
 //
-// internal/schema/burrow.go:116 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:116 ParseBurrowSignalAddress
 func SchemaErrSignalScheme() string { return In(i18n.Locale()).SchemaErrSignalScheme() }
 
 // SchemaErrSignalScheme says "Only ws:// or wss:// is supported"
 // in the language of msgs.
 //
-// internal/schema/burrow.go:116 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:116 ParseBurrowSignalAddress
 func (msgs Messages) SchemaErrSignalScheme() string {
 	return Catalog.Format(msgs.locale, "schemaErrSignalScheme", nil)
 }
@@ -46191,13 +46191,13 @@ func (msgs Messages) SchemaErrSignalScheme() string {
 // SchemaErrSignalServerFormat says "Invalid signaling server format"
 // in the language the app shows.
 //
-// internal/schema/burrow.go:129 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:129 ParseBurrowSignalAddress
 func SchemaErrSignalServerFormat() string { return In(i18n.Locale()).SchemaErrSignalServerFormat() }
 
 // SchemaErrSignalServerFormat says "Invalid signaling server format"
 // in the language of msgs.
 //
-// internal/schema/burrow.go:129 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:129 ParseBurrowSignalAddress
 func (msgs Messages) SchemaErrSignalServerFormat() string {
 	return Catalog.Format(msgs.locale, "schemaErrSignalServerFormat", nil)
 }
@@ -46205,13 +46205,13 @@ func (msgs Messages) SchemaErrSignalServerFormat() string {
 // SchemaErrSignalSpaces says "Signaling address cannot contain spaces"
 // in the language the app shows.
 //
-// internal/schema/burrow.go:109 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:109 ParseBurrowSignalAddress
 func SchemaErrSignalSpaces() string { return In(i18n.Locale()).SchemaErrSignalSpaces() }
 
 // SchemaErrSignalSpaces says "Signaling address cannot contain spaces"
 // in the language of msgs.
 //
-// internal/schema/burrow.go:109 ParseBurrowSignalAddress
+// pkg/schema/burrow.go:109 ParseBurrowSignalAddress
 func (msgs Messages) SchemaErrSignalSpaces() string {
 	return Catalog.Format(msgs.locale, "schemaErrSignalSpaces", nil)
 }
@@ -46219,13 +46219,13 @@ func (msgs Messages) SchemaErrSignalSpaces() string {
 // SchemaErrTagChars says "Only letters, digits, _ . - allowed"
 // in the language the app shows.
 //
-// internal/schema/schema.go:93
+// pkg/schema/schema.go:93
 func SchemaErrTagChars() string { return In(i18n.Locale()).SchemaErrTagChars() }
 
 // SchemaErrTagChars says "Only letters, digits, _ . - allowed"
 // in the language of msgs.
 //
-// internal/schema/schema.go:93
+// pkg/schema/schema.go:93
 func (msgs Messages) SchemaErrTagChars() string {
 	return Catalog.Format(msgs.locale, "schemaErrTagChars", nil)
 }
@@ -46233,13 +46233,13 @@ func (msgs Messages) SchemaErrTagChars() string {
 // SchemaErrUsbIdRange says "%[2]s of item %[1]d must be a decimal integer from 0 to 65535"
 // in the language the app shows.
 //
-// internal/schema/schema.go:636 UsbDevicesError
+// pkg/schema/schema.go:636 UsbDevicesError
 func SchemaErrUsbIdRange() string { return In(i18n.Locale()).SchemaErrUsbIdRange() }
 
 // SchemaErrUsbIdRange says "%[2]s of item %[1]d must be a decimal integer from 0 to 65535"
 // in the language of msgs.
 //
-// internal/schema/schema.go:636 UsbDevicesError
+// pkg/schema/schema.go:636 UsbDevicesError
 func (msgs Messages) SchemaErrUsbIdRange() string {
 	return Catalog.Format(msgs.locale, "schemaErrUsbIdRange", nil)
 }
@@ -46247,13 +46247,13 @@ func (msgs Messages) SchemaErrUsbIdRange() string {
 // SchemaErrUsbNoCondition says "Item %d needs at least one match condition"
 // in the language the app shows.
 //
-// internal/schema/schema.go:646 UsbDevicesError
+// pkg/schema/schema.go:646 UsbDevicesError
 func SchemaErrUsbNoCondition() string { return In(i18n.Locale()).SchemaErrUsbNoCondition() }
 
 // SchemaErrUsbNoCondition says "Item %d needs at least one match condition"
 // in the language of msgs.
 //
-// internal/schema/schema.go:646 UsbDevicesError
+// pkg/schema/schema.go:646 UsbDevicesError
 func (msgs Messages) SchemaErrUsbNoCondition() string {
 	return Catalog.Format(msgs.locale, "schemaErrUsbNoCondition", nil)
 }
@@ -46261,13 +46261,13 @@ func (msgs Messages) SchemaErrUsbNoCondition() string {
 // SchemaErrUsbNoDevice says "default mode needs at least one device to export"
 // in the language the app shows.
 //
-// internal/schema/schema.go:654 UsbDevicesError
+// pkg/schema/schema.go:654 UsbDevicesError
 func SchemaErrUsbNoDevice() string { return In(i18n.Locale()).SchemaErrUsbNoDevice() }
 
 // SchemaErrUsbNoDevice says "default mode needs at least one device to export"
 // in the language of msgs.
 //
-// internal/schema/schema.go:654 UsbDevicesError
+// pkg/schema/schema.go:654 UsbDevicesError
 func (msgs Messages) SchemaErrUsbNoDevice() string {
 	return Catalog.Format(msgs.locale, "schemaErrUsbNoDevice", nil)
 }
@@ -46275,13 +46275,13 @@ func (msgs Messages) SchemaErrUsbNoDevice() string {
 // SchemaExcludeInterface says "Exclude interface"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:207 init
+// pkg/schema/tables_gen.go:207 init
 func SchemaExcludeInterface() string { return In(i18n.Locale()).SchemaExcludeInterface() }
 
 // SchemaExcludeInterface says "Exclude interface"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:207 init
+// pkg/schema/tables_gen.go:207 init
 func (msgs Messages) SchemaExcludeInterface() string {
 	return Catalog.Format(msgs.locale, "schemaExcludeInterface", nil)
 }
@@ -46289,13 +46289,13 @@ func (msgs Messages) SchemaExcludeInterface() string {
 // SchemaExcludeInterfaceHint says "Traffic on these interfaces is not taken over"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:207 init
+// pkg/schema/tables_gen.go:207 init
 func SchemaExcludeInterfaceHint() string { return In(i18n.Locale()).SchemaExcludeInterfaceHint() }
 
 // SchemaExcludeInterfaceHint says "Traffic on these interfaces is not taken over"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:207 init
+// pkg/schema/tables_gen.go:207 init
 func (msgs Messages) SchemaExcludeInterfaceHint() string {
 	return Catalog.Format(msgs.locale, "schemaExcludeInterfaceHint", nil)
 }
@@ -46303,13 +46303,13 @@ func (msgs Messages) SchemaExcludeInterfaceHint() string {
 // SchemaExcludeMac says "Exclude MAC address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:209 init
+// pkg/schema/tables_gen.go:209 init
 func SchemaExcludeMac() string { return In(i18n.Locale()).SchemaExcludeMac() }
 
 // SchemaExcludeMac says "Exclude MAC address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:209 init
+// pkg/schema/tables_gen.go:209 init
 func (msgs Messages) SchemaExcludeMac() string {
 	return Catalog.Format(msgs.locale, "schemaExcludeMac", nil)
 }
@@ -46317,13 +46317,13 @@ func (msgs Messages) SchemaExcludeMac() string {
 // SchemaExcludeMacHint says "Linux only; requires auto_route and auto_redirect; cannot be used with include_mac_address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:209 init
+// pkg/schema/tables_gen.go:209 init
 func SchemaExcludeMacHint() string { return In(i18n.Locale()).SchemaExcludeMacHint() }
 
 // SchemaExcludeMacHint says "Linux only; requires auto_route and auto_redirect; cannot be used with include_mac_address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:209 init
+// pkg/schema/tables_gen.go:209 init
 func (msgs Messages) SchemaExcludeMacHint() string {
 	return Catalog.Format(msgs.locale, "schemaExcludeMacHint", nil)
 }
@@ -46331,13 +46331,13 @@ func (msgs Messages) SchemaExcludeMacHint() string {
 // SchemaExcludeMptcp says "Exclude MPTCP traffic"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:189 init
+// pkg/schema/tables_gen.go:189 init
 func SchemaExcludeMptcp() string { return In(i18n.Locale()).SchemaExcludeMptcp() }
 
 // SchemaExcludeMptcp says "Exclude MPTCP traffic"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:189 init
+// pkg/schema/tables_gen.go:189 init
 func (msgs Messages) SchemaExcludeMptcp() string {
 	return Catalog.Format(msgs.locale, "schemaExcludeMptcp", nil)
 }
@@ -46345,13 +46345,13 @@ func (msgs Messages) SchemaExcludeMptcp() string {
 // SchemaExcludePackage says "Exclude package"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:216 init
+// pkg/schema/tables_gen.go:216 init
 func SchemaExcludePackage() string { return In(i18n.Locale()).SchemaExcludePackage() }
 
 // SchemaExcludePackage says "Exclude package"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:216 init
+// pkg/schema/tables_gen.go:216 init
 func (msgs Messages) SchemaExcludePackage() string {
 	return Catalog.Format(msgs.locale, "schemaExcludePackage", nil)
 }
@@ -46359,13 +46359,13 @@ func (msgs Messages) SchemaExcludePackage() string {
 // SchemaExcludePackageHint says "Traffic from these apps is not taken over"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:216 init
+// pkg/schema/tables_gen.go:216 init
 func SchemaExcludePackageHint() string { return In(i18n.Locale()).SchemaExcludePackageHint() }
 
 // SchemaExcludePackageHint says "Traffic from these apps is not taken over"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:216 init
+// pkg/schema/tables_gen.go:216 init
 func (msgs Messages) SchemaExcludePackageHint() string {
 	return Catalog.Format(msgs.locale, "schemaExcludePackageHint", nil)
 }
@@ -46373,13 +46373,13 @@ func (msgs Messages) SchemaExcludePackageHint() string {
 // SchemaExcludeUid says "Exclude UID"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:212 init
+// pkg/schema/tables_gen.go:212 init
 func SchemaExcludeUid() string { return In(i18n.Locale()).SchemaExcludeUid() }
 
 // SchemaExcludeUid says "Exclude UID"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:212 init
+// pkg/schema/tables_gen.go:212 init
 func (msgs Messages) SchemaExcludeUid() string {
 	return Catalog.Format(msgs.locale, "schemaExcludeUid", nil)
 }
@@ -46387,13 +46387,13 @@ func (msgs Messages) SchemaExcludeUid() string {
 // SchemaExcludeUidHint says "Traffic from these UIDs is not taken over"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:212 init
+// pkg/schema/tables_gen.go:212 init
 func SchemaExcludeUidHint() string { return In(i18n.Locale()).SchemaExcludeUidHint() }
 
 // SchemaExcludeUidHint says "Traffic from these UIDs is not taken over"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:212 init
+// pkg/schema/tables_gen.go:212 init
 func (msgs Messages) SchemaExcludeUidHint() string {
 	return Catalog.Format(msgs.locale, "schemaExcludeUidHint", nil)
 }
@@ -46401,13 +46401,13 @@ func (msgs Messages) SchemaExcludeUidHint() string {
 // SchemaExcludeUidRange says "Exclude UID range"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:213 init
+// pkg/schema/tables_gen.go:213 init
 func SchemaExcludeUidRange() string { return In(i18n.Locale()).SchemaExcludeUidRange() }
 
 // SchemaExcludeUidRange says "Exclude UID range"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:213 init
+// pkg/schema/tables_gen.go:213 init
 func (msgs Messages) SchemaExcludeUidRange() string {
 	return Catalog.Format(msgs.locale, "schemaExcludeUidRange", nil)
 }
@@ -46415,13 +46415,13 @@ func (msgs Messages) SchemaExcludeUidRange() string {
 // SchemaExecutablePath says "Executable path"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1419 init
+// pkg/schema/tables_gen.go:1419 init
 func SchemaExecutablePath() string { return In(i18n.Locale()).SchemaExecutablePath() }
 
 // SchemaExecutablePath says "Executable path"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1419 init
+// pkg/schema/tables_gen.go:1419 init
 func (msgs Messages) SchemaExecutablePath() string {
 	return Catalog.Format(msgs.locale, "schemaExecutablePath", nil)
 }
@@ -46429,13 +46429,13 @@ func (msgs Messages) SchemaExecutablePath() string {
 // SchemaExitNode says "Exit node"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2427 init
+// pkg/schema/tables_gen.go:2427 init
 func SchemaExitNode() string { return In(i18n.Locale()).SchemaExitNode() }
 
 // SchemaExitNode says "Exit node"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2427 init
+// pkg/schema/tables_gen.go:2427 init
 func (msgs Messages) SchemaExitNode() string {
 	return Catalog.Format(msgs.locale, "schemaExitNode", nil)
 }
@@ -46443,13 +46443,13 @@ func (msgs Messages) SchemaExitNode() string {
 // SchemaExitNodeAllowLan says "Allow LAN access via exit node"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2428 init
+// pkg/schema/tables_gen.go:2428 init
 func SchemaExitNodeAllowLan() string { return In(i18n.Locale()).SchemaExitNodeAllowLan() }
 
 // SchemaExitNodeAllowLan says "Allow LAN access via exit node"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2428 init
+// pkg/schema/tables_gen.go:2428 init
 func (msgs Messages) SchemaExitNodeAllowLan() string {
 	return Catalog.Format(msgs.locale, "schemaExitNodeAllowLan", nil)
 }
@@ -46457,13 +46457,13 @@ func (msgs Messages) SchemaExitNodeAllowLan() string {
 // SchemaExitNodeConflict says "Cannot be used with “Act as exit node”"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2427 init
+// pkg/schema/tables_gen.go:2427 init
 func SchemaExitNodeConflict() string { return In(i18n.Locale()).SchemaExitNodeConflict() }
 
 // SchemaExitNodeConflict says "Cannot be used with “Act as exit node”"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2427 init
+// pkg/schema/tables_gen.go:2427 init
 func (msgs Messages) SchemaExitNodeConflict() string {
 	return Catalog.Format(msgs.locale, "schemaExitNodeConflict", nil)
 }
@@ -46471,13 +46471,13 @@ func (msgs Messages) SchemaExitNodeConflict() string {
 // SchemaExitNodePlaceholder says "Node name or IP"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2427 init
+// pkg/schema/tables_gen.go:2427 init
 func SchemaExitNodePlaceholder() string { return In(i18n.Locale()).SchemaExitNodePlaceholder() }
 
 // SchemaExitNodePlaceholder says "Node name or IP"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2427 init
+// pkg/schema/tables_gen.go:2427 init
 func (msgs Messages) SchemaExitNodePlaceholder() string {
 	return Catalog.Format(msgs.locale, "schemaExitNodePlaceholder", nil)
 }
@@ -46485,13 +46485,13 @@ func (msgs Messages) SchemaExitNodePlaceholder() string {
 // SchemaExplicitExitNotify says "Explicit exit notify"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2598 init
+// pkg/schema/tables_gen.go:2598 init
 func SchemaExplicitExitNotify() string { return In(i18n.Locale()).SchemaExplicitExitNotify() }
 
 // SchemaExplicitExitNotify says "Explicit exit notify"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2598 init
+// pkg/schema/tables_gen.go:2598 init
 func (msgs Messages) SchemaExplicitExitNotify() string {
 	return Catalog.Format(msgs.locale, "schemaExplicitExitNotify", nil)
 }
@@ -46499,13 +46499,13 @@ func (msgs Messages) SchemaExplicitExitNotify() string {
 // SchemaExportedDevices says "Exported devices devices"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2698 init
+// pkg/schema/tables_gen.go:2698 init
 func SchemaExportedDevices() string { return In(i18n.Locale()).SchemaExportedDevices() }
 
 // SchemaExportedDevices says "Exported devices devices"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2698 init
+// pkg/schema/tables_gen.go:2698 init
 func (msgs Messages) SchemaExportedDevices() string {
 	return Catalog.Format(msgs.locale, "schemaExportedDevices", nil)
 }
@@ -46513,13 +46513,13 @@ func (msgs Messages) SchemaExportedDevices() string {
 // SchemaExternalAuthDisabled says "Disable external authentication"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2532 init
+// pkg/schema/tables_gen.go:2532 init
 func SchemaExternalAuthDisabled() string { return In(i18n.Locale()).SchemaExternalAuthDisabled() }
 
 // SchemaExternalAuthDisabled says "Disable external authentication"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2532 init
+// pkg/schema/tables_gen.go:2532 init
 func (msgs Messages) SchemaExternalAuthDisabled() string {
 	return Catalog.Format(msgs.locale, "schemaExternalAuthDisabled", nil)
 }
@@ -46527,13 +46527,13 @@ func (msgs Messages) SchemaExternalAuthDisabled() string {
 // SchemaExtraArgs says "Extra arguments"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1420 init
+// pkg/schema/tables_gen.go:1420 init
 func SchemaExtraArgs() string { return In(i18n.Locale()).SchemaExtraArgs() }
 
 // SchemaExtraArgs says "Extra arguments"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1420 init
+// pkg/schema/tables_gen.go:1420 init
 func (msgs Messages) SchemaExtraArgs() string {
 	return Catalog.Format(msgs.locale, "schemaExtraArgs", nil)
 }
@@ -46541,13 +46541,13 @@ func (msgs Messages) SchemaExtraArgs() string {
 // SchemaFallbackDelay says "Fallback delay"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:23 init
+// pkg/schema/tables_gen.go:23 init
 func SchemaFallbackDelay() string { return In(i18n.Locale()).SchemaFallbackDelay() }
 
 // SchemaFallbackDelay says "Fallback delay"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:23 init
+// pkg/schema/tables_gen.go:23 init
 func (msgs Messages) SchemaFallbackDelay() string {
 	return Catalog.Format(msgs.locale, "schemaFallbackDelay", nil)
 }
@@ -46555,13 +46555,13 @@ func (msgs Messages) SchemaFallbackDelay() string {
 // SchemaFallbackDelayHint says "Happy Eyeballs fallback delay"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1293 init
+// pkg/schema/tables_gen.go:1293 init
 func SchemaFallbackDelayHint() string { return In(i18n.Locale()).SchemaFallbackDelayHint() }
 
 // SchemaFallbackDelayHint says "Happy Eyeballs fallback delay"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1293 init
+// pkg/schema/tables_gen.go:1293 init
 func (msgs Messages) SchemaFallbackDelayHint() string {
 	return Catalog.Format(msgs.locale, "schemaFallbackDelayHint", nil)
 }
@@ -46569,13 +46569,13 @@ func (msgs Messages) SchemaFallbackDelayHint() string {
 // SchemaFallbackDelayKey says "Fallback delay"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1293 init
+// pkg/schema/tables_gen.go:1293 init
 func SchemaFallbackDelayKey() string { return In(i18n.Locale()).SchemaFallbackDelayKey() }
 
 // SchemaFallbackDelayKey says "Fallback delay"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1293 init
+// pkg/schema/tables_gen.go:1293 init
 func (msgs Messages) SchemaFallbackDelayKey() string {
 	return Catalog.Format(msgs.locale, "schemaFallbackDelayKey", nil)
 }
@@ -46583,13 +46583,13 @@ func (msgs Messages) SchemaFallbackDelayKey() string {
 // SchemaFallbackNetworkType says "Fallback network type"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:24 init
+// pkg/schema/tables_gen.go:24 init
 func SchemaFallbackNetworkType() string { return In(i18n.Locale()).SchemaFallbackNetworkType() }
 
 // SchemaFallbackNetworkType says "Fallback network type"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:24 init
+// pkg/schema/tables_gen.go:24 init
 func (msgs Messages) SchemaFallbackNetworkType() string {
 	return Catalog.Format(msgs.locale, "schemaFallbackNetworkType", nil)
 }
@@ -46597,13 +46597,13 @@ func (msgs Messages) SchemaFallbackNetworkType() string {
 // SchemaFallbackNetworkTypeKey says "Fallback network type"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1292 init
+// pkg/schema/tables_gen.go:1292 init
 func SchemaFallbackNetworkTypeKey() string { return In(i18n.Locale()).SchemaFallbackNetworkTypeKey() }
 
 // SchemaFallbackNetworkTypeKey says "Fallback network type"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1292 init
+// pkg/schema/tables_gen.go:1292 init
 func (msgs Messages) SchemaFallbackNetworkTypeKey() string {
 	return Catalog.Format(msgs.locale, "schemaFallbackNetworkTypeKey", nil)
 }
@@ -46611,13 +46611,13 @@ func (msgs Messages) SchemaFallbackNetworkTypeKey() string {
 // SchemaFlavor says "Flavor"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2506 init
+// pkg/schema/tables_gen.go:2506 init
 func SchemaFlavor() string { return In(i18n.Locale()).SchemaFlavor() }
 
 // SchemaFlavor says "Flavor"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2506 init
+// pkg/schema/tables_gen.go:2506 init
 func (msgs Messages) SchemaFlavor() string {
 	return Catalog.Format(msgs.locale, "schemaFlavor", nil)
 }
@@ -46625,13 +46625,13 @@ func (msgs Messages) SchemaFlavor() string {
 // SchemaFlow says "Flow"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:452 init
+// pkg/schema/tables_gen.go:452 init
 func SchemaFlow() string { return In(i18n.Locale()).SchemaFlow() }
 
 // SchemaFlow says "Flow"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:452 init
+// pkg/schema/tables_gen.go:452 init
 func (msgs Messages) SchemaFlow() string {
 	return Catalog.Format(msgs.locale, "schemaFlow", nil)
 }
@@ -46639,13 +46639,13 @@ func (msgs Messages) SchemaFlow() string {
 // SchemaFormEntries says "Form entries"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2512 init
+// pkg/schema/tables_gen.go:2512 init
 func SchemaFormEntries() string { return In(i18n.Locale()).SchemaFormEntries() }
 
 // SchemaFormEntries says "Form entries"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2512 init
+// pkg/schema/tables_gen.go:2512 init
 func (msgs Messages) SchemaFormEntries() string {
 	return Catalog.Format(msgs.locale, "schemaFormEntries", nil)
 }
@@ -46653,13 +46653,13 @@ func (msgs Messages) SchemaFormEntries() string {
 // SchemaFortinetHostCheck says "Fortinet host check"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2517 init
+// pkg/schema/tables_gen.go:2517 init
 func SchemaFortinetHostCheck() string { return In(i18n.Locale()).SchemaFortinetHostCheck() }
 
 // SchemaFortinetHostCheck says "Fortinet host check"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2517 init
+// pkg/schema/tables_gen.go:2517 init
 func (msgs Messages) SchemaFortinetHostCheck() string {
 	return Catalog.Format(msgs.locale, "schemaFortinetHostCheck", nil)
 }
@@ -46667,13 +46667,13 @@ func (msgs Messages) SchemaFortinetHostCheck() string {
 // SchemaFragment says "Fragment"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2583 init
+// pkg/schema/tables_gen.go:2583 init
 func SchemaFragment() string { return In(i18n.Locale()).SchemaFragment() }
 
 // SchemaFragment says "Fragment"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2583 init
+// pkg/schema/tables_gen.go:2583 init
 func (msgs Messages) SchemaFragment() string {
 	return Catalog.Format(msgs.locale, "schemaFragment", nil)
 }
@@ -46681,13 +46681,13 @@ func (msgs Messages) SchemaFragment() string {
 // SchemaGlobalPadding says "Global padding"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1699 init
+// pkg/schema/tables_gen.go:1699 init
 func SchemaGlobalPadding() string { return In(i18n.Locale()).SchemaGlobalPadding() }
 
 // SchemaGlobalPadding says "Global padding"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1699 init
+// pkg/schema/tables_gen.go:1699 init
 func (msgs Messages) SchemaGlobalPadding() string {
 	return Catalog.Format(msgs.locale, "schemaGlobalPadding", nil)
 }
@@ -46695,13 +46695,13 @@ func (msgs Messages) SchemaGlobalPadding() string {
 // SchemaGracePeriod says "Grace period"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:40 init
+// pkg/schema/tables_gen.go:40 init
 func SchemaGracePeriod() string { return In(i18n.Locale()).SchemaGracePeriod() }
 
 // SchemaGracePeriod says "Grace period"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:40 init
+// pkg/schema/tables_gen.go:40 init
 func (msgs Messages) SchemaGracePeriod() string {
 	return Catalog.Format(msgs.locale, "schemaGracePeriod", nil)
 }
@@ -46709,13 +46709,13 @@ func (msgs Messages) SchemaGracePeriod() string {
 // SchemaGroupBasic says "Basic"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2914 init
+// pkg/schema/tables_gen.go:2914 init
 func SchemaGroupBasic() string { return In(i18n.Locale()).SchemaGroupBasic() }
 
 // SchemaGroupBasic says "Basic"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2914 init
+// pkg/schema/tables_gen.go:2914 init
 func (msgs Messages) SchemaGroupBasic() string {
 	return Catalog.Format(msgs.locale, "schemaGroupBasic", nil)
 }
@@ -46723,13 +46723,13 @@ func (msgs Messages) SchemaGroupBasic() string {
 // SchemaGroupDial says "Dial"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2916 init
+// pkg/schema/tables_gen.go:2916 init
 func SchemaGroupDial() string { return In(i18n.Locale()).SchemaGroupDial() }
 
 // SchemaGroupDial says "Dial"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2916 init
+// pkg/schema/tables_gen.go:2916 init
 func (msgs Messages) SchemaGroupDial() string {
 	return Catalog.Format(msgs.locale, "schemaGroupDial", nil)
 }
@@ -46737,13 +46737,13 @@ func (msgs Messages) SchemaGroupDial() string {
 // SchemaGroupDialDesc says "Socket and routing options for outbound connections"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2916 init
+// pkg/schema/tables_gen.go:2916 init
 func SchemaGroupDialDesc() string { return In(i18n.Locale()).SchemaGroupDialDesc() }
 
 // SchemaGroupDialDesc says "Socket and routing options for outbound connections"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2916 init
+// pkg/schema/tables_gen.go:2916 init
 func (msgs Messages) SchemaGroupDialDesc() string {
 	return Catalog.Format(msgs.locale, "schemaGroupDialDesc", nil)
 }
@@ -46751,13 +46751,13 @@ func (msgs Messages) SchemaGroupDialDesc() string {
 // SchemaGroupHpProbe says "NAT detection and STUN"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2924 init
+// pkg/schema/tables_gen.go:2924 init
 func SchemaGroupHpProbe() string { return In(i18n.Locale()).SchemaGroupHpProbe() }
 
 // SchemaGroupHpProbe says "NAT detection and STUN"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2924 init
+// pkg/schema/tables_gen.go:2924 init
 func (msgs Messages) SchemaGroupHpProbe() string {
 	return Catalog.Format(msgs.locale, "schemaGroupHpProbe", nil)
 }
@@ -46765,13 +46765,13 @@ func (msgs Messages) SchemaGroupHpProbe() string {
 // SchemaGroupHpStrategy says "Strategy options"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2923 init
+// pkg/schema/tables_gen.go:2923 init
 func SchemaGroupHpStrategy() string { return In(i18n.Locale()).SchemaGroupHpStrategy() }
 
 // SchemaGroupHpStrategy says "Strategy options"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2923 init
+// pkg/schema/tables_gen.go:2923 init
 func (msgs Messages) SchemaGroupHpStrategy() string {
 	return Catalog.Format(msgs.locale, "schemaGroupHpStrategy", nil)
 }
@@ -46779,13 +46779,13 @@ func (msgs Messages) SchemaGroupHpStrategy() string {
 // SchemaGroupListen says "Listen"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2915 init
+// pkg/schema/tables_gen.go:2915 init
 func SchemaGroupListen() string { return In(i18n.Locale()).SchemaGroupListen() }
 
 // SchemaGroupListen says "Listen"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2915 init
+// pkg/schema/tables_gen.go:2915 init
 func (msgs Messages) SchemaGroupListen() string {
 	return Catalog.Format(msgs.locale, "schemaGroupListen", nil)
 }
@@ -46793,13 +46793,13 @@ func (msgs Messages) SchemaGroupListen() string {
 // SchemaGroupListenDesc says "Socket and TCP/UDP options"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2915 init
+// pkg/schema/tables_gen.go:2915 init
 func SchemaGroupListenDesc() string { return In(i18n.Locale()).SchemaGroupListenDesc() }
 
 // SchemaGroupListenDesc says "Socket and TCP/UDP options"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2915 init
+// pkg/schema/tables_gen.go:2915 init
 func (msgs Messages) SchemaGroupListenDesc() string {
 	return Catalog.Format(msgs.locale, "schemaGroupListenDesc", nil)
 }
@@ -46807,13 +46807,13 @@ func (msgs Messages) SchemaGroupListenDesc() string {
 // SchemaGroupMultiplex says "Multiplex"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2919 init
+// pkg/schema/tables_gen.go:2919 init
 func SchemaGroupMultiplex() string { return In(i18n.Locale()).SchemaGroupMultiplex() }
 
 // SchemaGroupMultiplex says "Multiplex"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2919 init
+// pkg/schema/tables_gen.go:2919 init
 func (msgs Messages) SchemaGroupMultiplex() string {
 	return Catalog.Format(msgs.locale, "schemaGroupMultiplex", nil)
 }
@@ -46821,13 +46821,13 @@ func (msgs Messages) SchemaGroupMultiplex() string {
 // SchemaGroupOcAuth says "Authentication and devices"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2927 init
+// pkg/schema/tables_gen.go:2927 init
 func SchemaGroupOcAuth() string { return In(i18n.Locale()).SchemaGroupOcAuth() }
 
 // SchemaGroupOcAuth says "Authentication and devices"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2927 init
+// pkg/schema/tables_gen.go:2927 init
 func (msgs Messages) SchemaGroupOcAuth() string {
 	return Catalog.Format(msgs.locale, "schemaGroupOcAuth", nil)
 }
@@ -46835,13 +46835,13 @@ func (msgs Messages) SchemaGroupOcAuth() string {
 // SchemaGroupTlsDesc says "Certificates, SNI, ALPN, etc."
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2917 init
+// pkg/schema/tables_gen.go:2917 init
 func SchemaGroupTlsDesc() string { return In(i18n.Locale()).SchemaGroupTlsDesc() }
 
 // SchemaGroupTlsDesc says "Certificates, SNI, ALPN, etc."
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2917 init
+// pkg/schema/tables_gen.go:2917 init
 func (msgs Messages) SchemaGroupTlsDesc() string {
 	return Catalog.Format(msgs.locale, "schemaGroupTlsDesc", nil)
 }
@@ -46849,13 +46849,13 @@ func (msgs Messages) SchemaGroupTlsDesc() string {
 // SchemaGroupTransport says "Transport"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2918 init
+// pkg/schema/tables_gen.go:2918 init
 func SchemaGroupTransport() string { return In(i18n.Locale()).SchemaGroupTransport() }
 
 // SchemaGroupTransport says "Transport"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2918 init
+// pkg/schema/tables_gen.go:2918 init
 func (msgs Messages) SchemaGroupTransport() string {
 	return Catalog.Format(msgs.locale, "schemaGroupTransport", nil)
 }
@@ -46863,13 +46863,13 @@ func (msgs Messages) SchemaGroupTransport() string {
 // SchemaGroupTunFilter says "TUN · App and user filters"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2922 init
+// pkg/schema/tables_gen.go:2922 init
 func SchemaGroupTunFilter() string { return In(i18n.Locale()).SchemaGroupTunFilter() }
 
 // SchemaGroupTunFilter says "TUN · App and user filters"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2922 init
+// pkg/schema/tables_gen.go:2922 init
 func (msgs Messages) SchemaGroupTunFilter() string {
 	return Catalog.Format(msgs.locale, "schemaGroupTunFilter", nil)
 }
@@ -46877,13 +46877,13 @@ func (msgs Messages) SchemaGroupTunFilter() string {
 // SchemaGroupTunNet says "TUN · Network and routing"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2920 init
+// pkg/schema/tables_gen.go:2920 init
 func SchemaGroupTunNet() string { return In(i18n.Locale()).SchemaGroupTunNet() }
 
 // SchemaGroupTunNet says "TUN · Network and routing"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2920 init
+// pkg/schema/tables_gen.go:2920 init
 func (msgs Messages) SchemaGroupTunNet() string {
 	return Catalog.Format(msgs.locale, "schemaGroupTunNet", nil)
 }
@@ -46891,13 +46891,13 @@ func (msgs Messages) SchemaGroupTunNet() string {
 // SchemaGroupTunRedirectDesc says "Linux and Android only"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2921 init
+// pkg/schema/tables_gen.go:2921 init
 func SchemaGroupTunRedirectDesc() string { return In(i18n.Locale()).SchemaGroupTunRedirectDesc() }
 
 // SchemaGroupTunRedirectDesc says "Linux and Android only"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2921 init
+// pkg/schema/tables_gen.go:2921 init
 func (msgs Messages) SchemaGroupTunRedirectDesc() string {
 	return Catalog.Format(msgs.locale, "schemaGroupTunRedirectDesc", nil)
 }
@@ -46905,13 +46905,13 @@ func (msgs Messages) SchemaGroupTunRedirectDesc() string {
 // SchemaGroupVpnCrypto says "Encryption and keepalive"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2926 init
+// pkg/schema/tables_gen.go:2926 init
 func SchemaGroupVpnCrypto() string { return In(i18n.Locale()).SchemaGroupVpnCrypto() }
 
 // SchemaGroupVpnCrypto says "Encryption and keepalive"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2926 init
+// pkg/schema/tables_gen.go:2926 init
 func (msgs Messages) SchemaGroupVpnCrypto() string {
 	return Catalog.Format(msgs.locale, "schemaGroupVpnCrypto", nil)
 }
@@ -46919,13 +46919,13 @@ func (msgs Messages) SchemaGroupVpnCrypto() string {
 // SchemaGroupVpnTunnel says "Tunnel and routing"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2925 init
+// pkg/schema/tables_gen.go:2925 init
 func SchemaGroupVpnTunnel() string { return In(i18n.Locale()).SchemaGroupVpnTunnel() }
 
 // SchemaGroupVpnTunnel says "Tunnel and routing"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2925 init
+// pkg/schema/tables_gen.go:2925 init
 func (msgs Messages) SchemaGroupVpnTunnel() string {
 	return Catalog.Format(msgs.locale, "schemaGroupVpnTunnel", nil)
 }
@@ -46933,13 +46933,13 @@ func (msgs Messages) SchemaGroupVpnTunnel() string {
 // SchemaHaConnections says "HA connections"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:41 init
+// pkg/schema/tables_gen.go:41 init
 func SchemaHaConnections() string { return In(i18n.Locale()).SchemaHaConnections() }
 
 // SchemaHaConnections says "HA connections"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:41 init
+// pkg/schema/tables_gen.go:41 init
 func (msgs Messages) SchemaHaConnections() string {
 	return Catalog.Format(msgs.locale, "schemaHaConnections", nil)
 }
@@ -46947,13 +46947,13 @@ func (msgs Messages) SchemaHaConnections() string {
 // SchemaHandshakePort says "Handshake port"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1158 init
+// pkg/schema/tables_gen.go:1158 init
 func SchemaHandshakePort() string { return In(i18n.Locale()).SchemaHandshakePort() }
 
 // SchemaHandshakePort says "Handshake port"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1158 init
+// pkg/schema/tables_gen.go:1158 init
 func (msgs Messages) SchemaHandshakePort() string {
 	return Catalog.Format(msgs.locale, "schemaHandshakePort", nil)
 }
@@ -46961,13 +46961,13 @@ func (msgs Messages) SchemaHandshakePort() string {
 // SchemaHandshakeRetries says "Handshake retries"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1613 init
+// pkg/schema/tables_gen.go:1613 init
 func SchemaHandshakeRetries() string { return In(i18n.Locale()).SchemaHandshakeRetries() }
 
 // SchemaHandshakeRetries says "Handshake retries"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1613 init
+// pkg/schema/tables_gen.go:1613 init
 func (msgs Messages) SchemaHandshakeRetries() string {
 	return Catalog.Format(msgs.locale, "schemaHandshakeRetries", nil)
 }
@@ -46975,13 +46975,13 @@ func (msgs Messages) SchemaHandshakeRetries() string {
 // SchemaHandshakeServer says "Handshake server"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1157 init
+// pkg/schema/tables_gen.go:1157 init
 func SchemaHandshakeServer() string { return In(i18n.Locale()).SchemaHandshakeServer() }
 
 // SchemaHandshakeServer says "Handshake server"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1157 init
+// pkg/schema/tables_gen.go:1157 init
 func (msgs Messages) SchemaHandshakeServer() string {
 	return Catalog.Format(msgs.locale, "schemaHandshakeServer", nil)
 }
@@ -46989,13 +46989,13 @@ func (msgs Messages) SchemaHandshakeServer() string {
 // SchemaHandshakeServerHint says "Disguise as visiting this site"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1157 init
+// pkg/schema/tables_gen.go:1157 init
 func SchemaHandshakeServerHint() string { return In(i18n.Locale()).SchemaHandshakeServerHint() }
 
 // SchemaHandshakeServerHint says "Disguise as visiting this site"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1157 init
+// pkg/schema/tables_gen.go:1157 init
 func (msgs Messages) SchemaHandshakeServerHint() string {
 	return Catalog.Format(msgs.locale, "schemaHandshakeServerHint", nil)
 }
@@ -47003,13 +47003,13 @@ func (msgs Messages) SchemaHandshakeServerHint() string {
 // SchemaHandshakeTimeout says "Handshake timeout"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:111 init
+// pkg/schema/tables_gen.go:111 init
 func SchemaHandshakeTimeout() string { return In(i18n.Locale()).SchemaHandshakeTimeout() }
 
 // SchemaHandshakeTimeout says "Handshake timeout"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:111 init
+// pkg/schema/tables_gen.go:111 init
 func (msgs Messages) SchemaHandshakeTimeout() string {
 	return Catalog.Format(msgs.locale, "schemaHandshakeTimeout", nil)
 }
@@ -47017,13 +47017,13 @@ func (msgs Messages) SchemaHandshakeTimeout() string {
 // SchemaHandshakeWindow says "Handshake window handshake_window"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2621 init
+// pkg/schema/tables_gen.go:2621 init
 func SchemaHandshakeWindow() string { return In(i18n.Locale()).SchemaHandshakeWindow() }
 
 // SchemaHandshakeWindow says "Handshake window handshake_window"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2621 init
+// pkg/schema/tables_gen.go:2621 init
 func (msgs Messages) SchemaHandshakeWindow() string {
 	return Catalog.Format(msgs.locale, "schemaHandshakeWindow", nil)
 }
@@ -47031,13 +47031,13 @@ func (msgs Messages) SchemaHandshakeWindow() string {
 // SchemaHeadersHint says "Header names and values"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:482 init
+// pkg/schema/tables_gen.go:482 init
 func SchemaHeadersHint() string { return In(i18n.Locale()).SchemaHeadersHint() }
 
 // SchemaHeadersHint says "Header names and values"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:482 init
+// pkg/schema/tables_gen.go:482 init
 func (msgs Messages) SchemaHeadersHint() string {
 	return Catalog.Format(msgs.locale, "schemaHeadersHint", nil)
 }
@@ -47045,13 +47045,13 @@ func (msgs Messages) SchemaHeadersHint() string {
 // SchemaHeartbeat says "Heartbeat"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:920 init
+// pkg/schema/tables_gen.go:920 init
 func SchemaHeartbeat() string { return In(i18n.Locale()).SchemaHeartbeat() }
 
 // SchemaHeartbeat says "Heartbeat"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:920 init
+// pkg/schema/tables_gen.go:920 init
 func (msgs Messages) SchemaHeartbeat() string {
 	return Catalog.Format(msgs.locale, "schemaHeartbeat", nil)
 }
@@ -47059,13 +47059,13 @@ func (msgs Messages) SchemaHeartbeat() string {
 // SchemaHopInterval says "Hop interval"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1317 init
+// pkg/schema/tables_gen.go:1317 init
 func SchemaHopInterval() string { return In(i18n.Locale()).SchemaHopInterval() }
 
 // SchemaHopInterval says "Hop interval"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1317 init
+// pkg/schema/tables_gen.go:1317 init
 func (msgs Messages) SchemaHopInterval() string {
 	return Catalog.Format(msgs.locale, "schemaHopInterval", nil)
 }
@@ -47073,13 +47073,13 @@ func (msgs Messages) SchemaHopInterval() string {
 // SchemaHostKeyAlgorithms says "Host key algorithms"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2257 init
+// pkg/schema/tables_gen.go:2257 init
 func SchemaHostKeyAlgorithms() string { return In(i18n.Locale()).SchemaHostKeyAlgorithms() }
 
 // SchemaHostKeyAlgorithms says "Host key algorithms"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2257 init
+// pkg/schema/tables_gen.go:2257 init
 func (msgs Messages) SchemaHostKeyAlgorithms() string {
 	return Catalog.Format(msgs.locale, "schemaHostKeyAlgorithms", nil)
 }
@@ -47087,13 +47087,13 @@ func (msgs Messages) SchemaHostKeyAlgorithms() string {
 // SchemaHostnameDefault says "System hostname by default"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2421 init
+// pkg/schema/tables_gen.go:2421 init
 func SchemaHostnameDefault() string { return In(i18n.Locale()).SchemaHostnameDefault() }
 
 // SchemaHostnameDefault says "System hostname by default"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2421 init
+// pkg/schema/tables_gen.go:2421 init
 func (msgs Messages) SchemaHostnameDefault() string {
 	return Catalog.Format(msgs.locale, "schemaHostnameDefault", nil)
 }
@@ -47101,13 +47101,13 @@ func (msgs Messages) SchemaHostnameDefault() string {
 // SchemaHttpKeepaliveDisabled says "Disable HTTP keep-alive"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2530 init
+// pkg/schema/tables_gen.go:2530 init
 func SchemaHttpKeepaliveDisabled() string { return In(i18n.Locale()).SchemaHttpKeepaliveDisabled() }
 
 // SchemaHttpKeepaliveDisabled says "Disable HTTP keep-alive"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2530 init
+// pkg/schema/tables_gen.go:2530 init
 func (msgs Messages) SchemaHttpKeepaliveDisabled() string {
 	return Catalog.Format(msgs.locale, "schemaHttpKeepaliveDisabled", nil)
 }
@@ -47115,13 +47115,13 @@ func (msgs Messages) SchemaHttpKeepaliveDisabled() string {
 // SchemaHttpPath says "HTTP path"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:487 init
+// pkg/schema/tables_gen.go:487 init
 func SchemaHttpPath() string { return In(i18n.Locale()).SchemaHttpPath() }
 
 // SchemaHttpPath says "HTTP path"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:487 init
+// pkg/schema/tables_gen.go:487 init
 func (msgs Messages) SchemaHttpPath() string {
 	return Catalog.Format(msgs.locale, "schemaHttpPath", nil)
 }
@@ -47129,13 +47129,13 @@ func (msgs Messages) SchemaHttpPath() string {
 // SchemaHttpProxyEnabled says "Enable HTTP proxy"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:221 init
+// pkg/schema/tables_gen.go:221 init
 func SchemaHttpProxyEnabled() string { return In(i18n.Locale()).SchemaHttpProxyEnabled() }
 
 // SchemaHttpProxyEnabled says "Enable HTTP proxy"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:221 init
+// pkg/schema/tables_gen.go:221 init
 func (msgs Messages) SchemaHttpProxyEnabled() string {
 	return Catalog.Format(msgs.locale, "schemaHttpProxyEnabled", nil)
 }
@@ -47143,7 +47143,7 @@ func (msgs Messages) SchemaHttpProxyEnabled() string {
 // SchemaIdleSessionCheckInterval says "Idle session check interval"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2097 init
+// pkg/schema/tables_gen.go:2097 init
 func SchemaIdleSessionCheckInterval() string {
 	return In(i18n.Locale()).SchemaIdleSessionCheckInterval()
 }
@@ -47151,7 +47151,7 @@ func SchemaIdleSessionCheckInterval() string {
 // SchemaIdleSessionCheckInterval says "Idle session check interval"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2097 init
+// pkg/schema/tables_gen.go:2097 init
 func (msgs Messages) SchemaIdleSessionCheckInterval() string {
 	return Catalog.Format(msgs.locale, "schemaIdleSessionCheckInterval", nil)
 }
@@ -47159,13 +47159,13 @@ func (msgs Messages) SchemaIdleSessionCheckInterval() string {
 // SchemaIdleSessionTimeout says "Idle session timeout"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2098 init
+// pkg/schema/tables_gen.go:2098 init
 func SchemaIdleSessionTimeout() string { return In(i18n.Locale()).SchemaIdleSessionTimeout() }
 
 // SchemaIdleSessionTimeout says "Idle session timeout"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2098 init
+// pkg/schema/tables_gen.go:2098 init
 func (msgs Messages) SchemaIdleSessionTimeout() string {
 	return Catalog.Format(msgs.locale, "schemaIdleSessionTimeout", nil)
 }
@@ -47173,13 +47173,13 @@ func (msgs Messages) SchemaIdleSessionTimeout() string {
 // SchemaIdleTimeout says "Idle timeout"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:82 init
+// pkg/schema/tables_gen.go:82 init
 func SchemaIdleTimeout() string { return In(i18n.Locale()).SchemaIdleTimeout() }
 
 // SchemaIdleTimeout says "Idle timeout"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:82 init
+// pkg/schema/tables_gen.go:82 init
 func (msgs Messages) SchemaIdleTimeout() string {
 	return Catalog.Format(msgs.locale, "schemaIdleTimeout", nil)
 }
@@ -47187,13 +47187,13 @@ func (msgs Messages) SchemaIdleTimeout() string {
 // SchemaIgnoreClientBandwidth says "Ignore client bandwidth"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:743 init
+// pkg/schema/tables_gen.go:743 init
 func SchemaIgnoreClientBandwidth() string { return In(i18n.Locale()).SchemaIgnoreClientBandwidth() }
 
 // SchemaIgnoreClientBandwidth says "Ignore client bandwidth"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:743 init
+// pkg/schema/tables_gen.go:743 init
 func (msgs Messages) SchemaIgnoreClientBandwidth() string {
 	return Catalog.Format(msgs.locale, "schemaIgnoreClientBandwidth", nil)
 }
@@ -47201,13 +47201,13 @@ func (msgs Messages) SchemaIgnoreClientBandwidth() string {
 // SchemaImportedDevices says "Imported devices devices"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2713 init
+// pkg/schema/tables_gen.go:2713 init
 func SchemaImportedDevices() string { return In(i18n.Locale()).SchemaImportedDevices() }
 
 // SchemaImportedDevices says "Imported devices devices"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2713 init
+// pkg/schema/tables_gen.go:2713 init
 func (msgs Messages) SchemaImportedDevices() string {
 	return Catalog.Format(msgs.locale, "schemaImportedDevices", nil)
 }
@@ -47215,13 +47215,13 @@ func (msgs Messages) SchemaImportedDevices() string {
 // SchemaImportedDevicesHint says "Leave empty to import all devices exported by the server"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2713 init
+// pkg/schema/tables_gen.go:2713 init
 func SchemaImportedDevicesHint() string { return In(i18n.Locale()).SchemaImportedDevicesHint() }
 
 // SchemaImportedDevicesHint says "Leave empty to import all devices exported by the server"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2713 init
+// pkg/schema/tables_gen.go:2713 init
 func (msgs Messages) SchemaImportedDevicesHint() string {
 	return Catalog.Format(msgs.locale, "schemaImportedDevicesHint", nil)
 }
@@ -47229,13 +47229,13 @@ func (msgs Messages) SchemaImportedDevicesHint() string {
 // SchemaInboundDetour says "Detour"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:264 init
+// pkg/schema/tables_gen.go:264 init
 func SchemaInboundDetour() string { return In(i18n.Locale()).SchemaInboundDetour() }
 
 // SchemaInboundDetour says "Detour"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:264 init
+// pkg/schema/tables_gen.go:264 init
 func (msgs Messages) SchemaInboundDetour() string {
 	return Catalog.Format(msgs.locale, "schemaInboundDetour", nil)
 }
@@ -47243,13 +47243,13 @@ func (msgs Messages) SchemaInboundDetour() string {
 // SchemaInboundDetourHint says "Hand the connection to another inbound"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:264 init
+// pkg/schema/tables_gen.go:264 init
 func SchemaInboundDetourHint() string { return In(i18n.Locale()).SchemaInboundDetourHint() }
 
 // SchemaInboundDetourHint says "Hand the connection to another inbound"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:264 init
+// pkg/schema/tables_gen.go:264 init
 func (msgs Messages) SchemaInboundDetourHint() string {
 	return Catalog.Format(msgs.locale, "schemaInboundDetourHint", nil)
 }
@@ -47257,13 +47257,13 @@ func (msgs Messages) SchemaInboundDetourHint() string {
 // SchemaIncludeAndroidUser says "Include Android user"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:214 init
+// pkg/schema/tables_gen.go:214 init
 func SchemaIncludeAndroidUser() string { return In(i18n.Locale()).SchemaIncludeAndroidUser() }
 
 // SchemaIncludeAndroidUser says "Include Android user"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:214 init
+// pkg/schema/tables_gen.go:214 init
 func (msgs Messages) SchemaIncludeAndroidUser() string {
 	return Catalog.Format(msgs.locale, "schemaIncludeAndroidUser", nil)
 }
@@ -47271,13 +47271,13 @@ func (msgs Messages) SchemaIncludeAndroidUser() string {
 // SchemaIncludeInterface says "Include interface"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:206 init
+// pkg/schema/tables_gen.go:206 init
 func SchemaIncludeInterface() string { return In(i18n.Locale()).SchemaIncludeInterface() }
 
 // SchemaIncludeInterface says "Include interface"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:206 init
+// pkg/schema/tables_gen.go:206 init
 func (msgs Messages) SchemaIncludeInterface() string {
 	return Catalog.Format(msgs.locale, "schemaIncludeInterface", nil)
 }
@@ -47285,13 +47285,13 @@ func (msgs Messages) SchemaIncludeInterface() string {
 // SchemaIncludeInterfaceHint says "Only take over traffic coming in on these interfaces"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:206 init
+// pkg/schema/tables_gen.go:206 init
 func SchemaIncludeInterfaceHint() string { return In(i18n.Locale()).SchemaIncludeInterfaceHint() }
 
 // SchemaIncludeInterfaceHint says "Only take over traffic coming in on these interfaces"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:206 init
+// pkg/schema/tables_gen.go:206 init
 func (msgs Messages) SchemaIncludeInterfaceHint() string {
 	return Catalog.Format(msgs.locale, "schemaIncludeInterfaceHint", nil)
 }
@@ -47299,13 +47299,13 @@ func (msgs Messages) SchemaIncludeInterfaceHint() string {
 // SchemaIncludeMac says "Include MAC address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:208 init
+// pkg/schema/tables_gen.go:208 init
 func SchemaIncludeMac() string { return In(i18n.Locale()).SchemaIncludeMac() }
 
 // SchemaIncludeMac says "Include MAC address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:208 init
+// pkg/schema/tables_gen.go:208 init
 func (msgs Messages) SchemaIncludeMac() string {
 	return Catalog.Format(msgs.locale, "schemaIncludeMac", nil)
 }
@@ -47313,13 +47313,13 @@ func (msgs Messages) SchemaIncludeMac() string {
 // SchemaIncludeMacHint says "Linux only; requires auto_route and auto_redirect; cannot be used with exclude_mac_address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:208 init
+// pkg/schema/tables_gen.go:208 init
 func SchemaIncludeMacHint() string { return In(i18n.Locale()).SchemaIncludeMacHint() }
 
 // SchemaIncludeMacHint says "Linux only; requires auto_route and auto_redirect; cannot be used with exclude_mac_address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:208 init
+// pkg/schema/tables_gen.go:208 init
 func (msgs Messages) SchemaIncludeMacHint() string {
 	return Catalog.Format(msgs.locale, "schemaIncludeMacHint", nil)
 }
@@ -47327,13 +47327,13 @@ func (msgs Messages) SchemaIncludeMacHint() string {
 // SchemaIncludePackage says "Include package"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:215 init
+// pkg/schema/tables_gen.go:215 init
 func SchemaIncludePackage() string { return In(i18n.Locale()).SchemaIncludePackage() }
 
 // SchemaIncludePackage says "Include package"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:215 init
+// pkg/schema/tables_gen.go:215 init
 func (msgs Messages) SchemaIncludePackage() string {
 	return Catalog.Format(msgs.locale, "schemaIncludePackage", nil)
 }
@@ -47341,13 +47341,13 @@ func (msgs Messages) SchemaIncludePackage() string {
 // SchemaIncludePackageHint says "Only take over traffic from these apps"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:215 init
+// pkg/schema/tables_gen.go:215 init
 func SchemaIncludePackageHint() string { return In(i18n.Locale()).SchemaIncludePackageHint() }
 
 // SchemaIncludePackageHint says "Only take over traffic from these apps"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:215 init
+// pkg/schema/tables_gen.go:215 init
 func (msgs Messages) SchemaIncludePackageHint() string {
 	return Catalog.Format(msgs.locale, "schemaIncludePackageHint", nil)
 }
@@ -47355,13 +47355,13 @@ func (msgs Messages) SchemaIncludePackageHint() string {
 // SchemaIncludeUid says "Include UID"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:210 init
+// pkg/schema/tables_gen.go:210 init
 func SchemaIncludeUid() string { return In(i18n.Locale()).SchemaIncludeUid() }
 
 // SchemaIncludeUid says "Include UID"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:210 init
+// pkg/schema/tables_gen.go:210 init
 func (msgs Messages) SchemaIncludeUid() string {
 	return Catalog.Format(msgs.locale, "schemaIncludeUid", nil)
 }
@@ -47369,13 +47369,13 @@ func (msgs Messages) SchemaIncludeUid() string {
 // SchemaIncludeUidHint says "Only take over traffic from these UIDs"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:210 init
+// pkg/schema/tables_gen.go:210 init
 func SchemaIncludeUidHint() string { return In(i18n.Locale()).SchemaIncludeUidHint() }
 
 // SchemaIncludeUidHint says "Only take over traffic from these UIDs"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:210 init
+// pkg/schema/tables_gen.go:210 init
 func (msgs Messages) SchemaIncludeUidHint() string {
 	return Catalog.Format(msgs.locale, "schemaIncludeUidHint", nil)
 }
@@ -47383,13 +47383,13 @@ func (msgs Messages) SchemaIncludeUidHint() string {
 // SchemaIncludeUidRange says "Include UID range"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:211 init
+// pkg/schema/tables_gen.go:211 init
 func SchemaIncludeUidRange() string { return In(i18n.Locale()).SchemaIncludeUidRange() }
 
 // SchemaIncludeUidRange says "Include UID range"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:211 init
+// pkg/schema/tables_gen.go:211 init
 func (msgs Messages) SchemaIncludeUidRange() string {
 	return Catalog.Format(msgs.locale, "schemaIncludeUidRange", nil)
 }
@@ -47397,13 +47397,13 @@ func (msgs Messages) SchemaIncludeUidRange() string {
 // SchemaInet4BindAddress says "IPv4 bind address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:25 init
+// pkg/schema/tables_gen.go:25 init
 func SchemaInet4BindAddress() string { return In(i18n.Locale()).SchemaInet4BindAddress() }
 
 // SchemaInet4BindAddress says "IPv4 bind address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:25 init
+// pkg/schema/tables_gen.go:25 init
 func (msgs Messages) SchemaInet4BindAddress() string {
 	return Catalog.Format(msgs.locale, "schemaInet4BindAddress", nil)
 }
@@ -47411,13 +47411,13 @@ func (msgs Messages) SchemaInet4BindAddress() string {
 // SchemaInet6BindAddress says "IPv6 bind address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:26 init
+// pkg/schema/tables_gen.go:26 init
 func SchemaInet6BindAddress() string { return In(i18n.Locale()).SchemaInet6BindAddress() }
 
 // SchemaInet6BindAddress says "IPv6 bind address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:26 init
+// pkg/schema/tables_gen.go:26 init
 func (msgs Messages) SchemaInet6BindAddress() string {
 	return Catalog.Format(msgs.locale, "schemaInet6BindAddress", nil)
 }
@@ -47425,13 +47425,13 @@ func (msgs Messages) SchemaInet6BindAddress() string {
 // SchemaInitialPacketSize says "Initial packet size"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:83 init
+// pkg/schema/tables_gen.go:83 init
 func SchemaInitialPacketSize() string { return In(i18n.Locale()).SchemaInitialPacketSize() }
 
 // SchemaInitialPacketSize says "Initial packet size"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:83 init
+// pkg/schema/tables_gen.go:83 init
 func (msgs Messages) SchemaInitialPacketSize() string {
 	return Catalog.Format(msgs.locale, "schemaInitialPacketSize", nil)
 }
@@ -47439,13 +47439,13 @@ func (msgs Messages) SchemaInitialPacketSize() string {
 // SchemaInsecureConcurrency says "Insecure concurrency"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2315 init
+// pkg/schema/tables_gen.go:2315 init
 func SchemaInsecureConcurrency() string { return In(i18n.Locale()).SchemaInsecureConcurrency() }
 
 // SchemaInsecureConcurrency says "Insecure concurrency"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2315 init
+// pkg/schema/tables_gen.go:2315 init
 func (msgs Messages) SchemaInsecureConcurrency() string {
 	return Catalog.Format(msgs.locale, "schemaInsecureConcurrency", nil)
 }
@@ -47453,13 +47453,13 @@ func (msgs Messages) SchemaInsecureConcurrency() string {
 // SchemaInterface says "Network interface"
 // in the language the app shows.
 //
-// internal/schema/schema.go:97
+// pkg/schema/schema.go:97
 func SchemaInterface() string { return In(i18n.Locale()).SchemaInterface() }
 
 // SchemaInterface says "Network interface"
 // in the language of msgs.
 //
-// internal/schema/schema.go:97
+// pkg/schema/schema.go:97
 func (msgs Messages) SchemaInterface() string {
 	return Catalog.Format(msgs.locale, "schemaInterface", nil)
 }
@@ -47467,13 +47467,13 @@ func (msgs Messages) SchemaInterface() string {
 // SchemaInterfaceHint says "Network interface name"
 // in the language the app shows.
 //
-// internal/schema/schema.go:97
+// pkg/schema/schema.go:97
 func SchemaInterfaceHint() string { return In(i18n.Locale()).SchemaInterfaceHint() }
 
 // SchemaInterfaceHint says "Network interface name"
 // in the language of msgs.
 //
-// internal/schema/schema.go:97
+// pkg/schema/schema.go:97
 func (msgs Messages) SchemaInterfaceHint() string {
 	return Catalog.Format(msgs.locale, "schemaInterfaceHint", nil)
 }
@@ -47481,13 +47481,13 @@ func (msgs Messages) SchemaInterfaceHint() string {
 // SchemaInterfaceMtu says "Interface MTU"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2437 init
+// pkg/schema/tables_gen.go:2437 init
 func SchemaInterfaceMtu() string { return In(i18n.Locale()).SchemaInterfaceMtu() }
 
 // SchemaInterfaceMtu says "Interface MTU"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2437 init
+// pkg/schema/tables_gen.go:2437 init
 func (msgs Messages) SchemaInterfaceMtu() string {
 	return Catalog.Format(msgs.locale, "schemaInterfaceMtu", nil)
 }
@@ -47495,13 +47495,13 @@ func (msgs Messages) SchemaInterfaceMtu() string {
 // SchemaInterfaceName says "Interface name"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:187 init
+// pkg/schema/tables_gen.go:187 init
 func SchemaInterfaceName() string { return In(i18n.Locale()).SchemaInterfaceName() }
 
 // SchemaInterfaceName says "Interface name"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:187 init
+// pkg/schema/tables_gen.go:187 init
 func (msgs Messages) SchemaInterfaceName() string {
 	return Catalog.Format(msgs.locale, "schemaInterfaceName", nil)
 }
@@ -47509,13 +47509,13 @@ func (msgs Messages) SchemaInterfaceName() string {
 // SchemaInterruptOnFail says "Interrupt connections of failed members"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2407 init
+// pkg/schema/tables_gen.go:2407 init
 func SchemaInterruptOnFail() string { return In(i18n.Locale()).SchemaInterruptOnFail() }
 
 // SchemaInterruptOnFail says "Interrupt connections of failed members"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2407 init
+// pkg/schema/tables_gen.go:2407 init
 func (msgs Messages) SchemaInterruptOnFail() string {
 	return Catalog.Format(msgs.locale, "schemaInterruptOnFail", nil)
 }
@@ -47523,13 +47523,13 @@ func (msgs Messages) SchemaInterruptOnFail() string {
 // SchemaInterruptOnSwitch says "Interrupt existing connections on switch"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2382 init
+// pkg/schema/tables_gen.go:2382 init
 func SchemaInterruptOnSwitch() string { return In(i18n.Locale()).SchemaInterruptOnSwitch() }
 
 // SchemaInterruptOnSwitch says "Interrupt existing connections on switch"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2382 init
+// pkg/schema/tables_gen.go:2382 init
 func (msgs Messages) SchemaInterruptOnSwitch() string {
 	return Catalog.Format(msgs.locale, "schemaInterruptOnSwitch", nil)
 }
@@ -47537,13 +47537,13 @@ func (msgs Messages) SchemaInterruptOnSwitch() string {
 // SchemaIpAddress says "IP address"
 // in the language the app shows.
 //
-// internal/schema/schema.go:78
+// pkg/schema/schema.go:78
 func SchemaIpAddress() string { return In(i18n.Locale()).SchemaIpAddress() }
 
 // SchemaIpAddress says "IP address"
 // in the language of msgs.
 //
-// internal/schema/schema.go:78
+// pkg/schema/schema.go:78
 func (msgs Messages) SchemaIpAddress() string {
 	return Catalog.Format(msgs.locale, "schemaIpAddress", nil)
 }
@@ -47551,13 +47551,13 @@ func (msgs Messages) SchemaIpAddress() string {
 // SchemaIpAddressHint says "IPv4 or IPv6 address"
 // in the language the app shows.
 //
-// internal/schema/schema.go:78
+// pkg/schema/schema.go:78
 func SchemaIpAddressHint() string { return In(i18n.Locale()).SchemaIpAddressHint() }
 
 // SchemaIpAddressHint says "IPv4 or IPv6 address"
 // in the language of msgs.
 //
-// internal/schema/schema.go:78
+// pkg/schema/schema.go:78
 func (msgs Messages) SchemaIpAddressHint() string {
 	return Catalog.Format(msgs.locale, "schemaIpAddressHint", nil)
 }
@@ -47565,13 +47565,13 @@ func (msgs Messages) SchemaIpAddressHint() string {
 // SchemaIproute2RuleIdx says "iproute2 rule index"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1299 init
+// pkg/schema/tables_gen.go:1299 init
 func SchemaIproute2RuleIdx() string { return In(i18n.Locale()).SchemaIproute2RuleIdx() }
 
 // SchemaIproute2RuleIdx says "iproute2 rule index"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1299 init
+// pkg/schema/tables_gen.go:1299 init
 func (msgs Messages) SchemaIproute2RuleIdx() string {
 	return Catalog.Format(msgs.locale, "schemaIproute2RuleIdx", nil)
 }
@@ -47579,13 +47579,13 @@ func (msgs Messages) SchemaIproute2RuleIdx() string {
 // SchemaIproute2RuleIndex says "iproute2 rule index"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:200 init
+// pkg/schema/tables_gen.go:200 init
 func SchemaIproute2RuleIndex() string { return In(i18n.Locale()).SchemaIproute2RuleIndex() }
 
 // SchemaIproute2RuleIndex says "iproute2 rule index"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:200 init
+// pkg/schema/tables_gen.go:200 init
 func (msgs Messages) SchemaIproute2RuleIndex() string {
 	return Catalog.Format(msgs.locale, "schemaIproute2RuleIndex", nil)
 }
@@ -47593,13 +47593,13 @@ func (msgs Messages) SchemaIproute2RuleIndex() string {
 // SchemaIproute2TableIdx says "iproute2 table index"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1300 init
+// pkg/schema/tables_gen.go:1300 init
 func SchemaIproute2TableIdx() string { return In(i18n.Locale()).SchemaIproute2TableIdx() }
 
 // SchemaIproute2TableIdx says "iproute2 table index"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1300 init
+// pkg/schema/tables_gen.go:1300 init
 func (msgs Messages) SchemaIproute2TableIdx() string {
 	return Catalog.Format(msgs.locale, "schemaIproute2TableIdx", nil)
 }
@@ -47607,13 +47607,13 @@ func (msgs Messages) SchemaIproute2TableIdx() string {
 // SchemaIproute2TableIndex says "iproute2 table index"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:199 init
+// pkg/schema/tables_gen.go:199 init
 func SchemaIproute2TableIndex() string { return In(i18n.Locale()).SchemaIproute2TableIndex() }
 
 // SchemaIproute2TableIndex says "iproute2 table index"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:199 init
+// pkg/schema/tables_gen.go:199 init
 func (msgs Messages) SchemaIproute2TableIndex() string {
 	return Catalog.Format(msgs.locale, "schemaIproute2TableIndex", nil)
 }
@@ -47621,13 +47621,13 @@ func (msgs Messages) SchemaIproute2TableIndex() string {
 // SchemaIpv6Disabled says "Disable IPv6"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2529 init
+// pkg/schema/tables_gen.go:2529 init
 func SchemaIpv6Disabled() string { return In(i18n.Locale()).SchemaIpv6Disabled() }
 
 // SchemaIpv6Disabled says "Disable IPv6"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2529 init
+// pkg/schema/tables_gen.go:2529 init
 func (msgs Messages) SchemaIpv6Disabled() string {
 	return Catalog.Format(msgs.locale, "schemaIpv6Disabled", nil)
 }
@@ -47635,13 +47635,13 @@ func (msgs Messages) SchemaIpv6Disabled() string {
 // SchemaItem says "Item"
 // in the language the app shows.
 //
-// internal/schema/schema.go:139
+// pkg/schema/schema.go:139
 func SchemaItem() string { return In(i18n.Locale()).SchemaItem() }
 
 // SchemaItem says "Item"
 // in the language of msgs.
 //
-// internal/schema/schema.go:139
+// pkg/schema/schema.go:139
 func (msgs Messages) SchemaItem() string {
 	return Catalog.Format(msgs.locale, "schemaItem", nil)
 }
@@ -47649,13 +47649,13 @@ func (msgs Messages) SchemaItem() string {
 // SchemaKeepAlivePeriod says "Keep-alive period"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:84 init
+// pkg/schema/tables_gen.go:84 init
 func SchemaKeepAlivePeriod() string { return In(i18n.Locale()).SchemaKeepAlivePeriod() }
 
 // SchemaKeepAlivePeriod says "Keep-alive period"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:84 init
+// pkg/schema/tables_gen.go:84 init
 func (msgs Messages) SchemaKeepAlivePeriod() string {
 	return Catalog.Format(msgs.locale, "schemaKeepAlivePeriod", nil)
 }
@@ -47663,13 +47663,13 @@ func (msgs Messages) SchemaKeepAlivePeriod() string {
 // SchemaKernelRx says "Kernel TLS receive"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:113 init
+// pkg/schema/tables_gen.go:113 init
 func SchemaKernelRx() string { return In(i18n.Locale()).SchemaKernelRx() }
 
 // SchemaKernelRx says "Kernel TLS receive"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:113 init
+// pkg/schema/tables_gen.go:113 init
 func (msgs Messages) SchemaKernelRx() string {
 	return Catalog.Format(msgs.locale, "schemaKernelRx", nil)
 }
@@ -47677,13 +47677,13 @@ func (msgs Messages) SchemaKernelRx() string {
 // SchemaKernelRxEnable says "Enable kernel TLS receive"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:251 init
+// pkg/schema/tables_gen.go:251 init
 func SchemaKernelRxEnable() string { return In(i18n.Locale()).SchemaKernelRxEnable() }
 
 // SchemaKernelRxEnable says "Enable kernel TLS receive"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:251 init
+// pkg/schema/tables_gen.go:251 init
 func (msgs Messages) SchemaKernelRxEnable() string {
 	return Catalog.Format(msgs.locale, "schemaKernelRxEnable", nil)
 }
@@ -47691,13 +47691,13 @@ func (msgs Messages) SchemaKernelRxEnable() string {
 // SchemaKernelTx says "Kernel TLS send"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:114 init
+// pkg/schema/tables_gen.go:114 init
 func SchemaKernelTx() string { return In(i18n.Locale()).SchemaKernelTx() }
 
 // SchemaKernelTx says "Kernel TLS send"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:114 init
+// pkg/schema/tables_gen.go:114 init
 func (msgs Messages) SchemaKernelTx() string {
 	return Catalog.Format(msgs.locale, "schemaKernelTx", nil)
 }
@@ -47705,13 +47705,13 @@ func (msgs Messages) SchemaKernelTx() string {
 // SchemaKernelTxEnable says "Enable kernel TLS send"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:250 init
+// pkg/schema/tables_gen.go:250 init
 func SchemaKernelTxEnable() string { return In(i18n.Locale()).SchemaKernelTxEnable() }
 
 // SchemaKernelTxEnable says "Enable kernel TLS send"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:250 init
+// pkg/schema/tables_gen.go:250 init
 func (msgs Messages) SchemaKernelTxEnable() string {
 	return Catalog.Format(msgs.locale, "schemaKernelTxEnable", nil)
 }
@@ -47719,13 +47719,13 @@ func (msgs Messages) SchemaKernelTxEnable() string {
 // SchemaKeyDirection says "Key direction"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2605 init
+// pkg/schema/tables_gen.go:2605 init
 func SchemaKeyDirection() string { return In(i18n.Locale()).SchemaKeyDirection() }
 
 // SchemaKeyDirection says "Key direction"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2605 init
+// pkg/schema/tables_gen.go:2605 init
 func (msgs Messages) SchemaKeyDirection() string {
 	return Catalog.Format(msgs.locale, "schemaKeyDirection", nil)
 }
@@ -47733,13 +47733,13 @@ func (msgs Messages) SchemaKeyDirection() string {
 // SchemaLbStrategy says "Strategy"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2401 init
+// pkg/schema/tables_gen.go:2401 init
 func SchemaLbStrategy() string { return In(i18n.Locale()).SchemaLbStrategy() }
 
 // SchemaLbStrategy says "Strategy"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2401 init
+// pkg/schema/tables_gen.go:2401 init
 func (msgs Messages) SchemaLbStrategy() string {
 	return Catalog.Format(msgs.locale, "schemaLbStrategy", nil)
 }
@@ -47747,13 +47747,13 @@ func (msgs Messages) SchemaLbStrategy() string {
 // SchemaListen says "Listen address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:85 init
+// pkg/schema/tables_gen.go:85 init
 func SchemaListen() string { return In(i18n.Locale()).SchemaListen() }
 
 // SchemaListen says "Listen address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:85 init
+// pkg/schema/tables_gen.go:85 init
 func (msgs Messages) SchemaListen() string {
 	return Catalog.Format(msgs.locale, "schemaListen", nil)
 }
@@ -47761,13 +47761,13 @@ func (msgs Messages) SchemaListen() string {
 // SchemaListenAllIpv4 says "All IPv4 · 0.0.0.0"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:227 init
+// pkg/schema/tables_gen.go:227 init
 func SchemaListenAllIpv4() string { return In(i18n.Locale()).SchemaListenAllIpv4() }
 
 // SchemaListenAllIpv4 says "All IPv4 · 0.0.0.0"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:227 init
+// pkg/schema/tables_gen.go:227 init
 func (msgs Messages) SchemaListenAllIpv4() string {
 	return Catalog.Format(msgs.locale, "schemaListenAllIpv4", nil)
 }
@@ -47775,13 +47775,13 @@ func (msgs Messages) SchemaListenAllIpv4() string {
 // SchemaListenAllIpv4Ipv6 says "All IPv4 + IPv6 · ::"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:227 init
+// pkg/schema/tables_gen.go:227 init
 func SchemaListenAllIpv4Ipv6() string { return In(i18n.Locale()).SchemaListenAllIpv4Ipv6() }
 
 // SchemaListenAllIpv4Ipv6 says "All IPv4 + IPv6 · ::"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:227 init
+// pkg/schema/tables_gen.go:227 init
 func (msgs Messages) SchemaListenAllIpv4Ipv6() string {
 	return Catalog.Format(msgs.locale, "schemaListenAllIpv4Ipv6", nil)
 }
@@ -47789,13 +47789,13 @@ func (msgs Messages) SchemaListenAllIpv4Ipv6() string {
 // SchemaListenLocalOnly says "Local only · 127.0.0.1"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:227 init
+// pkg/schema/tables_gen.go:227 init
 func SchemaListenLocalOnly() string { return In(i18n.Locale()).SchemaListenLocalOnly() }
 
 // SchemaListenLocalOnly says "Local only · 127.0.0.1"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:227 init
+// pkg/schema/tables_gen.go:227 init
 func (msgs Messages) SchemaListenLocalOnly() string {
 	return Catalog.Format(msgs.locale, "schemaListenLocalOnly", nil)
 }
@@ -47803,13 +47803,13 @@ func (msgs Messages) SchemaListenLocalOnly() string {
 // SchemaListenPlaceholder says ":: or 0.0.0.0"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:227 init
+// pkg/schema/tables_gen.go:227 init
 func SchemaListenPlaceholder() string { return In(i18n.Locale()).SchemaListenPlaceholder() }
 
 // SchemaListenPlaceholder says ":: or 0.0.0.0"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:227 init
+// pkg/schema/tables_gen.go:227 init
 func (msgs Messages) SchemaListenPlaceholder() string {
 	return Catalog.Format(msgs.locale, "schemaListenPlaceholder", nil)
 }
@@ -47817,13 +47817,13 @@ func (msgs Messages) SchemaListenPlaceholder() string {
 // SchemaListenPort says "Listen port"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:86 init
+// pkg/schema/tables_gen.go:86 init
 func SchemaListenPort() string { return In(i18n.Locale()).SchemaListenPort() }
 
 // SchemaListenPort says "Listen port"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:86 init
+// pkg/schema/tables_gen.go:86 init
 func (msgs Messages) SchemaListenPort() string {
 	return Catalog.Format(msgs.locale, "schemaListenPort", nil)
 }
@@ -47831,13 +47831,13 @@ func (msgs Messages) SchemaListenPort() string {
 // SchemaListenPortKey says "Listen port"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2431 init
+// pkg/schema/tables_gen.go:2431 init
 func SchemaListenPortKey() string { return In(i18n.Locale()).SchemaListenPortKey() }
 
 // SchemaListenPortKey says "Listen port"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2431 init
+// pkg/schema/tables_gen.go:2431 init
 func (msgs Messages) SchemaListenPortKey() string {
 	return Catalog.Format(msgs.locale, "schemaListenPortKey", nil)
 }
@@ -47845,13 +47845,13 @@ func (msgs Messages) SchemaListenPortKey() string {
 // SchemaListenPortNoDetourHint says "When set, detour cannot be used"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2473 init
+// pkg/schema/tables_gen.go:2473 init
 func SchemaListenPortNoDetourHint() string { return In(i18n.Locale()).SchemaListenPortNoDetourHint() }
 
 // SchemaListenPortNoDetourHint says "When set, detour cannot be used"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2473 init
+// pkg/schema/tables_gen.go:2473 init
 func (msgs Messages) SchemaListenPortNoDetourHint() string {
 	return Catalog.Format(msgs.locale, "schemaListenPortNoDetourHint", nil)
 }
@@ -47859,13 +47859,13 @@ func (msgs Messages) SchemaListenPortNoDetourHint() string {
 // SchemaLocalAddress says "Local address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2226 init
+// pkg/schema/tables_gen.go:2226 init
 func SchemaLocalAddress() string { return In(i18n.Locale()).SchemaLocalAddress() }
 
 // SchemaLocalAddress says "Local address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2226 init
+// pkg/schema/tables_gen.go:2226 init
 func (msgs Messages) SchemaLocalAddress() string {
 	return Catalog.Format(msgs.locale, "schemaLocalAddress", nil)
 }
@@ -47873,13 +47873,13 @@ func (msgs Messages) SchemaLocalAddress() string {
 // SchemaLocalHostname says "Local hostname"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2521 init
+// pkg/schema/tables_gen.go:2521 init
 func SchemaLocalHostname() string { return In(i18n.Locale()).SchemaLocalHostname() }
 
 // SchemaLocalHostname says "Local hostname"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2521 init
+// pkg/schema/tables_gen.go:2521 init
 func (msgs Messages) SchemaLocalHostname() string {
 	return Catalog.Format(msgs.locale, "schemaLocalHostname", nil)
 }
@@ -47887,13 +47887,13 @@ func (msgs Messages) SchemaLocalHostname() string {
 // SchemaLoopbackAddress says "Loopback address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:191 init
+// pkg/schema/tables_gen.go:191 init
 func SchemaLoopbackAddress() string { return In(i18n.Locale()).SchemaLoopbackAddress() }
 
 // SchemaLoopbackAddress says "Loopback address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:191 init
+// pkg/schema/tables_gen.go:191 init
 func (msgs Messages) SchemaLoopbackAddress() string {
 	return Catalog.Format(msgs.locale, "schemaLoopbackAddress", nil)
 }
@@ -47901,13 +47901,13 @@ func (msgs Messages) SchemaLoopbackAddress() string {
 // SchemaManaged says "Managed"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:426 init
+// pkg/schema/tables_gen.go:426 init
 func SchemaManaged() string { return In(i18n.Locale()).SchemaManaged() }
 
 // SchemaManaged says "Managed"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:426 init
+// pkg/schema/tables_gen.go:426 init
 func (msgs Messages) SchemaManaged() string {
 	return Catalog.Format(msgs.locale, "schemaManaged", nil)
 }
@@ -47915,13 +47915,13 @@ func (msgs Messages) SchemaManaged() string {
 // SchemaMaxClients says "Max clients"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2659 init
+// pkg/schema/tables_gen.go:2659 init
 func SchemaMaxClients() string { return In(i18n.Locale()).SchemaMaxClients() }
 
 // SchemaMaxClients says "Max clients"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2659 init
+// pkg/schema/tables_gen.go:2659 init
 func (msgs Messages) SchemaMaxClients() string {
 	return Catalog.Format(msgs.locale, "schemaMaxClients", nil)
 }
@@ -47929,13 +47929,13 @@ func (msgs Messages) SchemaMaxClients() string {
 // SchemaMaxConcurrentAttempts says "Max concurrent attempts"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2297 init
+// pkg/schema/tables_gen.go:2297 init
 func SchemaMaxConcurrentAttempts() string { return In(i18n.Locale()).SchemaMaxConcurrentAttempts() }
 
 // SchemaMaxConcurrentAttempts says "Max concurrent attempts"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2297 init
+// pkg/schema/tables_gen.go:2297 init
 func (msgs Messages) SchemaMaxConcurrentAttempts() string {
 	return Catalog.Format(msgs.locale, "schemaMaxConcurrentAttempts", nil)
 }
@@ -47943,13 +47943,13 @@ func (msgs Messages) SchemaMaxConcurrentAttempts() string {
 // SchemaMaxConcurrentStreams says "Max concurrent streams"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:87 init
+// pkg/schema/tables_gen.go:87 init
 func SchemaMaxConcurrentStreams() string { return In(i18n.Locale()).SchemaMaxConcurrentStreams() }
 
 // SchemaMaxConcurrentStreams says "Max concurrent streams"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:87 init
+// pkg/schema/tables_gen.go:87 init
 func (msgs Messages) SchemaMaxConcurrentStreams() string {
 	return Catalog.Format(msgs.locale, "schemaMaxConcurrentStreams", nil)
 }
@@ -47957,13 +47957,13 @@ func (msgs Messages) SchemaMaxConcurrentStreams() string {
 // SchemaMaxConnections says "Max connections"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1543 init
+// pkg/schema/tables_gen.go:1543 init
 func SchemaMaxConnections() string { return In(i18n.Locale()).SchemaMaxConnections() }
 
 // SchemaMaxConnections says "Max connections"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1543 init
+// pkg/schema/tables_gen.go:1543 init
 func (msgs Messages) SchemaMaxConnections() string {
 	return Catalog.Format(msgs.locale, "schemaMaxConnections", nil)
 }
@@ -47971,13 +47971,13 @@ func (msgs Messages) SchemaMaxConnections() string {
 // SchemaMaxEarlyData says "Max early data"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:483 init
+// pkg/schema/tables_gen.go:483 init
 func SchemaMaxEarlyData() string { return In(i18n.Locale()).SchemaMaxEarlyData() }
 
 // SchemaMaxEarlyData says "Max early data"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:483 init
+// pkg/schema/tables_gen.go:483 init
 func (msgs Messages) SchemaMaxEarlyData() string {
 	return Catalog.Format(msgs.locale, "schemaMaxEarlyData", nil)
 }
@@ -47985,13 +47985,13 @@ func (msgs Messages) SchemaMaxEarlyData() string {
 // SchemaMaxFailures says "Max failures"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2396 init
+// pkg/schema/tables_gen.go:2396 init
 func SchemaMaxFailures() string { return In(i18n.Locale()).SchemaMaxFailures() }
 
 // SchemaMaxFailures says "Max failures"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2396 init
+// pkg/schema/tables_gen.go:2396 init
 func (msgs Messages) SchemaMaxFailures() string {
 	return Catalog.Format(msgs.locale, "schemaMaxFailures", nil)
 }
@@ -47999,13 +47999,13 @@ func (msgs Messages) SchemaMaxFailures() string {
 // SchemaMaxStreams says "Max streams"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1545 init
+// pkg/schema/tables_gen.go:1545 init
 func SchemaMaxStreams() string { return In(i18n.Locale()).SchemaMaxStreams() }
 
 // SchemaMaxStreams says "Max streams"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1545 init
+// pkg/schema/tables_gen.go:1545 init
 func (msgs Messages) SchemaMaxStreams() string {
 	return Catalog.Format(msgs.locale, "schemaMaxStreams", nil)
 }
@@ -48013,13 +48013,13 @@ func (msgs Messages) SchemaMaxStreams() string {
 // SchemaMaxTimeDifference says "Max time difference"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:149 init
+// pkg/schema/tables_gen.go:149 init
 func SchemaMaxTimeDifference() string { return In(i18n.Locale()).SchemaMaxTimeDifference() }
 
 // SchemaMaxTimeDifference says "Max time difference"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:149 init
+// pkg/schema/tables_gen.go:149 init
 func (msgs Messages) SchemaMaxTimeDifference() string {
 	return Catalog.Format(msgs.locale, "schemaMaxTimeDifference", nil)
 }
@@ -48027,13 +48027,13 @@ func (msgs Messages) SchemaMaxTimeDifference() string {
 // SchemaMaxVersion says "Max version"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:239 init
+// pkg/schema/tables_gen.go:239 init
 func SchemaMaxVersion() string { return In(i18n.Locale()).SchemaMaxVersion() }
 
 // SchemaMaxVersion says "Max version"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:239 init
+// pkg/schema/tables_gen.go:239 init
 func (msgs Messages) SchemaMaxVersion() string {
 	return Catalog.Format(msgs.locale, "schemaMaxVersion", nil)
 }
@@ -48041,13 +48041,13 @@ func (msgs Messages) SchemaMaxVersion() string {
 // SchemaMethod says "Method"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:423 init
+// pkg/schema/tables_gen.go:423 init
 func SchemaMethod() string { return In(i18n.Locale()).SchemaMethod() }
 
 // SchemaMethod says "Method"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:423 init
+// pkg/schema/tables_gen.go:423 init
 func (msgs Messages) SchemaMethod() string {
 	return Catalog.Format(msgs.locale, "schemaMethod", nil)
 }
@@ -48055,13 +48055,13 @@ func (msgs Messages) SchemaMethod() string {
 // SchemaMinIdleSession says "Min idle sessions"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2099 init
+// pkg/schema/tables_gen.go:2099 init
 func SchemaMinIdleSession() string { return In(i18n.Locale()).SchemaMinIdleSession() }
 
 // SchemaMinIdleSession says "Min idle sessions"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2099 init
+// pkg/schema/tables_gen.go:2099 init
 func (msgs Messages) SchemaMinIdleSession() string {
 	return Catalog.Format(msgs.locale, "schemaMinIdleSession", nil)
 }
@@ -48069,13 +48069,13 @@ func (msgs Messages) SchemaMinIdleSession() string {
 // SchemaMinStreams says "Min streams"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1544 init
+// pkg/schema/tables_gen.go:1544 init
 func SchemaMinStreams() string { return In(i18n.Locale()).SchemaMinStreams() }
 
 // SchemaMinStreams says "Min streams"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1544 init
+// pkg/schema/tables_gen.go:1544 init
 func (msgs Messages) SchemaMinStreams() string {
 	return Catalog.Format(msgs.locale, "schemaMinStreams", nil)
 }
@@ -48083,13 +48083,13 @@ func (msgs Messages) SchemaMinStreams() string {
 // SchemaMinVersion says "Min version"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:238 init
+// pkg/schema/tables_gen.go:238 init
 func SchemaMinVersion() string { return In(i18n.Locale()).SchemaMinVersion() }
 
 // SchemaMinVersion says "Min version"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:238 init
+// pkg/schema/tables_gen.go:238 init
 func (msgs Messages) SchemaMinVersion() string {
 	return Catalog.Format(msgs.locale, "schemaMinVersion", nil)
 }
@@ -48097,13 +48097,13 @@ func (msgs Messages) SchemaMinVersion() string {
 // SchemaMobile says "Mobile"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2513 init
+// pkg/schema/tables_gen.go:2513 init
 func SchemaMobile() string { return In(i18n.Locale()).SchemaMobile() }
 
 // SchemaMobile says "Mobile"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2513 init
+// pkg/schema/tables_gen.go:2513 init
 func (msgs Messages) SchemaMobile() string {
 	return Catalog.Format(msgs.locale, "schemaMobile", nil)
 }
@@ -48111,13 +48111,13 @@ func (msgs Messages) SchemaMobile() string {
 // SchemaMobileHint says "Object: platform_version, device_type, device_unique_id (all required)"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2513 init
+// pkg/schema/tables_gen.go:2513 init
 func SchemaMobileHint() string { return In(i18n.Locale()).SchemaMobileHint() }
 
 // SchemaMobileHint says "Object: platform_version, device_type, device_unique_id (all required)"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2513 init
+// pkg/schema/tables_gen.go:2513 init
 func (msgs Messages) SchemaMobileHint() string {
 	return Catalog.Format(msgs.locale, "schemaMobileHint", nil)
 }
@@ -48125,13 +48125,13 @@ func (msgs Messages) SchemaMobileHint() string {
 // SchemaMode says "Mode"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:165 init
+// pkg/schema/tables_gen.go:165 init
 func SchemaMode() string { return In(i18n.Locale()).SchemaMode() }
 
 // SchemaMode says "Mode"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:165 init
+// pkg/schema/tables_gen.go:165 init
 func (msgs Messages) SchemaMode() string {
 	return Catalog.Format(msgs.locale, "schemaMode", nil)
 }
@@ -48139,13 +48139,13 @@ func (msgs Messages) SchemaMode() string {
 // SchemaModeKey says "Mode"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2572 init
+// pkg/schema/tables_gen.go:2572 init
 func SchemaModeKey() string { return In(i18n.Locale()).SchemaModeKey() }
 
 // SchemaModeKey says "Mode"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2572 init
+// pkg/schema/tables_gen.go:2572 init
 func (msgs Messages) SchemaModeKey() string {
 	return Catalog.Format(msgs.locale, "schemaModeKey", nil)
 }
@@ -48153,13 +48153,13 @@ func (msgs Messages) SchemaModeKey() string {
 // SchemaMptcpHint says "MPTCP, requires kernel support"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:266 init
+// pkg/schema/tables_gen.go:266 init
 func SchemaMptcpHint() string { return In(i18n.Locale()).SchemaMptcpHint() }
 
 // SchemaMptcpHint says "MPTCP, requires kernel support"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:266 init
+// pkg/schema/tables_gen.go:266 init
 func (msgs Messages) SchemaMptcpHint() string {
 	return Catalog.Format(msgs.locale, "schemaMptcpHint", nil)
 }
@@ -48167,13 +48167,13 @@ func (msgs Messages) SchemaMptcpHint() string {
 // SchemaMssFix says "MSS fix"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2610 init
+// pkg/schema/tables_gen.go:2610 init
 func SchemaMssFix() string { return In(i18n.Locale()).SchemaMssFix() }
 
 // SchemaMssFix says "MSS fix"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2610 init
+// pkg/schema/tables_gen.go:2610 init
 func (msgs Messages) SchemaMssFix() string {
 	return Catalog.Format(msgs.locale, "schemaMssFix", nil)
 }
@@ -48181,13 +48181,13 @@ func (msgs Messages) SchemaMssFix() string {
 // SchemaMssFixDisabled says "Disable MSS fix"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2611 init
+// pkg/schema/tables_gen.go:2611 init
 func SchemaMssFixDisabled() string { return In(i18n.Locale()).SchemaMssFixDisabled() }
 
 // SchemaMssFixDisabled says "Disable MSS fix"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2611 init
+// pkg/schema/tables_gen.go:2611 init
 func (msgs Messages) SchemaMssFixDisabled() string {
 	return Catalog.Format(msgs.locale, "schemaMssFixDisabled", nil)
 }
@@ -48195,13 +48195,13 @@ func (msgs Messages) SchemaMssFixDisabled() string {
 // SchemaMssFixMode says "MSS fix mode"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2612 init
+// pkg/schema/tables_gen.go:2612 init
 func SchemaMssFixMode() string { return In(i18n.Locale()).SchemaMssFixMode() }
 
 // SchemaMssFixMode says "MSS fix mode"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2612 init
+// pkg/schema/tables_gen.go:2612 init
 func (msgs Messages) SchemaMssFixMode() string {
 	return Catalog.Format(msgs.locale, "schemaMssFixMode", nil)
 }
@@ -48209,13 +48209,13 @@ func (msgs Messages) SchemaMssFixMode() string {
 // SchemaMultiplexEnabled says "Enable multiplex"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:427 init
+// pkg/schema/tables_gen.go:427 init
 func SchemaMultiplexEnabled() string { return In(i18n.Locale()).SchemaMultiplexEnabled() }
 
 // SchemaMultiplexEnabled says "Enable multiplex"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:427 init
+// pkg/schema/tables_gen.go:427 init
 func (msgs Messages) SchemaMultiplexEnabled() string {
 	return Catalog.Format(msgs.locale, "schemaMultiplexEnabled", nil)
 }
@@ -48223,13 +48223,13 @@ func (msgs Messages) SchemaMultiplexEnabled() string {
 // SchemaNetns says "Network namespace"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:27 init
+// pkg/schema/tables_gen.go:27 init
 func SchemaNetns() string { return In(i18n.Locale()).SchemaNetns() }
 
 // SchemaNetns says "Network namespace"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:27 init
+// pkg/schema/tables_gen.go:27 init
 func (msgs Messages) SchemaNetns() string {
 	return Catalog.Format(msgs.locale, "schemaNetns", nil)
 }
@@ -48237,13 +48237,13 @@ func (msgs Messages) SchemaNetns() string {
 // SchemaNetnsKey says "Network namespace"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:205 init
+// pkg/schema/tables_gen.go:205 init
 func SchemaNetnsKey() string { return In(i18n.Locale()).SchemaNetnsKey() }
 
 // SchemaNetnsKey says "Network namespace"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:205 init
+// pkg/schema/tables_gen.go:205 init
 func (msgs Messages) SchemaNetnsKey() string {
 	return Catalog.Format(msgs.locale, "schemaNetnsKey", nil)
 }
@@ -48251,13 +48251,13 @@ func (msgs Messages) SchemaNetnsKey() string {
 // SchemaNetnsPlaceholder says "default or /run/netns/default"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:205 init
+// pkg/schema/tables_gen.go:205 init
 func SchemaNetnsPlaceholder() string { return In(i18n.Locale()).SchemaNetnsPlaceholder() }
 
 // SchemaNetnsPlaceholder says "default or /run/netns/default"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:205 init
+// pkg/schema/tables_gen.go:205 init
 func (msgs Messages) SchemaNetnsPlaceholder() string {
 	return Catalog.Format(msgs.locale, "schemaNetnsPlaceholder", nil)
 }
@@ -48265,13 +48265,13 @@ func (msgs Messages) SchemaNetnsPlaceholder() string {
 // SchemaNetworkKey says "Network"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:425 init
+// pkg/schema/tables_gen.go:425 init
 func SchemaNetworkKey() string { return In(i18n.Locale()).SchemaNetworkKey() }
 
 // SchemaNetworkKey says "Network"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:425 init
+// pkg/schema/tables_gen.go:425 init
 func (msgs Messages) SchemaNetworkKey() string {
 	return Catalog.Format(msgs.locale, "schemaNetworkKey", nil)
 }
@@ -48279,13 +48279,13 @@ func (msgs Messages) SchemaNetworkKey() string {
 // SchemaNetworkStrategy says "Network strategy"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:28 init
+// pkg/schema/tables_gen.go:28 init
 func SchemaNetworkStrategy() string { return In(i18n.Locale()).SchemaNetworkStrategy() }
 
 // SchemaNetworkStrategy says "Network strategy"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:28 init
+// pkg/schema/tables_gen.go:28 init
 func (msgs Messages) SchemaNetworkStrategy() string {
 	return Catalog.Format(msgs.locale, "schemaNetworkStrategy", nil)
 }
@@ -48293,13 +48293,13 @@ func (msgs Messages) SchemaNetworkStrategy() string {
 // SchemaNetworkStrategyHint says "Path selection strategy with multiple interfaces"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1290 init
+// pkg/schema/tables_gen.go:1290 init
 func SchemaNetworkStrategyHint() string { return In(i18n.Locale()).SchemaNetworkStrategyHint() }
 
 // SchemaNetworkStrategyHint says "Path selection strategy with multiple interfaces"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1290 init
+// pkg/schema/tables_gen.go:1290 init
 func (msgs Messages) SchemaNetworkStrategyHint() string {
 	return Catalog.Format(msgs.locale, "schemaNetworkStrategyHint", nil)
 }
@@ -48307,13 +48307,13 @@ func (msgs Messages) SchemaNetworkStrategyHint() string {
 // SchemaNetworkStrategyKey says "Network strategy"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1290 init
+// pkg/schema/tables_gen.go:1290 init
 func SchemaNetworkStrategyKey() string { return In(i18n.Locale()).SchemaNetworkStrategyKey() }
 
 // SchemaNetworkStrategyKey says "Network strategy"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1290 init
+// pkg/schema/tables_gen.go:1290 init
 func (msgs Messages) SchemaNetworkStrategyKey() string {
 	return Catalog.Format(msgs.locale, "schemaNetworkStrategyKey", nil)
 }
@@ -48321,13 +48321,13 @@ func (msgs Messages) SchemaNetworkStrategyKey() string {
 // SchemaNetworkType says "Network type"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:29 init
+// pkg/schema/tables_gen.go:29 init
 func SchemaNetworkType() string { return In(i18n.Locale()).SchemaNetworkType() }
 
 // SchemaNetworkType says "Network type"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:29 init
+// pkg/schema/tables_gen.go:29 init
 func (msgs Messages) SchemaNetworkType() string {
 	return Catalog.Format(msgs.locale, "schemaNetworkType", nil)
 }
@@ -48335,13 +48335,13 @@ func (msgs Messages) SchemaNetworkType() string {
 // SchemaNetworkTypeHint says "Interface types this connection may use"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1291 init
+// pkg/schema/tables_gen.go:1291 init
 func SchemaNetworkTypeHint() string { return In(i18n.Locale()).SchemaNetworkTypeHint() }
 
 // SchemaNetworkTypeHint says "Interface types this connection may use"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1291 init
+// pkg/schema/tables_gen.go:1291 init
 func (msgs Messages) SchemaNetworkTypeHint() string {
 	return Catalog.Format(msgs.locale, "schemaNetworkTypeHint", nil)
 }
@@ -48349,13 +48349,13 @@ func (msgs Messages) SchemaNetworkTypeHint() string {
 // SchemaNetworkTypeKey says "Network type"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1291 init
+// pkg/schema/tables_gen.go:1291 init
 func SchemaNetworkTypeKey() string { return In(i18n.Locale()).SchemaNetworkTypeKey() }
 
 // SchemaNetworkTypeKey says "Network type"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1291 init
+// pkg/schema/tables_gen.go:1291 init
 func (msgs Messages) SchemaNetworkTypeKey() string {
 	return Catalog.Format(msgs.locale, "schemaNetworkTypeKey", nil)
 }
@@ -48363,13 +48363,13 @@ func (msgs Messages) SchemaNetworkTypeKey() string {
 // SchemaNoAuthIfEmpty says "Leave empty for no authentication"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:340 init
+// pkg/schema/tables_gen.go:340 init
 func SchemaNoAuthIfEmpty() string { return In(i18n.Locale()).SchemaNoAuthIfEmpty() }
 
 // SchemaNoAuthIfEmpty says "Leave empty for no authentication"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:340 init
+// pkg/schema/tables_gen.go:340 init
 func (msgs Messages) SchemaNoAuthIfEmpty() string {
 	return Catalog.Format(msgs.locale, "schemaNoAuthIfEmpty", nil)
 }
@@ -48377,13 +48377,13 @@ func (msgs Messages) SchemaNoAuthIfEmpty() string {
 // SchemaNoReturn says "Stay on current member after preferred one recovers"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2397 init
+// pkg/schema/tables_gen.go:2397 init
 func SchemaNoReturn() string { return In(i18n.Locale()).SchemaNoReturn() }
 
 // SchemaNoReturn says "Stay on current member after preferred one recovers"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2397 init
+// pkg/schema/tables_gen.go:2397 init
 func (msgs Messages) SchemaNoReturn() string {
 	return Catalog.Format(msgs.locale, "schemaNoReturn", nil)
 }
@@ -48391,13 +48391,13 @@ func (msgs Messages) SchemaNoReturn() string {
 // SchemaNoUdp says "Disable UDP (DTLS)"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2525 init
+// pkg/schema/tables_gen.go:2525 init
 func SchemaNoUdp() string { return In(i18n.Locale()).SchemaNoUdp() }
 
 // SchemaNoUdp says "Disable UDP (DTLS)"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2525 init
+// pkg/schema/tables_gen.go:2525 init
 func (msgs Messages) SchemaNoUdp() string {
 	return Catalog.Format(msgs.locale, "schemaNoUdp", nil)
 }
@@ -48405,13 +48405,13 @@ func (msgs Messages) SchemaNoUdp() string {
 // SchemaObfs says "Obfs"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1581 init
+// pkg/schema/tables_gen.go:1581 init
 func SchemaObfs() string { return In(i18n.Locale()).SchemaObfs() }
 
 // SchemaObfs says "Obfs"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1581 init
+// pkg/schema/tables_gen.go:1581 init
 func (msgs Messages) SchemaObfs() string {
 	return Catalog.Format(msgs.locale, "schemaObfs", nil)
 }
@@ -48419,13 +48419,13 @@ func (msgs Messages) SchemaObfs() string {
 // SchemaObfsHost says "Obfuscation host"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1394 init
+// pkg/schema/tables_gen.go:1394 init
 func SchemaObfsHost() string { return In(i18n.Locale()).SchemaObfsHost() }
 
 // SchemaObfsHost says "Obfuscation host"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1394 init
+// pkg/schema/tables_gen.go:1394 init
 func (msgs Messages) SchemaObfsHost() string {
 	return Catalog.Format(msgs.locale, "schemaObfsHost", nil)
 }
@@ -48433,13 +48433,13 @@ func (msgs Messages) SchemaObfsHost() string {
 // SchemaObfsMode says "Obfuscation mode"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:167 init
+// pkg/schema/tables_gen.go:167 init
 func SchemaObfsMode() string { return In(i18n.Locale()).SchemaObfsMode() }
 
 // SchemaObfsMode says "Obfuscation mode"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:167 init
+// pkg/schema/tables_gen.go:167 init
 func (msgs Messages) SchemaObfsMode() string {
 	return Catalog.Format(msgs.locale, "schemaObfsMode", nil)
 }
@@ -48447,13 +48447,13 @@ func (msgs Messages) SchemaObfsMode() string {
 // SchemaObfsParam says "Obfs param"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1582 init
+// pkg/schema/tables_gen.go:1582 init
 func SchemaObfsParam() string { return In(i18n.Locale()).SchemaObfsParam() }
 
 // SchemaObfsParam says "Obfs param"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1582 init
+// pkg/schema/tables_gen.go:1582 init
 func (msgs Messages) SchemaObfsParam() string {
 	return Catalog.Format(msgs.locale, "schemaObfsParam", nil)
 }
@@ -48461,13 +48461,13 @@ func (msgs Messages) SchemaObfsParam() string {
 // SchemaObfsPassword says "Obfuscation password"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:89 init
+// pkg/schema/tables_gen.go:89 init
 func SchemaObfsPassword() string { return In(i18n.Locale()).SchemaObfsPassword() }
 
 // SchemaObfsPassword says "Obfuscation password"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:89 init
+// pkg/schema/tables_gen.go:89 init
 func (msgs Messages) SchemaObfsPassword() string {
 	return Catalog.Format(msgs.locale, "schemaObfsPassword", nil)
 }
@@ -48475,13 +48475,13 @@ func (msgs Messages) SchemaObfsPassword() string {
 // SchemaObfsType says "Obfuscation type"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:741 init
+// pkg/schema/tables_gen.go:741 init
 func SchemaObfsType() string { return In(i18n.Locale()).SchemaObfsType() }
 
 // SchemaObfsType says "Obfuscation type"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:741 init
+// pkg/schema/tables_gen.go:741 init
 func (msgs Messages) SchemaObfsType() string {
 	return Catalog.Format(msgs.locale, "schemaObfsType", nil)
 }
@@ -48489,13 +48489,13 @@ func (msgs Messages) SchemaObfsType() string {
 // SchemaOpenvpnTlsHint says "Object: server_name, certificate(_path), client_certificate(_path), client_key(_path), peer_fingerprint, control_wrap…"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2577 init
+// pkg/schema/tables_gen.go:2577 init
 func SchemaOpenvpnTlsHint() string { return In(i18n.Locale()).SchemaOpenvpnTlsHint() }
 
 // SchemaOpenvpnTlsHint says "Object: server_name, certificate(_path), client_certificate(_path), client_key(_path), peer_fingerprint, control_wrap…"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2577 init
+// pkg/schema/tables_gen.go:2577 init
 func (msgs Messages) SchemaOpenvpnTlsHint() string {
 	return Catalog.Format(msgs.locale, "schemaOpenvpnTlsHint", nil)
 }
@@ -48503,13 +48503,13 @@ func (msgs Messages) SchemaOpenvpnTlsHint() string {
 // SchemaOverrideAddress says "Override address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1219 init
+// pkg/schema/tables_gen.go:1219 init
 func SchemaOverrideAddress() string { return In(i18n.Locale()).SchemaOverrideAddress() }
 
 // SchemaOverrideAddress says "Override address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1219 init
+// pkg/schema/tables_gen.go:1219 init
 func (msgs Messages) SchemaOverrideAddress() string {
 	return Catalog.Format(msgs.locale, "schemaOverrideAddress", nil)
 }
@@ -48517,13 +48517,13 @@ func (msgs Messages) SchemaOverrideAddress() string {
 // SchemaOverridePort says "Override port"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1220 init
+// pkg/schema/tables_gen.go:1220 init
 func SchemaOverridePort() string { return In(i18n.Locale()).SchemaOverridePort() }
 
 // SchemaOverridePort says "Override port"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1220 init
+// pkg/schema/tables_gen.go:1220 init
 func (msgs Messages) SchemaOverridePort() string {
 	return Catalog.Format(msgs.locale, "schemaOverridePort", nil)
 }
@@ -48531,13 +48531,13 @@ func (msgs Messages) SchemaOverridePort() string {
 // SchemaOvpnTlsHint says "Object: certificate(_path), key(_path), client_certificate(_path), verify_client_certificate, control_wrap, etc."
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2656 init
+// pkg/schema/tables_gen.go:2656 init
 func SchemaOvpnTlsHint() string { return In(i18n.Locale()).SchemaOvpnTlsHint() }
 
 // SchemaOvpnTlsHint says "Object: certificate(_path), key(_path), client_certificate(_path), verify_client_certificate, control_wrap, etc."
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2656 init
+// pkg/schema/tables_gen.go:2656 init
 func (msgs Messages) SchemaOvpnTlsHint() string {
 	return Catalog.Format(msgs.locale, "schemaOvpnTlsHint", nil)
 }
@@ -48545,13 +48545,13 @@ func (msgs Messages) SchemaOvpnTlsHint() string {
 // SchemaPackageHint says "Android package name"
 // in the language the app shows.
 //
-// internal/schema/schema.go:125
+// pkg/schema/schema.go:125
 func SchemaPackageHint() string { return In(i18n.Locale()).SchemaPackageHint() }
 
 // SchemaPackageHint says "Android package name"
 // in the language of msgs.
 //
-// internal/schema/schema.go:125
+// pkg/schema/schema.go:125
 func (msgs Messages) SchemaPackageHint() string {
 	return Catalog.Format(msgs.locale, "schemaPackageHint", nil)
 }
@@ -48559,13 +48559,13 @@ func (msgs Messages) SchemaPackageHint() string {
 // SchemaPacketEncoding says "Packet encoding"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1612 init
+// pkg/schema/tables_gen.go:1612 init
 func SchemaPacketEncoding() string { return In(i18n.Locale()).SchemaPacketEncoding() }
 
 // SchemaPacketEncoding says "Packet encoding"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1612 init
+// pkg/schema/tables_gen.go:1612 init
 func (msgs Messages) SchemaPacketEncoding() string {
 	return Catalog.Format(msgs.locale, "schemaPacketEncoding", nil)
 }
@@ -48573,13 +48573,13 @@ func (msgs Messages) SchemaPacketEncoding() string {
 // SchemaPadding says "Padding"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:428 init
+// pkg/schema/tables_gen.go:428 init
 func SchemaPadding() string { return In(i18n.Locale()).SchemaPadding() }
 
 // SchemaPadding says "Padding"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:428 init
+// pkg/schema/tables_gen.go:428 init
 func (msgs Messages) SchemaPadding() string {
 	return Catalog.Format(msgs.locale, "schemaPadding", nil)
 }
@@ -48587,13 +48587,13 @@ func (msgs Messages) SchemaPadding() string {
 // SchemaPaddingScheme says "Padding scheme"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1003 init
+// pkg/schema/tables_gen.go:1003 init
 func SchemaPaddingScheme() string { return In(i18n.Locale()).SchemaPaddingScheme() }
 
 // SchemaPaddingScheme says "Padding scheme"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1003 init
+// pkg/schema/tables_gen.go:1003 init
 func (msgs Messages) SchemaPaddingScheme() string {
 	return Catalog.Format(msgs.locale, "schemaPaddingScheme", nil)
 }
@@ -48601,13 +48601,13 @@ func (msgs Messages) SchemaPaddingScheme() string {
 // SchemaPairTimeout says "Pairing timeout"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1210 init
+// pkg/schema/tables_gen.go:1210 init
 func SchemaPairTimeout() string { return In(i18n.Locale()).SchemaPairTimeout() }
 
 // SchemaPairTimeout says "Pairing timeout"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1210 init
+// pkg/schema/tables_gen.go:1210 init
 func (msgs Messages) SchemaPairTimeout() string {
 	return Catalog.Format(msgs.locale, "schemaPairTimeout", nil)
 }
@@ -48615,13 +48615,13 @@ func (msgs Messages) SchemaPairTimeout() string {
 // SchemaPasswordAuthDisabled says "Disable password authentication"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2533 init
+// pkg/schema/tables_gen.go:2533 init
 func SchemaPasswordAuthDisabled() string { return In(i18n.Locale()).SchemaPasswordAuthDisabled() }
 
 // SchemaPasswordAuthDisabled says "Disable password authentication"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2533 init
+// pkg/schema/tables_gen.go:2533 init
 func (msgs Messages) SchemaPasswordAuthDisabled() string {
 	return Catalog.Format(msgs.locale, "schemaPasswordAuthDisabled", nil)
 }
@@ -48629,13 +48629,13 @@ func (msgs Messages) SchemaPasswordAuthDisabled() string {
 // SchemaPeerAddress says "Peer address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2600 init
+// pkg/schema/tables_gen.go:2600 init
 func SchemaPeerAddress() string { return In(i18n.Locale()).SchemaPeerAddress() }
 
 // SchemaPeerAddress says "Peer address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2600 init
+// pkg/schema/tables_gen.go:2600 init
 func (msgs Messages) SchemaPeerAddress() string {
 	return Catalog.Format(msgs.locale, "schemaPeerAddress", nil)
 }
@@ -48643,13 +48643,13 @@ func (msgs Messages) SchemaPeerAddress() string {
 // SchemaPeerAddressIpv6 says "Peer IPv6 address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2601 init
+// pkg/schema/tables_gen.go:2601 init
 func SchemaPeerAddressIpv6() string { return In(i18n.Locale()).SchemaPeerAddressIpv6() }
 
 // SchemaPeerAddressIpv6 says "Peer IPv6 address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2601 init
+// pkg/schema/tables_gen.go:2601 init
 func (msgs Messages) SchemaPeerAddressIpv6() string {
 	return Catalog.Format(msgs.locale, "schemaPeerAddressIpv6", nil)
 }
@@ -48657,13 +48657,13 @@ func (msgs Messages) SchemaPeerAddressIpv6() string {
 // SchemaPeerPublicKey says "Peer public key"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2224 init
+// pkg/schema/tables_gen.go:2224 init
 func SchemaPeerPublicKey() string { return In(i18n.Locale()).SchemaPeerPublicKey() }
 
 // SchemaPeerPublicKey says "Peer public key"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2224 init
+// pkg/schema/tables_gen.go:2224 init
 func (msgs Messages) SchemaPeerPublicKey() string {
 	return Catalog.Format(msgs.locale, "schemaPeerPublicKey", nil)
 }
@@ -48671,13 +48671,13 @@ func (msgs Messages) SchemaPeerPublicKey() string {
 // SchemaPeers says "Peers"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2472 init
+// pkg/schema/tables_gen.go:2472 init
 func SchemaPeers() string { return In(i18n.Locale()).SchemaPeers() }
 
 // SchemaPeers says "Peers"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2472 init
+// pkg/schema/tables_gen.go:2472 init
 func (msgs Messages) SchemaPeers() string {
 	return Catalog.Format(msgs.locale, "schemaPeers", nil)
 }
@@ -48685,13 +48685,13 @@ func (msgs Messages) SchemaPeers() string {
 // SchemaPermitWithoutStream says "Permit without stream"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:491 init
+// pkg/schema/tables_gen.go:491 init
 func SchemaPermitWithoutStream() string { return In(i18n.Locale()).SchemaPermitWithoutStream() }
 
 // SchemaPermitWithoutStream says "Permit without stream"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:491 init
+// pkg/schema/tables_gen.go:491 init
 func (msgs Messages) SchemaPermitWithoutStream() string {
 	return Catalog.Format(msgs.locale, "schemaPermitWithoutStream", nil)
 }
@@ -48699,13 +48699,13 @@ func (msgs Messages) SchemaPermitWithoutStream() string {
 // SchemaPfs says "Perfect forward secrecy"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2535 init
+// pkg/schema/tables_gen.go:2535 init
 func SchemaPfs() string { return In(i18n.Locale()).SchemaPfs() }
 
 // SchemaPfs says "Perfect forward secrecy"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2535 init
+// pkg/schema/tables_gen.go:2535 init
 func (msgs Messages) SchemaPfs() string {
 	return Catalog.Format(msgs.locale, "schemaPfs", nil)
 }
@@ -48713,13 +48713,13 @@ func (msgs Messages) SchemaPfs() string {
 // SchemaPingInterval says "Ping interval ping_interval"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2615 init
+// pkg/schema/tables_gen.go:2615 init
 func SchemaPingInterval() string { return In(i18n.Locale()).SchemaPingInterval() }
 
 // SchemaPingInterval says "Ping interval ping_interval"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2615 init
+// pkg/schema/tables_gen.go:2615 init
 func (msgs Messages) SchemaPingInterval() string {
 	return Catalog.Format(msgs.locale, "schemaPingInterval", nil)
 }
@@ -48727,13 +48727,13 @@ func (msgs Messages) SchemaPingInterval() string {
 // SchemaPingRestart says "Ping restart ping_restart"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2616 init
+// pkg/schema/tables_gen.go:2616 init
 func SchemaPingRestart() string { return In(i18n.Locale()).SchemaPingRestart() }
 
 // SchemaPingRestart says "Ping restart ping_restart"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2616 init
+// pkg/schema/tables_gen.go:2616 init
 func (msgs Messages) SchemaPingRestart() string {
 	return Catalog.Format(msgs.locale, "schemaPingRestart", nil)
 }
@@ -48741,13 +48741,13 @@ func (msgs Messages) SchemaPingRestart() string {
 // SchemaPingRestartDisabled says "Disable ping restart"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2596 init
+// pkg/schema/tables_gen.go:2596 init
 func SchemaPingRestartDisabled() string { return In(i18n.Locale()).SchemaPingRestartDisabled() }
 
 // SchemaPingRestartDisabled says "Disable ping restart"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2596 init
+// pkg/schema/tables_gen.go:2596 init
 func (msgs Messages) SchemaPingRestartDisabled() string {
 	return Catalog.Format(msgs.locale, "schemaPingRestartDisabled", nil)
 }
@@ -48755,13 +48755,13 @@ func (msgs Messages) SchemaPingRestartDisabled() string {
 // SchemaPingTimeout says "Ping timeout"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:490 init
+// pkg/schema/tables_gen.go:490 init
 func SchemaPingTimeout() string { return In(i18n.Locale()).SchemaPingTimeout() }
 
 // SchemaPingTimeout says "Ping timeout"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:490 init
+// pkg/schema/tables_gen.go:490 init
 func (msgs Messages) SchemaPingTimeout() string {
 	return Catalog.Format(msgs.locale, "schemaPingTimeout", nil)
 }
@@ -48769,13 +48769,13 @@ func (msgs Messages) SchemaPingTimeout() string {
 // SchemaPlugin says "Plugin"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1537 init
+// pkg/schema/tables_gen.go:1537 init
 func SchemaPlugin() string { return In(i18n.Locale()).SchemaPlugin() }
 
 // SchemaPlugin says "Plugin"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1537 init
+// pkg/schema/tables_gen.go:1537 init
 func (msgs Messages) SchemaPlugin() string {
 	return Catalog.Format(msgs.locale, "schemaPlugin", nil)
 }
@@ -48783,13 +48783,13 @@ func (msgs Messages) SchemaPlugin() string {
 // SchemaPluginOpts says "Plugin options"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1538 init
+// pkg/schema/tables_gen.go:1538 init
 func SchemaPluginOpts() string { return In(i18n.Locale()).SchemaPluginOpts() }
 
 // SchemaPluginOpts says "Plugin options"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1538 init
+// pkg/schema/tables_gen.go:1538 init
 func (msgs Messages) SchemaPluginOpts() string {
 	return Catalog.Format(msgs.locale, "schemaPluginOpts", nil)
 }
@@ -48797,13 +48797,13 @@ func (msgs Messages) SchemaPluginOpts() string {
 // SchemaPortMappingEnabled says "Enable port mapping"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:865 init
+// pkg/schema/tables_gen.go:865 init
 func SchemaPortMappingEnabled() string { return In(i18n.Locale()).SchemaPortMappingEnabled() }
 
 // SchemaPortMappingEnabled says "Enable port mapping"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:865 init
+// pkg/schema/tables_gen.go:865 init
 func (msgs Messages) SchemaPortMappingEnabled() string {
 	return Catalog.Format(msgs.locale, "schemaPortMappingEnabled", nil)
 }
@@ -48811,13 +48811,13 @@ func (msgs Messages) SchemaPortMappingEnabled() string {
 // SchemaPostQuantum says "Post-quantum"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:42 init
+// pkg/schema/tables_gen.go:42 init
 func SchemaPostQuantum() string { return In(i18n.Locale()).SchemaPostQuantum() }
 
 // SchemaPostQuantum says "Post-quantum"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:42 init
+// pkg/schema/tables_gen.go:42 init
 func (msgs Messages) SchemaPostQuantum() string {
 	return Catalog.Format(msgs.locale, "schemaPostQuantum", nil)
 }
@@ -48825,7 +48825,7 @@ func (msgs Messages) SchemaPostQuantum() string {
 // SchemaPredictiveAttemptTimeout says "Predictive · Attempt timeout"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2300 init
+// pkg/schema/tables_gen.go:2300 init
 func SchemaPredictiveAttemptTimeout() string {
 	return In(i18n.Locale()).SchemaPredictiveAttemptTimeout()
 }
@@ -48833,7 +48833,7 @@ func SchemaPredictiveAttemptTimeout() string {
 // SchemaPredictiveAttemptTimeout says "Predictive · Attempt timeout"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2300 init
+// pkg/schema/tables_gen.go:2300 init
 func (msgs Messages) SchemaPredictiveAttemptTimeout() string {
 	return Catalog.Format(msgs.locale, "schemaPredictiveAttemptTimeout", nil)
 }
@@ -48841,13 +48841,13 @@ func (msgs Messages) SchemaPredictiveAttemptTimeout() string {
 // SchemaPredictiveConcurrency says "Predictive · Concurrency"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2299 init
+// pkg/schema/tables_gen.go:2299 init
 func SchemaPredictiveConcurrency() string { return In(i18n.Locale()).SchemaPredictiveConcurrency() }
 
 // SchemaPredictiveConcurrency says "Predictive · Concurrency"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2299 init
+// pkg/schema/tables_gen.go:2299 init
 func (msgs Messages) SchemaPredictiveConcurrency() string {
 	return Catalog.Format(msgs.locale, "schemaPredictiveConcurrency", nil)
 }
@@ -48855,13 +48855,13 @@ func (msgs Messages) SchemaPredictiveConcurrency() string {
 // SchemaPredictiveScanRange says "Predictive · Scan range"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2298 init
+// pkg/schema/tables_gen.go:2298 init
 func SchemaPredictiveScanRange() string { return In(i18n.Locale()).SchemaPredictiveScanRange() }
 
 // SchemaPredictiveScanRange says "Predictive · Scan range"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2298 init
+// pkg/schema/tables_gen.go:2298 init
 func (msgs Messages) SchemaPredictiveScanRange() string {
 	return Catalog.Format(msgs.locale, "schemaPredictiveScanRange", nil)
 }
@@ -48869,13 +48869,13 @@ func (msgs Messages) SchemaPredictiveScanRange() string {
 // SchemaPrivateKey says "Private key"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:115 init
+// pkg/schema/tables_gen.go:115 init
 func SchemaPrivateKey() string { return In(i18n.Locale()).SchemaPrivateKey() }
 
 // SchemaPrivateKey says "Private key"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:115 init
+// pkg/schema/tables_gen.go:115 init
 func (msgs Messages) SchemaPrivateKey() string {
 	return Catalog.Format(msgs.locale, "schemaPrivateKey", nil)
 }
@@ -48883,13 +48883,13 @@ func (msgs Messages) SchemaPrivateKey() string {
 // SchemaPrivateKeyKey says "Private key"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2471 init
+// pkg/schema/tables_gen.go:2471 init
 func SchemaPrivateKeyKey() string { return In(i18n.Locale()).SchemaPrivateKeyKey() }
 
 // SchemaPrivateKeyKey says "Private key"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2471 init
+// pkg/schema/tables_gen.go:2471 init
 func (msgs Messages) SchemaPrivateKeyKey() string {
 	return Catalog.Format(msgs.locale, "schemaPrivateKeyKey", nil)
 }
@@ -48897,13 +48897,13 @@ func (msgs Messages) SchemaPrivateKeyKey() string {
 // SchemaPrivateKeyPath says "Private key path"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:116 init
+// pkg/schema/tables_gen.go:116 init
 func SchemaPrivateKeyPath() string { return In(i18n.Locale()).SchemaPrivateKeyPath() }
 
 // SchemaPrivateKeyPath says "Private key path"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:116 init
+// pkg/schema/tables_gen.go:116 init
 func (msgs Messages) SchemaPrivateKeyPath() string {
 	return Catalog.Format(msgs.locale, "schemaPrivateKeyPath", nil)
 }
@@ -48911,13 +48911,13 @@ func (msgs Messages) SchemaPrivateKeyPath() string {
 // SchemaPrivateKeyPem says "Private key PEM"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:244 init
+// pkg/schema/tables_gen.go:244 init
 func SchemaPrivateKeyPem() string { return In(i18n.Locale()).SchemaPrivateKeyPem() }
 
 // SchemaPrivateKeyPem says "Private key PEM"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:244 init
+// pkg/schema/tables_gen.go:244 init
 func (msgs Messages) SchemaPrivateKeyPem() string {
 	return Catalog.Format(msgs.locale, "schemaPrivateKeyPem", nil)
 }
@@ -48925,13 +48925,13 @@ func (msgs Messages) SchemaPrivateKeyPem() string {
 // SchemaProtectPath says "Protect path"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:30 init
+// pkg/schema/tables_gen.go:30 init
 func SchemaProtectPath() string { return In(i18n.Locale()).SchemaProtectPath() }
 
 // SchemaProtectPath says "Protect path"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:30 init
+// pkg/schema/tables_gen.go:30 init
 func (msgs Messages) SchemaProtectPath() string {
 	return Catalog.Format(msgs.locale, "schemaProtectPath", nil)
 }
@@ -48939,13 +48939,13 @@ func (msgs Messages) SchemaProtectPath() string {
 // SchemaProtectPathHint says "Unix socket path for protecting sockets"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1281 init
+// pkg/schema/tables_gen.go:1281 init
 func SchemaProtectPathHint() string { return In(i18n.Locale()).SchemaProtectPathHint() }
 
 // SchemaProtectPathHint says "Unix socket path for protecting sockets"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1281 init
+// pkg/schema/tables_gen.go:1281 init
 func (msgs Messages) SchemaProtectPathHint() string {
 	return Catalog.Format(msgs.locale, "schemaProtectPathHint", nil)
 }
@@ -48953,13 +48953,13 @@ func (msgs Messages) SchemaProtectPathHint() string {
 // SchemaProtectPathKey says "Protect path"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1281 init
+// pkg/schema/tables_gen.go:1281 init
 func SchemaProtectPathKey() string { return In(i18n.Locale()).SchemaProtectPathKey() }
 
 // SchemaProtectPathKey says "Protect path"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1281 init
+// pkg/schema/tables_gen.go:1281 init
 func (msgs Messages) SchemaProtectPathKey() string {
 	return Catalog.Format(msgs.locale, "schemaProtectPathKey", nil)
 }
@@ -48967,13 +48967,13 @@ func (msgs Messages) SchemaProtectPathKey() string {
 // SchemaProtocolParam says "Protocol param"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1580 init
+// pkg/schema/tables_gen.go:1580 init
 func SchemaProtocolParam() string { return In(i18n.Locale()).SchemaProtocolParam() }
 
 // SchemaProtocolParam says "Protocol param"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1580 init
+// pkg/schema/tables_gen.go:1580 init
 func (msgs Messages) SchemaProtocolParam() string {
 	return Catalog.Format(msgs.locale, "schemaProtocolParam", nil)
 }
@@ -48981,13 +48981,13 @@ func (msgs Messages) SchemaProtocolParam() string {
 // SchemaPsk says "Pre-shared key"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:168 init
+// pkg/schema/tables_gen.go:168 init
 func SchemaPsk() string { return In(i18n.Locale()).SchemaPsk() }
 
 // SchemaPsk says "Pre-shared key"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:168 init
+// pkg/schema/tables_gen.go:168 init
 func (msgs Messages) SchemaPsk() string {
 	return Catalog.Format(msgs.locale, "schemaPsk", nil)
 }
@@ -48995,13 +48995,13 @@ func (msgs Messages) SchemaPsk() string {
 // SchemaPublicAddress says "Public address remote"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2657 init
+// pkg/schema/tables_gen.go:2657 init
 func SchemaPublicAddress() string { return In(i18n.Locale()).SchemaPublicAddress() }
 
 // SchemaPublicAddress says "Public address remote"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2657 init
+// pkg/schema/tables_gen.go:2657 init
 func (msgs Messages) SchemaPublicAddress() string {
 	return Catalog.Format(msgs.locale, "schemaPublicAddress", nil)
 }
@@ -49009,13 +49009,13 @@ func (msgs Messages) SchemaPublicAddress() string {
 // SchemaPublicPort says "Public port remote_port"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2658 init
+// pkg/schema/tables_gen.go:2658 init
 func SchemaPublicPort() string { return In(i18n.Locale()).SchemaPublicPort() }
 
 // SchemaPublicPort says "Public port remote_port"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2658 init
+// pkg/schema/tables_gen.go:2658 init
 func (msgs Messages) SchemaPublicPort() string {
 	return Catalog.Format(msgs.locale, "schemaPublicPort", nil)
 }
@@ -49023,13 +49023,13 @@ func (msgs Messages) SchemaPublicPort() string {
 // SchemaPullFilters says "Pull filters"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2588 init
+// pkg/schema/tables_gen.go:2588 init
 func SchemaPullFilters() string { return In(i18n.Locale()).SchemaPullFilters() }
 
 // SchemaPullFilters says "Pull filters"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2588 init
+// pkg/schema/tables_gen.go:2588 init
 func (msgs Messages) SchemaPullFilters() string {
 	return Catalog.Format(msgs.locale, "schemaPullFilters", nil)
 }
@@ -49037,13 +49037,13 @@ func (msgs Messages) SchemaPullFilters() string {
 // SchemaPullFiltersHint says "Array of objects: action (accept/ignore/reject), text"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2588 init
+// pkg/schema/tables_gen.go:2588 init
 func SchemaPullFiltersHint() string { return In(i18n.Locale()).SchemaPullFiltersHint() }
 
 // SchemaPullFiltersHint says "Array of objects: action (accept/ignore/reject), text"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2588 init
+// pkg/schema/tables_gen.go:2588 init
 func (msgs Messages) SchemaPullFiltersHint() string {
 	return Catalog.Format(msgs.locale, "schemaPullFiltersHint", nil)
 }
@@ -49051,13 +49051,13 @@ func (msgs Messages) SchemaPullFiltersHint() string {
 // SchemaPunchNetwork says "Hole punching network"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1207 init
+// pkg/schema/tables_gen.go:1207 init
 func SchemaPunchNetwork() string { return In(i18n.Locale()).SchemaPunchNetwork() }
 
 // SchemaPunchNetwork says "Hole punching network"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1207 init
+// pkg/schema/tables_gen.go:1207 init
 func (msgs Messages) SchemaPunchNetwork() string {
 	return Catalog.Format(msgs.locale, "schemaPunchNetwork", nil)
 }
@@ -49065,13 +49065,13 @@ func (msgs Messages) SchemaPunchNetwork() string {
 // SchemaPunchStrategy says "Hole punching strategy"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1211 init
+// pkg/schema/tables_gen.go:1211 init
 func SchemaPunchStrategy() string { return In(i18n.Locale()).SchemaPunchStrategy() }
 
 // SchemaPunchStrategy says "Hole punching strategy"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1211 init
+// pkg/schema/tables_gen.go:1211 init
 func (msgs Messages) SchemaPunchStrategy() string {
 	return Catalog.Format(msgs.locale, "schemaPunchStrategy", nil)
 }
@@ -49079,13 +49079,13 @@ func (msgs Messages) SchemaPunchStrategy() string {
 // SchemaPushHint says "Object: routes, dns, dns_servers, search_domains, redirect_gateway, block_outside_dns, etc."
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2662 init
+// pkg/schema/tables_gen.go:2662 init
 func SchemaPushHint() string { return In(i18n.Locale()).SchemaPushHint() }
 
 // SchemaPushHint says "Object: routes, dns, dns_servers, search_domains, redirect_gateway, block_outside_dns, etc."
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2662 init
+// pkg/schema/tables_gen.go:2662 init
 func (msgs Messages) SchemaPushHint() string {
 	return Catalog.Format(msgs.locale, "schemaPushHint", nil)
 }
@@ -49093,13 +49093,13 @@ func (msgs Messages) SchemaPushHint() string {
 // SchemaPushOptions says "Push options push"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2662 init
+// pkg/schema/tables_gen.go:2662 init
 func SchemaPushOptions() string { return In(i18n.Locale()).SchemaPushOptions() }
 
 // SchemaPushOptions says "Push options push"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2662 init
+// pkg/schema/tables_gen.go:2662 init
 func (msgs Messages) SchemaPushOptions() string {
 	return Catalog.Format(msgs.locale, "schemaPushOptions", nil)
 }
@@ -49107,13 +49107,13 @@ func (msgs Messages) SchemaPushOptions() string {
 // SchemaQueryOutbound says "Query outbound"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2717 init
+// pkg/schema/tables_gen.go:2717 init
 func SchemaQueryOutbound() string { return In(i18n.Locale()).SchemaQueryOutbound() }
 
 // SchemaQueryOutbound says "Query outbound"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2717 init
+// pkg/schema/tables_gen.go:2717 init
 func (msgs Messages) SchemaQueryOutbound() string {
 	return Catalog.Format(msgs.locale, "schemaQueryOutbound", nil)
 }
@@ -49121,13 +49121,13 @@ func (msgs Messages) SchemaQueryOutbound() string {
 // SchemaQueryOutboundHint says "Outbound used for DNS requests"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2717 init
+// pkg/schema/tables_gen.go:2717 init
 func SchemaQueryOutboundHint() string { return In(i18n.Locale()).SchemaQueryOutboundHint() }
 
 // SchemaQueryOutboundHint says "Outbound used for DNS requests"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2717 init
+// pkg/schema/tables_gen.go:2717 init
 func (msgs Messages) SchemaQueryOutboundHint() string {
 	return Catalog.Format(msgs.locale, "schemaQueryOutboundHint", nil)
 }
@@ -49135,13 +49135,13 @@ func (msgs Messages) SchemaQueryOutboundHint() string {
 // SchemaQueueLength says "Queue length"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2539 init
+// pkg/schema/tables_gen.go:2539 init
 func SchemaQueueLength() string { return In(i18n.Locale()).SchemaQueueLength() }
 
 // SchemaQueueLength says "Queue length"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2539 init
+// pkg/schema/tables_gen.go:2539 init
 func (msgs Messages) SchemaQueueLength() string {
 	return Catalog.Format(msgs.locale, "schemaQueueLength", nil)
 }
@@ -49149,13 +49149,13 @@ func (msgs Messages) SchemaQueueLength() string {
 // SchemaQuicCongestionControl says "QUIC congestion control"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1080 init
+// pkg/schema/tables_gen.go:1080 init
 func SchemaQuicCongestionControl() string { return In(i18n.Locale()).SchemaQuicCongestionControl() }
 
 // SchemaQuicCongestionControl says "QUIC congestion control"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1080 init
+// pkg/schema/tables_gen.go:1080 init
 func (msgs Messages) SchemaQuicCongestionControl() string {
 	return Catalog.Format(msgs.locale, "schemaQuicCongestionControl", nil)
 }
@@ -49163,13 +49163,13 @@ func (msgs Messages) SchemaQuicCongestionControl() string {
 // SchemaQuicEnabled says "Enable QUIC"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2317 init
+// pkg/schema/tables_gen.go:2317 init
 func SchemaQuicEnabled() string { return In(i18n.Locale()).SchemaQuicEnabled() }
 
 // SchemaQuicEnabled says "Enable QUIC"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2317 init
+// pkg/schema/tables_gen.go:2317 init
 func (msgs Messages) SchemaQuicEnabled() string {
 	return Catalog.Format(msgs.locale, "schemaQuicEnabled", nil)
 }
@@ -49177,7 +49177,7 @@ func (msgs Messages) SchemaQuicEnabled() string {
 // SchemaQuicSessionReceiveWindow says "QUIC session receive window"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2320 init
+// pkg/schema/tables_gen.go:2320 init
 func SchemaQuicSessionReceiveWindow() string {
 	return In(i18n.Locale()).SchemaQuicSessionReceiveWindow()
 }
@@ -49185,7 +49185,7 @@ func SchemaQuicSessionReceiveWindow() string {
 // SchemaQuicSessionReceiveWindow says "QUIC session receive window"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2320 init
+// pkg/schema/tables_gen.go:2320 init
 func (msgs Messages) SchemaQuicSessionReceiveWindow() string {
 	return Catalog.Format(msgs.locale, "schemaQuicSessionReceiveWindow", nil)
 }
@@ -49193,13 +49193,13 @@ func (msgs Messages) SchemaQuicSessionReceiveWindow() string {
 // SchemaRandomPort says "Random port"
 // in the language the app shows.
 //
-// internal/schema/schema.go:27
+// pkg/schema/schema.go:27
 func SchemaRandomPort() string { return In(i18n.Locale()).SchemaRandomPort() }
 
 // SchemaRandomPort says "Random port"
 // in the language of msgs.
 //
-// internal/schema/schema.go:27
+// pkg/schema/schema.go:27
 func (msgs Messages) SchemaRandomPort() string {
 	return Catalog.Format(msgs.locale, "schemaRandomPort", nil)
 }
@@ -49207,13 +49207,13 @@ func (msgs Messages) SchemaRandomPort() string {
 // SchemaRangeHint says "Format start:end, inclusive"
 // in the language the app shows.
 //
-// internal/schema/schema.go:111
+// pkg/schema/schema.go:111
 func SchemaRangeHint() string { return In(i18n.Locale()).SchemaRangeHint() }
 
 // SchemaRangeHint says "Format start:end, inclusive"
 // in the language of msgs.
 //
-// internal/schema/schema.go:111
+// pkg/schema/schema.go:111
 func (msgs Messages) SchemaRangeHint() string {
 	return Catalog.Format(msgs.locale, "schemaRangeHint", nil)
 }
@@ -49221,13 +49221,13 @@ func (msgs Messages) SchemaRangeHint() string {
 // SchemaRealityEnabled says "Enable REALITY"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:119 init
+// pkg/schema/tables_gen.go:119 init
 func SchemaRealityEnabled() string { return In(i18n.Locale()).SchemaRealityEnabled() }
 
 // SchemaRealityEnabled says "Enable REALITY"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:119 init
+// pkg/schema/tables_gen.go:119 init
 func (msgs Messages) SchemaRealityEnabled() string {
 	return Catalog.Format(msgs.locale, "schemaRealityEnabled", nil)
 }
@@ -49235,13 +49235,13 @@ func (msgs Messages) SchemaRealityEnabled() string {
 // SchemaRealityHandshakePort says "REALITY handshake port"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:253 init
+// pkg/schema/tables_gen.go:253 init
 func SchemaRealityHandshakePort() string { return In(i18n.Locale()).SchemaRealityHandshakePort() }
 
 // SchemaRealityHandshakePort says "REALITY handshake port"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:253 init
+// pkg/schema/tables_gen.go:253 init
 func (msgs Messages) SchemaRealityHandshakePort() string {
 	return Catalog.Format(msgs.locale, "schemaRealityHandshakePort", nil)
 }
@@ -49249,13 +49249,13 @@ func (msgs Messages) SchemaRealityHandshakePort() string {
 // SchemaRealityHandshakeServer says "REALITY handshake server"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:252 init
+// pkg/schema/tables_gen.go:252 init
 func SchemaRealityHandshakeServer() string { return In(i18n.Locale()).SchemaRealityHandshakeServer() }
 
 // SchemaRealityHandshakeServer says "REALITY handshake server"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:252 init
+// pkg/schema/tables_gen.go:252 init
 func (msgs Messages) SchemaRealityHandshakeServer() string {
 	return Catalog.Format(msgs.locale, "schemaRealityHandshakeServer", nil)
 }
@@ -49263,13 +49263,13 @@ func (msgs Messages) SchemaRealityHandshakeServer() string {
 // SchemaRealityMaxTimeDiff says "REALITY max time difference"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:256 init
+// pkg/schema/tables_gen.go:256 init
 func SchemaRealityMaxTimeDiff() string { return In(i18n.Locale()).SchemaRealityMaxTimeDiff() }
 
 // SchemaRealityMaxTimeDiff says "REALITY max time difference"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:256 init
+// pkg/schema/tables_gen.go:256 init
 func (msgs Messages) SchemaRealityMaxTimeDiff() string {
 	return Catalog.Format(msgs.locale, "schemaRealityMaxTimeDiff", nil)
 }
@@ -49277,13 +49277,13 @@ func (msgs Messages) SchemaRealityMaxTimeDiff() string {
 // SchemaRealityPrivateKey says "REALITY private key"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:150 init
+// pkg/schema/tables_gen.go:150 init
 func SchemaRealityPrivateKey() string { return In(i18n.Locale()).SchemaRealityPrivateKey() }
 
 // SchemaRealityPrivateKey says "REALITY private key"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:150 init
+// pkg/schema/tables_gen.go:150 init
 func (msgs Messages) SchemaRealityPrivateKey() string {
 	return Catalog.Format(msgs.locale, "schemaRealityPrivateKey", nil)
 }
@@ -49291,13 +49291,13 @@ func (msgs Messages) SchemaRealityPrivateKey() string {
 // SchemaRealityPublicKey says "REALITY public key"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1366 init
+// pkg/schema/tables_gen.go:1366 init
 func SchemaRealityPublicKey() string { return In(i18n.Locale()).SchemaRealityPublicKey() }
 
 // SchemaRealityPublicKey says "REALITY public key"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1366 init
+// pkg/schema/tables_gen.go:1366 init
 func (msgs Messages) SchemaRealityPublicKey() string {
 	return Catalog.Format(msgs.locale, "schemaRealityPublicKey", nil)
 }
@@ -49305,13 +49305,13 @@ func (msgs Messages) SchemaRealityPublicKey() string {
 // SchemaRealityPublicKeyKey says "REALITY public key"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1499 init
+// pkg/schema/tables_gen.go:1499 init
 func SchemaRealityPublicKeyKey() string { return In(i18n.Locale()).SchemaRealityPublicKeyKey() }
 
 // SchemaRealityPublicKeyKey says "REALITY public key"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1499 init
+// pkg/schema/tables_gen.go:1499 init
 func (msgs Messages) SchemaRealityPublicKeyKey() string {
 	return Catalog.Format(msgs.locale, "schemaRealityPublicKeyKey", nil)
 }
@@ -49319,13 +49319,13 @@ func (msgs Messages) SchemaRealityPublicKeyKey() string {
 // SchemaReconnectTimeout says "Reconnect timeout"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2541 init
+// pkg/schema/tables_gen.go:2541 init
 func SchemaReconnectTimeout() string { return In(i18n.Locale()).SchemaReconnectTimeout() }
 
 // SchemaReconnectTimeout says "Reconnect timeout"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2541 init
+// pkg/schema/tables_gen.go:2541 init
 func (msgs Messages) SchemaReconnectTimeout() string {
 	return Catalog.Format(msgs.locale, "schemaReconnectTimeout", nil)
 }
@@ -49333,13 +49333,13 @@ func (msgs Messages) SchemaReconnectTimeout() string {
 // SchemaRecordFragmentKey says "TLS record fragment"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1494 init
+// pkg/schema/tables_gen.go:1494 init
 func SchemaRecordFragmentKey() string { return In(i18n.Locale()).SchemaRecordFragmentKey() }
 
 // SchemaRecordFragmentKey says "TLS record fragment"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1494 init
+// pkg/schema/tables_gen.go:1494 init
 func (msgs Messages) SchemaRecordFragmentKey() string {
 	return Catalog.Format(msgs.locale, "schemaRecordFragmentKey", nil)
 }
@@ -49347,13 +49347,13 @@ func (msgs Messages) SchemaRecordFragmentKey() string {
 // SchemaRedirectGateway says "Redirect default gateway"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2592 init
+// pkg/schema/tables_gen.go:2592 init
 func SchemaRedirectGateway() string { return In(i18n.Locale()).SchemaRedirectGateway() }
 
 // SchemaRedirectGateway says "Redirect default gateway"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2592 init
+// pkg/schema/tables_gen.go:2592 init
 func (msgs Messages) SchemaRedirectGateway() string {
 	return Catalog.Format(msgs.locale, "schemaRedirectGateway", nil)
 }
@@ -49361,13 +49361,13 @@ func (msgs Messages) SchemaRedirectGateway() string {
 // SchemaRedirectGatewayFlags says "Redirect flags"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2593 init
+// pkg/schema/tables_gen.go:2593 init
 func SchemaRedirectGatewayFlags() string { return In(i18n.Locale()).SchemaRedirectGatewayFlags() }
 
 // SchemaRedirectGatewayFlags says "Redirect flags"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2593 init
+// pkg/schema/tables_gen.go:2593 init
 func (msgs Messages) SchemaRedirectGatewayFlags() string {
 	return Catalog.Format(msgs.locale, "schemaRedirectGatewayFlags", nil)
 }
@@ -49375,13 +49375,13 @@ func (msgs Messages) SchemaRedirectGatewayFlags() string {
 // SchemaRedirectPrivate says "Redirect private subnets"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2594 init
+// pkg/schema/tables_gen.go:2594 init
 func SchemaRedirectPrivate() string { return In(i18n.Locale()).SchemaRedirectPrivate() }
 
 // SchemaRedirectPrivate says "Redirect private subnets"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2594 init
+// pkg/schema/tables_gen.go:2594 init
 func (msgs Messages) SchemaRedirectPrivate() string {
 	return Catalog.Format(msgs.locale, "schemaRedirectPrivate", nil)
 }
@@ -49389,13 +49389,13 @@ func (msgs Messages) SchemaRedirectPrivate() string {
 // SchemaRegion says "Region"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:44 init
+// pkg/schema/tables_gen.go:44 init
 func SchemaRegion() string { return In(i18n.Locale()).SchemaRegion() }
 
 // SchemaRegion says "Region"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:44 init
+// pkg/schema/tables_gen.go:44 init
 func (msgs Messages) SchemaRegion() string {
 	return Catalog.Format(msgs.locale, "schemaRegion", nil)
 }
@@ -49403,13 +49403,13 @@ func (msgs Messages) SchemaRegion() string {
 // SchemaRelayServerPort says "Relay server port"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2432 init
+// pkg/schema/tables_gen.go:2432 init
 func SchemaRelayServerPort() string { return In(i18n.Locale()).SchemaRelayServerPort() }
 
 // SchemaRelayServerPort says "Relay server port"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2432 init
+// pkg/schema/tables_gen.go:2432 init
 func (msgs Messages) SchemaRelayServerPort() string {
 	return Catalog.Format(msgs.locale, "schemaRelayServerPort", nil)
 }
@@ -49417,13 +49417,13 @@ func (msgs Messages) SchemaRelayServerPort() string {
 // SchemaRelayStaticEndpoints says "Relay static endpoints"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2434 init
+// pkg/schema/tables_gen.go:2434 init
 func SchemaRelayStaticEndpoints() string { return In(i18n.Locale()).SchemaRelayStaticEndpoints() }
 
 // SchemaRelayStaticEndpoints says "Relay static endpoints"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2434 init
+// pkg/schema/tables_gen.go:2434 init
 func (msgs Messages) SchemaRelayStaticEndpoints() string {
 	return Catalog.Format(msgs.locale, "schemaRelayStaticEndpoints", nil)
 }
@@ -49431,13 +49431,13 @@ func (msgs Messages) SchemaRelayStaticEndpoints() string {
 // SchemaRemoteRandom says "Pick server at random"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2579 init
+// pkg/schema/tables_gen.go:2579 init
 func SchemaRemoteRandom() string { return In(i18n.Locale()).SchemaRemoteRandom() }
 
 // SchemaRemoteRandom says "Pick server at random"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2579 init
+// pkg/schema/tables_gen.go:2579 init
 func (msgs Messages) SchemaRemoteRandom() string {
 	return Catalog.Format(msgs.locale, "schemaRemoteRandom", nil)
 }
@@ -49445,13 +49445,13 @@ func (msgs Messages) SchemaRemoteRandom() string {
 // SchemaRenegotiateBytes says "Renegotiation bytes"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2619 init
+// pkg/schema/tables_gen.go:2619 init
 func SchemaRenegotiateBytes() string { return In(i18n.Locale()).SchemaRenegotiateBytes() }
 
 // SchemaRenegotiateBytes says "Renegotiation bytes"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2619 init
+// pkg/schema/tables_gen.go:2619 init
 func (msgs Messages) SchemaRenegotiateBytes() string {
 	return Catalog.Format(msgs.locale, "schemaRenegotiateBytes", nil)
 }
@@ -49459,13 +49459,13 @@ func (msgs Messages) SchemaRenegotiateBytes() string {
 // SchemaRenegotiateDisabled says "Disable renegotiation"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2618 init
+// pkg/schema/tables_gen.go:2618 init
 func SchemaRenegotiateDisabled() string { return In(i18n.Locale()).SchemaRenegotiateDisabled() }
 
 // SchemaRenegotiateDisabled says "Disable renegotiation"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2618 init
+// pkg/schema/tables_gen.go:2618 init
 func (msgs Messages) SchemaRenegotiateDisabled() string {
 	return Catalog.Format(msgs.locale, "schemaRenegotiateDisabled", nil)
 }
@@ -49473,13 +49473,13 @@ func (msgs Messages) SchemaRenegotiateDisabled() string {
 // SchemaRenegotiateInterval says "Renegotiation interval"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2617 init
+// pkg/schema/tables_gen.go:2617 init
 func SchemaRenegotiateInterval() string { return In(i18n.Locale()).SchemaRenegotiateInterval() }
 
 // SchemaRenegotiateInterval says "Renegotiation interval"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2617 init
+// pkg/schema/tables_gen.go:2617 init
 func (msgs Messages) SchemaRenegotiateInterval() string {
 	return Catalog.Format(msgs.locale, "schemaRenegotiateInterval", nil)
 }
@@ -49487,13 +49487,13 @@ func (msgs Messages) SchemaRenegotiateInterval() string {
 // SchemaRenegotiatePackets says "Renegotiation packets"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2620 init
+// pkg/schema/tables_gen.go:2620 init
 func SchemaRenegotiatePackets() string { return In(i18n.Locale()).SchemaRenegotiatePackets() }
 
 // SchemaRenegotiatePackets says "Renegotiation packets"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2620 init
+// pkg/schema/tables_gen.go:2620 init
 func (msgs Messages) SchemaRenegotiatePackets() string {
 	return Catalog.Format(msgs.locale, "schemaRenegotiatePackets", nil)
 }
@@ -49501,13 +49501,13 @@ func (msgs Messages) SchemaRenegotiatePackets() string {
 // SchemaReplayWindow says "Replay window replay_window"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2613 init
+// pkg/schema/tables_gen.go:2613 init
 func SchemaReplayWindow() string { return In(i18n.Locale()).SchemaReplayWindow() }
 
 // SchemaReplayWindow says "Replay window replay_window"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2613 init
+// pkg/schema/tables_gen.go:2613 init
 func (msgs Messages) SchemaReplayWindow() string {
 	return Catalog.Format(msgs.locale, "schemaReplayWindow", nil)
 }
@@ -49515,13 +49515,13 @@ func (msgs Messages) SchemaReplayWindow() string {
 // SchemaReplayWindowTime says "Replay window time"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2614 init
+// pkg/schema/tables_gen.go:2614 init
 func SchemaReplayWindowTime() string { return In(i18n.Locale()).SchemaReplayWindowTime() }
 
 // SchemaReplayWindowTime says "Replay window time"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2614 init
+// pkg/schema/tables_gen.go:2614 init
 func (msgs Messages) SchemaReplayWindowTime() string {
 	return Catalog.Format(msgs.locale, "schemaReplayWindowTime", nil)
 }
@@ -49529,13 +49529,13 @@ func (msgs Messages) SchemaReplayWindowTime() string {
 // SchemaReportedOs says "Reported OS"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2518 init
+// pkg/schema/tables_gen.go:2518 init
 func SchemaReportedOs() string { return In(i18n.Locale()).SchemaReportedOs() }
 
 // SchemaReportedOs says "Reported OS"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2518 init
+// pkg/schema/tables_gen.go:2518 init
 func (msgs Messages) SchemaReportedOs() string {
 	return Catalog.Format(msgs.locale, "schemaReportedOs", nil)
 }
@@ -49543,13 +49543,13 @@ func (msgs Messages) SchemaReportedOs() string {
 // SchemaReserved says "Reserved"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2228 init
+// pkg/schema/tables_gen.go:2228 init
 func SchemaReserved() string { return In(i18n.Locale()).SchemaReserved() }
 
 // SchemaReserved says "Reserved"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2228 init
+// pkg/schema/tables_gen.go:2228 init
 func (msgs Messages) SchemaReserved() string {
 	return Catalog.Format(msgs.locale, "schemaReserved", nil)
 }
@@ -49557,13 +49557,13 @@ func (msgs Messages) SchemaReserved() string {
 // SchemaResolveClientSubnetHint says "Attach EDNS Client Subnet when resolving this server's domain"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2737 init
+// pkg/schema/tables_gen.go:2737 init
 func SchemaResolveClientSubnetHint() string { return In(i18n.Locale()).SchemaResolveClientSubnetHint() }
 
 // SchemaResolveClientSubnetHint says "Attach EDNS Client Subnet when resolving this server's domain"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2737 init
+// pkg/schema/tables_gen.go:2737 init
 func (msgs Messages) SchemaResolveClientSubnetHint() string {
 	return Catalog.Format(msgs.locale, "schemaResolveClientSubnetHint", nil)
 }
@@ -49571,13 +49571,13 @@ func (msgs Messages) SchemaResolveClientSubnetHint() string {
 // SchemaResolveDisableCacheHint says "Bypass the DNS cache when resolving this server's domain"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2735 init
+// pkg/schema/tables_gen.go:2735 init
 func SchemaResolveDisableCacheHint() string { return In(i18n.Locale()).SchemaResolveDisableCacheHint() }
 
 // SchemaResolveDisableCacheHint says "Bypass the DNS cache when resolving this server's domain"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2735 init
+// pkg/schema/tables_gen.go:2735 init
 func (msgs Messages) SchemaResolveDisableCacheHint() string {
 	return Catalog.Format(msgs.locale, "schemaResolveDisableCacheHint", nil)
 }
@@ -49585,13 +49585,13 @@ func (msgs Messages) SchemaResolveDisableCacheHint() string {
 // SchemaResolveRewriteTtlHint says "Rewrite the TTL of this server's domain resolution results, in seconds"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2736 init
+// pkg/schema/tables_gen.go:2736 init
 func SchemaResolveRewriteTtlHint() string { return In(i18n.Locale()).SchemaResolveRewriteTtlHint() }
 
 // SchemaResolveRewriteTtlHint says "Rewrite the TTL of this server's domain resolution results, in seconds"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2736 init
+// pkg/schema/tables_gen.go:2736 init
 func (msgs Messages) SchemaResolveRewriteTtlHint() string {
 	return Catalog.Format(msgs.locale, "schemaResolveRewriteTtlHint", nil)
 }
@@ -49599,13 +49599,13 @@ func (msgs Messages) SchemaResolveRewriteTtlHint() string {
 // SchemaResolveStrategy says "Resolve strategy"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2734 init
+// pkg/schema/tables_gen.go:2734 init
 func SchemaResolveStrategy() string { return In(i18n.Locale()).SchemaResolveStrategy() }
 
 // SchemaResolveStrategy says "Resolve strategy"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2734 init
+// pkg/schema/tables_gen.go:2734 init
 func (msgs Messages) SchemaResolveStrategy() string {
 	return Catalog.Format(msgs.locale, "schemaResolveStrategy", nil)
 }
@@ -49613,13 +49613,13 @@ func (msgs Messages) SchemaResolveStrategy() string {
 // SchemaResolveStrategyHint says "Overrides the address selection strategy for resolving this server's domain"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2734 init
+// pkg/schema/tables_gen.go:2734 init
 func SchemaResolveStrategyHint() string { return In(i18n.Locale()).SchemaResolveStrategyHint() }
 
 // SchemaResolveStrategyHint says "Overrides the address selection strategy for resolving this server's domain"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2734 init
+// pkg/schema/tables_gen.go:2734 init
 func (msgs Messages) SchemaResolveStrategyHint() string {
 	return Catalog.Format(msgs.locale, "schemaResolveStrategyHint", nil)
 }
@@ -49627,13 +49627,13 @@ func (msgs Messages) SchemaResolveStrategyHint() string {
 // SchemaReuse says "Connection reuse"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1398 init
+// pkg/schema/tables_gen.go:1398 init
 func SchemaReuse() string { return In(i18n.Locale()).SchemaReuse() }
 
 // SchemaReuse says "Connection reuse"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1398 init
+// pkg/schema/tables_gen.go:1398 init
 func (msgs Messages) SchemaReuse() string {
 	return Catalog.Format(msgs.locale, "schemaReuse", nil)
 }
@@ -49641,13 +49641,13 @@ func (msgs Messages) SchemaReuse() string {
 // SchemaReuseAddr says "Reuse address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:31 init
+// pkg/schema/tables_gen.go:31 init
 func SchemaReuseAddr() string { return In(i18n.Locale()).SchemaReuseAddr() }
 
 // SchemaReuseAddr says "Reuse address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:31 init
+// pkg/schema/tables_gen.go:31 init
 func (msgs Messages) SchemaReuseAddr() string {
 	return Catalog.Format(msgs.locale, "schemaReuseAddr", nil)
 }
@@ -49655,13 +49655,13 @@ func (msgs Messages) SchemaReuseAddr() string {
 // SchemaReuseAddrHint says "SO_REUSEADDR, allows quick port rebinding"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:262 init
+// pkg/schema/tables_gen.go:262 init
 func SchemaReuseAddrHint() string { return In(i18n.Locale()).SchemaReuseAddrHint() }
 
 // SchemaReuseAddrHint says "SO_REUSEADDR, allows quick port rebinding"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:262 init
+// pkg/schema/tables_gen.go:262 init
 func (msgs Messages) SchemaReuseAddrHint() string {
 	return Catalog.Format(msgs.locale, "schemaReuseAddrHint", nil)
 }
@@ -49669,13 +49669,13 @@ func (msgs Messages) SchemaReuseAddrHint() string {
 // SchemaRewriteTtl says "Rewrite TTL"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:19 init
+// pkg/schema/tables_gen.go:19 init
 func SchemaRewriteTtl() string { return In(i18n.Locale()).SchemaRewriteTtl() }
 
 // SchemaRewriteTtl says "Rewrite TTL"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:19 init
+// pkg/schema/tables_gen.go:19 init
 func (msgs Messages) SchemaRewriteTtl() string {
 	return Catalog.Format(msgs.locale, "schemaRewriteTtl", nil)
 }
@@ -49683,13 +49683,13 @@ func (msgs Messages) SchemaRewriteTtl() string {
 // SchemaRoom says "Room"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1205 init
+// pkg/schema/tables_gen.go:1205 init
 func SchemaRoom() string { return In(i18n.Locale()).SchemaRoom() }
 
 // SchemaRoom says "Room"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1205 init
+// pkg/schema/tables_gen.go:1205 init
 func (msgs Messages) SchemaRoom() string {
 	return Catalog.Format(msgs.locale, "schemaRoom", nil)
 }
@@ -49697,13 +49697,13 @@ func (msgs Messages) SchemaRoom() string {
 // SchemaRouteAddress says "Route address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:201 init
+// pkg/schema/tables_gen.go:201 init
 func SchemaRouteAddress() string { return In(i18n.Locale()).SchemaRouteAddress() }
 
 // SchemaRouteAddress says "Route address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:201 init
+// pkg/schema/tables_gen.go:201 init
 func (msgs Messages) SchemaRouteAddress() string {
 	return Catalog.Format(msgs.locale, "schemaRouteAddress", nil)
 }
@@ -49711,13 +49711,13 @@ func (msgs Messages) SchemaRouteAddress() string {
 // SchemaRouteAddressHint says "Only route these subnets into TUN; leave empty for all"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:201 init
+// pkg/schema/tables_gen.go:201 init
 func SchemaRouteAddressHint() string { return In(i18n.Locale()).SchemaRouteAddressHint() }
 
 // SchemaRouteAddressHint says "Only route these subnets into TUN; leave empty for all"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:201 init
+// pkg/schema/tables_gen.go:201 init
 func (msgs Messages) SchemaRouteAddressHint() string {
 	return Catalog.Format(msgs.locale, "schemaRouteAddressHint", nil)
 }
@@ -49725,13 +49725,13 @@ func (msgs Messages) SchemaRouteAddressHint() string {
 // SchemaRouteAddressSet says "Route address set"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:202 init
+// pkg/schema/tables_gen.go:202 init
 func SchemaRouteAddressSet() string { return In(i18n.Locale()).SchemaRouteAddressSet() }
 
 // SchemaRouteAddressSet says "Route address set"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:202 init
+// pkg/schema/tables_gen.go:202 init
 func (msgs Messages) SchemaRouteAddressSet() string {
 	return Catalog.Format(msgs.locale, "schemaRouteAddressSet", nil)
 }
@@ -49739,13 +49739,13 @@ func (msgs Messages) SchemaRouteAddressSet() string {
 // SchemaRouteAddressSetHint says "Rule set tags; matching addresses are routed into TUN"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:202 init
+// pkg/schema/tables_gen.go:202 init
 func SchemaRouteAddressSetHint() string { return In(i18n.Locale()).SchemaRouteAddressSetHint() }
 
 // SchemaRouteAddressSetHint says "Rule set tags; matching addresses are routed into TUN"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:202 init
+// pkg/schema/tables_gen.go:202 init
 func (msgs Messages) SchemaRouteAddressSetHint() string {
 	return Catalog.Format(msgs.locale, "schemaRouteAddressSetHint", nil)
 }
@@ -49753,13 +49753,13 @@ func (msgs Messages) SchemaRouteAddressSetHint() string {
 // SchemaRouteExcludeAddress says "Route exclude address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:203 init
+// pkg/schema/tables_gen.go:203 init
 func SchemaRouteExcludeAddress() string { return In(i18n.Locale()).SchemaRouteExcludeAddress() }
 
 // SchemaRouteExcludeAddress says "Route exclude address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:203 init
+// pkg/schema/tables_gen.go:203 init
 func (msgs Messages) SchemaRouteExcludeAddress() string {
 	return Catalog.Format(msgs.locale, "schemaRouteExcludeAddress", nil)
 }
@@ -49767,13 +49767,13 @@ func (msgs Messages) SchemaRouteExcludeAddress() string {
 // SchemaRouteExcludeAddressHint says "Subnets that bypass TUN; filled with a default list when the TUN is created, edit freely"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:203 init
+// pkg/schema/tables_gen.go:203 init
 func SchemaRouteExcludeAddressHint() string { return In(i18n.Locale()).SchemaRouteExcludeAddressHint() }
 
 // SchemaRouteExcludeAddressHint says "Subnets that bypass TUN; filled with a default list when the TUN is created, edit freely"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:203 init
+// pkg/schema/tables_gen.go:203 init
 func (msgs Messages) SchemaRouteExcludeAddressHint() string {
 	return Catalog.Format(msgs.locale, "schemaRouteExcludeAddressHint", nil)
 }
@@ -49781,13 +49781,13 @@ func (msgs Messages) SchemaRouteExcludeAddressHint() string {
 // SchemaRouteExcludeAddressSet says "Route exclude address set"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:204 init
+// pkg/schema/tables_gen.go:204 init
 func SchemaRouteExcludeAddressSet() string { return In(i18n.Locale()).SchemaRouteExcludeAddressSet() }
 
 // SchemaRouteExcludeAddressSet says "Route exclude address set"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:204 init
+// pkg/schema/tables_gen.go:204 init
 func (msgs Messages) SchemaRouteExcludeAddressSet() string {
 	return Catalog.Format(msgs.locale, "schemaRouteExcludeAddressSet", nil)
 }
@@ -49795,13 +49795,13 @@ func (msgs Messages) SchemaRouteExcludeAddressSet() string {
 // SchemaRouteExcludeSetHint says "Rule set tags; matching addresses bypass TUN"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:204 init
+// pkg/schema/tables_gen.go:204 init
 func SchemaRouteExcludeSetHint() string { return In(i18n.Locale()).SchemaRouteExcludeSetHint() }
 
 // SchemaRouteExcludeSetHint says "Rule set tags; matching addresses bypass TUN"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:204 init
+// pkg/schema/tables_gen.go:204 init
 func (msgs Messages) SchemaRouteExcludeSetHint() string {
 	return Catalog.Format(msgs.locale, "schemaRouteExcludeSetHint", nil)
 }
@@ -49809,13 +49809,13 @@ func (msgs Messages) SchemaRouteExcludeSetHint() string {
 // SchemaRouteGateway says "Route gateway"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2590 init
+// pkg/schema/tables_gen.go:2590 init
 func SchemaRouteGateway() string { return In(i18n.Locale()).SchemaRouteGateway() }
 
 // SchemaRouteGateway says "Route gateway"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2590 init
+// pkg/schema/tables_gen.go:2590 init
 func (msgs Messages) SchemaRouteGateway() string {
 	return Catalog.Format(msgs.locale, "schemaRouteGateway", nil)
 }
@@ -49823,13 +49823,13 @@ func (msgs Messages) SchemaRouteGateway() string {
 // SchemaRouteMetric says "Route metric"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2591 init
+// pkg/schema/tables_gen.go:2591 init
 func SchemaRouteMetric() string { return In(i18n.Locale()).SchemaRouteMetric() }
 
 // SchemaRouteMetric says "Route metric"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2591 init
+// pkg/schema/tables_gen.go:2591 init
 func (msgs Messages) SchemaRouteMetric() string {
 	return Catalog.Format(msgs.locale, "schemaRouteMetric", nil)
 }
@@ -49837,13 +49837,13 @@ func (msgs Messages) SchemaRouteMetric() string {
 // SchemaRouteNoPull says "Do not pull server routes"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2587 init
+// pkg/schema/tables_gen.go:2587 init
 func SchemaRouteNoPull() string { return In(i18n.Locale()).SchemaRouteNoPull() }
 
 // SchemaRouteNoPull says "Do not pull server routes"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2587 init
+// pkg/schema/tables_gen.go:2587 init
 func (msgs Messages) SchemaRouteNoPull() string {
 	return Catalog.Format(msgs.locale, "schemaRouteNoPull", nil)
 }
@@ -49851,13 +49851,13 @@ func (msgs Messages) SchemaRouteNoPull() string {
 // SchemaRoutes says "Routes"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2589 init
+// pkg/schema/tables_gen.go:2589 init
 func SchemaRoutes() string { return In(i18n.Locale()).SchemaRoutes() }
 
 // SchemaRoutes says "Routes"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2589 init
+// pkg/schema/tables_gen.go:2589 init
 func (msgs Messages) SchemaRoutes() string {
 	return Catalog.Format(msgs.locale, "schemaRoutes", nil)
 }
@@ -49865,13 +49865,13 @@ func (msgs Messages) SchemaRoutes() string {
 // SchemaRoutingMark says "Routing mark"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:32 init
+// pkg/schema/tables_gen.go:32 init
 func SchemaRoutingMark() string { return In(i18n.Locale()).SchemaRoutingMark() }
 
 // SchemaRoutingMark says "Routing mark"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:32 init
+// pkg/schema/tables_gen.go:32 init
 func (msgs Messages) SchemaRoutingMark() string {
 	return Catalog.Format(msgs.locale, "schemaRoutingMark", nil)
 }
@@ -49879,13 +49879,13 @@ func (msgs Messages) SchemaRoutingMark() string {
 // SchemaRoutingMarkHint says "SO_MARK, used with ip rule"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:261 init
+// pkg/schema/tables_gen.go:261 init
 func SchemaRoutingMarkHint() string { return In(i18n.Locale()).SchemaRoutingMarkHint() }
 
 // SchemaRoutingMarkHint says "SO_MARK, used with ip rule"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:261 init
+// pkg/schema/tables_gen.go:261 init
 func (msgs Messages) SchemaRoutingMarkHint() string {
 	return Catalog.Format(msgs.locale, "schemaRoutingMarkHint", nil)
 }
@@ -49893,13 +49893,13 @@ func (msgs Messages) SchemaRoutingMarkHint() string {
 // SchemaRoutingMarkKey says "Routing mark"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:261 init
+// pkg/schema/tables_gen.go:261 init
 func SchemaRoutingMarkKey() string { return In(i18n.Locale()).SchemaRoutingMarkKey() }
 
 // SchemaRoutingMarkKey says "Routing mark"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:261 init
+// pkg/schema/tables_gen.go:261 init
 func (msgs Messages) SchemaRoutingMarkKey() string {
 	return Catalog.Format(msgs.locale, "schemaRoutingMarkKey", nil)
 }
@@ -49907,13 +49907,13 @@ func (msgs Messages) SchemaRoutingMarkKey() string {
 // SchemaRuleSetTagHint says "Rule set tag, must be defined under “Route”"
 // in the language the app shows.
 //
-// internal/schema/schema.go:88
+// pkg/schema/schema.go:88
 func SchemaRuleSetTagHint() string { return In(i18n.Locale()).SchemaRuleSetTagHint() }
 
 // SchemaRuleSetTagHint says "Rule set tag, must be defined under “Route”"
 // in the language of msgs.
 //
-// internal/schema/schema.go:88
+// pkg/schema/schema.go:88
 func (msgs Messages) SchemaRuleSetTagHint() string {
 	return Catalog.Format(msgs.locale, "schemaRuleSetTagHint", nil)
 }
@@ -49921,13 +49921,13 @@ func (msgs Messages) SchemaRuleSetTagHint() string {
 // SchemaSelectAlpn says "Select ALPN"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:237 init
+// pkg/schema/tables_gen.go:237 init
 func SchemaSelectAlpn() string { return In(i18n.Locale()).SchemaSelectAlpn() }
 
 // SchemaSelectAlpn says "Select ALPN"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:237 init
+// pkg/schema/tables_gen.go:237 init
 func (msgs Messages) SchemaSelectAlpn() string {
 	return Catalog.Format(msgs.locale, "schemaSelectAlpn", nil)
 }
@@ -49935,13 +49935,13 @@ func (msgs Messages) SchemaSelectAlpn() string {
 // SchemaServerAddress says "Server address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:20 init
+// pkg/schema/tables_gen.go:20 init
 func SchemaServerAddress() string { return In(i18n.Locale()).SchemaServerAddress() }
 
 // SchemaServerAddress says "Server address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:20 init
+// pkg/schema/tables_gen.go:20 init
 func (msgs Messages) SchemaServerAddress() string {
 	return Catalog.Format(msgs.locale, "schemaServerAddress", nil)
 }
@@ -49949,13 +49949,13 @@ func (msgs Messages) SchemaServerAddress() string {
 // SchemaServerAddressPool says "Server address pool address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2655 init
+// pkg/schema/tables_gen.go:2655 init
 func SchemaServerAddressPool() string { return In(i18n.Locale()).SchemaServerAddressPool() }
 
 // SchemaServerAddressPool says "Server address pool address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2655 init
+// pkg/schema/tables_gen.go:2655 init
 func (msgs Messages) SchemaServerAddressPool() string {
 	return Catalog.Format(msgs.locale, "schemaServerAddressPool", nil)
 }
@@ -49963,13 +49963,13 @@ func (msgs Messages) SchemaServerAddressPool() string {
 // SchemaServerDomainResolver says "Domain resolver"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1289 init
+// pkg/schema/tables_gen.go:1289 init
 func SchemaServerDomainResolver() string { return In(i18n.Locale()).SchemaServerDomainResolver() }
 
 // SchemaServerDomainResolver says "Domain resolver"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1289 init
+// pkg/schema/tables_gen.go:1289 init
 func (msgs Messages) SchemaServerDomainResolver() string {
 	return Catalog.Format(msgs.locale, "schemaServerDomainResolver", nil)
 }
@@ -49977,13 +49977,13 @@ func (msgs Messages) SchemaServerDomainResolver() string {
 // SchemaServerKey says "Server"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2505 init
+// pkg/schema/tables_gen.go:2505 init
 func SchemaServerKey() string { return In(i18n.Locale()).SchemaServerKey() }
 
 // SchemaServerKey says "Server"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2505 init
+// pkg/schema/tables_gen.go:2505 init
 func (msgs Messages) SchemaServerKey() string {
 	return Catalog.Format(msgs.locale, "schemaServerKey", nil)
 }
@@ -49991,13 +49991,13 @@ func (msgs Messages) SchemaServerKey() string {
 // SchemaServerNameSni says "Server name (SNI)"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:152 init
+// pkg/schema/tables_gen.go:152 init
 func SchemaServerNameSni() string { return In(i18n.Locale()).SchemaServerNameSni() }
 
 // SchemaServerNameSni says "Server name (SNI)"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:152 init
+// pkg/schema/tables_gen.go:152 init
 func (msgs Messages) SchemaServerNameSni() string {
 	return Catalog.Format(msgs.locale, "schemaServerNameSni", nil)
 }
@@ -50005,13 +50005,13 @@ func (msgs Messages) SchemaServerNameSni() string {
 // SchemaServerPasteHint says "You can paste user:password@host:port; http(s):// and socks5:// prefixes are supported"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1439 init
+// pkg/schema/tables_gen.go:1439 init
 func SchemaServerPasteHint() string { return In(i18n.Locale()).SchemaServerPasteHint() }
 
 // SchemaServerPasteHint says "You can paste user:password@host:port; http(s):// and socks5:// prefixes are supported"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1439 init
+// pkg/schema/tables_gen.go:1439 init
 func (msgs Messages) SchemaServerPasteHint() string {
 	return Catalog.Format(msgs.locale, "schemaServerPasteHint", nil)
 }
@@ -50019,13 +50019,13 @@ func (msgs Messages) SchemaServerPasteHint() string {
 // SchemaServerPlaceholder says "example.com or 1.2.3.4"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1439 init
+// pkg/schema/tables_gen.go:1439 init
 func SchemaServerPlaceholder() string { return In(i18n.Locale()).SchemaServerPlaceholder() }
 
 // SchemaServerPlaceholder says "example.com or 1.2.3.4"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1439 init
+// pkg/schema/tables_gen.go:1439 init
 func (msgs Messages) SchemaServerPlaceholder() string {
 	return Catalog.Format(msgs.locale, "schemaServerPlaceholder", nil)
 }
@@ -50033,13 +50033,13 @@ func (msgs Messages) SchemaServerPlaceholder() string {
 // SchemaServerPort says "Server port"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:143 init
+// pkg/schema/tables_gen.go:143 init
 func SchemaServerPort() string { return In(i18n.Locale()).SchemaServerPort() }
 
 // SchemaServerPort says "Server port"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:143 init
+// pkg/schema/tables_gen.go:143 init
 func (msgs Messages) SchemaServerPort() string {
 	return Catalog.Format(msgs.locale, "schemaServerPort", nil)
 }
@@ -50047,13 +50047,13 @@ func (msgs Messages) SchemaServerPort() string {
 // SchemaServerPorts says "Server ports"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1334 init
+// pkg/schema/tables_gen.go:1334 init
 func SchemaServerPorts() string { return In(i18n.Locale()).SchemaServerPorts() }
 
 // SchemaServerPorts says "Server ports"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1334 init
+// pkg/schema/tables_gen.go:1334 init
 func (msgs Messages) SchemaServerPorts() string {
 	return Catalog.Format(msgs.locale, "schemaServerPorts", nil)
 }
@@ -50061,13 +50061,13 @@ func (msgs Messages) SchemaServerPorts() string {
 // SchemaServerPortsBackup says "Server ports"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1870 init
+// pkg/schema/tables_gen.go:1870 init
 func SchemaServerPortsBackup() string { return In(i18n.Locale()).SchemaServerPortsBackup() }
 
 // SchemaServerPortsBackup says "Server ports"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1870 init
+// pkg/schema/tables_gen.go:1870 init
 func (msgs Messages) SchemaServerPortsBackup() string {
 	return Catalog.Format(msgs.locale, "schemaServerPortsBackup", nil)
 }
@@ -50075,13 +50075,13 @@ func (msgs Messages) SchemaServerPortsBackup() string {
 // SchemaServers says "Servers"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2578 init
+// pkg/schema/tables_gen.go:2578 init
 func SchemaServers() string { return In(i18n.Locale()).SchemaServers() }
 
 // SchemaServers says "Servers"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2578 init
+// pkg/schema/tables_gen.go:2578 init
 func (msgs Messages) SchemaServers() string {
 	return Catalog.Format(msgs.locale, "schemaServers", nil)
 }
@@ -50089,13 +50089,13 @@ func (msgs Messages) SchemaServers() string {
 // SchemaServersHint says "Array of objects: server, server_port, network"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2578 init
+// pkg/schema/tables_gen.go:2578 init
 func SchemaServersHint() string { return In(i18n.Locale()).SchemaServersHint() }
 
 // SchemaServersHint says "Array of objects: server, server_port, network"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2578 init
+// pkg/schema/tables_gen.go:2578 init
 func (msgs Messages) SchemaServersHint() string {
 	return Catalog.Format(msgs.locale, "schemaServersHint", nil)
 }
@@ -50103,13 +50103,13 @@ func (msgs Messages) SchemaServersHint() string {
 // SchemaSetSystemProxy says "Set as system proxy"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:232 init
+// pkg/schema/tables_gen.go:232 init
 func SchemaSetSystemProxy() string { return In(i18n.Locale()).SchemaSetSystemProxy() }
 
 // SchemaSetSystemProxy says "Set as system proxy"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:232 init
+// pkg/schema/tables_gen.go:232 init
 func (msgs Messages) SchemaSetSystemProxy() string {
 	return Catalog.Format(msgs.locale, "schemaSetSystemProxy", nil)
 }
@@ -50117,13 +50117,13 @@ func (msgs Messages) SchemaSetSystemProxy() string {
 // SchemaSignalAddress says "Signaling address"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1204 init
+// pkg/schema/tables_gen.go:1204 init
 func SchemaSignalAddress() string { return In(i18n.Locale()).SchemaSignalAddress() }
 
 // SchemaSignalAddress says "Signaling address"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1204 init
+// pkg/schema/tables_gen.go:1204 init
 func (msgs Messages) SchemaSignalAddress() string {
 	return Catalog.Format(msgs.locale, "schemaSignalAddress", nil)
 }
@@ -50131,13 +50131,13 @@ func (msgs Messages) SchemaSignalAddress() string {
 // SchemaSignalProofHint says "Only needed for UDP hole punching; must match the peer"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1209 init
+// pkg/schema/tables_gen.go:1209 init
 func SchemaSignalProofHint() string { return In(i18n.Locale()).SchemaSignalProofHint() }
 
 // SchemaSignalProofHint says "Only needed for UDP hole punching; must match the peer"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1209 init
+// pkg/schema/tables_gen.go:1209 init
 func (msgs Messages) SchemaSignalProofHint() string {
 	return Catalog.Format(msgs.locale, "schemaSignalProofHint", nil)
 }
@@ -50145,13 +50145,13 @@ func (msgs Messages) SchemaSignalProofHint() string {
 // SchemaSignalProofPassword says "Signaling proof password"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1209 init
+// pkg/schema/tables_gen.go:1209 init
 func SchemaSignalProofPassword() string { return In(i18n.Locale()).SchemaSignalProofPassword() }
 
 // SchemaSignalProofPassword says "Signaling proof password"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1209 init
+// pkg/schema/tables_gen.go:1209 init
 func (msgs Messages) SchemaSignalProofPassword() string {
 	return Catalog.Format(msgs.locale, "schemaSignalProofPassword", nil)
 }
@@ -50159,13 +50159,13 @@ func (msgs Messages) SchemaSignalProofPassword() string {
 // SchemaSignalServerIp says "Signaling server IP"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1206 init
+// pkg/schema/tables_gen.go:1206 init
 func SchemaSignalServerIp() string { return In(i18n.Locale()).SchemaSignalServerIp() }
 
 // SchemaSignalServerIp says "Signaling server IP"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1206 init
+// pkg/schema/tables_gen.go:1206 init
 func (msgs Messages) SchemaSignalServerIp() string {
 	return Catalog.Format(msgs.locale, "schemaSignalServerIp", nil)
 }
@@ -50173,13 +50173,13 @@ func (msgs Messages) SchemaSignalServerIp() string {
 // SchemaSkipCertVerify says "Skip certificate verification"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:236 init
+// pkg/schema/tables_gen.go:236 init
 func SchemaSkipCertVerify() string { return In(i18n.Locale()).SchemaSkipCertVerify() }
 
 // SchemaSkipCertVerify says "Skip certificate verification"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:236 init
+// pkg/schema/tables_gen.go:236 init
 func (msgs Messages) SchemaSkipCertVerify() string {
 	return Catalog.Format(msgs.locale, "schemaSkipCertVerify", nil)
 }
@@ -50187,13 +50187,13 @@ func (msgs Messages) SchemaSkipCertVerify() string {
 // SchemaSs2022PasswordHint says "2022-* methods need 16 or 32 bytes after Base64 decoding"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1536 init
+// pkg/schema/tables_gen.go:1536 init
 func SchemaSs2022PasswordHint() string { return In(i18n.Locale()).SchemaSs2022PasswordHint() }
 
 // SchemaSs2022PasswordHint says "2022-* methods need 16 or 32 bytes after Base64 decoding"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1536 init
+// pkg/schema/tables_gen.go:1536 init
 func (msgs Messages) SchemaSs2022PasswordHint() string {
 	return Catalog.Format(msgs.locale, "schemaSs2022PasswordHint", nil)
 }
@@ -50201,13 +50201,13 @@ func (msgs Messages) SchemaSs2022PasswordHint() string {
 // SchemaSshServerEnabled says "Enable SSH server"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2440 init
+// pkg/schema/tables_gen.go:2440 init
 func SchemaSshServerEnabled() string { return In(i18n.Locale()).SchemaSshServerEnabled() }
 
 // SchemaSshServerEnabled says "Enable SSH server"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2440 init
+// pkg/schema/tables_gen.go:2440 init
 func (msgs Messages) SchemaSshServerEnabled() string {
 	return Catalog.Format(msgs.locale, "schemaSshServerEnabled", nil)
 }
@@ -50215,13 +50215,13 @@ func (msgs Messages) SchemaSshServerEnabled() string {
 // SchemaSshServerHint says "Runs Tailscale SSH on port 22 of the tailnet; access is controlled by SSH ACLs in the admin console"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2440 init
+// pkg/schema/tables_gen.go:2440 init
 func SchemaSshServerHint() string { return In(i18n.Locale()).SchemaSshServerHint() }
 
 // SchemaSshServerHint says "Runs Tailscale SSH on port 22 of the tailnet; access is controlled by SSH ACLs in the admin console"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2440 init
+// pkg/schema/tables_gen.go:2440 init
 func (msgs Messages) SchemaSshServerHint() string {
 	return Catalog.Format(msgs.locale, "schemaSshServerHint", nil)
 }
@@ -50229,13 +50229,13 @@ func (msgs Messages) SchemaSshServerHint() string {
 // SchemaStableSide says "Stable side"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1212 init
+// pkg/schema/tables_gen.go:1212 init
 func SchemaStableSide() string { return In(i18n.Locale()).SchemaStableSide() }
 
 // SchemaStableSide says "Stable side"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1212 init
+// pkg/schema/tables_gen.go:1212 init
 func (msgs Messages) SchemaStableSide() string {
 	return Catalog.Format(msgs.locale, "schemaStableSide", nil)
 }
@@ -50243,13 +50243,13 @@ func (msgs Messages) SchemaStableSide() string {
 // SchemaStack says "Stack"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:183 init
+// pkg/schema/tables_gen.go:183 init
 func SchemaStack() string { return In(i18n.Locale()).SchemaStack() }
 
 // SchemaStack says "Stack"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:183 init
+// pkg/schema/tables_gen.go:183 init
 func (msgs Messages) SchemaStack() string {
 	return Catalog.Format(msgs.locale, "schemaStack", nil)
 }
@@ -50257,13 +50257,13 @@ func (msgs Messages) SchemaStack() string {
 // SchemaStackHint says "By default the stack is chosen by the current core version"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:183 init
+// pkg/schema/tables_gen.go:183 init
 func SchemaStackHint() string { return In(i18n.Locale()).SchemaStackHint() }
 
 // SchemaStackHint says "By default the stack is chosen by the current core version"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:183 init
+// pkg/schema/tables_gen.go:183 init
 func (msgs Messages) SchemaStackHint() string {
 	return Catalog.Format(msgs.locale, "schemaStackHint", nil)
 }
@@ -50271,13 +50271,13 @@ func (msgs Messages) SchemaStackHint() string {
 // SchemaStateDirectory says "State directory"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2422 init
+// pkg/schema/tables_gen.go:2422 init
 func SchemaStateDirectory() string { return In(i18n.Locale()).SchemaStateDirectory() }
 
 // SchemaStateDirectory says "State directory"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2422 init
+// pkg/schema/tables_gen.go:2422 init
 func (msgs Messages) SchemaStateDirectory() string {
 	return Catalog.Format(msgs.locale, "schemaStateDirectory", nil)
 }
@@ -50285,13 +50285,13 @@ func (msgs Messages) SchemaStateDirectory() string {
 // SchemaStateDirectoryHint says "Directory for Tailscale state, tailscale by default"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2422 init
+// pkg/schema/tables_gen.go:2422 init
 func SchemaStateDirectoryHint() string { return In(i18n.Locale()).SchemaStateDirectoryHint() }
 
 // SchemaStateDirectoryHint says "Directory for Tailscale state, tailscale by default"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2422 init
+// pkg/schema/tables_gen.go:2422 init
 func (msgs Messages) SchemaStateDirectoryHint() string {
 	return Catalog.Format(msgs.locale, "schemaStateDirectoryHint", nil)
 }
@@ -50299,13 +50299,13 @@ func (msgs Messages) SchemaStateDirectoryHint() string {
 // SchemaStaticChallenge says "Static challenge"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2581 init
+// pkg/schema/tables_gen.go:2581 init
 func SchemaStaticChallenge() string { return In(i18n.Locale()).SchemaStaticChallenge() }
 
 // SchemaStaticChallenge says "Static challenge"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2581 init
+// pkg/schema/tables_gen.go:2581 init
 func (msgs Messages) SchemaStaticChallenge() string {
 	return Catalog.Format(msgs.locale, "schemaStaticChallenge", nil)
 }
@@ -50313,13 +50313,13 @@ func (msgs Messages) SchemaStaticChallenge() string {
 // SchemaStaticChallengeEcho says "Echo static challenge input"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2582 init
+// pkg/schema/tables_gen.go:2582 init
 func SchemaStaticChallengeEcho() string { return In(i18n.Locale()).SchemaStaticChallengeEcho() }
 
 // SchemaStaticChallengeEcho says "Echo static challenge input"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2582 init
+// pkg/schema/tables_gen.go:2582 init
 func (msgs Messages) SchemaStaticChallengeEcho() string {
 	return Catalog.Format(msgs.locale, "schemaStaticChallengeEcho", nil)
 }
@@ -50327,13 +50327,13 @@ func (msgs Messages) SchemaStaticChallengeEcho() string {
 // SchemaStaticKey says "Static key"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2603 init
+// pkg/schema/tables_gen.go:2603 init
 func SchemaStaticKey() string { return In(i18n.Locale()).SchemaStaticKey() }
 
 // SchemaStaticKey says "Static key"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2603 init
+// pkg/schema/tables_gen.go:2603 init
 func (msgs Messages) SchemaStaticKey() string {
 	return Catalog.Format(msgs.locale, "schemaStaticKey", nil)
 }
@@ -50341,13 +50341,13 @@ func (msgs Messages) SchemaStaticKey() string {
 // SchemaStaticKeyPath says "Static key path"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2604 init
+// pkg/schema/tables_gen.go:2604 init
 func SchemaStaticKeyPath() string { return In(i18n.Locale()).SchemaStaticKeyPath() }
 
 // SchemaStaticKeyPath says "Static key path"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2604 init
+// pkg/schema/tables_gen.go:2604 init
 func (msgs Messages) SchemaStaticKeyPath() string {
 	return Catalog.Format(msgs.locale, "schemaStaticKeyPath", nil)
 }
@@ -50355,13 +50355,13 @@ func (msgs Messages) SchemaStaticKeyPath() string {
 // SchemaStrategy says "Strategy"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:21 init
+// pkg/schema/tables_gen.go:21 init
 func SchemaStrategy() string { return In(i18n.Locale()).SchemaStrategy() }
 
 // SchemaStrategy says "Strategy"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:21 init
+// pkg/schema/tables_gen.go:21 init
 func (msgs Messages) SchemaStrategy() string {
 	return Catalog.Format(msgs.locale, "schemaStrategy", nil)
 }
@@ -50369,13 +50369,13 @@ func (msgs Messages) SchemaStrategy() string {
 // SchemaStreamReceiveWindow says "Stream receive window"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:92 init
+// pkg/schema/tables_gen.go:92 init
 func SchemaStreamReceiveWindow() string { return In(i18n.Locale()).SchemaStreamReceiveWindow() }
 
 // SchemaStreamReceiveWindow says "Stream receive window"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:92 init
+// pkg/schema/tables_gen.go:92 init
 func (msgs Messages) SchemaStreamReceiveWindow() string {
 	return Catalog.Format(msgs.locale, "schemaStreamReceiveWindow", nil)
 }
@@ -50383,13 +50383,13 @@ func (msgs Messages) SchemaStreamReceiveWindow() string {
 // SchemaStrictMode says "Strict mode"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1159 init
+// pkg/schema/tables_gen.go:1159 init
 func SchemaStrictMode() string { return In(i18n.Locale()).SchemaStrictMode() }
 
 // SchemaStrictMode says "Strict mode"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1159 init
+// pkg/schema/tables_gen.go:1159 init
 func (msgs Messages) SchemaStrictMode() string {
 	return Catalog.Format(msgs.locale, "schemaStrictMode", nil)
 }
@@ -50397,13 +50397,13 @@ func (msgs Messages) SchemaStrictMode() string {
 // SchemaStrictRoute says "Strict route"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:188 init
+// pkg/schema/tables_gen.go:188 init
 func SchemaStrictRoute() string { return In(i18n.Locale()).SchemaStrictRoute() }
 
 // SchemaStrictRoute says "Strict route"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:188 init
+// pkg/schema/tables_gen.go:188 init
 func (msgs Messages) SchemaStrictRoute() string {
 	return Catalog.Format(msgs.locale, "schemaStrictRoute", nil)
 }
@@ -50411,13 +50411,13 @@ func (msgs Messages) SchemaStrictRoute() string {
 // SchemaStrictRouteHint says "Prevents traffic from bypassing TUN; Windows and Linux only"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:188 init
+// pkg/schema/tables_gen.go:188 init
 func SchemaStrictRouteHint() string { return In(i18n.Locale()).SchemaStrictRouteHint() }
 
 // SchemaStrictRouteHint says "Prevents traffic from bypassing TUN; Windows and Linux only"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:188 init
+// pkg/schema/tables_gen.go:188 init
 func (msgs Messages) SchemaStrictRouteHint() string {
 	return Catalog.Format(msgs.locale, "schemaStrictRouteHint", nil)
 }
@@ -50425,13 +50425,13 @@ func (msgs Messages) SchemaStrictRouteHint() string {
 // SchemaSubnet says "Subnet"
 // in the language the app shows.
 //
-// internal/schema/schema.go:68
+// pkg/schema/schema.go:68
 func SchemaSubnet() string { return In(i18n.Locale()).SchemaSubnet() }
 
 // SchemaSubnet says "Subnet"
 // in the language of msgs.
 //
-// internal/schema/schema.go:68
+// pkg/schema/schema.go:68
 func (msgs Messages) SchemaSubnet() string {
 	return Catalog.Format(msgs.locale, "schemaSubnet", nil)
 }
@@ -50439,13 +50439,13 @@ func (msgs Messages) SchemaSubnet() string {
 // SchemaSubnetHint says "CIDR format, IPv4 or IPv6"
 // in the language the app shows.
 //
-// internal/schema/schema.go:68
+// pkg/schema/schema.go:68
 func SchemaSubnetHint() string { return In(i18n.Locale()).SchemaSubnetHint() }
 
 // SchemaSubnetHint says "CIDR format, IPv4 or IPv6"
 // in the language of msgs.
 //
-// internal/schema/schema.go:68
+// pkg/schema/schema.go:68
 func (msgs Messages) SchemaSubnetHint() string {
 	return Catalog.Format(msgs.locale, "schemaSubnetHint", nil)
 }
@@ -50453,13 +50453,13 @@ func (msgs Messages) SchemaSubnetHint() string {
 // SchemaSystemInterface says "Create system TUN interface"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2435 init
+// pkg/schema/tables_gen.go:2435 init
 func SchemaSystemInterface() string { return In(i18n.Locale()).SchemaSystemInterface() }
 
 // SchemaSystemInterface says "Create system TUN interface"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2435 init
+// pkg/schema/tables_gen.go:2435 init
 func (msgs Messages) SchemaSystemInterface() string {
 	return Catalog.Format(msgs.locale, "schemaSystemInterface", nil)
 }
@@ -50467,13 +50467,13 @@ func (msgs Messages) SchemaSystemInterface() string {
 // SchemaSystemInterfaceHint says "Requires privileges and must not conflict with an existing system interface"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2475 init
+// pkg/schema/tables_gen.go:2475 init
 func SchemaSystemInterfaceHint() string { return In(i18n.Locale()).SchemaSystemInterfaceHint() }
 
 // SchemaSystemInterfaceHint says "Requires privileges and must not conflict with an existing system interface"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2475 init
+// pkg/schema/tables_gen.go:2475 init
 func (msgs Messages) SchemaSystemInterfaceHint() string {
 	return Catalog.Format(msgs.locale, "schemaSystemInterfaceHint", nil)
 }
@@ -50481,13 +50481,13 @@ func (msgs Messages) SchemaSystemInterfaceHint() string {
 // SchemaSystemInterfaceName says "Interface name"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2436 init
+// pkg/schema/tables_gen.go:2436 init
 func SchemaSystemInterfaceName() string { return In(i18n.Locale()).SchemaSystemInterfaceName() }
 
 // SchemaSystemInterfaceName says "Interface name"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2436 init
+// pkg/schema/tables_gen.go:2436 init
 func (msgs Messages) SchemaSystemInterfaceName() string {
 	return Catalog.Format(msgs.locale, "schemaSystemInterfaceName", nil)
 }
@@ -50495,13 +50495,13 @@ func (msgs Messages) SchemaSystemInterfaceName() string {
 // SchemaTaildropDirectory says "Taildrop folder"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2444 init
+// pkg/schema/tables_gen.go:2444 init
 func SchemaTaildropDirectory() string { return In(i18n.Locale()).SchemaTaildropDirectory() }
 
 // SchemaTaildropDirectory says "Taildrop folder"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2444 init
+// pkg/schema/tables_gen.go:2444 init
 func (msgs Messages) SchemaTaildropDirectory() string {
 	return Catalog.Format(msgs.locale, "schemaTaildropDirectory", nil)
 }
@@ -50509,13 +50509,13 @@ func (msgs Messages) SchemaTaildropDirectory() string {
 // SchemaTaildropDirectoryHint says "Where received files are saved; relative paths are based on the working directory"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2444 init
+// pkg/schema/tables_gen.go:2444 init
 func SchemaTaildropDirectoryHint() string { return In(i18n.Locale()).SchemaTaildropDirectoryHint() }
 
 // SchemaTaildropDirectoryHint says "Where received files are saved; relative paths are based on the working directory"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2444 init
+// pkg/schema/tables_gen.go:2444 init
 func (msgs Messages) SchemaTaildropDirectoryHint() string {
 	return Catalog.Format(msgs.locale, "schemaTaildropDirectoryHint", nil)
 }
@@ -50523,13 +50523,13 @@ func (msgs Messages) SchemaTaildropDirectoryHint() string {
 // SchemaTcpCongestionControl says "TCP congestion control"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2438 init
+// pkg/schema/tables_gen.go:2438 init
 func SchemaTcpCongestionControl() string { return In(i18n.Locale()).SchemaTcpCongestionControl() }
 
 // SchemaTcpCongestionControl says "TCP congestion control"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2438 init
+// pkg/schema/tables_gen.go:2438 init
 func (msgs Messages) SchemaTcpCongestionControl() string {
 	return Catalog.Format(msgs.locale, "schemaTcpCongestionControl", nil)
 }
@@ -50537,13 +50537,13 @@ func (msgs Messages) SchemaTcpCongestionControl() string {
 // SchemaTcpCongestionHint says "TCP algorithm of the userspace network stack; CUBIC suits high-latency paths such as through a proxy"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2438 init
+// pkg/schema/tables_gen.go:2438 init
 func SchemaTcpCongestionHint() string { return In(i18n.Locale()).SchemaTcpCongestionHint() }
 
 // SchemaTcpCongestionHint says "TCP algorithm of the userspace network stack; CUBIC suits high-latency paths such as through a proxy"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2438 init
+// pkg/schema/tables_gen.go:2438 init
 func (msgs Messages) SchemaTcpCongestionHint() string {
 	return Catalog.Format(msgs.locale, "schemaTcpCongestionHint", nil)
 }
@@ -50551,13 +50551,13 @@ func (msgs Messages) SchemaTcpCongestionHint() string {
 // SchemaTcpKeepAlive says "TCP keep-alive idle time"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:34 init
+// pkg/schema/tables_gen.go:34 init
 func SchemaTcpKeepAlive() string { return In(i18n.Locale()).SchemaTcpKeepAlive() }
 
 // SchemaTcpKeepAlive says "TCP keep-alive idle time"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:34 init
+// pkg/schema/tables_gen.go:34 init
 func (msgs Messages) SchemaTcpKeepAlive() string {
 	return Catalog.Format(msgs.locale, "schemaTcpKeepAlive", nil)
 }
@@ -50565,13 +50565,13 @@ func (msgs Messages) SchemaTcpKeepAlive() string {
 // SchemaTcpKeepAliveEnabled says "Enable TCP keep-alive"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2534 init
+// pkg/schema/tables_gen.go:2534 init
 func SchemaTcpKeepAliveEnabled() string { return In(i18n.Locale()).SchemaTcpKeepAliveEnabled() }
 
 // SchemaTcpKeepAliveEnabled says "Enable TCP keep-alive"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2534 init
+// pkg/schema/tables_gen.go:2534 init
 func (msgs Messages) SchemaTcpKeepAliveEnabled() string {
 	return Catalog.Format(msgs.locale, "schemaTcpKeepAliveEnabled", nil)
 }
@@ -50579,13 +50579,13 @@ func (msgs Messages) SchemaTcpKeepAliveEnabled() string {
 // SchemaTcpKeepAliveIdle says "TCP keep-alive idle duration"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1286 init
+// pkg/schema/tables_gen.go:1286 init
 func SchemaTcpKeepAliveIdle() string { return In(i18n.Locale()).SchemaTcpKeepAliveIdle() }
 
 // SchemaTcpKeepAliveIdle says "TCP keep-alive idle duration"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1286 init
+// pkg/schema/tables_gen.go:1286 init
 func (msgs Messages) SchemaTcpKeepAliveIdle() string {
 	return Catalog.Format(msgs.locale, "schemaTcpKeepAliveIdle", nil)
 }
@@ -50593,13 +50593,13 @@ func (msgs Messages) SchemaTcpKeepAliveIdle() string {
 // SchemaTcpKeepAliveInterval says "TCP keep-alive probe interval"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:35 init
+// pkg/schema/tables_gen.go:35 init
 func SchemaTcpKeepAliveInterval() string { return In(i18n.Locale()).SchemaTcpKeepAliveInterval() }
 
 // SchemaTcpKeepAliveInterval says "TCP keep-alive probe interval"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:35 init
+// pkg/schema/tables_gen.go:35 init
 func (msgs Messages) SchemaTcpKeepAliveInterval() string {
 	return Catalog.Format(msgs.locale, "schemaTcpKeepAliveInterval", nil)
 }
@@ -50607,13 +50607,13 @@ func (msgs Messages) SchemaTcpKeepAliveInterval() string {
 // SchemaTcpKeepAliveProbe says "TCP keep-alive probe interval"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1287 init
+// pkg/schema/tables_gen.go:1287 init
 func SchemaTcpKeepAliveProbe() string { return In(i18n.Locale()).SchemaTcpKeepAliveProbe() }
 
 // SchemaTcpKeepAliveProbe says "TCP keep-alive probe interval"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1287 init
+// pkg/schema/tables_gen.go:1287 init
 func (msgs Messages) SchemaTcpKeepAliveProbe() string {
 	return Catalog.Format(msgs.locale, "schemaTcpKeepAliveProbe", nil)
 }
@@ -50621,13 +50621,13 @@ func (msgs Messages) SchemaTcpKeepAliveProbe() string {
 // SchemaTestInterval says "Test interval"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2386 init
+// pkg/schema/tables_gen.go:2386 init
 func SchemaTestInterval() string { return In(i18n.Locale()).SchemaTestInterval() }
 
 // SchemaTestInterval says "Test interval"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2386 init
+// pkg/schema/tables_gen.go:2386 init
 func (msgs Messages) SchemaTestInterval() string {
 	return Catalog.Format(msgs.locale, "schemaTestInterval", nil)
 }
@@ -50635,13 +50635,13 @@ func (msgs Messages) SchemaTestInterval() string {
 // SchemaTestTimeout says "Test timeout"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2394 init
+// pkg/schema/tables_gen.go:2394 init
 func SchemaTestTimeout() string { return In(i18n.Locale()).SchemaTestTimeout() }
 
 // SchemaTestTimeout says "Test timeout"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2394 init
+// pkg/schema/tables_gen.go:2394 init
 func (msgs Messages) SchemaTestTimeout() string {
 	return Catalog.Format(msgs.locale, "schemaTestTimeout", nil)
 }
@@ -50649,13 +50649,13 @@ func (msgs Messages) SchemaTestTimeout() string {
 // SchemaTestUrl says "Test URL"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2385 init
+// pkg/schema/tables_gen.go:2385 init
 func SchemaTestUrl() string { return In(i18n.Locale()).SchemaTestUrl() }
 
 // SchemaTestUrl says "Test URL"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2385 init
+// pkg/schema/tables_gen.go:2385 init
 func (msgs Messages) SchemaTestUrl() string {
 	return Catalog.Format(msgs.locale, "schemaTestUrl", nil)
 }
@@ -50663,13 +50663,13 @@ func (msgs Messages) SchemaTestUrl() string {
 // SchemaTlsEnabled says "Enable TLS"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:110 init
+// pkg/schema/tables_gen.go:110 init
 func SchemaTlsEnabled() string { return In(i18n.Locale()).SchemaTlsEnabled() }
 
 // SchemaTlsEnabled says "Enable TLS"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:110 init
+// pkg/schema/tables_gen.go:110 init
 func (msgs Messages) SchemaTlsEnabled() string {
 	return Catalog.Format(msgs.locale, "schemaTlsEnabled", nil)
 }
@@ -50677,13 +50677,13 @@ func (msgs Messages) SchemaTlsEnabled() string {
 // SchemaTlsEngine says "TLS engine"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:807 init
+// pkg/schema/tables_gen.go:807 init
 func SchemaTlsEngine() string { return In(i18n.Locale()).SchemaTlsEngine() }
 
 // SchemaTlsEngine says "TLS engine"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:807 init
+// pkg/schema/tables_gen.go:807 init
 func (msgs Messages) SchemaTlsEngine() string {
 	return Catalog.Format(msgs.locale, "schemaTlsEngine", nil)
 }
@@ -50691,13 +50691,13 @@ func (msgs Messages) SchemaTlsEngine() string {
 // SchemaTlsFragment says "TLS fragment"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:845 init
+// pkg/schema/tables_gen.go:845 init
 func SchemaTlsFragment() string { return In(i18n.Locale()).SchemaTlsFragment() }
 
 // SchemaTlsFragment says "TLS fragment"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:845 init
+// pkg/schema/tables_gen.go:845 init
 func (msgs Messages) SchemaTlsFragment() string {
 	return Catalog.Format(msgs.locale, "schemaTlsFragment", nil)
 }
@@ -50705,7 +50705,7 @@ func (msgs Messages) SchemaTlsFragment() string {
 // SchemaTlsFragmentFallbackDelay says "TLS fragment fallback delay"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:846 init
+// pkg/schema/tables_gen.go:846 init
 func SchemaTlsFragmentFallbackDelay() string {
 	return In(i18n.Locale()).SchemaTlsFragmentFallbackDelay()
 }
@@ -50713,7 +50713,7 @@ func SchemaTlsFragmentFallbackDelay() string {
 // SchemaTlsFragmentFallbackDelay says "TLS fragment fallback delay"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:846 init
+// pkg/schema/tables_gen.go:846 init
 func (msgs Messages) SchemaTlsFragmentFallbackDelay() string {
 	return Catalog.Format(msgs.locale, "schemaTlsFragmentFallbackDelay", nil)
 }
@@ -50721,13 +50721,13 @@ func (msgs Messages) SchemaTlsFragmentFallbackDelay() string {
 // SchemaTlsInsecure says "Skip certificate verification"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:112 init
+// pkg/schema/tables_gen.go:112 init
 func SchemaTlsInsecure() string { return In(i18n.Locale()).SchemaTlsInsecure() }
 
 // SchemaTlsInsecure says "Skip certificate verification"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:112 init
+// pkg/schema/tables_gen.go:112 init
 func (msgs Messages) SchemaTlsInsecure() string {
 	return Catalog.Format(msgs.locale, "schemaTlsInsecure", nil)
 }
@@ -50735,13 +50735,13 @@ func (msgs Messages) SchemaTlsInsecure() string {
 // SchemaTlsMaxVersion says "Max TLS version"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:117 init
+// pkg/schema/tables_gen.go:117 init
 func SchemaTlsMaxVersion() string { return In(i18n.Locale()).SchemaTlsMaxVersion() }
 
 // SchemaTlsMaxVersion says "Max TLS version"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:117 init
+// pkg/schema/tables_gen.go:117 init
 func (msgs Messages) SchemaTlsMaxVersion() string {
 	return Catalog.Format(msgs.locale, "schemaTlsMaxVersion", nil)
 }
@@ -50749,13 +50749,13 @@ func (msgs Messages) SchemaTlsMaxVersion() string {
 // SchemaTlsMinVersion says "Min TLS version"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:118 init
+// pkg/schema/tables_gen.go:118 init
 func SchemaTlsMinVersion() string { return In(i18n.Locale()).SchemaTlsMinVersion() }
 
 // SchemaTlsMinVersion says "Min TLS version"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:118 init
+// pkg/schema/tables_gen.go:118 init
 func (msgs Messages) SchemaTlsMinVersion() string {
 	return Catalog.Format(msgs.locale, "schemaTlsMinVersion", nil)
 }
@@ -50763,13 +50763,13 @@ func (msgs Messages) SchemaTlsMinVersion() string {
 // SchemaTlsRecordFragment says "TLS record fragment"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:856 init
+// pkg/schema/tables_gen.go:856 init
 func SchemaTlsRecordFragment() string { return In(i18n.Locale()).SchemaTlsRecordFragment() }
 
 // SchemaTlsRecordFragment says "TLS record fragment"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:856 init
+// pkg/schema/tables_gen.go:856 init
 func (msgs Messages) SchemaTlsRecordFragment() string {
 	return Catalog.Format(msgs.locale, "schemaTlsRecordFragment", nil)
 }
@@ -50777,13 +50777,13 @@ func (msgs Messages) SchemaTlsRecordFragment() string {
 // SchemaTlsSpoof says "TLS spoof"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:858 init
+// pkg/schema/tables_gen.go:858 init
 func SchemaTlsSpoof() string { return In(i18n.Locale()).SchemaTlsSpoof() }
 
 // SchemaTlsSpoof says "TLS spoof"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:858 init
+// pkg/schema/tables_gen.go:858 init
 func (msgs Messages) SchemaTlsSpoof() string {
 	return Catalog.Format(msgs.locale, "schemaTlsSpoof", nil)
 }
@@ -50791,13 +50791,13 @@ func (msgs Messages) SchemaTlsSpoof() string {
 // SchemaTlsSpoofMethod says "TLS spoof method"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:859 init
+// pkg/schema/tables_gen.go:859 init
 func SchemaTlsSpoofMethod() string { return In(i18n.Locale()).SchemaTlsSpoofMethod() }
 
 // SchemaTlsSpoofMethod says "TLS spoof method"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:859 init
+// pkg/schema/tables_gen.go:859 init
 func (msgs Messages) SchemaTlsSpoofMethod() string {
 	return Catalog.Format(msgs.locale, "schemaTlsSpoofMethod", nil)
 }
@@ -50805,13 +50805,13 @@ func (msgs Messages) SchemaTlsSpoofMethod() string {
 // SchemaTlsTimeout says "TLS timeout"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2597 init
+// pkg/schema/tables_gen.go:2597 init
 func SchemaTlsTimeout() string { return In(i18n.Locale()).SchemaTlsTimeout() }
 
 // SchemaTlsTimeout says "TLS timeout"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2597 init
+// pkg/schema/tables_gen.go:2597 init
 func (msgs Messages) SchemaTlsTimeout() string {
 	return Catalog.Format(msgs.locale, "schemaTlsTimeout", nil)
 }
@@ -50819,13 +50819,13 @@ func (msgs Messages) SchemaTlsTimeout() string {
 // SchemaToken says "Token"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2511 init
+// pkg/schema/tables_gen.go:2511 init
 func SchemaToken() string { return In(i18n.Locale()).SchemaToken() }
 
 // SchemaToken says "Token"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2511 init
+// pkg/schema/tables_gen.go:2511 init
 func (msgs Messages) SchemaToken() string {
 	return Catalog.Format(msgs.locale, "schemaToken", nil)
 }
@@ -50833,13 +50833,13 @@ func (msgs Messages) SchemaToken() string {
 // SchemaTokenHint says "Object: mode (totp/hotp/stoken/oidc), secret, secret_path, pin, password, device_id, counter"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2511 init
+// pkg/schema/tables_gen.go:2511 init
 func SchemaTokenHint() string { return In(i18n.Locale()).SchemaTokenHint() }
 
 // SchemaTokenHint says "Object: mode (totp/hotp/stoken/oidc), secret, secret_path, pin, password, device_id, counter"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2511 init
+// pkg/schema/tables_gen.go:2511 init
 func (msgs Messages) SchemaTokenHint() string {
 	return Catalog.Format(msgs.locale, "schemaTokenHint", nil)
 }
@@ -50847,13 +50847,13 @@ func (msgs Messages) SchemaTokenHint() string {
 // SchemaTolerance says "Tolerance (ms)"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2387 init
+// pkg/schema/tables_gen.go:2387 init
 func SchemaTolerance() string { return In(i18n.Locale()).SchemaTolerance() }
 
 // SchemaTolerance says "Tolerance (ms)"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2387 init
+// pkg/schema/tables_gen.go:2387 init
 func (msgs Messages) SchemaTolerance() string {
 	return Catalog.Format(msgs.locale, "schemaTolerance", nil)
 }
@@ -50861,13 +50861,13 @@ func (msgs Messages) SchemaTolerance() string {
 // SchemaTopology says "Topology"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2602 init
+// pkg/schema/tables_gen.go:2602 init
 func SchemaTopology() string { return In(i18n.Locale()).SchemaTopology() }
 
 // SchemaTopology says "Topology"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2602 init
+// pkg/schema/tables_gen.go:2602 init
 func (msgs Messages) SchemaTopology() string {
 	return Catalog.Format(msgs.locale, "schemaTopology", nil)
 }
@@ -50875,13 +50875,13 @@ func (msgs Messages) SchemaTopology() string {
 // SchemaTorrc says "Tor configuration"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1435 init
+// pkg/schema/tables_gen.go:1435 init
 func SchemaTorrc() string { return In(i18n.Locale()).SchemaTorrc() }
 
 // SchemaTorrc says "Tor configuration"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1435 init
+// pkg/schema/tables_gen.go:1435 init
 func (msgs Messages) SchemaTorrc() string {
 	return Catalog.Format(msgs.locale, "schemaTorrc", nil)
 }
@@ -50889,13 +50889,13 @@ func (msgs Messages) SchemaTorrc() string {
 // SchemaTransportNetwork says "Network"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2573 init
+// pkg/schema/tables_gen.go:2573 init
 func SchemaTransportNetwork() string { return In(i18n.Locale()).SchemaTransportNetwork() }
 
 // SchemaTransportNetwork says "Network"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2573 init
+// pkg/schema/tables_gen.go:2573 init
 func (msgs Messages) SchemaTransportNetwork() string {
 	return Catalog.Format(msgs.locale, "schemaTransportNetwork", nil)
 }
@@ -50903,13 +50903,13 @@ func (msgs Messages) SchemaTransportNetwork() string {
 // SchemaTransportType says "Transport"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:480 init
+// pkg/schema/tables_gen.go:480 init
 func SchemaTransportType() string { return In(i18n.Locale()).SchemaTransportType() }
 
 // SchemaTransportType says "Transport"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:480 init
+// pkg/schema/tables_gen.go:480 init
 func (msgs Messages) SchemaTransportType() string {
 	return Catalog.Format(msgs.locale, "schemaTransportType", nil)
 }
@@ -50917,13 +50917,13 @@ func (msgs Messages) SchemaTransportType() string {
 // SchemaTrojanInterval says "Trojan interval"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2542 init
+// pkg/schema/tables_gen.go:2542 init
 func SchemaTrojanInterval() string { return In(i18n.Locale()).SchemaTrojanInterval() }
 
 // SchemaTrojanInterval says "Trojan interval"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2542 init
+// pkg/schema/tables_gen.go:2542 init
 func (msgs Messages) SchemaTrojanInterval() string {
 	return Catalog.Format(msgs.locale, "schemaTrojanInterval", nil)
 }
@@ -50931,13 +50931,13 @@ func (msgs Messages) SchemaTrojanInterval() string {
 // SchemaTrustedCertPem says "Trusted certificate PEM"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1485 init
+// pkg/schema/tables_gen.go:1485 init
 func SchemaTrustedCertPem() string { return In(i18n.Locale()).SchemaTrustedCertPem() }
 
 // SchemaTrustedCertPem says "Trusted certificate PEM"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1485 init
+// pkg/schema/tables_gen.go:1485 init
 func (msgs Messages) SchemaTrustedCertPem() string {
 	return Catalog.Format(msgs.locale, "schemaTrustedCertPem", nil)
 }
@@ -50945,13 +50945,13 @@ func (msgs Messages) SchemaTrustedCertPem() string {
 // SchemaTsListenPortHint says "UDP port for WireGuard and peer-to-peer traffic, auto by default"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2431 init
+// pkg/schema/tables_gen.go:2431 init
 func SchemaTsListenPortHint() string { return In(i18n.Locale()).SchemaTsListenPortHint() }
 
 // SchemaTsListenPortHint says "UDP port for WireGuard and peer-to-peer traffic, auto by default"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2431 init
+// pkg/schema/tables_gen.go:2431 init
 func (msgs Messages) SchemaTsListenPortHint() string {
 	return Catalog.Format(msgs.locale, "schemaTsListenPortHint", nil)
 }
@@ -50959,13 +50959,13 @@ func (msgs Messages) SchemaTsListenPortHint() string {
 // SchemaTunAddressHint says "Address of the TUN interface itself"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:181 init
+// pkg/schema/tables_gen.go:181 init
 func SchemaTunAddressHint() string { return In(i18n.Locale()).SchemaTunAddressHint() }
 
 // SchemaTunAddressHint says "Address of the TUN interface itself"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:181 init
+// pkg/schema/tables_gen.go:181 init
 func (msgs Messages) SchemaTunAddressHint() string {
 	return Catalog.Format(msgs.locale, "schemaTunAddressHint", nil)
 }
@@ -50973,13 +50973,13 @@ func (msgs Messages) SchemaTunAddressHint() string {
 // SchemaTypeBlock says "Block"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2955 init
+// pkg/schema/tables_gen.go:2955 init
 func SchemaTypeBlock() string { return In(i18n.Locale()).SchemaTypeBlock() }
 
 // SchemaTypeBlock says "Block"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2955 init
+// pkg/schema/tables_gen.go:2955 init
 func (msgs Messages) SchemaTypeBlock() string {
 	return Catalog.Format(msgs.locale, "schemaTypeBlock", nil)
 }
@@ -50987,13 +50987,13 @@ func (msgs Messages) SchemaTypeBlock() string {
 // SchemaTypeBurrow says "Burrow (hole punching)"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2963 init
+// pkg/schema/tables_gen.go:2963 init
 func SchemaTypeBurrow() string { return In(i18n.Locale()).SchemaTypeBurrow() }
 
 // SchemaTypeBurrow says "Burrow (hole punching)"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2963 init
+// pkg/schema/tables_gen.go:2963 init
 func (msgs Messages) SchemaTypeBurrow() string {
 	return Catalog.Format(msgs.locale, "schemaTypeBurrow", nil)
 }
@@ -51001,13 +51001,13 @@ func (msgs Messages) SchemaTypeBurrow() string {
 // SchemaTypeDirect says "Direct"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2954 init
+// pkg/schema/tables_gen.go:2954 init
 func SchemaTypeDirect() string { return In(i18n.Locale()).SchemaTypeDirect() }
 
 // SchemaTypeDirect says "Direct"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2954 init
+// pkg/schema/tables_gen.go:2954 init
 func (msgs Messages) SchemaTypeDirect() string {
 	return Catalog.Format(msgs.locale, "schemaTypeDirect", nil)
 }
@@ -51015,13 +51015,13 @@ func (msgs Messages) SchemaTypeDirect() string {
 // SchemaTypeFallback says "Fallback (failover)"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2966 init
+// pkg/schema/tables_gen.go:2966 init
 func SchemaTypeFallback() string { return In(i18n.Locale()).SchemaTypeFallback() }
 
 // SchemaTypeFallback says "Fallback (failover)"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2966 init
+// pkg/schema/tables_gen.go:2966 init
 func (msgs Messages) SchemaTypeFallback() string {
 	return Catalog.Format(msgs.locale, "schemaTypeFallback", nil)
 }
@@ -51029,13 +51029,13 @@ func (msgs Messages) SchemaTypeFallback() string {
 // SchemaTypeLoadbalance says "LoadBalance (load balancing)"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2967 init
+// pkg/schema/tables_gen.go:2967 init
 func SchemaTypeLoadbalance() string { return In(i18n.Locale()).SchemaTypeLoadbalance() }
 
 // SchemaTypeLoadbalance says "LoadBalance (load balancing)"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2967 init
+// pkg/schema/tables_gen.go:2967 init
 func (msgs Messages) SchemaTypeLoadbalance() string {
 	return Catalog.Format(msgs.locale, "schemaTypeLoadbalance", nil)
 }
@@ -51043,13 +51043,13 @@ func (msgs Messages) SchemaTypeLoadbalance() string {
 // SchemaTypeOpenvpnClient says "OpenVPN client"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2934 init
+// pkg/schema/tables_gen.go:2934 init
 func SchemaTypeOpenvpnClient() string { return In(i18n.Locale()).SchemaTypeOpenvpnClient() }
 
 // SchemaTypeOpenvpnClient says "OpenVPN client"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2934 init
+// pkg/schema/tables_gen.go:2934 init
 func (msgs Messages) SchemaTypeOpenvpnClient() string {
 	return Catalog.Format(msgs.locale, "schemaTypeOpenvpnClient", nil)
 }
@@ -51057,13 +51057,13 @@ func (msgs Messages) SchemaTypeOpenvpnClient() string {
 // SchemaTypeOpenvpnServer says "OpenVPN server"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2935 init
+// pkg/schema/tables_gen.go:2935 init
 func SchemaTypeOpenvpnServer() string { return In(i18n.Locale()).SchemaTypeOpenvpnServer() }
 
 // SchemaTypeOpenvpnServer says "OpenVPN server"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2935 init
+// pkg/schema/tables_gen.go:2935 init
 func (msgs Messages) SchemaTypeOpenvpnServer() string {
 	return Catalog.Format(msgs.locale, "schemaTypeOpenvpnServer", nil)
 }
@@ -51071,13 +51071,13 @@ func (msgs Messages) SchemaTypeOpenvpnServer() string {
 // SchemaTypeSelector says "Selector (manual)"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2964 init
+// pkg/schema/tables_gen.go:2964 init
 func SchemaTypeSelector() string { return In(i18n.Locale()).SchemaTypeSelector() }
 
 // SchemaTypeSelector says "Selector (manual)"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2964 init
+// pkg/schema/tables_gen.go:2964 init
 func (msgs Messages) SchemaTypeSelector() string {
 	return Catalog.Format(msgs.locale, "schemaTypeSelector", nil)
 }
@@ -51085,13 +51085,13 @@ func (msgs Messages) SchemaTypeSelector() string {
 // SchemaTypeSmart says "Smart (smart selection)"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2968 init
+// pkg/schema/tables_gen.go:2968 init
 func SchemaTypeSmart() string { return In(i18n.Locale()).SchemaTypeSmart() }
 
 // SchemaTypeSmart says "Smart (smart selection)"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2968 init
+// pkg/schema/tables_gen.go:2968 init
 func (msgs Messages) SchemaTypeSmart() string {
 	return Catalog.Format(msgs.locale, "schemaTypeSmart", nil)
 }
@@ -51099,13 +51099,13 @@ func (msgs Messages) SchemaTypeSmart() string {
 // SchemaTypeTun says "TUN virtual interface"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2938 init
+// pkg/schema/tables_gen.go:2938 init
 func SchemaTypeTun() string { return In(i18n.Locale()).SchemaTypeTun() }
 
 // SchemaTypeTun says "TUN virtual interface"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2938 init
+// pkg/schema/tables_gen.go:2938 init
 func (msgs Messages) SchemaTypeTun() string {
 	return Catalog.Format(msgs.locale, "schemaTypeTun", nil)
 }
@@ -51113,13 +51113,13 @@ func (msgs Messages) SchemaTypeTun() string {
 // SchemaTypeUrltest says "URLTest (automatic)"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2965 init
+// pkg/schema/tables_gen.go:2965 init
 func SchemaTypeUrltest() string { return In(i18n.Locale()).SchemaTypeUrltest() }
 
 // SchemaTypeUrltest says "URLTest (automatic)"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2965 init
+// pkg/schema/tables_gen.go:2965 init
 func (msgs Messages) SchemaTypeUrltest() string {
 	return Catalog.Format(msgs.locale, "schemaTypeUrltest", nil)
 }
@@ -51127,13 +51127,13 @@ func (msgs Messages) SchemaTypeUrltest() string {
 // SchemaUdpFiltering says "UDP filtering"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:218 init
+// pkg/schema/tables_gen.go:218 init
 func SchemaUdpFiltering() string { return In(i18n.Locale()).SchemaUdpFiltering() }
 
 // SchemaUdpFiltering says "UDP filtering"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:218 init
+// pkg/schema/tables_gen.go:218 init
 func (msgs Messages) SchemaUdpFiltering() string {
 	return Catalog.Format(msgs.locale, "schemaUdpFiltering", nil)
 }
@@ -51141,13 +51141,13 @@ func (msgs Messages) SchemaUdpFiltering() string {
 // SchemaUdpFragment says "Allow UDP fragmentation"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:37 init
+// pkg/schema/tables_gen.go:37 init
 func SchemaUdpFragment() string { return In(i18n.Locale()).SchemaUdpFragment() }
 
 // SchemaUdpFragment says "Allow UDP fragmentation"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:37 init
+// pkg/schema/tables_gen.go:37 init
 func (msgs Messages) SchemaUdpFragment() string {
 	return Catalog.Format(msgs.locale, "schemaUdpFragment", nil)
 }
@@ -51155,13 +51155,13 @@ func (msgs Messages) SchemaUdpFragment() string {
 // SchemaUdpMapping says "UDP mapping"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:217 init
+// pkg/schema/tables_gen.go:217 init
 func SchemaUdpMapping() string { return In(i18n.Locale()).SchemaUdpMapping() }
 
 // SchemaUdpMapping says "UDP mapping"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:217 init
+// pkg/schema/tables_gen.go:217 init
 func (msgs Messages) SchemaUdpMapping() string {
 	return Catalog.Format(msgs.locale, "schemaUdpMapping", nil)
 }
@@ -51169,13 +51169,13 @@ func (msgs Messages) SchemaUdpMapping() string {
 // SchemaUdpMappingDefault says "Default endpoint_independent"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:217 init
+// pkg/schema/tables_gen.go:217 init
 func SchemaUdpMappingDefault() string { return In(i18n.Locale()).SchemaUdpMappingDefault() }
 
 // SchemaUdpMappingDefault says "Default endpoint_independent"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:217 init
+// pkg/schema/tables_gen.go:217 init
 func (msgs Messages) SchemaUdpMappingDefault() string {
 	return Catalog.Format(msgs.locale, "schemaUdpMappingDefault", nil)
 }
@@ -51183,13 +51183,13 @@ func (msgs Messages) SchemaUdpMappingDefault() string {
 // SchemaUdpNatMax says "UDP NAT max"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:219 init
+// pkg/schema/tables_gen.go:219 init
 func SchemaUdpNatMax() string { return In(i18n.Locale()).SchemaUdpNatMax() }
 
 // SchemaUdpNatMax says "UDP NAT max"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:219 init
+// pkg/schema/tables_gen.go:219 init
 func (msgs Messages) SchemaUdpNatMax() string {
 	return Catalog.Format(msgs.locale, "schemaUdpNatMax", nil)
 }
@@ -51197,13 +51197,13 @@ func (msgs Messages) SchemaUdpNatMax() string {
 // SchemaUdpNatMaxHint says "0 lets the platform choose based on memory"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:219 init
+// pkg/schema/tables_gen.go:219 init
 func SchemaUdpNatMaxHint() string { return In(i18n.Locale()).SchemaUdpNatMaxHint() }
 
 // SchemaUdpNatMaxHint says "0 lets the platform choose based on memory"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:219 init
+// pkg/schema/tables_gen.go:219 init
 func (msgs Messages) SchemaUdpNatMaxHint() string {
 	return Catalog.Format(msgs.locale, "schemaUdpNatMaxHint", nil)
 }
@@ -51211,13 +51211,13 @@ func (msgs Messages) SchemaUdpNatMaxHint() string {
 // SchemaUdpOverTcp says "Enable UDP over TCP"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1466 init
+// pkg/schema/tables_gen.go:1466 init
 func SchemaUdpOverTcp() string { return In(i18n.Locale()).SchemaUdpOverTcp() }
 
 // SchemaUdpOverTcp says "Enable UDP over TCP"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1466 init
+// pkg/schema/tables_gen.go:1466 init
 func (msgs Messages) SchemaUdpOverTcp() string {
 	return Catalog.Format(msgs.locale, "schemaUdpOverTcp", nil)
 }
@@ -51225,13 +51225,13 @@ func (msgs Messages) SchemaUdpOverTcp() string {
 // SchemaUdpPathDefaultDirect says "Default (direct)"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2446 init
+// pkg/schema/tables_gen.go:2446 init
 func SchemaUdpPathDefaultDirect() string { return In(i18n.Locale()).SchemaUdpPathDefaultDirect() }
 
 // SchemaUdpPathDefaultDirect says "Default (direct)"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2446 init
+// pkg/schema/tables_gen.go:2446 init
 func (msgs Messages) SchemaUdpPathDefaultDirect() string {
 	return Catalog.Format(msgs.locale, "schemaUdpPathDefaultDirect", nil)
 }
@@ -51239,13 +51239,13 @@ func (msgs Messages) SchemaUdpPathDefaultDirect() string {
 // SchemaUdpPathHint says "Which path Tailscale’s own UDP takes: via proxy punches holes through the detour, relay uses DERP only; LAN address…"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2446 init
+// pkg/schema/tables_gen.go:2446 init
 func SchemaUdpPathHint() string { return In(i18n.Locale()).SchemaUdpPathHint() }
 
 // SchemaUdpPathHint says "Which path Tailscale’s own UDP takes: via proxy punches holes through the detour, relay uses DERP only; LAN address…"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2446 init
+// pkg/schema/tables_gen.go:2446 init
 func (msgs Messages) SchemaUdpPathHint() string {
 	return Catalog.Format(msgs.locale, "schemaUdpPathHint", nil)
 }
@@ -51253,13 +51253,13 @@ func (msgs Messages) SchemaUdpPathHint() string {
 // SchemaUdpPathPeers says "Peer UDP paths"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2447 init
+// pkg/schema/tables_gen.go:2447 init
 func SchemaUdpPathPeers() string { return In(i18n.Locale()).SchemaUdpPathPeers() }
 
 // SchemaUdpPathPeers says "Peer UDP paths"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2447 init
+// pkg/schema/tables_gen.go:2447 init
 func (msgs Messages) SchemaUdpPathPeers() string {
 	return Catalog.Format(msgs.locale, "schemaUdpPathPeers", nil)
 }
@@ -51267,13 +51267,13 @@ func (msgs Messages) SchemaUdpPathPeers() string {
 // SchemaUdpPathPeersHint says "Array of objects: match (peer MagicDNS name, short hostname or * wildcard), path (detour / direct / relay); the first…"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2447 init
+// pkg/schema/tables_gen.go:2447 init
 func SchemaUdpPathPeersHint() string { return In(i18n.Locale()).SchemaUdpPathPeersHint() }
 
 // SchemaUdpPathPeersHint says "Array of objects: match (peer MagicDNS name, short hostname or * wildcard), path (detour / direct / relay); the first…"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2447 init
+// pkg/schema/tables_gen.go:2447 init
 func (msgs Messages) SchemaUdpPathPeersHint() string {
 	return Catalog.Format(msgs.locale, "schemaUdpPathPeersHint", nil)
 }
@@ -51281,13 +51281,13 @@ func (msgs Messages) SchemaUdpPathPeersHint() string {
 // SchemaUdpPathRelay says "Relay"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2446 init
+// pkg/schema/tables_gen.go:2446 init
 func SchemaUdpPathRelay() string { return In(i18n.Locale()).SchemaUdpPathRelay() }
 
 // SchemaUdpPathRelay says "Relay"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2446 init
+// pkg/schema/tables_gen.go:2446 init
 func (msgs Messages) SchemaUdpPathRelay() string {
 	return Catalog.Format(msgs.locale, "schemaUdpPathRelay", nil)
 }
@@ -51295,13 +51295,13 @@ func (msgs Messages) SchemaUdpPathRelay() string {
 // SchemaUdpPathViaProxy says "Via proxy"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2446 init
+// pkg/schema/tables_gen.go:2446 init
 func SchemaUdpPathViaProxy() string { return In(i18n.Locale()).SchemaUdpPathViaProxy() }
 
 // SchemaUdpPathViaProxy says "Via proxy"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2446 init
+// pkg/schema/tables_gen.go:2446 init
 func (msgs Messages) SchemaUdpPathViaProxy() string {
 	return Catalog.Format(msgs.locale, "schemaUdpPathViaProxy", nil)
 }
@@ -51309,13 +51309,13 @@ func (msgs Messages) SchemaUdpPathViaProxy() string {
 // SchemaUdpRelayMode says "UDP relay mode"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2025 init
+// pkg/schema/tables_gen.go:2025 init
 func SchemaUdpRelayMode() string { return In(i18n.Locale()).SchemaUdpRelayMode() }
 
 // SchemaUdpRelayMode says "UDP relay mode"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2025 init
+// pkg/schema/tables_gen.go:2025 init
 func (msgs Messages) SchemaUdpRelayMode() string {
 	return Catalog.Format(msgs.locale, "schemaUdpRelayMode", nil)
 }
@@ -51323,13 +51323,13 @@ func (msgs Messages) SchemaUdpRelayMode() string {
 // SchemaUdpSessionTimeout says "UDP session timeout"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:190 init
+// pkg/schema/tables_gen.go:190 init
 func SchemaUdpSessionTimeout() string { return In(i18n.Locale()).SchemaUdpSessionTimeout() }
 
 // SchemaUdpSessionTimeout says "UDP session timeout"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:190 init
+// pkg/schema/tables_gen.go:190 init
 func (msgs Messages) SchemaUdpSessionTimeout() string {
 	return Catalog.Format(msgs.locale, "schemaUdpSessionTimeout", nil)
 }
@@ -51337,13 +51337,13 @@ func (msgs Messages) SchemaUdpSessionTimeout() string {
 // SchemaUdpTimeout says "UDP timeout"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:154 init
+// pkg/schema/tables_gen.go:154 init
 func SchemaUdpTimeout() string { return In(i18n.Locale()).SchemaUdpTimeout() }
 
 // SchemaUdpTimeout says "UDP timeout"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:154 init
+// pkg/schema/tables_gen.go:154 init
 func (msgs Messages) SchemaUdpTimeout() string {
 	return Catalog.Format(msgs.locale, "schemaUdpTimeout", nil)
 }
@@ -51351,13 +51351,13 @@ func (msgs Messages) SchemaUdpTimeout() string {
 // SchemaUdpTimeoutKey says "UDP timeout"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2439 init
+// pkg/schema/tables_gen.go:2439 init
 func SchemaUdpTimeoutKey() string { return In(i18n.Locale()).SchemaUdpTimeoutKey() }
 
 // SchemaUdpTimeoutKey says "UDP timeout"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2439 init
+// pkg/schema/tables_gen.go:2439 init
 func (msgs Messages) SchemaUdpTimeoutKey() string {
 	return Catalog.Format(msgs.locale, "schemaUdpTimeoutKey", nil)
 }
@@ -51365,13 +51365,13 @@ func (msgs Messages) SchemaUdpTimeoutKey() string {
 // SchemaUidHint says "User ID, digits only"
 // in the language the app shows.
 //
-// internal/schema/schema.go:107
+// pkg/schema/schema.go:107
 func SchemaUidHint() string { return In(i18n.Locale()).SchemaUidHint() }
 
 // SchemaUidHint says "User ID, digits only"
 // in the language of msgs.
 //
-// internal/schema/schema.go:107
+// pkg/schema/schema.go:107
 func (msgs Messages) SchemaUidHint() string {
 	return Catalog.Format(msgs.locale, "schemaUidHint", nil)
 }
@@ -51379,13 +51379,13 @@ func (msgs Messages) SchemaUidHint() string {
 // SchemaUidRange says "UID range"
 // in the language the app shows.
 //
-// internal/schema/schema.go:111
+// pkg/schema/schema.go:111
 func SchemaUidRange() string { return In(i18n.Locale()).SchemaUidRange() }
 
 // SchemaUidRange says "UID range"
 // in the language of msgs.
 //
-// internal/schema/schema.go:111
+// pkg/schema/schema.go:111
 func (msgs Messages) SchemaUidRange() string {
 	return Catalog.Format(msgs.locale, "schemaUidRange", nil)
 }
@@ -51393,13 +51393,13 @@ func (msgs Messages) SchemaUidRange() string {
 // SchemaUp says "Upload bandwidth"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:155 init
+// pkg/schema/tables_gen.go:155 init
 func SchemaUp() string { return In(i18n.Locale()).SchemaUp() }
 
 // SchemaUp says "Upload bandwidth"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:155 init
+// pkg/schema/tables_gen.go:155 init
 func (msgs Messages) SchemaUp() string {
 	return Catalog.Format(msgs.locale, "schemaUp", nil)
 }
@@ -51407,13 +51407,13 @@ func (msgs Messages) SchemaUp() string {
 // SchemaUpMbps says "Upload bandwidth (Mbps)"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:156 init
+// pkg/schema/tables_gen.go:156 init
 func SchemaUpMbps() string { return In(i18n.Locale()).SchemaUpMbps() }
 
 // SchemaUpMbps says "Upload bandwidth (Mbps)"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:156 init
+// pkg/schema/tables_gen.go:156 init
 func (msgs Messages) SchemaUpMbps() string {
 	return Catalog.Format(msgs.locale, "schemaUpMbps", nil)
 }
@@ -51421,13 +51421,13 @@ func (msgs Messages) SchemaUpMbps() string {
 // SchemaUpMbpsShort says "Upload (Mbps)"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:739 init
+// pkg/schema/tables_gen.go:739 init
 func SchemaUpMbpsShort() string { return In(i18n.Locale()).SchemaUpMbpsShort() }
 
 // SchemaUpMbpsShort says "Upload (Mbps)"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:739 init
+// pkg/schema/tables_gen.go:739 init
 func (msgs Messages) SchemaUpMbpsShort() string {
 	return Catalog.Format(msgs.locale, "schemaUpMbpsShort", nil)
 }
@@ -51435,13 +51435,13 @@ func (msgs Messages) SchemaUpMbpsShort() string {
 // SchemaUsbipDetourHint says "Only detour applies: required when using a Tailscale endpoint; leave empty for LAN/system VPN"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2712 init
+// pkg/schema/tables_gen.go:2712 init
 func SchemaUsbipDetourHint() string { return In(i18n.Locale()).SchemaUsbipDetourHint() }
 
 // SchemaUsbipDetourHint says "Only detour applies: required when using a Tailscale endpoint; leave empty for LAN/system VPN"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2712 init
+// pkg/schema/tables_gen.go:2712 init
 func (msgs Messages) SchemaUsbipDetourHint() string {
 	return Catalog.Format(msgs.locale, "schemaUsbipDetourHint", nil)
 }
@@ -51449,13 +51449,13 @@ func (msgs Messages) SchemaUsbipDetourHint() string {
 // SchemaUsbipListenHint says "Use 127.0.0.1 for access over Tailscale only; 0.0.0.0 for LAN/VPN (no authentication, mind the firewall)"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2696 init
+// pkg/schema/tables_gen.go:2696 init
 func SchemaUsbipListenHint() string { return In(i18n.Locale()).SchemaUsbipListenHint() }
 
 // SchemaUsbipListenHint says "Use 127.0.0.1 for access over Tailscale only; 0.0.0.0 for LAN/VPN (no authentication, mind the firewall)"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2696 init
+// pkg/schema/tables_gen.go:2696 init
 func (msgs Messages) SchemaUsbipListenHint() string {
 	return Catalog.Format(msgs.locale, "schemaUsbipListenHint", nil)
 }
@@ -51463,13 +51463,13 @@ func (msgs Messages) SchemaUsbipListenHint() string {
 // SchemaUsbipServerDarwin says "Exporting devices requires disabling System Integrity Protection (SIP); not available on macOS"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2975 init
+// pkg/schema/tables_gen.go:2975 init
 func SchemaUsbipServerDarwin() string { return In(i18n.Locale()).SchemaUsbipServerDarwin() }
 
 // SchemaUsbipServerDarwin says "Exporting devices requires disabling System Integrity Protection (SIP); not available on macOS"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2975 init
+// pkg/schema/tables_gen.go:2975 init
 func (msgs Messages) SchemaUsbipServerDarwin() string {
 	return Catalog.Format(msgs.locale, "schemaUsbipServerDarwin", nil)
 }
@@ -51477,13 +51477,13 @@ func (msgs Messages) SchemaUsbipServerDarwin() string {
 // SchemaUsbipServerHint says "IP or domain of the machine running the server; for Tailscale use 100.x.x.x or a MagicDNS name"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2710 init
+// pkg/schema/tables_gen.go:2710 init
 func SchemaUsbipServerHint() string { return In(i18n.Locale()).SchemaUsbipServerHint() }
 
 // SchemaUsbipServerHint says "IP or domain of the machine running the server; for Tailscale use 100.x.x.x or a MagicDNS name"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2710 init
+// pkg/schema/tables_gen.go:2710 init
 func (msgs Messages) SchemaUsbipServerHint() string {
 	return Catalog.Format(msgs.locale, "schemaUsbipServerHint", nil)
 }
@@ -51491,13 +51491,13 @@ func (msgs Messages) SchemaUsbipServerHint() string {
 // SchemaUsbipServerPlaceholder says "192.168.1.20 or 100.x.x.x"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2710 init
+// pkg/schema/tables_gen.go:2710 init
 func SchemaUsbipServerPlaceholder() string { return In(i18n.Locale()).SchemaUsbipServerPlaceholder() }
 
 // SchemaUsbipServerPlaceholder says "192.168.1.20 or 100.x.x.x"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2710 init
+// pkg/schema/tables_gen.go:2710 init
 func (msgs Messages) SchemaUsbipServerPlaceholder() string {
 	return Catalog.Format(msgs.locale, "schemaUsbipServerPlaceholder", nil)
 }
@@ -51505,7 +51505,7 @@ func (msgs Messages) SchemaUsbipServerPlaceholder() string {
 // SchemaUsbipUnsupported says "{platformLabel} does not support USB/IP {role}"
 // in the language the app shows.
 //
-// internal/schema/schema.go:577 ServiceUnavailableReason
+// pkg/schema/schema.go:577 ServiceUnavailableReason
 func SchemaUsbipUnsupported(platformLabel string, role string) string {
 	return In(i18n.Locale()).SchemaUsbipUnsupported(platformLabel, role)
 }
@@ -51513,7 +51513,7 @@ func SchemaUsbipUnsupported(platformLabel string, role string) string {
 // SchemaUsbipUnsupported says "{platformLabel} does not support USB/IP {role}"
 // in the language of msgs.
 //
-// internal/schema/schema.go:577 ServiceUnavailableReason
+// pkg/schema/schema.go:577 ServiceUnavailableReason
 func (msgs Messages) SchemaUsbipUnsupported(platformLabel string, role string) string {
 	return Catalog.Format(msgs.locale, "schemaUsbipUnsupported", map[string]any{"platformLabel": platformLabel, "role": role})
 }
@@ -51521,13 +51521,13 @@ func (msgs Messages) SchemaUsbipUnsupported(platformLabel string, role string) s
 // SchemaUseSystemInterface says "Use system interface"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2475 init
+// pkg/schema/tables_gen.go:2475 init
 func SchemaUseSystemInterface() string { return In(i18n.Locale()).SchemaUseSystemInterface() }
 
 // SchemaUseSystemInterface says "Use system interface"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2475 init
+// pkg/schema/tables_gen.go:2475 init
 func (msgs Messages) SchemaUseSystemInterface() string {
 	return Catalog.Format(msgs.locale, "schemaUseSystemInterface", nil)
 }
@@ -51535,13 +51535,13 @@ func (msgs Messages) SchemaUseSystemInterface() string {
 // SchemaUserKey says "User key"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1408 init
+// pkg/schema/tables_gen.go:1408 init
 func SchemaUserKey() string { return In(i18n.Locale()).SchemaUserKey() }
 
 // SchemaUserKey says "User key"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1408 init
+// pkg/schema/tables_gen.go:1408 init
 func (msgs Messages) SchemaUserKey() string {
 	return Catalog.Format(msgs.locale, "schemaUserKey", nil)
 }
@@ -51549,13 +51549,13 @@ func (msgs Messages) SchemaUserKey() string {
 // SchemaUsersHint says "Array of objects: username, password"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2661 init
+// pkg/schema/tables_gen.go:2661 init
 func SchemaUsersHint() string { return In(i18n.Locale()).SchemaUsersHint() }
 
 // SchemaUsersHint says "Array of objects: username, password"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2661 init
+// pkg/schema/tables_gen.go:2661 init
 func (msgs Messages) SchemaUsersHint() string {
 	return Catalog.Format(msgs.locale, "schemaUsersHint", nil)
 }
@@ -51563,13 +51563,13 @@ func (msgs Messages) SchemaUsersHint() string {
 // SchemaUsersLabel says "Users users"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2661 init
+// pkg/schema/tables_gen.go:2661 init
 func SchemaUsersLabel() string { return In(i18n.Locale()).SchemaUsersLabel() }
 
 // SchemaUsersLabel says "Users users"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2661 init
+// pkg/schema/tables_gen.go:2661 init
 func (msgs Messages) SchemaUsersLabel() string {
 	return Catalog.Format(msgs.locale, "schemaUsersLabel", nil)
 }
@@ -51577,13 +51577,13 @@ func (msgs Messages) SchemaUsersLabel() string {
 // SchemaUsersList says "Users"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:157 init
+// pkg/schema/tables_gen.go:157 init
 func SchemaUsersList() string { return In(i18n.Locale()).SchemaUsersList() }
 
 // SchemaUsersList says "Users"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:157 init
+// pkg/schema/tables_gen.go:157 init
 func (msgs Messages) SchemaUsersList() string {
 	return Catalog.Format(msgs.locale, "schemaUsersList", nil)
 }
@@ -51591,13 +51591,13 @@ func (msgs Messages) SchemaUsersList() string {
 // SchemaUtlsEnabled says "Enable uTLS"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:860 init
+// pkg/schema/tables_gen.go:860 init
 func SchemaUtlsEnabled() string { return In(i18n.Locale()).SchemaUtlsEnabled() }
 
 // SchemaUtlsEnabled says "Enable uTLS"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:860 init
+// pkg/schema/tables_gen.go:860 init
 func (msgs Messages) SchemaUtlsEnabled() string {
 	return Catalog.Format(msgs.locale, "schemaUtlsEnabled", nil)
 }
@@ -51605,13 +51605,13 @@ func (msgs Messages) SchemaUtlsEnabled() string {
 // SchemaUtlsFingerprint says "uTLS fingerprint"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1373 init
+// pkg/schema/tables_gen.go:1373 init
 func SchemaUtlsFingerprint() string { return In(i18n.Locale()).SchemaUtlsFingerprint() }
 
 // SchemaUtlsFingerprint says "uTLS fingerprint"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1373 init
+// pkg/schema/tables_gen.go:1373 init
 func (msgs Messages) SchemaUtlsFingerprint() string {
 	return Catalog.Format(msgs.locale, "schemaUtlsFingerprint", nil)
 }
@@ -51619,13 +51619,13 @@ func (msgs Messages) SchemaUtlsFingerprint() string {
 // SchemaUtlsFingerprintEnabled says "Enable uTLS fingerprint"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1497 init
+// pkg/schema/tables_gen.go:1497 init
 func SchemaUtlsFingerprintEnabled() string { return In(i18n.Locale()).SchemaUtlsFingerprintEnabled() }
 
 // SchemaUtlsFingerprintEnabled says "Enable uTLS fingerprint"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1497 init
+// pkg/schema/tables_gen.go:1497 init
 func (msgs Messages) SchemaUtlsFingerprintEnabled() string {
 	return Catalog.Format(msgs.locale, "schemaUtlsFingerprintEnabled", nil)
 }
@@ -51633,13 +51633,13 @@ func (msgs Messages) SchemaUtlsFingerprintEnabled() string {
 // SchemaUuidPlaceholder says "Leave empty or use the button on the right"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:451 init
+// pkg/schema/tables_gen.go:451 init
 func SchemaUuidPlaceholder() string { return In(i18n.Locale()).SchemaUuidPlaceholder() }
 
 // SchemaUuidPlaceholder says "Leave empty or use the button on the right"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:451 init
+// pkg/schema/tables_gen.go:451 init
 func (msgs Messages) SchemaUuidPlaceholder() string {
 	return Catalog.Format(msgs.locale, "schemaUuidPlaceholder", nil)
 }
@@ -51647,13 +51647,13 @@ func (msgs Messages) SchemaUuidPlaceholder() string {
 // SchemaVersion says "Version"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:178 init
+// pkg/schema/tables_gen.go:178 init
 func SchemaVersion() string { return In(i18n.Locale()).SchemaVersion() }
 
 // SchemaVersion says "Version"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:178 init
+// pkg/schema/tables_gen.go:178 init
 func (msgs Messages) SchemaVersion() string {
 	return Catalog.Format(msgs.locale, "schemaVersion", nil)
 }
@@ -51661,13 +51661,13 @@ func (msgs Messages) SchemaVersion() string {
 // SchemaVpnTlsHint says "Object: insecure, server_name, peer_fingerprint, certificate_authority(_path), client_certificate(_path), client_key(…"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2522 init
+// pkg/schema/tables_gen.go:2522 init
 func SchemaVpnTlsHint() string { return In(i18n.Locale()).SchemaVpnTlsHint() }
 
 // SchemaVpnTlsHint says "Object: insecure, server_name, peer_fingerprint, certificate_authority(_path), client_certificate(_path), client_key(…"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2522 init
+// pkg/schema/tables_gen.go:2522 init
 func (msgs Messages) SchemaVpnTlsHint() string {
 	return Catalog.Format(msgs.locale, "schemaVpnTlsHint", nil)
 }
@@ -51675,13 +51675,13 @@ func (msgs Messages) SchemaVpnTlsHint() string {
 // SchemaWgPeersHint says "Array of objects: address, port, public_key, pre_shared_key, allowed_ips, persistent_keepalive_interval, reserved"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2472 init
+// pkg/schema/tables_gen.go:2472 init
 func SchemaWgPeersHint() string { return In(i18n.Locale()).SchemaWgPeersHint() }
 
 // SchemaWgPeersHint says "Array of objects: address, port, public_key, pre_shared_key, allowed_ips, persistent_keepalive_interval, reserved"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2472 init
+// pkg/schema/tables_gen.go:2472 init
 func (msgs Messages) SchemaWgPeersHint() string {
 	return Catalog.Format(msgs.locale, "schemaWgPeersHint", nil)
 }
@@ -51689,13 +51689,13 @@ func (msgs Messages) SchemaWgPeersHint() string {
 // SchemaWildcardSni says "Wildcard SNI"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:1160 init
+// pkg/schema/tables_gen.go:1160 init
 func SchemaWildcardSni() string { return In(i18n.Locale()).SchemaWildcardSni() }
 
 // SchemaWildcardSni says "Wildcard SNI"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:1160 init
+// pkg/schema/tables_gen.go:1160 init
 func (msgs Messages) SchemaWildcardSni() string {
 	return Catalog.Format(msgs.locale, "schemaWildcardSni", nil)
 }
@@ -51703,13 +51703,13 @@ func (msgs Messages) SchemaWildcardSni() string {
 // SchemaWorkers says "Workers"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2477 init
+// pkg/schema/tables_gen.go:2477 init
 func SchemaWorkers() string { return In(i18n.Locale()).SchemaWorkers() }
 
 // SchemaWorkers says "Workers"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2477 init
+// pkg/schema/tables_gen.go:2477 init
 func (msgs Messages) SchemaWorkers() string {
 	return Catalog.Format(msgs.locale, "schemaWorkers", nil)
 }
@@ -51717,13 +51717,13 @@ func (msgs Messages) SchemaWorkers() string {
 // SchemaWorkersHint says "Number of CPUs by default"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2477 init
+// pkg/schema/tables_gen.go:2477 init
 func SchemaWorkersHint() string { return In(i18n.Locale()).SchemaWorkersHint() }
 
 // SchemaWorkersHint says "Number of CPUs by default"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2477 init
+// pkg/schema/tables_gen.go:2477 init
 func (msgs Messages) SchemaWorkersHint() string {
 	return Catalog.Format(msgs.locale, "schemaWorkersHint", nil)
 }
@@ -51731,13 +51731,13 @@ func (msgs Messages) SchemaWorkersHint() string {
 // SchemaXmlPostDisabled says "Disable XML POST"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:2531 init
+// pkg/schema/tables_gen.go:2531 init
 func SchemaXmlPostDisabled() string { return In(i18n.Locale()).SchemaXmlPostDisabled() }
 
 // SchemaXmlPostDisabled says "Disable XML POST"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:2531 init
+// pkg/schema/tables_gen.go:2531 init
 func (msgs Messages) SchemaXmlPostDisabled() string {
 	return Catalog.Format(msgs.locale, "schemaXmlPostDisabled", nil)
 }
@@ -51745,13 +51745,13 @@ func (msgs Messages) SchemaXmlPostDisabled() string {
 // SchemaZeroRttHandshake says "0-RTT handshake"
 // in the language the app shows.
 //
-// internal/schema/tables_gen.go:919 init
+// pkg/schema/tables_gen.go:919 init
 func SchemaZeroRttHandshake() string { return In(i18n.Locale()).SchemaZeroRttHandshake() }
 
 // SchemaZeroRttHandshake says "0-RTT handshake"
 // in the language of msgs.
 //
-// internal/schema/tables_gen.go:919 init
+// pkg/schema/tables_gen.go:919 init
 func (msgs Messages) SchemaZeroRttHandshake() string {
 	return Catalog.Format(msgs.locale, "schemaZeroRttHandshake", nil)
 }
@@ -61203,13 +61203,13 @@ func (msgs Messages) SubEnterValidUrl() string {
 // SubErrConvert says "Subscription nodes can't be converted to sing-box outbounds"
 // in the language the app shows.
 //
-// internal/subscription/convert.go:47 Convert
+// internal/workspaces/subscriptions/docops.go convertError
 func SubErrConvert() string { return In(i18n.Locale()).SubErrConvert() }
 
 // SubErrConvert says "Subscription nodes can't be converted to sing-box outbounds"
 // in the language of msgs.
 //
-// internal/subscription/convert.go:47 Convert
+// internal/workspaces/subscriptions/docops.go convertError
 func (msgs Messages) SubErrConvert() string {
 	return Catalog.Format(msgs.locale, "subErrConvert", nil)
 }
@@ -61217,13 +61217,13 @@ func (msgs Messages) SubErrConvert() string {
 // SubErrEmptyBody says "Subscription content is empty"
 // in the language the app shows.
 //
-// internal/subscription/convert.go:27 Convert
+// internal/workspaces/subscriptions/docops.go convertError
 func SubErrEmptyBody() string { return In(i18n.Locale()).SubErrEmptyBody() }
 
 // SubErrEmptyBody says "Subscription content is empty"
 // in the language of msgs.
 //
-// internal/subscription/convert.go:27 Convert
+// internal/workspaces/subscriptions/docops.go convertError
 func (msgs Messages) SubErrEmptyBody() string {
 	return Catalog.Format(msgs.locale, "subErrEmptyBody", nil)
 }
@@ -61231,13 +61231,13 @@ func (msgs Messages) SubErrEmptyBody() string {
 // SubErrNoNodes says "No supported subscription nodes found"
 // in the language the app shows.
 //
-// internal/subscription/convert.go:35 Convert
+// internal/workspaces/subscriptions/docops.go convertError
 func SubErrNoNodes() string { return In(i18n.Locale()).SubErrNoNodes() }
 
 // SubErrNoNodes says "No supported subscription nodes found"
 // in the language of msgs.
 //
-// internal/subscription/convert.go:35 Convert
+// internal/workspaces/subscriptions/docops.go convertError
 func (msgs Messages) SubErrNoNodes() string {
 	return Catalog.Format(msgs.locale, "subErrNoNodes", nil)
 }

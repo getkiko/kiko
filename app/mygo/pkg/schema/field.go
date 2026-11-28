@@ -2,6 +2,10 @@
 // endpoints and services. Both the editor forms and the emitted
 // configuration are driven by it: a protocol is one more entry in a
 // table, not more UI code.
+//
+// The tables keep their texts in Simplified Chinese and the package's own
+// messages are English; an app says both in its language with
+// SetLocalizer.
 package schema
 
 // FieldType is how a field is edited and stored.

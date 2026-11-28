@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/subscription"
+	"github.com/getkiko/kiko/app/mygo/pkg/subscription"
 )
 
 func nodesDoc() *model.Doc {

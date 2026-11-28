@@ -1,46 +1,17 @@
-package subscription
+package subscriptions
 
 import (
 	"math"
 	"strconv"
 	"strings"
 
-	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
 	"github.com/getkiko/kiko/app/mygo/internal/timefmt"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
 )
 
-// ParseInfo reads a Subscription-Userinfo header, as
-// "upload=1; download=2; total=3; expire=4"; nil when it is empty.
-// Missing or invalid numbers are 0.
-func ParseInfo(value string) *model.Traffic {
-	if strings.TrimSpace(value) == "" {
-		return nil
-	}
-	fields := map[string]string{}
-	for _, part := range strings.Split(value, ";") {
-		key, raw, _ := strings.Cut(strings.TrimSpace(part), "=")
-		// split("=", 2) keeps only the text up to a second "=".
-		raw, _, _ = strings.Cut(raw, "=")
-		fields[strings.ToLower(strings.TrimSpace(key))] = strings.TrimSpace(raw)
-	}
-	number := func(key string) float64 {
-		raw, ok := fields[key]
-		if !ok {
-			return 0
-		}
-		n := jsv.StringToNumber(raw)
-		if !jsv.IsFinite(n) || n < 0 {
-			return 0
-		}
-		return n
-	}
-	return &model.Traffic{Upload: number("upload"), Download: number("download"), Total: number("total"), Expire: number("expire")}
-}
-
-// FormatTraffic writes bytes in binary units with three significant
+// formatTraffic writes bytes in binary units with three significant
 // digits, as "3.00 GB" or "100 GB".
-func FormatTraffic(value float64) string {
+func formatTraffic(value float64) string {
 	units := []string{"B", "KB", "MB", "GB", "TB", "PB"}
 	bytes := value
 	if !jsv.IsFinite(bytes) || bytes <= 0 {
@@ -76,9 +47,9 @@ func toPrecision3(v float64) string {
 	return text
 }
 
-// FormatExpireDate writes an expiry in seconds as a local date,
+// formatExpireDate writes an expiry in seconds as a local date,
 // "2027-07-28"; empty when there is none.
-func FormatExpireDate(value float64) string {
+func formatExpireDate(value float64) string {
 	if !jsv.IsFinite(value) || value <= 0 {
 		return ""
 	}

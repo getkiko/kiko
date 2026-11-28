@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
 )
 
 // object is a JSON object that keeps insertion order, so the emitted

@@ -1,8 +1,3 @@
-// Package subscription parses and converts proxy subscriptions: share
-// links and sing-box outbounds, traffic headers, and Convert, which turns
-// a subscription body — sing-box JSON, a Clash YAML configuration, or
-// share links, plain or Base64 — into sing-box outbounds, which
-// ParseSingBoxConfig reads as nodes.
 package subscription
 
 import (
@@ -13,7 +8,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/getkiko/kiko/app/mygo/internal/schema/jsv"
+	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
 )
 
 // Node is a parsed node: an outbound type, its name, its fields in the
@@ -422,17 +417,18 @@ func splitList(s string) []any {
 }
 
 // fillTLSTransport fills the TLS and transport fields from a link's
-// query (vless, trojan).
+// query (vless, trojan); ok is false for a transport sing-box lacks
+// (xhttp, kcp …) or a QUIC transport with V2Ray's encryption or header.
 // defaultTLS is whether the protocol uses TLS when the link names no
 // security (Trojan).
-func fillTLSTransport(p query, host string, f map[string]any, defaultTLS bool) {
+func fillTLSTransport(p query, host string, f map[string]any, defaultTLS bool) (ok bool) {
 	sec := p.get("security")
 	pbk := p.get("pbk")
 	tls := sec == "tls" || sec == "reality" || sec == "xtls" || linkTrue(p.get("tls")) || pbk != "" ||
 		defaultTLS && sec == ""
 	if tls {
 		f["tls.enabled"] = true
-		f["tls.server_name"] = firstNonEmpty(p.get("sni"), p.get("peer"), p.get("host"), host)
+		f["tls.server_name"] = firstNonEmpty(p.get("sni"), p.get("peer"), firstHost(p.get("host")), host)
 		if alpn := p.get("alpn"); alpn != "" {
 			f["tls.alpn"] = splitList(alpn)
 		}
@@ -457,10 +453,11 @@ func fillTLSTransport(p query, host string, f map[string]any, defaultTLS bool) {
 		f["network"] = []any{"tcp", "udp"}
 	}
 	switch net := firstNonEmpty(p.get("type"), p.get("obfs"), "tcp"); net {
-	case "ws":
+	case "tcp", "raw", "none":
+	case "ws", "websocket": // Shadowrocket: obfs=websocket, the host in obfsParam
 		f["transport.type"] = "ws"
 		setWSPath(f, firstNonEmpty(p.get("path"), "/"))
-		if h := p.get("host"); h != "" {
+		if h := firstNonEmpty(p.get("host"), p.get("obfsParam")); h != "" {
 			f["transport.headers"] = map[string]any{"Host": h}
 		}
 	case "grpc":
@@ -480,7 +477,56 @@ func fillTLSTransport(p query, host string, f map[string]any, defaultTLS bool) {
 		if h := p.get("host"); h != "" {
 			f["transport.host_hu"] = h
 		}
+	case "quic":
+		if !plainQUIC(p.get("quicSecurity"), p.get("headerType")) {
+			return false
+		}
+		f["transport.type"] = "quic"
+		if !tls {
+			quicDefaultTLS(f)
+		}
+		if !quicStandardTLS(f) {
+			return false
+		}
+	default:
+		return false // xhttp, kcp …: not tcp, which it would be read as
 	}
+	return true
+}
+
+// firstHost is the first of a comma-separated list of hosts (an h2
+// transport's), "" for none: the one TLS names.
+func firstHost(hosts string) string {
+	if l := splitList(hosts); len(l) > 0 {
+		return l[0].(string)
+	}
+	return ""
+}
+
+// plainQUIC reports whether V2Ray's QUIC transport options are what
+// sing-box's QUIC transport speaks: no encryption of its own (security
+// "none", which leaves the key unused) and no header obfuscation.
+func plainQUIC(security, header string) bool {
+	return (security == "" || security == "none") && (header == "" || header == "none")
+}
+
+// quicStandardTLS leaves a QUIC transport the standard TLS sing-box's
+// QUIC client takes: no uTLS fingerprint (v2rayN writes fp=chrome into
+// most links), which it drops; ok is false for REALITY, which QUIC
+// cannot carry.
+func quicStandardTLS(f map[string]any) (ok bool) {
+	delete(f, "tls.utls.enabled")
+	delete(f, "tls.utls.fingerprint")
+	return f["tls.reality.enabled"] != true
+}
+
+// quicDefaultTLS is the TLS of a QUIC transport whose link sets none:
+// QUIC always runs TLS, and V2Ray then dials its internal name without
+// verifying the certificate (transport/internet/quic/dialer.go).
+func quicDefaultTLS(f map[string]any) {
+	f["tls.enabled"] = true
+	f["tls.server_name"] = "quic.internal.v2fly.org"
+	f["tls.insecure"] = true
 }
 
 func firstNonEmpty(values ...string) string {
@@ -647,7 +693,7 @@ func parseVmess(uri string) (Node, bool) {
 	}
 	if j["tls"] == "tls" || j["tls"] == "xtls" {
 		f["tls.enabled"] = true
-		f["tls.server_name"] = orDefault(firstTruthy(j["sni"], j["host"]), host)
+		f["tls.server_name"] = firstNonEmpty(orDefault(j["sni"], ""), firstHost(orDefault(j["host"], "")), host)
 		if jsv.Truthy(j["alpn"]) {
 			f["tls.alpn"] = splitList(jsv.String(j["alpn"]))
 		}
@@ -660,6 +706,7 @@ func parseVmess(uri string) (Node, bool) {
 		}
 	}
 	switch net := orDefault(j["net"], "tcp"); net {
+	case "tcp", "raw", "none":
 	case "ws":
 		f["transport.type"] = "ws"
 		setWSPath(f, orDefault(j["path"], "/"))
@@ -683,6 +730,21 @@ func parseVmess(uri string) (Node, bool) {
 		if jsv.Truthy(j["host"]) {
 			f["transport.host_hu"] = jsv.String(j["host"])
 		}
+	case "quic":
+		// v2rayN keeps the QUIC encryption in host, its key in path and
+		// the header in type.
+		if !plainQUIC(orDefault(j["host"], ""), orDefault(j["type"], "")) {
+			return Node{}, false
+		}
+		f["transport.type"] = "quic"
+		if f["tls.enabled"] == true {
+			f["tls.server_name"] = firstNonEmpty(orDefault(j["sni"], ""), host)
+		} else {
+			quicDefaultTLS(f)
+		}
+		quicStandardTLS(f)
+	default:
+		return Node{}, false // kcp, xhttp …: sing-box has none of them
 	}
 	name := dec(orDefault(j["ps"], ""))
 	if name == "" {
@@ -702,15 +764,6 @@ func jsonTrue(v any) bool {
 		return linkTrue(x)
 	}
 	return false
-}
-
-func firstTruthy(values ...any) any {
-	for _, v := range values {
-		if jsv.Truthy(v) {
-			return v
-		}
-	}
-	return nil
 }
 
 func parseURLStyle(uri, typ string) (Node, bool) {
@@ -789,8 +842,8 @@ func parseURLStyle(uri, typ string) (Node, bool) {
 			f["tls.utls.fingerprint"] = fp
 		}
 	}
-	if typ == "vless" || typ == "trojan" {
-		fillTLSTransport(p, host, f, typ == "trojan")
+	if (typ == "vless" || typ == "trojan") && !fillTLSTransport(p, host, f, typ == "trojan") {
+		return Node{}, false
 	}
 	name := host + ":" + strconv.Itoa(port)
 	if u.hash != "" {
@@ -886,8 +939,8 @@ func parseShadowrocketBase64Vless(uri string) (Node, bool) {
 		return Node{}, false
 	}
 	fields := map[string]any{"server": host, "server_port": float64(port), "uuid": uuid}
-	if q != "" {
-		fillTLSTransport(parseQuery(q), host, fields, false)
+	if q != "" && !fillTLSTransport(parseQuery(q), host, fields, false) {
+		return Node{}, false
 	}
 	if name == "" {
 		name = host + ":" + strconv.Itoa(port)
