@@ -155,6 +155,8 @@ type server struct {
 	gateOnce                  sync.Once
 	gate                      *writeGate
 	fragmentStatus            fragmentStatuses
+	checks                    checkCache
+	refuseLocal               refuseLocalState
 }
 
 type stopTarget struct {
@@ -1276,18 +1278,19 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 		s.mu.Unlock()
 		return errors.New(message)
 	}
-	checkCtx, cancelCheck := context.WithTimeout(context.Background(), 15*time.Second)
-	s.startCancel = cancelCheck
+	// A stop cancels the fragments' preparation and the check alike.
+	startCtx, cancelStart := context.WithCancel(context.Background())
+	s.startCancel = cancelStart
 	attempt = s.restartGeneration
 	s.state.State = "starting"
 	// A reload's recovery starts the configuration it restored, as it is.
 	recovering := s.activeReload != nil
 	s.mu.Unlock()
 	if !recovering {
-		prepareCtx, cancelPrepare := context.WithTimeout(context.Background(), time.Minute)
-		s.prepareFragmentsForStart(prepareCtx)
-		cancelPrepare()
+		s.prepareFragmentsForStart(startCtx)
 	}
+	checkCtx, cancelCheck := context.WithTimeout(startCtx, 15*time.Second)
+	defer cancelStart()
 	checkCommand := s.coreCheckCommand(checkCtx, configPath)
 	prepareProcess(checkCommand)
 	checkCommand.Cancel = func() error { return forceProcess(checkCommand) }
@@ -2202,6 +2205,8 @@ func (s *server) sse(w http.ResponseWriter, r *http.Request) {
 	for _, message := range s.endpointSnapshotMessages() {
 		fmt.Fprintf(w, "data: %s\n\n", message)
 	}
+	b, _ = json.Marshal(map[string]any{"type": "fragments", "data": map[string]any{"fragments": s.fragmentStatusList()}})
+	fmt.Fprintf(w, "data: %s\n\n", b)
 	for _, line := range s.logs.snapshot() {
 		b, _ = json.Marshal(map[string]any{"type": "log", "data": line})
 		fmt.Fprintf(w, "data: %s\n\n", b)

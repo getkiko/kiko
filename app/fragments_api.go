@@ -248,8 +248,10 @@ func (s *server) changeFragment(w http.ResponseWriter, r *http.Request, name str
 		put = name
 	}
 	result, status, err := s.runFragmentsLocked(r.Context(), put)
-	if err != nil && errors.Is(err, errRuntimeUnsaved) {
-		// The core runs the change: the fragment stays as it was put.
+	if err != nil && (errors.Is(err, errRuntimeUnsaved) || data == nil) {
+		// The core runs the change, or a deletion stays one: the next
+		// configuration built goes without the fragment.
+		s.logs.add(fmt.Sprintf("[kiko] Fragment %s changed, but running it failed: %s", name, err.Error()))
 		writeJSON(w, status, map[string]any{"error": err.Error()})
 		return
 	}

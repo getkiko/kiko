@@ -39,8 +39,11 @@ func requireToken(token string, next http.Handler) http.Handler {
 var errEmbeddedFeature = errors.New("Not available in embedded mode")
 
 // embeddedRefused are the paths whose changes an embedded server refuses:
-// the system proxy, sync, remote access and HTTPS decryption.
-var embeddedRefused = []string{"/api/v1/system-proxy", "/api/v1/sync/", "/api/v1/remote", "/api/v1/mitm/"}
+// the system proxy, sync, remote access, HTTPS decryption, and sharing
+// USB devices and files.
+var embeddedRefused = []string{"/api/v1/system-proxy", "/api/v1/sync/", "/api/v1/remote", "/api/v1/mitm/",
+	// Sharing this computer's devices and files.
+	"/api/v1/usbip/", "/api/v1/taildrop/"}
 
 // refuseEmbedded answers 403 to the changes of embeddedRefused while the
 // server is embedded; reads still answer, with nothing set.

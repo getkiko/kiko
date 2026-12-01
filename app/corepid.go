@@ -92,10 +92,30 @@ func serverRunning(pid int, dataDir string) bool {
 	if !ok {
 		return false
 	}
-	if strings.Contains(args, dataDir) {
+	if namesPath(args, dataDir) {
 		return true
 	}
 	return !strings.Contains(args, "-data-dir") && strings.Contains(args, "kiko-server")
+}
+
+// namesPath reports whether a command line holds path as a whole
+// argument, or as a flag's value (-flag=path).
+func namesPath(args, path string) bool {
+	args = strings.TrimSpace(args)
+	for _, form := range []string{" " + path, "=" + path} {
+		for at := 0; ; {
+			i := strings.Index(args[at:], form)
+			if i < 0 {
+				break
+			}
+			end := at + i + len(form)
+			if end == len(args) || args[end] == ' ' {
+				return true
+			}
+			at = end
+		}
+	}
+	return false
 }
 
 // coreCommandLine reports whether args, a process's command line, is a

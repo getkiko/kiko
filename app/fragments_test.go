@@ -59,26 +59,28 @@ func TestValidateFragment(t *testing.T) {
 	for body, want := range map[string]string{
 		`{` + in + `}`:    "", // inbounds only
 		`{"inbounds":[]}`: "needs an inbound",
-		`{"inbounds":[{"type":"socks","tag":"kfrag.b.in"}]}`:                                                               "does not start with kfrag.a.",
-		`{"inbounds":[{"type":"socks","tag":"kfrag.a."}]}`:                                                                 "does not start with kfrag.a.",
-		`{"inbounds":[{"type":"tun","tag":"kfrag.a.in"}]}`:                                                                 "TUN",
-		`{"inbounds":[{"tag":"kfrag.a.in"}]}`:                                                                              "no type",
-		`{` + in + `,"outbounds":[{"type":"direct","tag":"direct"}]}`:                                                      "does not start with kfrag.a.",
-		`{` + in + `,"route":{"rules":[{"action":"reject"}]}}`:                                                             "names its inbounds",
-		`{` + in + `,"route":{"rules":[{"inbound":"mixed-in","action":"reject"}]}}`:                                        "not the fragment's",
-		`{` + in + `,"route":{"rules":[{"inbound":"kfrag.a.in","invert":true,"action":"reject"}]}}`:                        "inverted",
-		`{` + in + `,"route":{"rules":[{"type":"logical","mode":"or","rules":[],"action":"reject"}]}}`:                     "logical",
-		`{` + in + `,"route":{"rules":[{"inbound":"kfrag.a.in","script":["x"],"action":"reject"}]}}`:                       "scripts",
-		`{` + in + `,"dns":{"rules":[{"inbound":"kfrag.a.in","action":"script"}]}}`:                                        "scripts",
-		`{"inbounds":[{"type":"socks","tag":"kfrag.a.in","detour":"mixed-in"}]}`:                                           "not the fragment's",
-		`{` + in + `,"route":{"rules":[{"inbound":"kfrag.a.in","outbound":"kfrag.a.in"}]}}`:                                "not its own",
-		`{"inbounds":[{"type":"mixed","tag":"kfrag.a.in","set_system_proxy":true}]}`:                                       "system proxy",
-		`{` + in + `,"outbounds":[{"type":"selector","tag":"kfrag.a.s","outbounds":["proxy"]}]}`:                           "group",
-		`{` + in + `,"outbounds":[{"type":"socks","tag":"kfrag.a.s","server":"proxy.example"}]}`:                           "domain_resolver",
-		`{` + in + `,"outbounds":[{"type":"socks","tag":"kfrag.a.s","server":"proxy.example","domain_resolver":"local"}]}`: "",
-		`{` + in + `,"dns":{"servers":[{"type":"tls","tag":"kfrag.a.d","server":"dns.example"}]}}`:                         "domain_resolver",
-		`{` + in + `,"route":{"rule_set":[{"type":"remote","tag":"kfrag.a.r","url":"https://x"}]}}`:                        "download_detour",
-		`{` + in + `,"route":{"rules":[{"inbound":"kfrag.a.in","outbound":"kfrag.b.out"}]}}`:                               "not its own",
+		`{"inbounds":[{"type":"socks","tag":"kfrag.b.in"}]}`:                                                                "does not start with kfrag.a.",
+		`{"inbounds":[{"type":"socks","tag":"kfrag.a."}]}`:                                                                  "does not start with kfrag.a.",
+		`{"inbounds":[{"type":"tun","tag":"kfrag.a.in"}]}`:                                                                  "TUN",
+		`{"inbounds":[{"tag":"kfrag.a.in"}]}`:                                                                               "no type",
+		`{` + in + `,"outbounds":[{"type":"direct","tag":"direct"}]}`:                                                       "does not start with kfrag.a.",
+		`{` + in + `,"route":{"rules":[{"action":"reject"}]}}`:                                                              "names its inbounds",
+		`{` + in + `,"route":{"rules":[{"inbound":"mixed-in","action":"reject"}]}}`:                                         "not the fragment's",
+		`{` + in + `,"route":{"rules":[{"inbound":"kfrag.a.in","invert":true,"action":"reject"}]}}`:                         "inverted",
+		`{` + in + `,"route":{"rules":[{"type":"logical","mode":"or","rules":[],"action":"reject"}]}}`:                      "logical",
+		`{` + in + `,"route":{"rules":[{"inbound":"kfrag.a.in","script":["x"],"action":"reject"}]}}`:                        "scripts",
+		`{` + in + `,"dns":{"rules":[{"inbound":"kfrag.a.in","action":"script"}]}}`:                                         "scripts",
+		`{"inbounds":[{"type":"socks","tag":"kfrag.a.in","detour":"mixed-in"}]}`:                                            "not the fragment's",
+		`{` + in + `,"route":{"rules":[{"inbound":"kfrag.a.in","outbound":"kfrag.a.in"}]}}`:                                 "not its own",
+		`{"inbounds":[{"type":"mixed","tag":"kfrag.a.in","set_system_proxy":true}]}`:                                        "system proxy",
+		`{` + in + `,"outbounds":[{"type":"selector","tag":"kfrag.a.s","outbounds":["proxy"]}]}`:                            "group",
+		`{` + in + `,"outbounds":[{"type":"socks","tag":"kfrag.a.s","server":"proxy.example"}]}`:                            "domain_resolver",
+		`{` + in + `,"outbounds":[{"type":"socks","tag":"kfrag.a.s","server":"proxy.example","domain_resolver":"local"}]}`:  "",
+		`{` + in + `,"dns":{"servers":[{"type":"tls","tag":"kfrag.a.d","server":"dns.example"}]}}`:                          "domain_resolver",
+		`{` + in + `,"route":{"rule_set":[{"type":"remote","tag":"kfrag.a.r","url":"https://x"}]}}`:                         "download_detour",
+		`{` + in + `,"dns":{"servers":[{"type":"fakeip","tag":"kfrag.a.f"}]}}`:                                              "fake IP",
+		`{` + in + `,"route":{"rules":[{"inbound":"kfrag.a.in","action":"route-options","override_address":"127.0.0.1"}]}}`: "override",
+		`{` + in + `,"route":{"rules":[{"inbound":"kfrag.a.in","outbound":"kfrag.b.out"}]}}`:                                "not its own",
 	} {
 		f, err := decodeFragment([]byte(body))
 		if err == nil {
@@ -117,7 +119,7 @@ func decodeConfig(t *testing.T, data string) map[string]any {
 
 const mergeDocument = `{
 	"inbounds": [{"type": "mixed", "tag": "mixed-in", "listen_port": 7890}],
-	"outbounds": [{"type": "direct", "tag": "proxy"}],
+	"outbounds": [{"type": "socks", "tag": "proxy", "server": "1.2.3.4", "server_port": 1080}],
 	"dns": {"servers": [{"type": "local", "tag": "local"}], "rules": [{"domain": ["a.example"], "server": "local"}]},
 	"route": {"rules": [{"action": "sniff"}, {"domain": ["b.example"], "outbound": "proxy"}], "final": "proxy"}
 }`
@@ -326,6 +328,20 @@ func TestRuleMapOffsets(t *testing.T) {
 	}
 }
 
+// fragmentFixture is liveFixture applying a document whose "old" is a
+// proxy: fragments dial directly only through their own outbounds.
+func fragmentFixture(t *testing.T, fake *fakeLive) (*server, string) {
+	t.Helper()
+	result := fake.result
+	fake.result = &daemon.LiveConfigResult{Applied: true}
+	s, marker := liveFixture(t, fake)
+	if res := postJSON(s.applyLive, "POST", `{"outbounds":[{"type":"socks","tag":"old","server":"1.2.3.4","server_port":1080}],"route":{"final":"old"}}`); res.Code != 200 {
+		t.Fatalf("apply: %d %s", res.Code, res.Body)
+	}
+	fake.result, fake.calls = result, nil
+	return s, marker
+}
+
 func fragmentRequest(handler http.HandlerFunc, method, name, body string) *httptest.ResponseRecorder {
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(method, "/api/v1/fragments/"+name, strings.NewReader(body))
@@ -353,7 +369,7 @@ func runtimeText(t *testing.T, s *server) string {
 
 func TestFragmentsLive(t *testing.T) {
 	fake := &fakeLive{protocol: fragmentLiveApplyProtocol, result: &daemon.LiveConfigResult{Applied: true}}
-	s, marker := liveFixture(t, fake)
+	s, marker := fragmentFixture(t, fake)
 	document, _ := os.ReadFile(filepath.Join(s.dataDir, "config.json"))
 	res := fragmentRequest(s.putFragment, http.MethodPut, "vma", vmFragment("vma", "old"))
 	if body := fragmentBody(res); res.Code != 200 || !body.Applied || !body.Live {
@@ -432,7 +448,7 @@ func TestFragmentsLive(t *testing.T) {
 
 func TestFragmentsRestartRequired(t *testing.T) {
 	fake := &fakeLive{protocol: fragmentLiveApplyProtocol, result: &daemon.LiveConfigResult{RestartRequired: true, Reason: "inbounds or TUN changed, restart required"}}
-	s, marker := liveFixture(t, fake)
+	s, marker := fragmentFixture(t, fake)
 	res := fragmentRequest(s.putFragment, http.MethodPut, "vma", vmFragment("vma", "old"))
 	if body := fragmentBody(res); res.Code != 200 || !body.Applied || !body.Restarted {
 		t.Fatalf("put: %d %s", res.Code, res.Body)
@@ -563,9 +579,51 @@ func TestBusyFragments(t *testing.T) {
 	free, _ := net.Listen("tcp", "127.0.0.1:0")
 	freePort := free.Addr().(*net.TCPAddr).Port
 	free.Close()
-	busy := busyFragments(decodeConfig(t, `{"inbounds":[{"type":"mixed","tag":"m","listen_port":7890}]}`),
-		[]namedFragment{inbound("held", port), inbound("own", 7890), inbound("free", freePort)})
-	if busy["held"].mode != fragmentLeftOut || busy["own"].mode != fragmentLeftOut || len(busy) != 2 {
+	doc := decodeConfig(t, `{"inbounds":[{"type":"mixed","tag":"m","listen_port":7890}]}`)
+	fragments := []namedFragment{inbound("held", port), inbound("own", 7890), inbound("free", freePort)}
+	busy := busyFragments(doc, fragments, nil)
+	if busy["held"].mode != fragmentLeftOut || busy["own"].mode != fragmentLeftOut || len(busy) != 2 ||
+		!strings.Contains(busy["held"].reason, "address already in use") {
 		t.Fatalf("busy %+v", busy)
+	}
+	// The running core's own ports are its fragments'.
+	if busy := busyFragments(doc, fragments, map[int]bool{port: true}); len(busy) != 1 {
+		t.Fatalf("held %+v", busy)
+	}
+}
+
+// A fragment's direct outbounds refuse this computer's addresses when the
+// core can; one dialing through the document's direct outbound refuses
+// its connections.
+func TestFragmentsDialDirectlyOnTheirOwn(t *testing.T) {
+	s := mergeServer(t)
+	s.refuseLocal.once.Do(func() { s.refuseLocal.supported = true })
+	config := decodeConfig(t, `{"outbounds":[{"type":"direct","tag":"direct"},{"type":"socks","tag":"proxy","server":"1.2.3.4","server_port":1}]}`)
+	statuses, err := s.mergeFragments(config, []namedFragment{
+		{name: "vma", fragment: mustFragment(t, vmFragment("vma", "proxy"))},
+		{name: "vmb", fragment: mustFragment(t, vmFragment("vmb", "direct"))},
+	})
+	if err != nil || statuses[0].State != "running" || statuses[1].State != "refusing" {
+		t.Fatalf("%v %+v", err, statuses)
+	}
+	data, _ := json.Marshal(config)
+	if !strings.Contains(string(data), `{"refuse_local":true,"tag":"kfrag.vma.direct","type":"direct"}`) {
+		t.Fatalf("refuse_local: %s", data)
+	}
+}
+
+// A deletion whose apply fails stays one.
+func TestFragmentDeleteFailureStaysDeleted(t *testing.T) {
+	fake := &fakeLive{protocol: fragmentLiveApplyProtocol, result: &daemon.LiveConfigResult{Applied: true}}
+	s, _ := fragmentFixture(t, fake)
+	if res := fragmentRequest(s.putFragment, http.MethodPut, "vma", vmFragment("vma", "old")); res.Code != 200 {
+		t.Fatalf("put: %d %s", res.Code, res.Body)
+	}
+	fake.result = &daemon.LiveConfigResult{Reason: "broken"}
+	if res := fragmentRequest(s.deleteFragment, http.MethodDelete, "vma", ""); res.Code != 500 {
+		t.Fatalf("delete: %d %s", res.Code, res.Body)
+	}
+	if _, err := os.Stat(s.fragmentPath("vma")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("deleted fragment came back")
 	}
 }

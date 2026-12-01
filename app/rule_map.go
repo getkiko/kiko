@@ -233,13 +233,16 @@ func (m *ruleMapState) resolve(rule string) connRule {
 	}
 	index, description := splitConnRuleIndex(rule)
 	resolved := connRule{Label: description, set: true}
-	if index < 0 || strings.Contains(description, fragmentTagPrefix) {
-		// A fragment's rule (fragments.go) names no rule of the
-		// document's.
+	if index < 0 {
 		return resolved
 	}
 	m.mu.RLock()
+	// A fragment's rule (fragments.go), before the document's, names
+	// none of them.
 	ref, ok := m.byIndex[index-m.routeOffset]
+	if index < m.routeOffset {
+		ok = false
+	}
 	m.mu.RUnlock()
 	if !ok {
 		return resolved
