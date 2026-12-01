@@ -135,6 +135,19 @@ type Shell interface {
 	OpenURL(url string) error
 }
 
+// FileSaving is a Shell that tells whether SaveFile can ask where to save
+// files; a Shell without it can.
+type FileSaving interface {
+	SavesFiles() bool
+}
+
+// SavesFiles reports whether the shell saves files (FileSaving): the
+// pages offer exports only then.
+func (e *Env) SavesFiles() bool {
+	fs, ok := e.Shell.(FileSaving)
+	return !ok || fs.SavesFiles()
+}
+
 // Languages is a Shell that chooses the language the app shows, as the
 // desktop shell does; Settings offers the choice through it.
 type Languages interface {
@@ -235,8 +248,11 @@ type Env struct {
 	// fixedInvalidate is set by SetInvalidate: Drain keeps that function.
 	fixedInvalidate bool
 
-	toasts     []string
-	navigate   func(page string, arg any)
+	toasts   []string
+	navigate func(page string, arg any)
+	// pages are the pages Navigate reaches, nil for every page
+	// (SetPages).
+	pages      map[string]bool
 	visible    bool
 	background context.Context
 }
@@ -362,6 +378,21 @@ func (e *Env) Navigate(page string, arg any) {
 
 // SetNavigator is how the console receives Navigate.
 func (e *Env) SetNavigator(fn func(page string, arg any)) { e.navigate = fn }
+
+// SetPages limits the pages Navigate reaches to pages, for a host showing
+// some of the console's workspaces; without it every page is reached.
+func (e *Env) SetPages(pages ...string) {
+	e.pages = map[string]bool{}
+	for _, page := range pages {
+		e.pages[page] = true
+	}
+}
+
+// CanNavigate reports whether Navigate reaches page: links to a page the
+// host does not show are plain text, and its actions left out. UI thread.
+func (e *Env) CanNavigate(page string) bool {
+	return e.navigate != nil && (e.pages == nil || e.pages[page])
+}
 
 // Visible reports whether the window is shown and not minimized; streams
 // pause while it is not. UI thread.

@@ -29,6 +29,10 @@ func SetInsets(in Insets) Insets {
 	return was
 }
 
+// WindowInsets are the Insets SetInsets keeps, for overlays of a page's
+// own at the window's edges.
+func WindowInsets() Insets { return insets }
+
 // backdropPadding pads a dialog's backdrop: 16 DIPs inside the window's
 // Insets.
 func backdropPadding(backdrop ui.Element) ui.Element {

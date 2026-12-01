@@ -15,8 +15,6 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/nodeview/exits"
 	"github.com/getkiko/kiko/app/mygo/internal/store"
-	"github.com/getkiko/kiko/app/mygo/internal/workspaces/rewrites"
-	"github.com/getkiko/kiko/app/mygo/internal/workspaces/scripts"
 )
 
 // Preference keys of the HTTP Requests monitor.
@@ -47,10 +45,11 @@ type httpMonitor struct {
 	doc docEditor
 	// names name the source addresses, nil naming none.
 	names *sourceNamer
-	// rw is the rewrite rule editor dialog, made on first use.
-	rw *rewrites.Editors
-	// sc is the script editor dialog, made on first use.
-	sc *scripts.Editors
+	// tags name inbounds and outbounds as the host does.
+	tags tagNamer
+	// actions open the Rewrites workspace's editors from a request, nil
+	// for none (Options.HTTPActions).
+	actions HTTPActions
 	// nodes is the document whose servers "Test Exit" tests, nil without
 	// one; exits bring the exchanges' exits down to them.
 	nodes *store.Store
@@ -158,11 +157,8 @@ func (m *httpMonitor) setActive(active bool) {
 		}
 		m.connected, m.confirm.Open = false, false
 		m.rp.open, m.har.open = false, false
-		if m.rw != nil {
-			m.rw.Close()
-		}
-		if m.sc != nil {
-			m.sc.Close()
+		if m.actions != nil {
+			m.actions.Close()
 		}
 		m.cancelExport()
 		m.insp.stop()

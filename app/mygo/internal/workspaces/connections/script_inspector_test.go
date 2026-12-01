@@ -8,6 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/testkit"
+	"github.com/getkiko/kiko/app/mygo/internal/workspaces/connections/httpeditors"
 )
 
 // "Add script for this request" opens the script editor for the record:
@@ -28,7 +29,7 @@ func TestInspectorAddScript(t *testing.T) {
 		!strings.HasPrefix(s.ID, "script_") {
 		t.Fatalf("script %+v", s)
 	}
-	testkit.Until(t, tt, func() bool { return !h.w.http.sc.Open() })
+	testkit.Until(t, tt, func() bool { return !h.w.http.actions.(*httpeditors.Editors).Scripts.Open() })
 }
 
 // A script hit opens its script for editing; a hit whose script is gone
@@ -42,9 +43,9 @@ func TestInspectorEditScriptFromHit(t *testing.T) {
 	testkit.UntilText(t, tt, "概览")
 	h.click(t, "编辑脚本")
 	testkit.UntilText(t, tt, "编辑脚本")
-	testkit.Until(t, tt, func() bool { return h.w.http.sc.Open() })
+	testkit.Until(t, tt, func() bool { return h.w.http.actions.(*httpeditors.Editors).Scripts.Open() })
 	tt.Key(0, ui.KeyEscape)
-	testkit.Until(t, tt, func() bool { return !h.w.http.sc.Open() })
+	testkit.Until(t, tt, func() bool { return !h.w.http.actions.(*httpeditors.Editors).Scripts.Open() })
 	// The other six hits name scripts that do not exist: their buttons
 	// are disabled by that lookup.
 	for _, tag := range []string{"mock", "broken", "slow", "big", "streamed", "noisy"} {

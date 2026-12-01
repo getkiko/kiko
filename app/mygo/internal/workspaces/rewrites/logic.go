@@ -10,6 +10,7 @@ import (
 
 	"github.com/getkiko/kiko/app/mygo/locales"
 
+	"github.com/getkiko/kiko/app/mygo/internal/httprules"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 )
@@ -55,9 +56,8 @@ func (k Kind) idPrefix() string {
 }
 
 // URLPattern is the pattern that matches exactly url.
-func URLPattern(url string) string { return "^" + regexp.QuoteMeta(url) + "$" }
+func URLPattern(url string) string { return httprules.URLPattern(url) }
 
-// rulesOf returns the rewrite rules of doc, nil without any.
 func rulesOf(doc *model.Doc) *model.HTTPRewrites {
 	if doc == nil || doc.HTTPTools == nil {
 		return nil
@@ -84,33 +84,7 @@ func MITMEnabled(doc *model.Doc) bool {
 // RuleName resolves the name of a rule by id from the document, the id
 // itself when the rule is gone or has no name, a pattern standing for it
 // when it has no name.
-func RuleName(doc *model.Doc, id string) string {
-	r := rulesOf(doc)
-	if r == nil || id == "" {
-		return id
-	}
-	for _, u := range r.URL {
-		if u.ID == id {
-			return firstText(u.Name, u.Pattern, id)
-		}
-	}
-	for _, h := range r.Headers {
-		if h.ID == id {
-			return firstText(h.Name, h.Pattern, id)
-		}
-	}
-	for _, m := range r.MapLocal {
-		if m.ID == id {
-			return firstText(m.Name, m.Pattern, id)
-		}
-	}
-	for _, b := range r.Body {
-		if b.ID == id {
-			return firstText(b.Name, b.Pattern, id)
-		}
-	}
-	return id
-}
+func RuleName(doc *model.Doc, id string) string { return httprules.RuleName(doc, id) }
 
 func firstText(texts ...string) string {
 	for _, t := range texts {
@@ -122,29 +96,7 @@ func firstText(texts ...string) string {
 }
 
 // URLActionLabel is the action's name.
-func URLActionLabel(action string) string {
-	switch action {
-	case model.URLActionReject:
-		return locales.CommonReject()
-	case model.URLActionReject200:
-		return locales.RewritesReturn200Empty()
-	case model.URLActionRejectImg:
-		return locales.RewritesReturnTransparent()
-	case model.URLActionTinyGIF:
-		return locales.RewritesReturnGif()
-	case model.URLActionRejectDict:
-		return locales.RewritesReturnEmptyObject()
-	case model.URLActionRejectArray:
-		return locales.RewritesReturnEmptyArray()
-	case model.URLActionFound:
-		return locales.RewritesRedirect302()
-	case model.URLActionTemporary:
-		return locales.RewritesRedirect307()
-	case model.URLActionHeader:
-		return locales.RewritesRewriteHost()
-	}
-	return action
-}
+func URLActionLabel(action string) string { return httprules.URLActionLabel(action) }
 
 // urlActions are the choices of a URL rewrite, in the order listed.
 var urlActions = []string{
@@ -154,19 +106,7 @@ var urlActions = []string{
 }
 
 // HeaderActionLabel is the header operation's name.
-func HeaderActionLabel(action string) string {
-	switch action {
-	case model.HeaderActionAdd:
-		return locales.CommonAdd()
-	case model.HeaderActionDelete:
-		return locales.CommonDelete()
-	case model.HeaderActionReplace:
-		return locales.RewritesReplace()
-	case model.HeaderActionReplaceRegex:
-		return locales.RewritesRegexReplace()
-	}
-	return action
-}
+func HeaderActionLabel(action string) string { return httprules.HeaderActionLabel(action) }
 
 // headerActions are the header operations, in the order listed.
 var headerActions = []string{
@@ -201,19 +141,7 @@ func headerSummary(r *model.HeaderRewrite) string {
 }
 
 // BodyActionLabel is the body edit's name.
-func BodyActionLabel(action string) string {
-	switch action {
-	case model.BodyActionReplaceRegex:
-		return locales.RewritesRegexReplace()
-	case model.BodyActionJSONSet:
-		return locales.RewritesJsonSet()
-	case model.BodyActionJSONDelete:
-		return locales.RewritesJsonDelete()
-	case model.BodyActionJSONAppend:
-		return locales.RewritesJsonAppend()
-	}
-	return action
-}
+func BodyActionLabel(action string) string { return httprules.BodyActionLabel(action) }
 
 // bodyActions are the body edit actions, in the order listed.
 var bodyActions = []string{

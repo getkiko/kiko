@@ -3,8 +3,8 @@
 The packages here are for other projects to import, from the module
 `github.com/getkiko/kiko/app/mygo`. They are under the GNU General Public
 License v3.0 or later, like the rest of Kiko, and under the MIT License
-too, as [LICENSE](LICENSE) says, with the app's packages `proxyui` and
-`components` link.
+too, as [LICENSE](LICENSE) says, with the app's packages `proxyui`,
+`components` and `connections` link.
 
 | Package | What it is |
 | --- | --- |
@@ -13,6 +13,7 @@ too, as [LICENSE](LICENSE) says, with the app's packages `proxyui` and
 | `subscription` | Share links (parse and format), the `Subscription-Userinfo` header, and a subscription converter (sing-box JSON, Clash YAML, share links) |
 | `proxyui` | Kiko's editor of proxy subscriptions and nodes for another app's window: the cards, editors, add menu and clipboard import of Kiko's Components page, the proxy chain editor, and the library behind them (`NewDoc`, `Encode`, `Decode`, `Apply`, `SingBox`) |
 | `components` | Kiko's Components page for another app's window, showing a kiko-server's document (`kiko-server --embedded`): subscriptions, outbounds and policy groups, with an apply bar |
+| `connections` | Kiko's Connections page for another app's window, showing a kiko-server's connections and DNS queries (`kiko-server --embedded`), optionally its HTTP requests |
 
 ## proxyui
 
@@ -64,6 +65,32 @@ package documentation shows a host; in short:
   the tags the core runs the outbounds under, by their IDs.
 - It shows neither endpoints (the package endpoints is not linked) nor,
   with `Options.NoInbounds`, inbounds.
+
+Its `TestDependencies` keeps the packages it links to those `LICENSE`
+names.
+
+## connections
+
+`connections` shows the Connections page of a kiko-server the app runs:
+the Network Connections and DNS Queries monitors, with their filters,
+groups and inspectors, and the HTTP Requests monitor unless
+`Options.NoHTTP`. Its package documentation shows a host; in short:
+
+- `connections.New(connections.Options{ServerURL: …, Token: …})` once;
+  `View`, `Frame`, `SetActive`, `Reconfigure` and `Close` as
+  `components`. A hidden page polls nothing and follows no stream.
+- `Options.TagName` names inbounds and outbounds (a virtual machine's
+  inbound by the machine's name) in the list, the filters, the rules and
+  the inspectors; the filters keep the tags as their values.
+  `InboundTitle` retitles the inbounds, `DefaultColumns` chooses the
+  first columns, `NoFavicons` leaves out website icons, `PrefsPath`
+  keeps the view's preferences.
+- The page links to no other page: links to Routing, Processes, Usage
+  and Settings are plain text, and "Add to rule", the rewrite actions
+  and exports are left out.
+- In a window narrower than 800 DIPs its filters and inspector open as
+  panels at the window's edges, inside the insets `proxyui.SetInsets`
+  keeps.
 
 Its `TestDependencies` keeps the packages it links to those `LICENSE`
 names.

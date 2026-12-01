@@ -153,21 +153,23 @@ func (m *connMonitor) toolbar(c *ui.Context, d *connDerived, hasFilters bool) {
 			clearDisabled := d.totals.All == 0 || !m.loaded || m.streamErr != "" || m.busy && !m.clearConfirm.Busy
 			more := kit.IconButton(c, kit.SymEllipsis, locales.CommonMoreActions(), kit.IconButtonOptions{})
 			more.PopoverMenuButton(func(menu *ui.Menu) {
-				menu.Submenu(locales.ConnExportAllHistory(), func(sub *ui.Menu) {
-					for _, kind := range []string{"csv", "json"} {
-						if sub.Item(kindLabel(kind)).Chosen() {
-							m.exportHistory(kind)
+				if m.env.SavesFiles() {
+					menu.Submenu(locales.ConnExportAllHistory(), func(sub *ui.Menu) {
+						for _, kind := range []string{"csv", "json"} {
+							if sub.Item(kindLabel(kind)).Chosen() {
+								m.exportHistory(kind)
+							}
 						}
-					}
-				})
-				menu.Submenu(locales.ConnExportFiltered(), func(sub *ui.Menu) {
-					for _, kind := range []string{"csv", "json"} {
-						if sub.Item(kindLabel(kind)).Chosen() {
-							m.exportRows(kind)
+					})
+					menu.Submenu(locales.ConnExportFiltered(), func(sub *ui.Menu) {
+						for _, kind := range []string{"csv", "json"} {
+							if sub.Item(kindLabel(kind)).Chosen() {
+								m.exportRows(kind)
+							}
 						}
-					}
-				})
-				menu.Separator()
+					})
+					menu.Separator()
+				}
 				if menu.Item(locales.ConnCloseAll()).Disabled(closeDisabled).Chosen() {
 					m.confirm.Open = true
 				}
@@ -283,13 +285,15 @@ func (m *connMonitor) filterPane(c *ui.Context, d *connDerived) {
 			if len(options) == 0 {
 				continue
 			}
-			kit.FacetGroup(c, facetLabels()[f], m.facets.Of(string(f)), len(options),
+			kit.FacetGroup(c, m.facetLabel(f), m.facets.Of(string(f)), len(options),
 				func(i int) string {
 					switch f {
 					case facetSource:
 						return names.Text(options[i].value)
 					case facetPID:
 						return strings.TrimSpace(options[i].value + " " + d.pidName(options[i].value))
+					case facetInbound, facetOutbound:
+						return strings.TrimSpace(m.tags.text(options[i].value) + " " + options[i].value)
 					}
 					return options[i].value
 				},
@@ -309,9 +313,15 @@ func (m *connMonitor) filterPane(c *ui.Context, d *connDerived) {
 					}
 					key := c.Key(facetKey(f, option.value))
 					var o ui.Element
-					if f == facetPID {
+					name, named := m.tags.named(option.value)
+					switch {
+					case f == facetPID:
 						o = kit.FilterOptionIconNamed(key, kit.FilterConnection, m.filter.Has(f, option.value), icon, option.value, d.pidName(option.value), optionCount(option.count))
-					} else {
+					case (f == facetInbound || f == facetOutbound) && named:
+						// The host's name; its tag, the filter's value, in the hint.
+						o = kit.FilterOption(key, kit.FilterConnection, m.filter.Has(f, option.value), icon, name, option.count)
+						kit.Hint(c, o, option.value)
+					default:
 						o = kit.FilterOption(key, kit.FilterConnection, m.filter.Has(f, option.value), icon, locales.T(option.value), option.count)
 					}
 					if o.Clicked() {
@@ -346,7 +356,7 @@ func (m *connMonitor) list(c *ui.Context, d *connDerived, now time.Time) {
 	names := m.sourceNames()
 	columns := make([]kit.Column, len(m.columns))
 	for i, col := range m.columns {
-		column := kit.Column{ID: string(col), Title: columnLabels()[col], Sortable: true, Width: columnWidths[col]}
+		column := kit.Column{ID: string(col), Title: m.columnLabel(col), Sortable: true, Width: columnWidths[col]}
 		if col == colHost || col == colRule {
 			column.Width, column.MinWidth, column.Grow = 0, columnWidths[col], columnWidths[col]/300
 		}
@@ -430,7 +440,7 @@ func (m *connMonitor) siteIcon(c *ui.Context, domain string, size float32) {
 	switch {
 	case domain == "" || net.ParseIP(strings.Trim(domain, "[]")) != nil:
 		domainGroupIcon(c, true, size)
-	case favicon.Root(domain) == "":
+	case favicon.Root(domain) == "" || m.noFavicons:
 		domainGroupIcon(c, false, size)
 	default:
 		favicon.Site(c, m.env, m.store, domain, size)
@@ -439,7 +449,7 @@ func (m *connMonitor) siteIcon(c *ui.Context, domain string, size float32) {
 
 // sites reports whether website icons show; without them a row leads
 // with its process's icon, as before.
-func (m *connMonitor) sites() bool { return favicon.On(m.env, m.store) }
+func (m *connMonitor) sites() bool { return !m.noFavicons && favicon.On(m.env, m.store) }
 
 // rowIcon is the icon a connection leads with: its site's, or its
 // process's while website icons are off.
@@ -546,7 +556,7 @@ func (m *connMonitor) cell(c *ui.Context, d *connDerived, names *srcname.Names, 
 		})
 	case colRule:
 		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-			kit.Clipped(c, firstNonEmpty(ruleText(conn), "—"), kit.FontTable, 600)
+			kit.Clipped(c, firstNonEmpty(m.tags.rule(ruleText(conn)), "—"), kit.FontTable, 600)
 			if conn.Rejected() {
 				ui.Row(c).Gap(5).Children(func() {
 					ui.Box(c).Size(6, 6).Radius(3).Background(k.Danger).Shrink(0)
@@ -554,7 +564,7 @@ func (m *connMonitor) cell(c *ui.Context, d *connDerived, names *srcname.Names, 
 				})
 				return
 			}
-			kit.Clipped(c, pathText(m.path(conn)), kit.FontCaption, 400).TextColor(k.Label3)
+			kit.Clipped(c, pathText(m.tags.path(m.path(conn))), kit.FontCaption, 400).TextColor(k.Label3)
 		})
 	case colUploadRate:
 		rate(c, kit.SymArrowUp, upColor, kit.Rate(row.UpRate))
@@ -566,6 +576,10 @@ func (m *connMonitor) cell(c *ui.Context, d *connDerived, names *srcname.Names, 
 		kit.NumberCell(c, kit.Bytes(float64(row.DownTotal)))
 	case colSource:
 		kit.NamedCell(c, firstNonEmpty(conn.Source, "—"), sourceName(names, conn.Source), "")
+	case colInbound:
+		m.tags.cell(c, conn.Inbound, conn.InboundType)
+	case colOutbound:
+		m.tags.cell(c, conn.Outbound, conn.OutboundType)
 	case colCreated:
 		ui.Text(c, formatConnectionTime(int64(conn.CreatedAt), now)).FontSize(kit.FontCaption).TextColor(k.Label3).FontFeatures("tnum").SingleLine()
 	case colNetwork:
@@ -762,7 +776,7 @@ func (m *connMonitor) columnSettings(c *ui.Context) {
 			ui.Row(rc).Height(34).PaddingX(4).Gap(8).Children(func() {
 				checked := slices.Contains(m.columns, col)
 				locked := col == colHost && m.mode != groupNone
-				box := kit.Checkbox(rc, &checked, columnLabels()[col]).Disabled(locked)
+				box := kit.Checkbox(rc, &checked, m.columnLabel(col)).Disabled(locked)
 				if locked {
 					kit.Hint(rc, box, locales.ConnGroupingNeedsHost())
 				}

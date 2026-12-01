@@ -67,6 +67,12 @@ func ruleTarget(d *connDerived, conn *api.Connection) ruleactions.Target {
 	}
 }
 
+// ruleActions reports whether "Add to rule" shows: the host shows the
+// Routing workspace it adds to.
+func (m *connMonitor) ruleActions() bool {
+	return !m.noRuleActions && m.store != nil && m.env.CanNavigate(env.PageRoute)
+}
+
 // processUsage shows the usage of a process path by main domain.
 func (m *connMonitor) processUsage(path string) {
 	m.env.Navigate(env.PageUsage, env.UsageView{Group: "rootDomain", Filters: map[string]string{"process": path}})
@@ -87,7 +93,7 @@ func (m *connMonitor) rowMenu(c *ui.Context, d *connDerived, menu *ui.Menu, v vi
 
 	for _, f := range []facet{facetProcess, facetSource, facetOutbound} {
 		value := facetOf(conn, f)
-		if menu.Item(fmt.Sprintf(locales.ConnShowOnlyFacet(), facetLabels()[f], value)).Checked(m.filter.IsOnly(f, value)).Chosen() {
+		if menu.Item(fmt.Sprintf(locales.ConnShowOnlyFacet(), m.facetLabel(f), m.tags.text(value))).Checked(m.filter.IsOnly(f, value)).Chosen() {
 			m.onlyFilter(f, value)
 		}
 	}
@@ -102,18 +108,20 @@ func (m *connMonitor) rowMenu(c *ui.Context, d *connDerived, menu *ui.Menu, v vi
 		}
 	}
 	menu.Separator()
-	if menu.Item(locales.ConnShowProcessDetails()).Disabled(p.PID <= 0).Chosen() {
+	if m.env.CanNavigate(env.PageProcesses) && menu.Item(locales.ConnShowProcessDetails()).Disabled(p.PID <= 0).Chosen() {
 		m.env.Navigate(env.PageProcesses, p.PID)
 	}
-	if menu.Item(locales.ConnShowProcessUsage()).Disabled(p.Path == "").Chosen() {
+	if m.env.CanNavigate(env.PageUsage) && menu.Item(locales.ConnShowProcessUsage()).Disabled(p.Path == "").Chosen() {
 		m.processUsage(p.Path)
 	}
-	if menu.Item(locales.CommonShowDomainUsage()).Disabled(conn.Domain == "").Chosen() {
+	if m.env.CanNavigate(env.PageUsage) && menu.Item(locales.CommonShowDomainUsage()).Disabled(conn.Domain == "").Chosen() {
 		m.env.Navigate(env.PageUsage, env.UsageView{Group: "host", Filters: map[string]string{"rootDomain": ruleactions.RootDomain(conn.Domain)}})
 	}
 	m.exitTests(menu, conn)
 	menu.Separator()
-	ruleactions.Menu(menu, m.env, m.store, ruleTarget(d, conn))
+	if m.ruleActions() {
+		ruleactions.Menu(menu, m.env, m.store, ruleTarget(d, conn))
+	}
 	menu.Submenu(locales.CommonCopy(), func(sub *ui.Menu) {
 		copyItem(c, sub, locales.CommonHost(), hostName(conn))
 		copyItem(c, sub, locales.CommonDestination(), conn.Destination)
@@ -169,14 +177,16 @@ func (m *connMonitor) groupMenu(c *ui.Context, menu *ui.Menu, group *node) {
 		m.expanded()[group.Key] = !open
 	}
 	menu.Separator()
-	if menu.Item(locales.ConnShowProcessDetails()).Disabled(p.PID <= 0).Chosen() {
+	if m.env.CanNavigate(env.PageProcesses) && menu.Item(locales.ConnShowProcessDetails()).Disabled(p.PID <= 0).Chosen() {
 		m.env.Navigate(env.PageProcesses, p.PID)
 	}
-	if menu.Item(locales.ConnShowProcessUsage()).Disabled(p.Path == "").Chosen() {
+	if m.env.CanNavigate(env.PageUsage) && menu.Item(locales.ConnShowProcessUsage()).Disabled(p.Path == "").Chosen() {
 		m.processUsage(p.Path)
 	}
 	menu.Separator()
-	ruleactions.Menu(menu, m.env, m.store, ruleactions.Target{ProcessName: baseName(p.Path), ProcessPath: p.Path, AppPath: p.AppPath, AppName: p.AppName})
+	if m.ruleActions() {
+		ruleactions.Menu(menu, m.env, m.store, ruleactions.Target{ProcessName: baseName(p.Path), ProcessPath: p.Path, AppPath: p.AppPath, AppName: p.AppName})
+	}
 	menu.Submenu(locales.CommonCopy(), func(sub *ui.Menu) {
 		copyItem(c, sub, locales.CommonName(), group.Label)
 		copyItem(c, sub, locales.CommonProcessPath(), p.Path)
@@ -203,7 +213,7 @@ func (m *connMonitor) domainGroupMenu(c *ui.Context, menu *ui.Menu, group *node)
 	}
 	domain := group.Label
 	menu.Separator()
-	if menu.Item(locales.CommonShowDomainUsage()).Chosen() {
+	if m.env.CanNavigate(env.PageUsage) && menu.Item(locales.CommonShowDomainUsage()).Chosen() {
 		filter := map[string]string{"host": domain}
 		if strings.HasPrefix(group.Key, "root:") {
 			filter = map[string]string{"rootDomain": domain}
@@ -211,7 +221,9 @@ func (m *connMonitor) domainGroupMenu(c *ui.Context, menu *ui.Menu, group *node)
 		m.env.Navigate(env.PageUsage, env.UsageView{Group: "host", Filters: filter})
 	}
 	menu.Separator()
-	ruleactions.Menu(menu, m.env, m.store, ruleactions.Target{Domain: domain})
+	if m.ruleActions() {
+		ruleactions.Menu(menu, m.env, m.store, ruleactions.Target{Domain: domain})
+	}
 	menu.Submenu(locales.CommonCopy(), func(sub *ui.Menu) {
 		copyItem(c, sub, locales.CommonDomain(), domain)
 	})

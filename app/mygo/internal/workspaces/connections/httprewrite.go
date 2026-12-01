@@ -8,54 +8,45 @@ import (
 
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
+	"github.com/getkiko/kiko/app/mygo/internal/httprules"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
-	"github.com/getkiko/kiko/app/mygo/internal/workspaces/rewrites"
-	"github.com/getkiko/kiko/app/mygo/internal/workspaces/scripts"
 )
 
-// rwEditors returns the rule editors of the shared Rewrites dialogs, nil
-// without a document.
-func (m *httpMonitor) rwEditors() *rewrites.Editors {
-	if m.rw == nil && m.doc != nil {
-		m.rw = rewrites.NewEditors(m.env, m.doc)
-	}
-	return m.rw
-}
-
-// scEditors returns the script editor dialog, nil without a document.
-func (m *httpMonitor) scEditors() *scripts.Editors {
-	if m.sc == nil && m.doc != nil {
-		m.sc = scripts.NewEditors(m.env, m.doc)
-	}
-	return m.sc
+// HTTPActions open the Rewrites workspace's editors from a request of the
+// HTTP Requests monitor (package httpeditors); without them the monitor
+// offers none.
+type HTTPActions interface {
+	// AddURLRewrite opens the editor of a new URL rewrite matching url.
+	AddURLRewrite(url string)
+	// SaveMapLocal opens the editor of a new local mapping of url
+	// answering with status, headers and body; notice says what of the
+	// response it lacks.
+	SaveMapLocal(url string, status int, headers []model.HeaderField, body []byte, notice string)
+	// AddScript opens the editor of a new script matching url, tested on
+	// the record id's response when response, else its request.
+	AddScript(url, id string, response bool)
+	// EditScript opens the script tagged tag; false when it is gone.
+	EditScript(tag string) bool
+	// View builds the open dialogs; TakeClosed reports one closed since
+	// the last call; Close closes them.
+	View(c *ui.Context)
+	TakeClosed() bool
+	Close()
 }
 
 // addScript opens the script editor for a new script that matches the
 // record's URL and starts its test from the record: a response script when
 // the record has a response.
 func (m *httpMonitor) addScript(r *httpRow) {
-	sc := m.scEditors()
-	if sc == nil {
-		return
+	if m.actions != nil {
+		m.actions.AddScript(r.URL, r.ID, r.Status > 0)
 	}
-	seed := scripts.Seed{Pattern: rewrites.URLPattern(r.URL), TestURL: r.URL, Type: model.ScriptHTTPRequest,
-		Record: &scripts.TestSeed{ID: r.ID, Side: api.HTTPSideRequest}}
-	if r.Status > 0 {
-		seed.Type = model.ScriptHTTPResponse
-		seed.Record.Side = api.HTTPSideResponse
-	}
-	sc.New(seed)
 }
 
 // editScript opens the script a hit names; false when it is gone.
 func (m *httpMonitor) editScript(h api.HTTPRewriteHit) bool {
-	sc := m.scEditors()
-	if sc == nil {
-		return false
-	}
-	s := scripts.Find(m.docOf(), hitTag(h))
-	return s != nil && sc.Edit(s.ID)
+	return m.actions != nil && m.actions.EditScript(hitTag(h))
 }
 
 // hitTag is the tag of the script a hit names.
@@ -72,20 +63,11 @@ func hitTag(h api.HTTPRewriteHit) string {
 	return ""
 }
 
-// addRewrite opens the editor for a new rule of kind that matches the
-// record's URL.
-func (m *httpMonitor) addRewrite(r *httpRow, kind rewrites.Kind) {
-	if rw := m.rwEditors(); rw != nil {
-		rw.New(kind, rewrites.Seed{Pattern: rewrites.URLPattern(r.URL), TestURL: r.URL})
-	}
-}
-
 // saveAsLocalMapping opens the local mapping editor with the record's
 // response: its status, its headers without framing and encoding fields
 // and its decoded body.
 func (m *httpMonitor) saveAsLocalMapping(r *httpRow) {
-	rw := m.rwEditors()
-	if rw == nil {
+	if m.actions == nil {
 		return
 	}
 	headers := make([]model.HeaderField, len(r.ResponseHeaders))
@@ -93,14 +75,7 @@ func (m *httpMonitor) saveAsLocalMapping(r *httpRow) {
 		headers[i] = model.HeaderField{Name: h.Name, Value: h.Value}
 	}
 	incomplete := locales.ConnHttpBodyIncomplete()
-	open := func(body []byte, notice string) {
-		rule, err := rewrites.MapLocalFromResponse(r.URL, r.Status, headers, body)
-		if err != nil {
-			m.env.Toast(err.Error())
-			rule.Body, rule.BodyBase64 = "", ""
-		}
-		rw.New(rewrites.KindMapLocal, rewrites.Seed{Pattern: rule.Pattern, TestURL: r.URL, MapLocal: &rule, Notice: notice})
-	}
+	open := func(body []byte, notice string) { m.actions.SaveMapLocal(r.URL, r.Status, headers, body, notice) }
 	if r.ResponseBytes == 0 {
 		open(nil, "")
 		return
@@ -125,12 +100,15 @@ func (m *httpMonitor) saveAsLocalMapping(r *httpRow) {
 
 // rewriteMenu adds the rewrite actions to a record's context menu.
 func (m *httpMonitor) rewriteMenu(menu *ui.Menu, r *httpRow) {
+	if m.actions == nil {
+		return
+	}
 	menu.Separator()
 	if menu.Item(locales.ConnHttpSaveLocalMapping()).Disabled(m.doc == nil || r.live()).Chosen() {
 		m.saveAsLocalMapping(r)
 	}
 	if menu.Item(locales.ConnHttpAddUrlRewrite()).Disabled(m.doc == nil).Chosen() {
-		m.addRewrite(r, rewrites.KindURL)
+		m.actions.AddURLRewrite(r.URL)
 	}
 	if menu.Item(locales.ConnHttpAddScript()).Disabled(m.doc == nil).Chosen() {
 		m.addScript(r)
@@ -139,11 +117,14 @@ func (m *httpMonitor) rewriteMenu(menu *ui.Menu, r *httpRow) {
 
 // rewriteButtons are the inspector's rewrite actions.
 func (m *httpMonitor) rewriteButtons(c *ui.Context, r *httpRow) {
+	if m.actions == nil {
+		return
+	}
 	ui.Column(c).Gap(8).AlignItems(ui.Start).Shrink(0).Children(func() {
 		kit.Button(c, locales.ConnHttpSaveLocalMapping(), kit.ButtonOptions{Small: true, Icon: kit.SymFileDown, Disabled: m.doc == nil || r.live()}).
 			OnClick(func() { m.saveAsLocalMapping(r) })
 		kit.Button(c, locales.ConnHttpAddUrlRewrite(), kit.ButtonOptions{Small: true, Icon: kit.SymWandSparkles, Disabled: m.doc == nil}).
-			OnClick(func() { m.addRewrite(r, rewrites.KindURL) })
+			OnClick(func() { m.actions.AddURLRewrite(r.URL) })
 		kit.Button(c, locales.ConnHttpAddScript(), kit.ButtonOptions{Small: true, Icon: kit.SymFileCode, Disabled: m.doc == nil}).
 			OnClick(func() { m.addScript(r) })
 	})
@@ -221,7 +202,7 @@ func rewriteDetail(h api.HTTPRewriteHit) string {
 	var parts []string
 	switch h.Kind {
 	case "url":
-		action := rewrites.URLActionLabel(h.Action)
+		action := httprules.URLActionLabel(h.Action)
 		if h.Target != "" {
 			action += " → " + h.Target
 		}
@@ -251,10 +232,10 @@ func rewriteDetail(h api.HTTPRewriteHit) string {
 }
 
 // scriptActionLabel names what a script hit did.
-func scriptActionLabel(action string) string { return scripts.ActionLabel(action) }
+func scriptActionLabel(action string) string { return httprules.ScriptActionLabel(action) }
 
 // scriptDuration formats a run time given in microseconds.
-func scriptDuration(us int64) string { return scripts.Duration(us) }
+func scriptDuration(us int64) string { return httprules.Duration(us) }
 
 // scriptSkipReason is why a script did not run: the run's reason, or the
 // change {Op: "skipped", Name: reason} of older cores.
@@ -277,7 +258,7 @@ func hitTitle(doc *model.Doc, h api.HTTPRewriteHit) string {
 		return o.title()
 	}
 	if h.Kind != "script" {
-		return rewrites.RuleName(doc, h.Rule)
+		return httprules.RuleName(doc, h.Rule)
 	}
 	tag := h.Target
 	if tag == "" {
@@ -294,7 +275,7 @@ func hitTitle(doc *model.Doc, h api.HTTPRewriteHit) string {
 }
 
 // bodySkipLabel names why a body rule left the message alone.
-func bodySkipLabel(reason string) string { return scripts.SkipLabel(reason) }
+func bodySkipLabel(reason string) string { return httprules.SkipLabel(reason) }
 
 // rewritesSection lists what the rewrite rules did to the exchange.
 func (m *httpMonitor) rewritesSection(c *ui.Context, r *httpRow) {
@@ -311,9 +292,9 @@ func (m *httpMonitor) rewritesSection(c *ui.Context, r *httpRow) {
 					kit.Clipped(c, hitTitle(doc, h), kit.FontTable, 600).Grow(1)
 					if o, ok := moduleOfHit(doc, h); ok {
 						moduleButton(c, m.env, o)
-					} else if h.Kind == "script" {
+					} else if h.Kind == "script" && m.actions != nil {
 						kit.Button(c, locales.ConnHttpEditScript(), kit.ButtonOptions{Small: true, Variant: kit.TextButton,
-							Disabled: m.doc == nil || scripts.Find(doc, hitTag(h)) == nil}).
+							Disabled: m.doc == nil || httprules.FindScript(doc, hitTag(h)) == nil}).
 							OnClick(func() { m.editScript(h) })
 					}
 				})
@@ -383,7 +364,7 @@ func changeLine(c *ui.Context, ch api.HTTPRewriteChange) {
 func bodyChangeLine(c *ui.Context, ch api.HTTPRewriteChange) {
 	k := kit.T(c)
 	ui.Row(c).Gap(8).AlignItems(ui.Start).Children(func() {
-		ui.Text(c, rewrites.BodyActionLabel(ch.Op)).FontSize(kit.FontCaption).TextColor(k.Label3).Width(56).Shrink(0)
+		ui.Text(c, httprules.BodyActionLabel(ch.Op)).FontSize(kit.FontCaption).TextColor(k.Label3).Width(56).Shrink(0)
 		ui.Text(c, ch.Name).FontSize(kit.FontTable).Font(kit.MonoFont).Wrap().Selectable().TextColor(k.Label2).Grow(1).MinWidth(0)
 		if ch.HasAfter {
 			ui.Text(c, locales.ConnHttpChangeOccurrences(ch.After)).FontSize(kit.FontTable).FontFeatures("tnum").TextColor(k.AccentText).Shrink(0)
@@ -400,5 +381,5 @@ func changeOpLabel(op string) string {
 	if op == "trailer-dropped" {
 		return locales.ConnHttpOpDropped()
 	}
-	return rewrites.HeaderActionLabel(op)
+	return httprules.HeaderActionLabel(op)
 }

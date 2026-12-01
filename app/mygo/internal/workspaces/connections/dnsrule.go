@@ -182,5 +182,9 @@ func (m *dnsMonitor) ruleProperty(c *ui.Context, q *api.DNSQuery) {
 		hint = locales.ConnDnsShowRuleInRoutes(label)
 	}
 	target := env.RouteRule{ID: ref.ID, Owner: ref.Owner, Section: "dns", Final: ref.Final}
+	if !m.env.CanNavigate(env.PageRoute) {
+		property(c, locales.CommonRule(), label)
+		return
+	}
 	kit.LinkProperty(c, locales.CommonRule(), label, hint, func() { m.env.Navigate(env.PageRoute, target) })
 }

@@ -191,7 +191,7 @@ func (m *dnsMonitor) toolbar(c *ui.Context, d *dnsDerived, selected *api.DNSQuer
 			enabled := m.cap != nil && m.cap.Enabled
 			more := kit.IconButton(c, kit.SymEllipsis, locales.ConnDnsMoreActions(), kit.IconButtonOptions{})
 			more.PopoverMenuButton(func(menu *ui.Menu) {
-				if menu.Item(locales.ConnDnsExportQueries()).Disabled(len(d.rows) == 0).Chosen() {
+				if m.env.SavesFiles() && menu.Item(locales.ConnDnsExportQueries()).Disabled(len(d.rows) == 0).Chosen() {
 					m.export(d.rows, nil)
 				}
 				menu.Separator()
@@ -228,13 +228,19 @@ func (m *dnsMonitor) filterPane(c *ui.Context, d *dnsDerived, filtered bool) {
 			if len(options) == 0 {
 				continue
 			}
-			kit.FacetGroup(c, f.label, m.facets.Of(string(f.key)), len(options),
+			title := f.label
+			if f.key == "inbound" {
+				title = m.tags.inbound()
+			}
+			kit.FacetGroup(c, title, m.facets.Of(string(f.key)), len(options),
 				func(i int) string {
 					switch f.key {
 					case "status":
 						return lookup(dnsStatus(), options[i].value)
 					case "source":
 						return names.Text(options[i].value)
+					case "inbound", "outbound":
+						return strings.TrimSpace(m.tags.text(options[i].value) + " " + options[i].value)
 					}
 					return options[i].value
 				},
@@ -247,9 +253,14 @@ func (m *dnsMonitor) filterPane(c *ui.Context, d *dnsDerived, filtered bool) {
 					}
 					key := c.Key(string(f.key) + "\x00" + option.value)
 					var o ui.Element
-					if f.key == "source" {
+					name, named := m.tags.named(option.value)
+					switch {
+					case f.key == "source":
 						o = kit.FilterOptionNamed(key, kit.FilterConnection, m.filter.Has(f.key, option.value), label, names.Name(option.value), optionCount(option.count))
-					} else {
+					case (f.key == "inbound" || f.key == "outbound") && named:
+						o = kit.FilterOption(key, kit.FilterConnection, m.filter.Has(f.key, option.value), nil, name, option.count)
+						kit.Hint(c, o, option.value)
+					default:
 						o = kit.FilterOption(key, kit.FilterConnection, m.filter.Has(f.key, option.value), nil, label, option.count)
 					}
 					if o.Clicked() {
@@ -473,7 +484,7 @@ func (m *dnsMonitor) cell(c *ui.Context, q *api.DNSQuery, col string) {
 	case "started_at":
 		kit.Cell(c, dnsTime(q.StartedAt), "").FontFeatures("tnum")
 	case "source":
-		detail := q.Source.Inbound
+		detail := m.tags.text(q.Source.Inbound)
 		if detail == "" && q.Source.PID != 0 {
 			detail = fmt.Sprintf("PID %d", q.Source.PID)
 		}

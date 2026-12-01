@@ -12,7 +12,7 @@ import (
 
 	"github.com/getkiko/kiko/app/mygo/locales"
 
-	"github.com/getkiko/kiko/app/mygo/internal/api"
+	"github.com/getkiko/kiko/app/mygo/internal/httprules"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/timefmt"
 )
@@ -71,40 +71,10 @@ func DecisionLabel(typ, decision string) string {
 }
 
 // ActionLabel names what a script run did.
-func ActionLabel(action string) string {
-	switch action {
-	case api.ScriptActionModify:
-		return locales.ScriptsResultModified()
-	case api.ScriptActionRespond:
-		return locales.ScriptsResultResponded()
-	case api.ScriptActionAbort:
-		return locales.ScriptsResultAborted()
-	case api.ScriptActionNone:
-		return locales.ScriptsResultUnmodified()
-	case api.ScriptActionError:
-		return locales.ScriptsResultError()
-	case api.ScriptActionTimeout:
-		return locales.ScriptsResultTimeout()
-	case api.ScriptActionLimit:
-		return locales.ScriptsResultResourceLimit()
-	case api.ScriptActionPaused:
-		return locales.CommonPaused()
-	case api.ScriptActionSkipped:
-		return locales.CommonNotRunning()
-	}
-	return action
-}
+func ActionLabel(action string) string { return httprules.ScriptActionLabel(action) }
 
 // Duration formats a run time given in microseconds.
-func Duration(us int64) string {
-	if us < 1000 {
-		return strconv.FormatInt(us, 10) + " µs"
-	}
-	if us < 1_000_000 {
-		return strconv.FormatFloat(float64(us)/1000, 'f', 1, 64) + " ms"
-	}
-	return strconv.FormatFloat(float64(us)/1_000_000, 'f', 2, 64) + " s"
-}
+func Duration(us int64) string { return httprules.Duration(us) }
 
 // NextRunText is a scheduled time as the list shows it: the time of day
 // for today, with "Tomorrow" for tomorrow, else the date (with the year when it is

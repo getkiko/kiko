@@ -16,6 +16,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/plugin"
 	"github.com/getkiko/kiko/app/mygo/internal/store"
 	"github.com/getkiko/kiko/app/mygo/internal/workspaces/connections"
+	"github.com/getkiko/kiko/app/mygo/internal/workspaces/connections/httpeditors"
 	"github.com/getkiko/kiko/app/mygo/internal/workspaces/logs"
 	"github.com/getkiko/kiko/app/mygo/internal/workspaces/overview"
 	"github.com/getkiko/kiko/app/mygo/internal/workspaces/processes"
@@ -101,7 +102,7 @@ func New(e *env.Env) *Console {
 		env.PageOverview:      home,
 		env.PageRoute:         route,
 		env.PageSubscriptions: subs,
-		env.PageConnections:   connections.New(e, s),
+		env.PageConnections:   connections.NewWith(e, s, connections.Options{HTTPActions: httpeditors.New(e, s)}),
 		env.PageUsage:         usage.New(e, s),
 		env.PageProcesses:     processes.New(e, s),
 		env.PageRewrites:      rewrites.New(e, s),

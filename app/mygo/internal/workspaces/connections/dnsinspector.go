@@ -34,7 +34,9 @@ func (m *dnsMonitor) inspectorView(c *ui.Context, q *api.DNSQuery) {
 			c.WriteClipboard(prettyJSON(q))
 			m.copied = true
 		})
-		kit.Button(c, locales.ConnDnsExportRecord(), kit.ButtonOptions{Small: true, Icon: kit.SymDownload}).OnClick(func() { m.export(nil, q) })
+		if m.env.SavesFiles() {
+			kit.Button(c, locales.ConnDnsExportRecord(), kit.ButtonOptions{Small: true, Icon: kit.SymDownload}).OnClick(func() { m.export(nil, q) })
+		}
 	}
 	kit.ScrollingInspector(c.Key(q.ID), dnsDomain(q), subtitle, func() { m.queryIcon(c, q, 36) }, nil, m.closeInspector, func() {
 		ui.Row(c).Gap(8).Shrink(0).Children(actions)
@@ -131,7 +133,11 @@ func (m *dnsMonitor) queryDetails(c *ui.Context, q *api.DNSQuery) {
 		if q.Source.Network != "" {
 			property(c, locales.ConnDnsClientProtocol(), strings.ToUpper(q.Source.Network))
 		}
-		property(c, locales.CommonInbound(), q.Source.Inbound)
+		if q.Source.Inbound != "" {
+			m.tags.property(c, m.tags.inbound(), q.Source.Inbound, "")
+		} else {
+			property(c, m.tags.inbound(), "")
+		}
 		process := firstNonEmpty(q.Source.Process, "—")
 		if q.Source.PID != 0 {
 			process += fmt.Sprintf(" · %d", q.Source.PID)

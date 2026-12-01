@@ -84,7 +84,7 @@ func (m *connMonitor) detail(c *ui.Context, d *connDerived, row *Row, now time.T
 		kit.Section(c, locales.CommonConnection(), nil, func() {
 			if conn.Domain != "" {
 				root := ruleactions.RootDomain(conn.Domain)
-				m.linkedProperty(c, locales.CommonHost(), hostName(conn), locales.CommonUsage(), locales.ConnShowUsageFor(root), func() {
+				m.linkedProperty(c, env.PageUsage, locales.CommonHost(), hostName(conn), locales.CommonUsage(), locales.ConnShowUsageFor(root), func() {
 					m.env.Navigate(env.PageUsage, env.UsageView{Group: "host", Filters: map[string]string{"rootDomain": root}})
 				})
 			} else {
@@ -93,7 +93,7 @@ func (m *connMonitor) detail(c *ui.Context, d *connDerived, row *Row, now time.T
 			property(c, locales.CommonIPVersion(), ipVersion)
 			kit.NamedProperty(c, locales.CommonSourceAddress(), firstNonEmpty(conn.Source, "—"), sourceName(m.sourceNames(), conn.Source))
 			property(c, locales.CommonDestination(), conn.Destination)
-			property(c, locales.CommonInbound(), firstNonEmpty(conn.Inbound, "—")+" · "+firstNonEmpty(conn.InboundType, "—"))
+			m.tags.property(c, m.tags.inbound(), conn.Inbound, conn.InboundType)
 			property(c, locales.CommonNetwork(), connectionNetworkText(conn))
 			switch conn.Mitm {
 			case api.MitmFailed:
@@ -104,10 +104,12 @@ func (m *connMonitor) detail(c *ui.Context, d *connDerived, row *Row, now time.T
 				}
 			}
 			switch {
-			case conn.HTTPRequests > 0:
+			case conn.HTTPRequests > 0 && !m.noHTTP && m.env.CanNavigate(env.PageConnections):
 				kit.LinkProperty(c, locales.ConnHttpRequests(), kit.Count(int(conn.HTTPRequests)), locales.ConnShowHttpRequests(), func() {
 					m.env.Navigate(env.PageConnections, env.ConnectionsView{HTTPConnection: conn.ID})
 				})
+			case conn.HTTPRequests > 0:
+				property(c, locales.ConnHttpRequests(), kit.Count(int(conn.HTTPRequests)))
 			case conn.Intercepted():
 				property(c, locales.ConnHttpRequests(), "0")
 			}
@@ -124,15 +126,15 @@ func (m *connMonitor) detail(c *ui.Context, d *connDerived, row *Row, now time.T
 			if conn.Rejected() {
 				property(c, locales.CommonOutbound(), locales.CommonReject())
 			} else {
-				property(c, locales.CommonOutbound(), firstNonEmpty(conn.Outbound, "—")+" · "+firstNonEmpty(conn.OutboundType, "—"))
+				m.tags.property(c, locales.CommonOutbound(), conn.Outbound, conn.OutboundType)
 			}
 			if !conn.Rejected() {
-				property(c, locales.ConnChain(), pathDetail(m.path(conn)))
+				property(c, locales.ConnChain(), pathDetail(m.tags.path(m.path(conn))))
 			}
 		})
 		kit.Section(c, locales.ConnProcessAndUsage(), nil, func() {
 			switch name := processName(conn); {
-			case p.PID > 0 && name != "":
+			case p.PID > 0 && name != "" && m.env.CanNavigate(env.PageProcesses):
 				kit.LinkProperty(c, locales.CommonProcess(), name, locales.ConnShowInProcesses(name), func() { m.env.Navigate(env.PageProcesses, p.PID) })
 			default:
 				property(c, locales.CommonProcess(), name)
@@ -142,13 +144,15 @@ func (m *connMonitor) detail(c *ui.Context, d *connDerived, row *Row, now time.T
 				pid, path = info.ProcessID, info.ProcessPath
 				user = firstNonEmpty(user, info.UserName)
 			}
-			if pid != 0 {
+			if pid != 0 && m.env.CanNavigate(env.PageProcesses) {
 				m.pidLink(c, pid)
+			} else if pid != 0 {
+				property(c, "PID", strconv.Itoa(pid))
 			} else {
 				property(c, "PID", "—")
 			}
 			if path != "" {
-				m.linkedProperty(c, locales.CommonPath(), path, locales.CommonUsage(), locales.ConnShowProcessUsage(), func() { m.processUsage(path) })
+				m.linkedProperty(c, env.PageUsage, locales.CommonPath(), path, locales.CommonUsage(), locales.ConnShowProcessUsage(), func() { m.processUsage(path) })
 			} else {
 				property(c, locales.CommonPath(), path)
 			}
@@ -160,9 +164,11 @@ func (m *connMonitor) detail(c *ui.Context, d *connDerived, row *Row, now time.T
 				property(c, locales.ConnPeakDownload(), kit.Bytes(row.PeakDown)+"/s")
 			}
 		})
-		target := ruleTarget(d, conn)
-		kit.Button(c, locales.CommonAddToRule(), kit.ButtonOptions{Small: true, Icon: kit.SymRoute, Disabled: !ruleactions.Available(m.store, target)}).
-			FillWidth().PopoverMenuButton(func(menu *ui.Menu) { ruleactions.Items(menu, m.env, m.store, target) })
+		if m.ruleActions() {
+			target := ruleTarget(d, conn)
+			kit.Button(c, locales.CommonAddToRule(), kit.ButtonOptions{Small: true, Icon: kit.SymRoute, Disabled: !ruleactions.Available(m.store, target)}).
+				FillWidth().PopoverMenuButton(func(menu *ui.Menu) { ruleactions.Items(menu, m.env, m.store, target) })
+		}
 		label := locales.ConnCopyDetails()
 		if m.copied {
 			label = locales.ConnDetailsCopied()
@@ -185,6 +191,13 @@ func property(c *ui.Context, label, value string) {
 // outbound, linking to its row in Routing.
 func (m *connMonitor) ruleProperty(c *ui.Context, conn *api.Connection) {
 	rule := ruleText(conn)
+	if !m.env.CanNavigate(env.PageRoute) {
+		property(c, locales.CommonRule(), m.tags.rule(rule))
+		if conn.CoreRule != "" && conn.CoreRule != rule {
+			property(c, locales.ConnCoreRule(), m.tags.rule(conn.CoreRule))
+		}
+		return
+	}
 	if conn.RuleID == "" && locales.Matches(rule, locales.Messages.CommonDefaultOutbound) {
 		kit.LinkProperty(c, locales.CommonRule(), rule, locales.ConnShowDefaultOutbound(), func() {
 			m.env.Navigate(env.PageRoute, env.RouteRule{Owner: finalOwner(conn), Section: "route", Final: true})
@@ -217,8 +230,13 @@ func finalOwner(conn *api.Connection) string {
 }
 
 // linkedProperty is a key-value row whose value is followed by a short
-// accent link, such as Usage; hint names the link.
-func (m *connMonitor) linkedProperty(c *ui.Context, label, value, link, hint string, open func()) {
+// accent link, such as Usage, to page; hint names the link. Without the
+// page it is a plain row.
+func (m *connMonitor) linkedProperty(c *ui.Context, page, label, value, link, hint string, open func()) {
+	if !m.env.CanNavigate(page) {
+		property(c, label, value)
+		return
+	}
 	k := kit.T(c)
 	kit.PropertyWith(c, label, func() {
 		ui.Text(c, firstNonEmpty(value, "—")).FontSize(kit.FontTable).Selectable().Grow(1).MinWidth(0).Wrap()

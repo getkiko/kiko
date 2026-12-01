@@ -16,6 +16,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
+	"github.com/getkiko/kiko/app/mygo/internal/httprules"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/timefmt"
@@ -547,27 +548,7 @@ func actionTone(action string) kit.Tone {
 }
 
 // SkipLabel names why a script did not run on a message.
-func SkipLabel(reason string) string {
-	switch reason {
-	case "stream":
-		return locales.ScriptsStreaming()
-	case "size":
-		return locales.ScriptsBufferExceeded()
-	case "timeout":
-		return locales.ScriptsBufferTimeout()
-	case "encoding":
-		return locales.ScriptsUnsupportedEncoding()
-	case "decode":
-		return locales.ScriptsDecodeFailed()
-	case "decoded-size":
-		return locales.ScriptsTooLargeDecoded()
-	case "busy":
-		return locales.ScriptsBufferBusy()
-	case "":
-		return locales.CommonSkipped()
-	}
-	return reason
-}
+func SkipLabel(reason string) string { return httprules.SkipLabel(reason) }
 
 // view builds the test area.
 func (t *tester) view(c *ui.Context, e *editor, narrow bool) {

@@ -161,7 +161,7 @@ func (m *httpMonitor) groupMenu(c *ui.Context, menu *ui.Menu, g *rowGroup[*httpR
 		return
 	}
 	menu.Separator()
-	if menu.Item(locales.CommonShowDomainUsage()).Chosen() {
+	if m.env.CanNavigate(env.PageUsage) && menu.Item(locales.CommonShowDomainUsage()).Chosen() {
 		m.env.Navigate(env.PageUsage, domainUsageView(m.groups.Mode, g.Label))
 	}
 	copyItem(c, menu, locales.ConnDnsCopyDomain(), g.Label)

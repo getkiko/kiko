@@ -95,6 +95,9 @@ func moduleRulePattern(rw *model.HTTPRewrites, id string) string {
 
 // moduleButton goes to the module a hit belongs to, in the Rewrites workspace.
 func moduleButton(c *ui.Context, e *env.Env, o hitModule) {
+	if !e.CanNavigate(env.PageRewrites) {
+		return
+	}
 	kit.Button(c, locales.CommonGoToModule(), kit.ButtonOptions{Small: true, Variant: kit.TextButton, Icon: kit.SymArrowRight}).
 		OnClick(func() { e.Navigate(env.PageRewrites, "module:"+o.id) })
 }

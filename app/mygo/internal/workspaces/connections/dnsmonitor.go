@@ -73,6 +73,8 @@ type dnsMonitor struct {
 	icons *iconCache
 	// names name the source addresses, nil naming none.
 	names *sourceNamer
+	// tags name inbounds and outbounds as the host does.
+	tags tagNamer
 	// nodes is the document whose servers "Test Exit" tests, nil without
 	// one; exits bring the queries' exits down to them.
 	nodes *store.Store

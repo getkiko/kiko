@@ -83,15 +83,9 @@ func (m *httpMonitor) view(c *ui.Context) {
 		m.statusBar(c, d)
 	})
 	m.replayDialog(c)
-	if rw := m.rwEditors(); rw != nil {
-		rw.View(c)
-		if rw.TakeClosed() {
-			m.refocus = true
-		}
-	}
-	if sc := m.scEditors(); sc != nil {
-		sc.View(c)
-		if sc.TakeClosed() {
+	if m.actions != nil {
+		m.actions.View(c)
+		if m.actions.TakeClosed() {
 			m.refocus = true
 		}
 	}
@@ -229,6 +223,9 @@ func (m *httpMonitor) empty(c *ui.Context, d *httpDerived) {
 }
 
 func (m *httpMonitor) openSettings(c *ui.Context) {
+	if !m.env.CanNavigate(env.PageSettings) {
+		return
+	}
 	kit.Button(c, locales.ConnHttpOpenDecryptSettings(), kit.ButtonOptions{Small: true}).OnClick(func() { m.env.Navigate(env.PageSettings, "https") })
 }
 

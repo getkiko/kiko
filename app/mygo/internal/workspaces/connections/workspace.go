@@ -5,6 +5,7 @@ package connections
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"github.com/getkiko/kiko/app/mygo/locales"
@@ -22,10 +23,37 @@ const (
 	viewDNS     = 2
 )
 
+// Options choose what the page offers, for a host showing it without the
+// console's other pages.
+type Options struct {
+	// HTTPActions open the Rewrites workspace's editors from a request
+	// (package httpeditors); nil offers none.
+	HTTPActions HTTPActions
+	// NoHTTP leaves out the HTTP Requests monitor.
+	NoHTTP bool
+	// NoRuleActions leaves out "Add to rule".
+	NoRuleActions bool
+	// NoFavicons shows no website icons: the server fetching one would
+	// reach the site outside the connection's own way out.
+	NoFavicons bool
+	// DefaultColumns are the connection list's columns before the user
+	// chooses (Column values, as "host", "inbound"); nil for the
+	// console's.
+	DefaultColumns []string
+	// TagName names inbounds and outbounds by their tags, as a host names
+	// the inbounds of its virtual machines; the tag stays in the hint and
+	// the filters' values.
+	TagName func(tag string) (name string, ok bool)
+	// InboundTitle replaces "Inbound" as the title of the inbound column,
+	// filter and property, "" keeping it.
+	InboundTitle string
+}
+
 // Workspace is the connections page.
 type Workspace struct {
 	env   *env.Env
 	store *store.Store
+	opts  Options
 
 	view   int
 	active bool
@@ -38,11 +66,19 @@ type Workspace struct {
 	toolbarWidth float32
 }
 
-// New returns the workspace.
-func New(e *env.Env, s *store.Store) *Workspace {
+// New returns the workspace as the console shows it, without the
+// Rewrites workspace's editors (NewWith).
+func New(e *env.Env, s *store.Store) *Workspace { return NewWith(e, s, Options{}) }
+
+// NewWith returns the workspace with the options o.
+func NewWith(e *env.Env, s *store.Store, o Options) *Workspace {
 	icons := newIconCache(e)
-	w := &Workspace{env: e, store: s, conn: newConnMonitor(e, icons), http: newHTTPMonitor(e, icons), dns: newDNSMonitor(e, icons)}
+	tags := tagNamer{name: o.TagName, inboundTitle: o.InboundTitle}
+	w := &Workspace{env: e, store: s, opts: o, conn: newConnMonitor(e, icons, o.DefaultColumns), http: newHTTPMonitor(e, icons), dns: newDNSMonitor(e, icons)}
 	w.conn.header, w.http.header, w.dns.header = w.header, w.header, w.header
+	w.conn.tags, w.http.tags, w.dns.tags = tags, tags, tags
+	w.conn.noRuleActions, w.conn.noFavicons, w.conn.noHTTP = o.NoRuleActions, o.NoFavicons, o.NoHTTP
+	w.http.actions = o.HTTPActions
 	w.conn.store = s
 	names := &sourceNamer{store: s}
 	w.conn.names, w.http.names, w.dns.names = names, names, names
@@ -72,9 +108,12 @@ func (w *Workspace) header(c *ui.Context, subtitle string, filters, actions func
 	narrow := width < toolbarWrapWidth
 	head.Children(func() {
 		ui.Row(c).Gap(10).DragWindow().Children(func() {
-			tabs := kit.Segmented(c, "monitor-view", &w.view, kit.Segment{Label: locales.ConnViewConnections()}, kit.Segment{Label: locales.ConnHttpRequests()}, kit.Segment{Label: locales.ConnViewDnsQueries()})
+			views, segments := w.views()
+			chosen := slices.Index(views, w.view)
+			tabs := kit.Segmented(c, "monitor-view", &chosen, segments...)
 			tabs.Label(locales.ConnMonitorView())
 			if tabs.Changed() {
+				w.view = views[chosen]
 				w.SetActive(w.active)
 			}
 			if subtitle != "" {
@@ -92,6 +131,15 @@ func (w *Workspace) header(c *ui.Context, subtitle string, filters, actions func
 	})
 }
 
+// views are the monitors the page offers, in the order of their tabs,
+// with the tabs.
+func (w *Workspace) views() ([]int, []kit.Segment) {
+	if w.opts.NoHTTP {
+		return []int{viewNetwork, viewDNS}, []kit.Segment{{Label: locales.ConnViewConnections()}, {Label: locales.ConnViewDnsQueries()}}
+	}
+	return []int{viewNetwork, viewHTTP, viewDNS}, []kit.Segment{{Label: locales.ConnViewConnections()}, {Label: locales.ConnHttpRequests()}, {Label: locales.ConnViewDnsQueries()}}
+}
+
 // SetActive starts the shown monitor's streams while the page is visible.
 func (w *Workspace) SetActive(active bool) {
 	w.active = active
@@ -107,7 +155,7 @@ func (w *Workspace) Open(arg any) {
 	if !ok {
 		return
 	}
-	if v.HTTPConnection != "" {
+	if v.HTTPConnection != "" && !w.opts.NoHTTP {
 		w.view = viewHTTP
 		w.http.showConnection(v.HTTPConnection)
 		w.SetActive(w.active)
@@ -153,17 +201,19 @@ const toolbarWrapWidth = 1240
 const narrowWidth = 800
 
 // sidePanel shows a panel over the window's left or right edge, full
-// height, for narrow windows; a press outside it calls onClose.
+// height inside the window's insets (kit.SetInsets: a host's title bar
+// and sidebar), for narrow windows; a press outside it calls onClose.
 func sidePanel(c *ui.Context, right bool, onClose func(), fn func()) {
 	k := kit.T(c)
+	in := kit.WindowInsets()
 	var panel ui.Element
 	ui.Overlay(c, func() {
-		panel = ui.Row(c).Absolute().Top(0).Bottom(0).AlignItems(ui.Stretch).
+		panel = ui.Row(c).Absolute().Top(in.Top).Bottom(in.Bottom).AlignItems(ui.Stretch).
 			Shadow(0, 12, 40, 0, k.Shadow.Alpha(0.25)).Children(fn)
 		if right {
-			panel.Right(0)
+			panel.Right(in.Right)
 		} else {
-			panel.Left(0)
+			panel.Left(in.Left)
 		}
 		if panel.OverlayShortcut(0, ui.KeyEscape) {
 			onClose()

@@ -3,23 +3,32 @@ are part of Kiko, which is licensed under the GNU General Public License
 v3.0 or later. Their copyright holder also makes them available under the
 MIT License below; you may use them under either license.
 
-Packages proxyui (app/mygo/pkg/proxyui) and components
-(app/mygo/pkg/components) link these packages of the app, whose
-copyright holder makes them available on the same terms, under either
-license, as part of the packages in this directory:
+Packages proxyui (app/mygo/pkg/proxyui), components
+(app/mygo/pkg/components) and connections (app/mygo/pkg/connections)
+link these packages of the app, whose copyright holder makes them
+available on the same terms, under either license, as part of the
+packages in this directory:
 
     app/mygo/internal/api
     app/mygo/internal/emit
     app/mygo/internal/env
+    app/mygo/internal/favicon
     app/mygo/internal/forms
+    app/mygo/internal/httprules
     app/mygo/internal/kit
+    app/mygo/internal/mitmpolicy
     app/mygo/internal/model
     app/mygo/internal/nodeview
+    app/mygo/internal/nodeview/exits
     app/mygo/internal/plugin
+    app/mygo/internal/procicon
+    app/mygo/internal/ruleactions
     app/mygo/internal/servers
+    app/mygo/internal/srcname
     app/mygo/internal/store
     app/mygo/internal/supervisor
     app/mygo/internal/timefmt
+    app/mygo/internal/workspaces/connections
     app/mygo/internal/workspaces/subscriptions
     app/mygo/locales
 

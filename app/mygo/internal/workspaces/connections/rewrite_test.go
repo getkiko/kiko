@@ -11,6 +11,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/testkit"
+	"github.com/getkiko/kiko/app/mygo/internal/workspaces/connections/httpeditors"
 )
 
 // rewriteFrame is the inspector fixture whose /json record went through
@@ -72,6 +73,7 @@ func newRewriteHarnessFrame(t *testing.T, width, height int, frame api.HTTPFrame
 	h := newHTTPHarness(t, width, height, enabled(), newHTTPFeed(frame), bodyRoute(requests))
 	doc := &fakeDoc{doc: rewriteDoc()}
 	h.w.http.doc = doc
+	h.w.http.actions = httpeditors.New(h.env, doc)
 	testkit.UntilText(t, h.tt, "/json")
 	return h, doc
 }

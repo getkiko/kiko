@@ -111,7 +111,7 @@ func (m *httpMonitor) inspectorActions(c *ui.Context, r *httpRow) {
 		skip = locales.ConnHttpDecryptSkipped()
 	}
 	row(func() {
-		kit.Button(c, locales.ConnHttpShowConnection(), kit.ButtonOptions{Small: true, Icon: kit.SymCable, Disabled: r.ConnectionID == ""}).
+		kit.Button(c, locales.ConnHttpShowConnection(), kit.ButtonOptions{Small: true, Icon: kit.SymCable, Disabled: r.ConnectionID == "" || !m.env.CanNavigate(env.PageConnections)}).
 			OnClick(func() { m.env.Navigate(env.PageConnections, env.ConnectionsView{ConnectionID: r.ConnectionID}) })
 		kit.Button(c, skip, kit.ButtonOptions{Small: true, Icon: kit.SymShieldAlert, Disabled: excluded || m.doc == nil || r.Host == ""}).
 			OnClick(func() { m.skipDecryption(r.Host) })
@@ -208,8 +208,8 @@ func (m *httpMonitor) overview(c *ui.Context, r *httpRow) {
 			property(c, locales.CommonConnection(), conn.ID)
 			kit.NamedProperty(c, locales.CommonSourceAddress(), firstNonEmpty(conn.Source, "—"), sourceName(m.names.get(), conn.Source))
 			property(c, locales.CommonDestination(), conn.Destination)
-			property(c, locales.CommonInbound(), join(" · ", conn.Inbound, conn.InboundType))
-			property(c, locales.CommonOutbound(), join(" · ", conn.Outbound, conn.OutboundType))
+			m.tags.property(c, m.tags.inbound(), conn.Inbound, conn.InboundType)
+			m.tags.property(c, locales.CommonOutbound(), conn.Outbound, conn.OutboundType)
 			property(c, locales.CommonRule(), conn.Rule)
 			property(c, locales.CommonProcess(), join(" · ", conn.ProcessName, pidText(conn.ProcessID)))
 		}

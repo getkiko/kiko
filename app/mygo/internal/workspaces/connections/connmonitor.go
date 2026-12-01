@@ -145,23 +145,41 @@ type connMonitor struct {
 
 	// names name the source addresses, shared by the three monitors.
 	names *sourceNamer
+	// tags name inbounds and outbounds as the host does.
+	tags tagNamer
+	// noRuleActions leaves out "Add to rule"; noFavicons the website
+	// icons (Options).
+	noRuleActions, noFavicons, noHTTP bool
 }
 
 // pollEvery is how often the shown page is read again.
 const pollEvery = time.Second
 
-func newConnMonitor(e *env.Env, icons *iconCache) *connMonitor {
+func newConnMonitor(e *env.Env, icons *iconCache, defaults []string) *connMonitor {
+	columns := slices.Clone(defaultColumns)
+	if chosen := validColumns(stringColumns(defaults)); len(chosen) > 0 {
+		columns = chosen
+	}
 	m := &connMonitor{
 		env: e, icons: icons, filter: kit.FacetChoice[facet]{},
-		columns: slices.Clone(defaultColumns), mode: groupApp,
+		columns: slices.Clone(columns), mode: groupApp,
 		expansions: map[string]map[string]bool{}, limits: map[string]map[string]int{},
 		derivedKey: -1,
 	}
-	m.columnOrder = append(slices.Clone(defaultColumns), restColumns(defaultColumns)...)
+	m.columnOrder = append(slices.Clone(columns), restColumns(columns)...)
 	m.table.Sort.Column, m.table.Sort.Descending = string(colCreated), true
 	m.sortCol = colCreated
 	m.loadPrefs()
 	return m
+}
+
+// stringColumns are names of columns as Columns.
+func stringColumns(names []string) []Column {
+	out := make([]Column, len(names))
+	for i, name := range names {
+		out[i] = Column(name)
+	}
+	return out
 }
 
 func restColumns(columns []Column) []Column {
