@@ -28,7 +28,7 @@ import (
 // Client talks to one kiko-server origin, such as http://127.0.0.1:9099
 // for the desktop's own server or https://nas:9443 for a paired remote one.
 type Client struct {
-	base  string
+	base  atomic.Pointer[string]
 	state atomic.Pointer[transport]
 	// info is the server's GET /info, cached for the capabilities applies
 	// depend on; dropped when the event stream ends (the server may have
@@ -105,7 +105,8 @@ func New(origin string) *Client { return NewWith(origin, Options{}) }
 // certificate pin. Every request of the client, its streams and uploads
 // included, carries them.
 func NewWith(origin string, o Options) *Client {
-	c := &Client{base: strings.TrimRight(origin, "/")}
+	c := &Client{}
+	c.SetOrigin(origin)
 	c.Reconfigure(o)
 	return c
 }
@@ -180,10 +181,18 @@ func (c *Client) Header() http.Header {
 }
 
 // Origin is the server origin the client was created with.
-func (c *Client) Origin() string { return c.base }
+func (c *Client) Origin() string { return *c.base.Load() }
+
+// SetOrigin points the client at another origin, as a server restarted
+// elsewhere. Requests already sent keep the old one.
+func (c *Client) SetOrigin(origin string) {
+	origin = strings.TrimRight(origin, "/")
+	c.base.Store(&origin)
+	c.info.drop()
+}
 
 // URL returns the absolute URL of an API path such as "/info".
-func (c *Client) URL(path string) string { return c.base + "/api/v1" + path }
+func (c *Client) URL(path string) string { return c.Origin() + "/api/v1" + path }
 
 // Error is a non-2xx response. Message is the server's text, or the
 // "error" field of a JSON body.

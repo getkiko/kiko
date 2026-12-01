@@ -589,7 +589,10 @@ func (s *Store) save() {
 			s.lockRetries, s.LockWait = 0, ""
 			s.SaveError = err.Error()
 			s.env.Toast(locales.StoreSaveFailed(err.Error()))
-			s.tellSaved(err)
+			if !s.saveAgain {
+				// A change since is saved next: its outcome is theirs.
+				s.tellSaved(err)
+			}
 		}
 		if s.saveAgain {
 			s.saveAgain = false
@@ -609,6 +612,10 @@ func (s *Store) AfterSave(fn func(error)) {
 	}
 	s.saved = append(s.saved, fn)
 }
+
+// DropSaveWaiters hands err to AfterSave's functions still waiting, as
+// the host goes; the saves go on. UI thread.
+func (s *Store) DropSaveWaiters(err error) { s.tellSaved(err) }
 
 // tellSaved hands the saves' outcome to AfterSave's functions.
 func (s *Store) tellSaved(err error) {

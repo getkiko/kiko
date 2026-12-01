@@ -150,3 +150,23 @@ func TestApplyBarAsksToRestart(t *testing.T) {
 	}
 	testkit.Until(t, f.tt, func() bool { return f.count("POST /api/v1/config/apply") == 1 })
 }
+
+// A closed page stays inactive; Reconfigure moves the page to a server
+// restarted elsewhere.
+func TestCloseAndReconfigure(t *testing.T) {
+	f := newFixture(t)
+	f.page.SetActive(true)
+	testkit.Until(t, f.tt, func() bool { return f.page.env.Server.Connected })
+	moved := testkit.NewServer(t)
+	raw, _ := json.Marshal(sampleDoc())
+	moved.SetStore(api.ServerStore{Revision: 1, Doc: raw, Profiles: json.RawMessage("[]")})
+	f.page.Reconfigure(moved.URL, "")
+	testkit.Until(t, f.tt, func() bool {
+		return slices.ContainsFunc(moved.Requests(), func(r string) bool { return strings.HasPrefix(r, "GET /api/v1/events") })
+	})
+	f.page.Close()
+	f.page.SetActive(true)
+	if f.page.active {
+		t.Fatal("a closed page became active")
+	}
+}

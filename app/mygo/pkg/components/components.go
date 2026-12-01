@@ -78,6 +78,10 @@ type Doc = model.Doc
 // ErrNotLoaded refuses an Update before the document was read.
 var ErrNotLoaded = errors.New("the document is not loaded yet")
 
+// ErrClosed tells Update's saved functions the page closed before the
+// save's outcome reached it; the save itself goes on.
+var ErrClosed = errors.New("the page is closed")
+
 // Shell is the desktop around the page.
 type Shell interface {
 	// OpenURL opens a web address in the browser.
@@ -103,7 +107,7 @@ type Components struct {
 	store *store.Store
 	page  *subscriptions.Workspace
 
-	loading, active bool
+	loading, active, closed bool
 	// cancel ends the page's background work (Close).
 	cancel context.CancelFunc
 
@@ -135,7 +139,7 @@ func (p *Components) load() {
 // stream, which keeps the document current, and the page's own polling;
 // false stops them. UI thread.
 func (p *Components) SetActive(active bool) {
-	if active == p.active {
+	if active == p.active || active && p.closed {
 		return
 	}
 	p.active = active
@@ -149,11 +153,33 @@ func (p *Components) SetActive(active bool) {
 	p.env.Server.Stop()
 }
 
-// Close stops the page's live state and its background work for good.
-// UI thread.
+// Close stops the page's live state for good: Update's saved functions
+// still waiting get ErrClosed, and a save in flight goes on. The page
+// takes no SetActive(true) after it. UI thread.
 func (p *Components) Close() {
+	if p.closed {
+		return
+	}
 	p.SetActive(false)
+	p.closed = true
+	p.store.DropSaveWaiters(ErrClosed)
+	if p.store.Saving() {
+		p.store.AfterSave(func(error) { p.cancel() })
+		return
+	}
 	p.cancel()
+}
+
+// Reconfigure points the page at a kiko-server restarted with another
+// address or token; an active page connects again and reads the
+// document anew. UI thread.
+func (p *Components) Reconfigure(serverURL, token string) {
+	p.env.API.SetOrigin(serverURL)
+	p.env.API.Reconfigure(api.Options{Token: token})
+	if p.active {
+		p.env.Server.Stop()
+		p.env.Server.Start()
+	}
 }
 
 // Frame runs the page's background work's results without drawing it,
