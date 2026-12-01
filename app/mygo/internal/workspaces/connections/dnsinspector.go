@@ -68,7 +68,11 @@ func (m *dnsMonitor) queryDetails(c *ui.Context, q *api.DNSQuery) {
 		property(c, locales.CommonResolver(), m.dnsResolver(q))
 		m.ruleProperty(c, q)
 		if len(q.Candidates) > 1 {
-			property(c, locales.ConnDnsParallelServers(), m.tags.joined(strings.Join(q.Candidates, "\n"), "\n"))
+			servers := make([]string, len(q.Candidates))
+			for i, server := range q.Candidates {
+				servers[i] = m.tags.text(server)
+			}
+			property(c, locales.ConnDnsParallelServers(), strings.Join(servers, "\n"))
 		}
 		property(c, locales.CommonCache(), dnsCache()[q.Cache])
 		if q.Rewritten != "" {

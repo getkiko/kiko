@@ -29,6 +29,14 @@
 // (proxyui.SetInsets); below 800 DIPs the filters and the inspector open
 // as such panels.
 //
+// # Language
+//
+// The page says its messages with Kiko's catalogs (package locales), as
+// pkg/components does: they follow mygo.App.SetLocale. Options.InboundTitle
+// is the host's own text, fixed as New takes it: after the app's language
+// changes, Close the page and make it again with the title in the new
+// language.
+//
 // # Threading
 //
 // Every method is called on the UI thread; the window calls View, or
@@ -73,9 +81,13 @@ type Options struct {
 	// "uploadTotal", "downloadTotal", "source", "destination", "created",
 	// "network", "inbound", "outbound", "user"; nil for Kiko's.
 	DefaultColumns []string
-	// TagName names inbounds and outbounds by their tags, as the inbound
-	// of a virtual machine by its name; the tag stays in the hint and is
-	// what the filters choose.
+	// TagName names inbounds, outbounds and DNS servers by their tags, as
+	// the inbound of a virtual machine by its name: in the inbound,
+	// outbound and rule cells and filters, the hops of connection and DNS
+	// chains, the DNS resolvers and parallel servers, and the inspectors.
+	// The tag stays in the hint and is what the filters choose. Sorting
+	// the inbound column by name sorts the page of rows the server sends
+	// (it sorts by tag across pages).
 	TagName func(tag string) (name string, ok bool)
 	// InboundTitle replaces "Inbound" as the inbounds' title, "" keeping
 	// it.

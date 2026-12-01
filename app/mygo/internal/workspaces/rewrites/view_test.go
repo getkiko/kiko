@@ -517,18 +517,6 @@ func TestMapLocalFromResponse(t *testing.T) {
 	}
 }
 
-func TestRuleName(t *testing.T) {
-	doc := fixtureDoc(true)
-	for id, want := range map[string]string{"u-ads": "广告拦截", "h-cors": "放开跨域", "m-cfg": "本地配置", "u-bad": "(", "gone": "gone", "": ""} {
-		if got := RuleName(doc, id); got != want {
-			t.Errorf("%q: %q", id, got)
-		}
-	}
-	if RuleName(nil, "x") != "x" {
-		t.Error("nil document")
-	}
-}
-
 // The acceptance screenshots of round 25: written when
 // REWRITE_PREVIEW_DIR is set.
 func TestRewriteAcceptanceScreens(t *testing.T) {

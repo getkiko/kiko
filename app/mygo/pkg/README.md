@@ -79,10 +79,14 @@ groups and inspectors, and the HTTP Requests monitor unless
 - `connections.New(connections.Options{ServerURL: …, Token: …})` once;
   `View`, `Frame`, `SetActive`, `Reconfigure` and `Close` as
   `components`. A hidden page polls nothing and follows no stream.
-- `Options.TagName` names inbounds and outbounds (a virtual machine's
-  inbound by the machine's name) in the list, the filters, the rules and
-  the inspectors; the filters keep the tags as their values.
-  `InboundTitle` retitles the inbounds, `DefaultColumns` chooses the
+- `Options.TagName` names inbounds, outbounds and DNS servers (a virtual
+  machine's inbound by the machine's name) in the list, the filters, the
+  rules, the hops of connection and DNS chains, the DNS resolvers and
+  parallel servers, and the inspectors; the filters keep the tags as
+  their values. Sorting the inbound column by name sorts each page the
+  server sends, which sorts by tag across pages.
+  `InboundTitle` retitles the inbounds (fixed at `New`: make the page
+  again after a language change), `DefaultColumns` chooses the
   first columns, `NoFavicons` leaves out website icons, `PrefsPath`
   keeps the view's preferences.
 - The page links to no other page: links to Routing, Processes, Usage

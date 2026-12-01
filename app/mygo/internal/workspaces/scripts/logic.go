@@ -113,19 +113,6 @@ func MITMEnabled(doc *model.Doc) bool {
 	return doc != nil && doc.HTTPTools != nil && doc.HTTPTools.MITM != nil && doc.HTTPTools.MITM.Enabled
 }
 
-// Find returns the script of doc whose effective tag is tag.
-func Find(doc *model.Doc, tag string) *model.HTTPScript {
-	if tag == "" {
-		return nil
-	}
-	for _, s := range scriptsOf(doc) {
-		if s != nil && s.EffectiveTag() == tag {
-			return s
-		}
-	}
-	return nil
-}
-
 func firstText(texts ...string) string {
 	for _, t := range texts {
 		if t != "" {

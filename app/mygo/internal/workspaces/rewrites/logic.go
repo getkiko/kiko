@@ -82,11 +82,6 @@ func MITMEnabled(doc *model.Doc) bool {
 	return doc != nil && doc.HTTPTools != nil && doc.HTTPTools.MITM != nil && doc.HTTPTools.MITM.Enabled
 }
 
-// RuleName resolves the name of a rule by id from the document, the id
-// itself when the rule is gone or has no name, a pattern standing for it
-// when it has no name.
-func RuleName(doc *model.Doc, id string) string { return httprules.RuleName(doc, id) }
-
 func firstText(texts ...string) string {
 	for _, t := range texts {
 		if t != "" {
