@@ -63,7 +63,7 @@ func (s *server) stopLeftoverCore() {
 		_ = os.Remove(s.corePIDPath())
 		return
 	}
-	if owner != os.Getpid() && owner > 1 && processRunning(owner) {
+	if owner != os.Getpid() && owner > 1 && serverRunning(owner, s.dataDir) {
 		// Another kiko-server runs on this data directory: its core is
 		// its own.
 		if s.logs != nil {
@@ -82,6 +82,20 @@ func (s *server) stopLeftoverCore() {
 		}
 	}
 	_ = os.Remove(s.corePIDPath())
+}
+
+// serverRunning reports whether pid is a kiko-server running on dataDir:
+// its command line names dataDir, or names no data directory (the
+// default one) and is a kiko-server's.
+func serverRunning(pid int, dataDir string) bool {
+	args, ok := commandLine(pid)
+	if !ok {
+		return false
+	}
+	if strings.Contains(args, dataDir) {
+		return true
+	}
+	return !strings.Contains(args, "-data-dir") && strings.Contains(args, "kiko-server")
 }
 
 // coreCommandLine reports whether args, a process's command line, is a

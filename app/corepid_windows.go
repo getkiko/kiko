@@ -9,18 +9,19 @@ import (
 	"github.com/shirou/gopsutil/v4/process"
 )
 
-func processRunning(pid int) bool {
-	running, err := process.PidExists(int32(pid))
-	return err == nil && running
+// commandLine is the command line of a running process.
+func commandLine(pid int) (string, bool) {
+	p, err := process.NewProcess(int32(pid))
+	if err != nil {
+		return "", false
+	}
+	args, err := p.Cmdline()
+	return strings.ReplaceAll(args, `"`, ""), err == nil
 }
 
 func leftoverCoreRunning(pid int, config string) bool {
-	p, err := process.NewProcess(int32(pid))
-	if err != nil {
-		return false
-	}
-	args, err := p.Cmdline()
-	return err == nil && coreCommandLine(strings.ReplaceAll(args, `"`, ""), config)
+	args, ok := commandLine(pid)
+	return ok && coreCommandLine(args, config)
 }
 
 func stopLeftoverProcess(pid int) bool {

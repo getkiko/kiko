@@ -10,8 +10,9 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"slices"
+	"reflect"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/sagernet/sing-box/daemon"
@@ -20,7 +21,7 @@ import (
 
 // The fragments' API (fragments.go):
 //
-//	GET    /api/v1/fragments         {"fragments": ["<name>", …]}
+//	GET    /api/v1/fragments         {"fragments": [fragmentStatus, …]}
 //	GET    /api/v1/fragments/{name}  the fragment as it was put
 //	PUT    /api/v1/fragments/{name}  saves the fragment and runs it
 //	DELETE /api/v1/fragments/{name}  removes the fragment and stops it
@@ -30,11 +31,17 @@ import (
 // were: 400 for a body that is no fragment, 422 for a fragment refused
 // (its tags, its rules, a tag it names the applied configuration lacks, the
 // core's check), 409 for a core too old to change inbounds live or an
-// apply in progress, 500 for a failed apply.
+// apply in progress, 500 for a failed apply. The fragments' statuses
+// change with every configuration the core runs, and are sent as the
+// "fragments" event ({"fragments": [fragmentStatus, …]}).
 
 // errFragmentsUnsupported answers a change of fragments a running core
 // cannot take without a restart.
 var errFragmentsUnsupported = errors.New("This core cannot add or remove inbounds without stopping; update kiko-core")
+
+// errRuntimeUnsaved is a change the core runs whose configuration file
+// could not be saved.
+var errRuntimeUnsaved = errors.New("Core applied the new configuration, but saving the configuration file failed")
 
 // fragmentResult answers a change of fragments.
 type fragmentResult struct {
@@ -58,17 +65,54 @@ func (s *server) registerFragmentRoutes(m *routeMux) {
 	m.handle("DELETE /api/v1/fragments/{name}", routeWrite, "Delete fragment", s.deleteFragment)
 }
 
+// fragmentStatuses are the statuses of the configuration the core last
+// took (setFragmentStatus).
+type fragmentStatuses struct {
+	mu   sync.Mutex
+	last []fragmentStatus
+}
+
+// setFragmentStatus keeps the fragments' statuses of the configuration
+// the core runs now, telling clients when they changed.
+func (s *server) setFragmentStatus(statuses []fragmentStatus) {
+	if statuses == nil {
+		statuses = []fragmentStatus{}
+	}
+	s.fragmentStatus.mu.Lock()
+	changed := !reflect.DeepEqual(s.fragmentStatus.last, statuses)
+	s.fragmentStatus.last = statuses
+	s.fragmentStatus.mu.Unlock()
+	if changed {
+		s.emit("fragments", map[string]any{"fragments": s.fragmentStatusList()})
+	}
+}
+
+// fragmentStatusList is the status of each saved fragment: as the
+// configuration the core runs has it, "pending" for one it does not
+// know yet.
+func (s *server) fragmentStatusList() []fragmentStatus {
+	fragments, _ := s.loadFragments()
+	s.fragmentStatus.mu.Lock()
+	defer s.fragmentStatus.mu.Unlock()
+	out := make([]fragmentStatus, 0, len(fragments))
+	for _, f := range fragments {
+		status := fragmentStatus{Name: f.name, State: "pending"}
+		for _, known := range s.fragmentStatus.last {
+			if known.Name == f.name {
+				status = known
+			}
+		}
+		out = append(out, status)
+	}
+	return out
+}
+
 func (s *server) listFragments(w http.ResponseWriter, _ *http.Request) {
-	fragments, err := s.loadFragments()
-	if err != nil {
+	if _, err := s.loadFragments(); err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
 		return
 	}
-	names := make([]string, 0, len(fragments))
-	for _, f := range fragments {
-		names = append(names, f.name)
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"fragments": names})
+	writeJSON(w, http.StatusOK, map[string]any{"fragments": s.fragmentStatusList()})
 }
 
 func (s *server) getFragment(w http.ResponseWriter, r *http.Request) {
@@ -103,7 +147,7 @@ func (s *server) putFragment(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": err.Error()})
 		return
 	}
-	tags, refs, err := validateFragment(name, f)
+	_, refs, err := validateFragment(name, f)
 	if err != nil {
 		writeJSON(w, http.StatusUnprocessableEntity, map[string]any{"error": err.Error()})
 		return
@@ -118,19 +162,32 @@ func (s *server) putFragment(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
 		return
 	}
+	// No two inbounds listen on one port.
+	taken := map[int]string{}
 	for _, other := range saved {
-		if other.name == name {
-			continue
-		}
-		otherTags, _, _ := validateFragment(other.name, other.fragment)
-		for _, tag := range tags.all() {
-			if slices.Contains(otherTags.all(), tag) {
-				writeJSON(w, http.StatusUnprocessableEntity, map[string]any{"error": fmt.Sprintf("Fragment %s already has tag %s", other.name, tag)})
-				return
+		if other.name != name {
+			for _, in := range other.Inbounds {
+				if port := listenPort(in); port > 0 {
+					taken[port] = "Fragment " + other.name
+				}
 			}
 		}
 	}
-	if doc, ok, err := s.appliedDocument(); err != nil {
+	doc, ok, err := s.appliedDocument()
+	if ok {
+		for _, in := range configObjects(doc["inbounds"]) {
+			if port := listenPort(in); port > 0 {
+				taken[port] = "The configuration"
+			}
+		}
+	}
+	for _, in := range f.Inbounds {
+		if owner, busy := taken[listenPort(in)]; busy && listenPort(in) > 0 {
+			writeJSON(w, http.StatusUnprocessableEntity, map[string]any{"error": fmt.Sprintf("%s already listens on port %d", owner, listenPort(in))})
+			return
+		}
+	}
+	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
 		return
 	} else if ok {
@@ -186,7 +243,16 @@ func (s *server) changeFragment(w http.ResponseWriter, r *http.Request, name str
 		return
 	}
 	_ = os.Remove(path + ".previous")
-	result, status, err := s.runFragmentsLocked(r.Context())
+	put := ""
+	if data != nil {
+		put = name
+	}
+	result, status, err := s.runFragmentsLocked(r.Context(), put)
+	if err != nil && errors.Is(err, errRuntimeUnsaved) {
+		// The core runs the change: the fragment stays as it was put.
+		writeJSON(w, status, map[string]any{"error": err.Error()})
+		return
+	}
 	if err != nil {
 		if restoreErr := restoreConfigFiles(files); restoreErr != nil {
 			s.logs.add(fmt.Sprintf("[kiko] Failed to restore fragment %s: %s", name, restoreErr.Error()))
@@ -230,41 +296,32 @@ func (s *server) appliedDocument() (map[string]any, bool, error) {
 // live when the core takes the change so, through a reload of its services
 // when it needs a restart, and only on disk while it is stopped. It answers
 // the HTTP status of its error. Caller holds configMu.
-func (s *server) runFragmentsLocked(ctx context.Context) (fragmentResult, int, error) {
+func (s *server) runFragmentsLocked(ctx context.Context, put string) (fragmentResult, int, error) {
 	config, ok, err := s.appliedDocument()
 	if err != nil {
 		return fragmentResult{}, http.StatusInternalServerError, err
 	}
 	if !ok {
 		// The fragments join the first configuration applied.
+		s.emit("fragments", map[string]any{"fragments": s.fragmentStatusList()})
 		return fragmentResult{}, 0, nil
 	}
 	renameBurrowEntries(config)
-	runtime, err := s.injectRuntime(config)
-	var refused *configError
-	if errors.As(err, &refused) {
-		return fragmentResult{}, http.StatusUnprocessableEntity, err
-	}
+	build, err := s.buildRuntime(ctx, config, nil)
 	if err != nil {
-		return fragmentResult{}, http.StatusInternalServerError, err
-	}
-	candidate := filepath.Join(s.dataDir, "runtime", "candidate.json")
-	if err := atomicWrite(candidate, runtime, 0o600); err != nil {
-		return fragmentResult{}, http.StatusInternalServerError, err
-	}
-	checkCtx, cancelCheck := context.WithTimeout(ctx, 15*time.Second)
-	out, err := s.coreCheckCommand(checkCtx, candidate).CombinedOutput()
-	cancelCheck()
-	if err != nil {
-		if errors.Is(checkCtx.Err(), context.DeadlineExceeded) {
-			return fragmentResult{}, http.StatusGatewayTimeout, errors.New("Configuration check timed out (15 s)")
+		var failed *buildError
+		if errors.As(err, &failed) {
+			return fragmentResult{}, failed.status, err
 		}
-		s.logs.add(fmt.Sprintf("[kiko] Configuration check failed: %s", strings.TrimSpace(string(out))))
-		return fragmentResult{}, http.StatusUnprocessableEntity, errors.New(strings.TrimSpace(string(out)))
+		return fragmentResult{}, http.StatusInternalServerError, err
 	}
-	if err := validateOutboundReferences(candidate); err != nil {
-		return fragmentResult{}, http.StatusUnprocessableEntity, err
+	// The fragment put runs as it was put, or is refused.
+	for _, status := range build.fragments {
+		if status.Name == put && status.State != "running" {
+			return fragmentResult{}, http.StatusUnprocessableEntity, errors.New(status.Reason)
+		}
 	}
+	runtime := build.runtime
 	runtimePath := filepath.Join(s.dataDir, "runtime", "config.json")
 	previous, _ := os.ReadFile(runtimePath)
 	s.mu.Lock()
@@ -276,6 +333,7 @@ func (s *server) runFragmentsLocked(ctx context.Context) (fragmentResult, int, e
 			return err
 		}
 		s.noteRuntimeRules(runtime)
+		s.setFragmentStatus(build.fragments)
 		return nil
 	}
 	if !running {
@@ -285,6 +343,7 @@ func (s *server) runFragmentsLocked(ctx context.Context) (fragmentResult, int, e
 		return fragmentResult{}, 0, nil
 	}
 	if bytes.Equal(bytes.TrimSpace(previous), bytes.TrimSpace(runtime)) {
+		s.setFragmentStatus(build.fragments)
 		return fragmentResult{Applied: true, Live: true}, 0, nil
 	}
 	dial := s.liveDial
@@ -318,7 +377,11 @@ func (s *server) runFragmentsLocked(ctx context.Context) (fragmentResult, int, e
 		return fragmentResult{}, http.StatusInternalServerError, fmt.Errorf("Live apply failed: %w", err)
 	case result.RestartRequired:
 		s.logs.add(fmt.Sprintf("[kiko] Fragments need a core restart: %s", liveRestartReason(result.Reason)))
-		return s.reloadFragmentsLocked(ctx, runtime, disableUDP)
+		result, status, err := s.reloadFragmentsLocked(ctx, runtime, disableUDP)
+		if err == nil {
+			s.setFragmentStatus(build.fragments)
+		}
+		return result, status, err
 	case !result.Applied:
 		s.logs.add(fmt.Sprintf("[kiko] Live apply failed, core kept the previous configuration: %s", result.Reason))
 		return fragmentResult{}, http.StatusInternalServerError, fmt.Errorf("Live apply failed, core kept the previous configuration: %s", result.Reason)
@@ -326,7 +389,7 @@ func (s *server) runFragmentsLocked(ctx context.Context) (fragmentResult, int, e
 	s.refreshGRPCGroups(context.WithoutCancel(ctx))
 	if err := commit(); err != nil {
 		s.logs.add(fmt.Sprintf("[kiko] Core applied the new configuration, but saving the configuration file failed: %s", err.Error()))
-		return fragmentResult{}, http.StatusInternalServerError, fmt.Errorf("Core applied the new configuration, but saving the configuration file failed: %w", err)
+		return fragmentResult{}, http.StatusInternalServerError, fmt.Errorf("%w: %w", errRuntimeUnsaved, err)
 	}
 	return fragmentResult{Applied: true, Live: true}, 0, nil
 }

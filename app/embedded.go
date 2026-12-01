@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto/subtle"
 	"errors"
 	"net/http"
 	"strings"
@@ -13,6 +14,25 @@ import (
 // credential store entry is the desktop app's) or runs a TUN inbound. The
 // API refuses those features; a configuration with a TUN inbound fails its
 // apply, and its HTTPS decryption section is left out.
+
+// embeddedTokenEnv holds the token every request to an embedded server
+// carries (Authorization: Bearer): the fragments' connections reach this
+// computer's loopback addresses only through the app's own rules, and a
+// process of another user may reach them anyway.
+const embeddedTokenEnv = "KIKO_EMBEDDED_TOKEN"
+
+// requireToken answers 401 to a request without token.
+func requireToken(token string, next http.Handler) http.Handler {
+	want := []byte("Bearer " + token)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), want) != 1 {
+			w.Header().Set("WWW-Authenticate", "Bearer")
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
 
 // errEmbeddedFeature answers a request for a feature an embedded server
 // leaves to its app.
@@ -54,8 +74,18 @@ func (s *server) checkEmbeddedConfig(config map[string]any) error {
 	}
 	inbounds, _ := config["inbounds"].([]any)
 	for _, item := range inbounds {
-		if inbound, ok := item.(map[string]any); ok && inbound["type"] == "tun" {
+		inbound, ok := item.(map[string]any)
+		if !ok {
+			continue
+		}
+		if inbound["type"] == "tun" {
 			return &configError{errEmbeddedTUN}
+		}
+		if _, ok := inbound["set_system_proxy"]; ok {
+			delete(inbound, "set_system_proxy")
+			if s.logs != nil {
+				s.logs.add("[kiko] The system proxy is not set in embedded mode, setting ignored")
+			}
 		}
 	}
 	if _, ok := config["mitm"]; ok {

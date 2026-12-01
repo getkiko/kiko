@@ -154,6 +154,7 @@ type server struct {
 	remote                    *remoteManager
 	gateOnce                  sync.Once
 	gate                      *writeGate
+	fragmentStatus            fragmentStatuses
 }
 
 type stopTarget struct {
@@ -203,8 +204,16 @@ func main() {
 	if err := validateLoopbackListen(listen); err != nil {
 		log.Fatal(err)
 	}
+	embeddedToken := os.Getenv(embeddedTokenEnv)
+	_ = os.Unsetenv(embeddedTokenEnv)
 	if embedded && (remoteListen != "" || privilegedHelper) {
 		log.Fatal("--embedded takes neither --remote-listen nor --privileged-helper")
+	}
+	if embedded && data == "" {
+		log.Fatal("--embedded needs --data-dir")
+	}
+	if embedded && len(embeddedToken) < 16 {
+		log.Fatalf("--embedded needs a token of at least 16 characters in %s", embeddedTokenEnv)
 	}
 	if remoteListen != "" {
 		if _, err := normalizeRemoteListen(remoteListen); err != nil {
@@ -232,12 +241,11 @@ func main() {
 			log.Fatal(err)
 		}
 	}
-	s, err := newServer(binary, data, strings.TrimSpace(string(out)))
+	s, err := newServerMode(binary, data, strings.TrimSpace(string(out)), embedded)
 	if err != nil {
 		log.Fatal(err)
 	}
 	s.usePrivilegedHelper = privilegedHelper
-	s.embedded = embedded
 	s.stopLeftoverCore()
 	if autoStart || embedded {
 		if err = s.enableAutoStart(); err != nil {
@@ -266,7 +274,11 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	h := &http.Server{Addr: listen, Handler: localHostGuard(localListener.Addr(), handler), ReadHeaderTimeout: 5 * time.Second}
+	localHandler := localHostGuard(localListener.Addr(), handler)
+	if embedded {
+		localHandler = requireToken(embeddedToken, localHandler)
+	}
+	h := &http.Server{Addr: listen, Handler: localHandler, ReadHeaderTimeout: 5 * time.Second}
 	s.writeLocalAPIAddress(localListener.Addr().String())
 	if remoteListen != "" {
 		if status := s.remote.configure(remoteConfig{Enabled: true, Listen: remoteListen}); status.Error != "" {
@@ -311,12 +323,18 @@ func main() {
 }
 
 func newServer(binary, data, ver string) (*server, error) {
+	return newServerMode(binary, data, ver, false)
+}
+
+// newServerMode is newServer, embedded or not (--embedded): an embedded
+// server never touches the system proxy, not even to restore one.
+func newServerMode(binary, data, ver string, embedded bool) (*server, error) {
 	for _, d := range []string{data, filepath.Join(data, "runtime"), filepath.Join(data, "logs")} {
 		if e := os.MkdirAll(d, 0o700); e != nil {
 			return nil, e
 		}
 	}
-	s := &server{shutdownCh: make(chan struct{}), singBox: binary, dataDir: data, sbVersion: ver, state: runtimeState{State: "stopped"}, events: map[chan string]struct{}{}, logs: newLogBuffer(filepath.Join(data, "logs"))}
+	s := &server{shutdownCh: make(chan struct{}), singBox: binary, dataDir: data, sbVersion: ver, state: runtimeState{State: "stopped"}, events: map[chan string]struct{}{}, logs: newLogBuffer(filepath.Join(data, "logs")), embedded: embedded}
 	s.logs.load()
 	s.logs.system = privilegedSystemLogs()
 	s.usage = newUsageStore(data)
@@ -330,8 +348,10 @@ func newServer(binary, data, ver string) (*server, error) {
 	s.loadRuntimeControl()
 	s.loadConnectionSettings()
 	s.loadSysProxy()
-	if err := recoverSystemProxy(s.sysProxyRestorePath()); err != nil {
-		return nil, fmt.Errorf("restore previous system proxy: %w", err)
+	if !embedded {
+		if err := recoverSystemProxy(s.sysProxyRestorePath()); err != nil {
+			return nil, fmt.Errorf("restore previous system proxy: %w", err)
+		}
 	}
 	s.loadSync()
 	s.remote = newRemoteManager(s)
@@ -815,6 +835,8 @@ type applyCandidate struct {
 	// ruleMap names the configuration's route rules, dnsRuleMap its DNS
 	// rules.
 	ruleMap, dnsRuleMap []ruleRef
+	// fragments are how the fragments run in it.
+	fragments []fragmentStatus
 }
 
 // checkCandidate decodes the posted configuration, injects the runtime
@@ -857,44 +879,22 @@ func (s *server) checkCandidate(w http.ResponseWriter, r *http.Request) (*applyC
 		http.Error(w, marshalErr.Error(), 500)
 		return nil, false
 	}
-	runtimeConfig, err := s.injectRuntime(obj)
-	var refused *configError
-	if errors.As(err, &refused) {
-		s.logs.add(fmt.Sprintf("[kiko] Configuration refused: %s", err.Error()))
-		writeJSON(w, http.StatusUnprocessableEntity, map[string]any{"error": err.Error()})
-		return nil, false
-	}
-	if err != nil {
-		s.logs.add(fmt.Sprintf("[kiko] Failed to generate the run configuration: %s", err.Error()))
-		http.Error(w, err.Error(), 500)
-		return nil, false
-	}
-	candidate := filepath.Join(s.dataDir, "runtime", "candidate.json")
-	if e := atomicWrite(candidate, runtimeConfig, 0o600); e != nil {
-		http.Error(w, e.Error(), 500)
-		return nil, false
-	}
 	checkBegan := time.Now()
-	checkCtx, cancelCheck := context.WithTimeout(r.Context(), 15*time.Second)
-	out, e := s.coreCheckCommand(checkCtx, candidate).CombinedOutput()
-	cancelCheck()
-	if e != nil {
-		if errors.Is(checkCtx.Err(), context.DeadlineExceeded) {
-			s.logs.add("[kiko] Configuration check timed out (15 s)")
-			writeJSON(w, http.StatusGatewayTimeout, map[string]any{"error": "Configuration check timed out (15 s)"})
-			return nil, false
+	build, err := s.buildRuntime(r.Context(), obj, nil)
+	if err != nil {
+		var failed *buildError
+		status := http.StatusInternalServerError
+		if errors.As(err, &failed) {
+			status = failed.status
 		}
-		s.logs.add(fmt.Sprintf("[kiko] Configuration check failed: %s", strings.TrimSpace(string(out))))
-		writeJSON(w, 422, map[string]any{"error": string(out)})
+		s.logs.add(fmt.Sprintf("[kiko] Configuration check failed: %s", err.Error()))
+		writeJSON(w, status, map[string]any{"error": err.Error()})
 		return nil, false
 	}
-	if err := validateOutboundReferences(candidate); err != nil {
-		writeJSON(w, http.StatusUnprocessableEntity, map[string]any{"error": err.Error()})
-		return nil, false
-	}
+	runtimeConfig, out := build.runtime, build.output
 	s.logs.add(fmt.Sprintf("[kiko] Configuration check passed (took %s)", time.Since(checkBegan).Round(time.Millisecond)))
 	return &applyCandidate{clean: cleanConfig, runtime: runtimeConfig, disableUDP: runtimeOptions.DisableTailscaleUDPDirect, output: out,
-		ruleMap: runtimeOptions.RuleMap, dnsRuleMap: runtimeOptions.DNSRuleMap}, true
+		ruleMap: runtimeOptions.RuleMap, dnsRuleMap: runtimeOptions.DNSRuleMap, fragments: build.fragments}, true
 }
 
 func (s *server) apply(w http.ResponseWriter, r *http.Request) {
@@ -974,6 +974,7 @@ func (s *server) apply(w http.ResponseWriter, r *http.Request) {
 	s.storeRuleMap(c.ruleMap)
 	s.storeDNSRuleMap(c.dnsRuleMap, unchanged)
 	s.noteRuntimeRules(runtimeConfig)
+	s.setFragmentStatus(c.fragments)
 	s.mu.Lock()
 	s.disableTailscaleUDPDirect = c.disableUDP
 	s.persisted.LastApplied = time.Now()
@@ -1028,16 +1029,31 @@ func (s *server) coreCheckCommand(ctx context.Context, configPath string) *exec.
 // core runs: the services kiko-server talks to the core through, what the
 // core supports, and the fragments of other apps (fragments.go).
 func (s *server) injectRuntime(config map[string]any) ([]byte, error) {
-	if err := s.checkEmbeddedConfig(config); err != nil {
-		return nil, err
-	}
 	fragments, err := s.loadFragments()
 	if err != nil {
 		return nil, err
 	}
-	if err := s.mergeFragments(config, fragments); err != nil {
-		return nil, err
+	runtime, _, err := s.injectRuntimeWith(config, fragments)
+	return runtime, err
+}
+
+// injectRuntimeWith is injectRuntime with fragments as given, answering
+// their statuses.
+func (s *server) injectRuntimeWith(config map[string]any, fragments []namedFragment) ([]byte, []fragmentStatus, error) {
+	if err := s.checkEmbeddedConfig(config); err != nil {
+		return nil, nil, err
 	}
+	statuses, err := s.mergeFragments(config, fragments)
+	if err != nil {
+		return nil, nil, err
+	}
+	runtime, err := s.injectServices(config)
+	return runtime, statuses, err
+}
+
+// injectServices adds the services kiko-server talks to the core through
+// and drops what the core does not support.
+func (s *server) injectServices(config map[string]any) ([]byte, error) {
 	address, secret, err := s.runtimeController()
 	if err != nil {
 		return nil, err
@@ -1264,7 +1280,14 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 	s.startCancel = cancelCheck
 	attempt = s.restartGeneration
 	s.state.State = "starting"
+	// A reload's recovery starts the configuration it restored, as it is.
+	recovering := s.activeReload != nil
 	s.mu.Unlock()
+	if !recovering {
+		prepareCtx, cancelPrepare := context.WithTimeout(context.Background(), time.Minute)
+		s.prepareFragmentsForStart(prepareCtx)
+		cancelPrepare()
+	}
 	checkCommand := s.coreCheckCommand(checkCtx, configPath)
 	prepareProcess(checkCommand)
 	checkCommand.Cancel = func() error { return forceProcess(checkCommand) }

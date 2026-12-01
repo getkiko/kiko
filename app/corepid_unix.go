@@ -9,14 +9,18 @@ import (
 	"time"
 )
 
-func processRunning(pid int) bool { return syscall.Kill(pid, 0) == nil }
-
-func leftoverCoreRunning(pid int, config string) bool {
+// commandLine is the command line of a running process.
+func commandLine(pid int) (string, bool) {
 	if syscall.Kill(pid, 0) != nil {
-		return false
+		return "", false
 	}
 	args, err := exec.Command("ps", "-p", strconv.Itoa(pid), "-o", "args=").Output()
-	return err == nil && coreCommandLine(string(args), config)
+	return string(args), err == nil
+}
+
+func leftoverCoreRunning(pid int, config string) bool {
+	args, ok := commandLine(pid)
+	return ok && coreCommandLine(args, config)
 }
 
 // stopLeftoverProcess ends the core's process group (prepareProcess makes

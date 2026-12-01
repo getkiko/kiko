@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -25,17 +26,19 @@ import (
 // document's. A fragment changes live (PUT and DELETE /fragments/{name}).
 //
 // Its rules see only its own connections, before the document's: every
-// tag starts with frag-<name>-, every rule names its own inbounds, a
+// tag starts with kfrag.<name>., every rule names its own inbounds, a rule
+// refusing this computer's own addresses starts its route rules, a
 // catch-all rule refusing the rest ends its route and DNS rules, and a
 // guard refusing every fragment inbound stands between the fragments'
 // rules and the document's. Connections of a fragment are never decrypted
-// (mitm skip). A fragment naming a tag of the document the document no
-// longer has refuses its connections instead of failing the document's
-// apply.
+// (mitm skip). A fragment never fails the document's apply or the core's
+// start: one naming a tag the document no longer has, or that the core's
+// check refuses, refuses its connections instead, and one whose inbounds
+// cannot listen is left out (fragmentStatus).
 
 // fragmentTagPrefix starts every tag of a fragment; the document's tags
-// may not start with it.
-const fragmentTagPrefix = "frag-"
+// may not start with it, nor name such a tag.
+const fragmentTagPrefix = "kfrag."
 
 // fragmentLiveApplyProtocol is the core's live apply protocol
 // (adapter.LiveApplyProtocol) that adds and removes inbounds live: version
@@ -44,7 +47,9 @@ const fragmentLiveApplyProtocol = 2
 
 // fragmentNamePattern is a fragment's name: lowercase, as it names a file
 // on case-insensitive file systems too.
-var fragmentNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,63}$`)
+// No name is the start of another's tags: the prefix ends in a dot, which
+// no name holds.
+var fragmentNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9_]{0,63}$`)
 
 // fragment is the body of PUT /fragments/{name}: sing-box's inbounds,
 // outbounds, dns.servers, dns.rules, route.rules and route.rule_set.
@@ -65,13 +70,44 @@ type fragmentRoute struct {
 	RuleSet []map[string]any `json:"rule_set,omitempty"`
 }
 
-// namedFragment is a saved fragment.
+// namedFragment is a saved fragment; mode is how it joins the
+// configuration.
 type namedFragment struct {
 	name string
 	fragment
+	mode fragmentMode
+	// reason says why a fragment refuses or is left out.
+	reason string
 }
 
-func fragmentPrefix(name string) string { return fragmentTagPrefix + name + "-" }
+// fragmentMode is how a fragment joins the configuration the core runs.
+type fragmentMode int
+
+const (
+	// fragmentWhole: as it was put.
+	fragmentWhole fragmentMode = iota
+	// fragmentRefusing: its inbounds alone, refusing their connections.
+	fragmentRefusing
+	// fragmentLeftOut: not at all.
+	fragmentLeftOut
+)
+
+// fragmentStatus is how a fragment runs, as GET /fragments and the
+// "fragments" event tell it.
+type fragmentStatus struct {
+	Name string `json:"name"`
+	// State is "running" (as it was put), "refusing" (its inbounds refuse
+	// their connections), "left-out" (not in the configuration the core
+	// runs) or "pending" (saved, not run yet: no configuration was
+	// applied).
+	State string `json:"state"`
+	// Reason says why it is not running as it was put.
+	Reason string `json:"reason,omitempty"`
+	// Missing are the tags it names that the applied configuration lacks.
+	Missing []string `json:"missing,omitempty"`
+}
+
+func fragmentPrefix(name string) string { return fragmentTagPrefix + name + "." }
 
 // decodeFragment reads a fragment, refusing fields it does not know.
 func decodeFragment(data []byte) (fragment, error) {
@@ -107,7 +143,7 @@ func validateFragment(name string, f fragment) (fragmentTags, fragmentRefs, erro
 	var tags fragmentTags
 	var refs fragmentRefs
 	if !fragmentNamePattern.MatchString(name) {
-		return tags, refs, errors.New("A fragment's name is 1 to 64 lowercase letters, digits, - and _")
+		return tags, refs, errors.New("A fragment's name is 1 to 64 lowercase letters, digits and _")
 	}
 	prefix := fragmentPrefix(name)
 	collect := func(kind string, items []map[string]any) ([]string, error) {
@@ -144,6 +180,29 @@ func validateFragment(name string, f fragment) (fragmentTags, fragmentRefs, erro
 			return tags, refs, fmt.Errorf("The fragment's inbound %v has no type", in["tag"])
 		case "tun":
 			return tags, refs, errors.New("A fragment cannot have a TUN inbound")
+		}
+		if set, _ := in["set_system_proxy"].(bool); set {
+			return tags, refs, errors.New("A fragment's inbound cannot set the system proxy")
+		}
+	}
+	for _, o := range f.Outbounds {
+		switch o["type"] {
+		case "selector", "urltest":
+			// The document's groups are switched from its own pages.
+			return tags, refs, fmt.Errorf("A fragment cannot have a group (%v); name the document's", o["tag"])
+		}
+		if err := needsResolver(o, "outbound"); err != nil {
+			return tags, refs, err
+		}
+	}
+	for _, d := range f.DNS.Servers {
+		if err := needsResolver(d, "DNS server"); err != nil {
+			return tags, refs, err
+		}
+	}
+	for _, r := range f.Route.RuleSet {
+		if r["type"] == "remote" && len(stringList(r["download_detour"])) == 0 {
+			return tags, refs, fmt.Errorf("The fragment's rule set %v downloads without a download_detour", r["tag"])
 		}
 	}
 	if tags.outbounds, err = collect("outbound", f.Outbounds); err != nil {
@@ -191,6 +250,17 @@ func validateFragment(name string, f fragment) (fragmentTags, fragmentRefs, erro
 		return tags, refs, err
 	}
 	return tags, refs, nil
+}
+
+// needsResolver refuses an entry of a fragment dialing a server by its
+// name without its own domain_resolver: the document's default resolver
+// is not the fragment's.
+func needsResolver(entry map[string]any, kind string) error {
+	server, _ := entry["server"].(string)
+	if server == "" || net.ParseIP(strings.Trim(server, "[]")) != nil || entry["domain_resolver"] != nil {
+		return nil
+	}
+	return fmt.Errorf("The fragment's %s %v names server %s without a domain_resolver", kind, entry["tag"], server)
 }
 
 // checkFragmentRule checks that a route or DNS rule of a fragment matches
@@ -268,6 +338,9 @@ func collectFragmentRefs(f fragment) fragmentRefs {
 	}
 	for _, d := range f.DNS.Servers {
 		refs.outbounds = append(refs.outbounds, stringList(d["detour"])...)
+		// A DNS server of an endpoint (Tailscale's) names it, in the
+		// outbounds' namespace.
+		refs.outbounds = append(refs.outbounds, stringList(d["endpoint"])...)
 		refs.dnsServers = append(refs.dnsServers, resolverRef(d["domain_resolver"])...)
 	}
 	for _, r := range f.Route.Rules {
@@ -433,24 +506,52 @@ func catchAll(rule map[string]any, dns bool) bool {
 // mitmSkipActions are the route actions that take the mitm option.
 var mitmSkipActions = []string{"", "route", "route-options", "bypass"}
 
+// hostAddresses are the destinations a fragment's connections never
+// reach: this computer itself, where kiko-server's API, the other
+// fragments' inbounds and the document's listen.
+var hostAddresses = map[string]any{
+	"ip_cidr":       []any{"127.0.0.0/8", "::1/128", "0.0.0.0/8", "::/128", "::ffff:127.0.0.0/104", "::ffff:0.0.0.0/104"},
+	"domain":        []any{"localhost"},
+	"domain_suffix": []any{".localhost"},
+}
+
 // mergeFragments adds fragments to config, the document's configuration:
 // their entries after the document's, their rules before the document's
-// (route and DNS), with a catch-all refusing the rest of each fragment's
-// connections and a guard refusing every fragment inbound before the
-// document's rules. A fragment naming a tag the document lacks refuses its
-// connections.
-func (s *server) mergeFragments(config map[string]any, fragments []namedFragment) error {
+// (route and DNS), with a rule refusing this computer's addresses first, a
+// catch-all refusing the rest of each fragment's connections and a guard
+// refusing every fragment inbound before the document's rules. A fragment
+// naming a tag the document lacks, or refusing (its mode), keeps only its
+// inbounds, refusing their connections; one left out is not added. It
+// answers each fragment's status.
+func (s *server) mergeFragments(config map[string]any, fragments []namedFragment) ([]fragmentStatus, error) {
 	doc, err := scanDocument(config)
 	if err != nil || len(fragments) == 0 {
-		return err
+		return nil, err
 	}
 	mitm := s.mitmSupported()
 	var inbounds, outbounds, servers, ruleSets, routeRules, dnsRules []any
 	var guard []any
+	statuses := make([]fragmentStatus, 0, len(fragments))
 	for _, f := range fragments {
+		status := fragmentStatus{Name: f.name, State: "running"}
 		tags, refs, err := validateFragment(f.name, f.fragment)
-		if err != nil {
-			s.logFragment(fmt.Sprintf("[kiko] Fragment %s left out: %s", f.name, err.Error()))
+		switch {
+		case err != nil:
+			status.State, status.Reason = "left-out", err.Error()
+		case f.mode == fragmentLeftOut:
+			status.State, status.Reason = "left-out", f.reason
+		case f.mode == fragmentRefusing:
+			status.State, status.Reason = "refusing", f.reason
+		}
+		if missing := doc.missing(refs); err == nil && len(missing) > 0 {
+			status.Missing = missing
+			if status.State == "running" {
+				status.State, status.Reason = "refusing", "The applied configuration has no "+strings.Join(missing, ", ")
+			}
+		}
+		statuses = append(statuses, status)
+		if status.State == "left-out" {
+			s.logFragment(fmt.Sprintf("[kiko] Fragment %s left out: %s", f.name, status.Reason))
 			continue
 		}
 		own := make([]any, 0, len(tags.inbounds))
@@ -459,9 +560,9 @@ func (s *server) mergeFragments(config map[string]any, fragments []namedFragment
 		}
 		guard = append(guard, own...)
 		body := f.fragment
-		if missing := doc.missing(refs); len(missing) > 0 {
+		if status.State == "refusing" {
 			// Fail closed: the inbounds stay, refusing what they take.
-			s.logFragment(fmt.Sprintf("[kiko] Fragment %s names %s, which the configuration lacks; its connections are refused", f.name, strings.Join(missing, ", ")))
+			s.logFragment(fmt.Sprintf("[kiko] Fragment %s refuses its connections: %s", f.name, status.Reason))
 			body = fragment{Inbounds: f.Inbounds}
 		}
 		for _, in := range body.Inbounds {
@@ -476,6 +577,11 @@ func (s *server) mergeFragments(config map[string]any, fragments []namedFragment
 		for _, r := range body.Route.RuleSet {
 			ruleSets = append(ruleSets, r)
 		}
+		host := map[string]any{"inbound": own, "action": "reject"}
+		for key, value := range hostAddresses {
+			host[key] = value
+		}
+		routeRules = append(routeRules, host)
 		if mitm {
 			// Another app's connections are never decrypted.
 			routeRules = append(routeRules, map[string]any{"inbound": own, "action": "route-options", "mitm": "skip"})
@@ -497,7 +603,7 @@ func (s *server) mergeFragments(config map[string]any, fragments []namedFragment
 		}
 	}
 	if len(guard) == 0 {
-		return nil
+		return statuses, nil
 	}
 	routeRules = append(routeRules, map[string]any{"inbound": guard, "action": "reject"})
 	dnsRules = append(dnsRules, map[string]any{"inbound": guard, "action": "reject"})
@@ -515,7 +621,7 @@ func (s *server) mergeFragments(config map[string]any, fragments []namedFragment
 	if len(ruleSets) > 0 {
 		route["rule_set"] = append(list(route["rule_set"]), ruleSets...)
 	}
-	return nil
+	return statuses, nil
 }
 
 func (s *server) logFragment(line string) {

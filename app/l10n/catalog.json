@@ -2590,11 +2590,6 @@
   "zh-Hant": "找不到設定片段"
  },
  {
-  "en": "Fragment %s already has tag %s",
-  "zh-Hans": "配置片段 %[1]s 已使用标签 %[2]s",
-  "zh-Hant": "設定片段 %[1]s 已使用標籤 %[2]s"
- },
- {
   "en": "The applied configuration has no %s",
   "zh-Hans": "已应用的配置中没有 %[1]s",
   "zh-Hant": "已套用的設定中沒有 %[1]s"
@@ -2628,5 +2623,25 @@
   "en": "Invalid fragment: %w",
   "zh-Hans": "配置片段无效：%w",
   "zh-Hant": "設定片段無效：%w"
+ },
+ {
+  "en": "%s already listens on port %d",
+  "zh-Hans": "%[1]s 已在端口 %[2]d 上监听",
+  "zh-Hant": "%[1]s 已在連接埠 %[2]d 上監聽"
+ },
+ {
+  "en": "A fragment's name is 1 to 64 lowercase letters, digits and _",
+  "zh-Hans": "配置片段的名称须为 1 到 64 个小写字母、数字或 _",
+  "zh-Hant": "設定片段的名稱須為 1 到 64 個小寫字母、數字或 _"
+ },
+ {
+  "en": "Core applied the new configuration, but saving the configuration file failed",
+  "zh-Hans": "核心已应用新配置，但保存配置文件失败",
+  "zh-Hant": "核心已套用新設定，但儲存設定檔失敗"
+ },
+ {
+  "en": "The core's check refused it: %s",
+  "zh-Hans": "核心检查未通过：%[1]s",
+  "zh-Hant": "核心檢查未通過：%[1]s"
  }
 ]

@@ -352,8 +352,12 @@ func (s *server) testPolicy(w http.ResponseWriter, r *http.Request) {
 		offset = s.ruleMap.dnsOffset
 	}
 	s.ruleMap.mu.RUnlock()
-	if result.RuleIndex >= int32(offset) {
+	switch {
+	case result.RuleIndex >= int32(offset):
 		result.RuleIndex -= int32(offset)
+	case result.RuleIndex >= 0:
+		// A fragment's rule: none of the document's.
+		result.RuleIndex = -1
 	}
 	data, err := protoJSON.Marshal(result)
 	if err != nil {
