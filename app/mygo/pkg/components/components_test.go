@@ -77,15 +77,20 @@ func TestPage(t *testing.T) {
 	if tags["out_ss"] != "香港 SS" || tags["out_sel"] != "节点选择" {
 		t.Fatalf("tags %v", tags)
 	}
+	saved := false
+	var saveErr error
 	if err := f.page.Update(func(doc *Doc) {
 		doc.Outbounds = append(doc.Outbounds, outboundOf("out_new", "socks", "新节点", model.Fields{"server": "127.0.0.1", "server_port": 1080.0}))
-	}); err != nil {
+	}, func(err error) { saved, saveErr = true, err }); err != nil {
 		t.Fatal(err)
 	}
-	testkit.Until(t, f.tt, func() bool {
-		doc := model.DecodeDoc(f.srv.Store().Doc)
-		return doc != nil && slices.ContainsFunc(doc.Outbounds, func(o *model.Outbound) bool { return o.ID == "out_new" })
-	})
+	testkit.Until(t, f.tt, func() bool { return saved })
+	if saveErr != nil {
+		t.Fatal(saveErr)
+	}
+	if doc := model.DecodeDoc(f.srv.Store().Doc); doc == nil || !slices.ContainsFunc(doc.Outbounds, func(o *model.Outbound) bool { return o.ID == "out_new" }) {
+		t.Fatal("the server lacks the change")
+	}
 	testkit.UntilText(t, f.tt, "新节点")
 	if _, ok := RestartRequired(&api.RestartRequiredError{Reason: "x"}); !ok {
 		t.Fatal("RestartRequired")

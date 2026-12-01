@@ -52,6 +52,8 @@ type Store struct {
 	expectedEcho  uint64
 	saving        bool
 	saveAgain     bool
+	// saved are told the outcome of the saves in flight (AfterSave).
+	saved []func(error)
 	// unsaved is set while the document holds a change the server has not
 	// taken yet: a save failed, waits, or was held back by an open editor.
 	unsaved bool
@@ -524,6 +526,7 @@ func (s *Store) save() {
 	if err != nil {
 		s.saving = false
 		s.SaveError = err.Error()
+		s.tellSaved(err)
 		return
 	}
 	s.expectedEcho = s.revision + 1
@@ -542,6 +545,7 @@ func (s *Store) save() {
 			s.lockRetries, s.LockWait = 0, ""
 			if !s.saveAgain {
 				s.unsaved = false
+				s.tellSaved(nil)
 			}
 		case errors.As(err, &apiErr) && apiErr.Status == http.StatusLocked && s.lockRetries < maxLockRetries:
 			// Another device holds the server's write gate: keep the
@@ -579,17 +583,40 @@ func (s *Store) save() {
 			}
 			s.saveAgain = false
 			s.env.Toast(locales.StoreReloadedLatest())
+			s.tellSaved(errors.New(locales.StoreReloadedLatest()))
 			return
 		default:
 			s.lockRetries, s.LockWait = 0, ""
 			s.SaveError = err.Error()
 			s.env.Toast(locales.StoreSaveFailed(err.Error()))
+			s.tellSaved(err)
 		}
 		if s.saveAgain {
 			s.saveAgain = false
 			s.save()
 		}
 	})
+}
+
+// AfterSave calls fn with the outcome of the saves of the changes made
+// so far: nil once the server took them, the error of a failed save, or
+// the reason they gave way to another client's. Without a change unsaved,
+// fn runs at once. UI thread.
+func (s *Store) AfterSave(fn func(error)) {
+	if !s.unsaved && !s.saving {
+		fn(nil)
+		return
+	}
+	s.saved = append(s.saved, fn)
+}
+
+// tellSaved hands the saves' outcome to AfterSave's functions.
+func (s *Store) tellSaved(err error) {
+	waiting := s.saved
+	s.saved = nil
+	for _, fn := range waiting {
+		fn(err)
+	}
 }
 
 // Saves refused by the write gate are retried maxLockRetries times,

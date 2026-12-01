@@ -249,6 +249,10 @@ func New(client *api.Client, shell Shell) *Env {
 	return e
 }
 
+// SetContext sets the context background work (Go, Run) runs in: ending
+// it ends that work. Call it before any. UI thread.
+func (e *Env) SetContext(ctx context.Context) { e.background = ctx }
+
 // Directory returns the shell's server directory, if it keeps one.
 func (e *Env) Directory() (ServerDirectory, bool) {
 	d, ok := e.Shell.(ServerDirectory)

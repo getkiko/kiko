@@ -11,7 +11,7 @@
 //
 // # Usage
 //
-//	page := components.New(components.Options{ServerURL: "http://127.0.0.1:9180", NoInbounds: true})
+//	page := components.New(components.Options{ServerURL: "http://127.0.0.1:9180", Token: token, NoInbounds: true})
 //
 //	// In every frame of the window:
 //	if shown {
@@ -26,14 +26,15 @@
 //	// The document, for an import or a picker of outbounds:
 //	doc := page.Doc()
 //	tags := components.OutboundTags(doc) // outbound ID → the tag the core runs it as
-//	err := page.Update(func(doc *components.Doc) { … })
+//	err := page.Update(func(doc *components.Doc) { … }, func(err error) { /* saved, or why not */ })
 //
 // # Apply
 //
 // The apply bar applies the document live (ApplyLive); a change the core
 // cannot take live asks to restart the core's services first, and never
-// restarts them on its own. While the core is stopped it applies the
-// document for the core's next start (Apply). An app applying itself
+// restarts them on its own. Only while the server reports the core stopped
+// does it apply the document for the core's next start (Apply); before the
+// server reported the core's state, it waits. An app applying itself
 // calls ApplyLive and Apply, and RestartRequired tells a change that needs
 // the restart.
 //
@@ -51,6 +52,7 @@
 package components
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"runtime"
@@ -86,6 +88,9 @@ type Shell interface {
 type Options struct {
 	// ServerURL is kiko-server's local API, as "http://127.0.0.1:9180".
 	ServerURL string
+	// Token is the token kiko-server --embedded takes (its
+	// KIKO_EMBEDDED_TOKEN), sent with every request.
+	Token string
 	// Shell is the desktop around the page; nil opens nothing.
 	Shell Shell
 	// NoInbounds leaves out the Inbounds section.
@@ -99,6 +104,8 @@ type Components struct {
 	page  *subscriptions.Workspace
 
 	loading, active bool
+	// cancel ends the page's background work (Close).
+	cancel context.CancelFunc
 
 	// restart asks to restart the core when it cannot take the changes
 	// live; reason is why.
@@ -109,9 +116,11 @@ type Components struct {
 // New returns the page of the kiko-server at o.ServerURL. It reads the
 // document as it first shows (View or SetActive).
 func New(o Options) *Components {
-	e := env.New(api.New(o.ServerURL), shell{o.Shell})
+	e := env.New(api.NewWith(o.ServerURL, api.Options{Token: o.Token}), shell{o.Shell})
+	ctx, cancel := context.WithCancel(context.Background())
+	e.SetContext(ctx)
 	s := store.New(e)
-	return &Components{env: e, store: s, page: subscriptions.New(e, s, subscriptions.Options{NoInbounds: o.NoInbounds})}
+	return &Components{env: e, store: s, cancel: cancel, page: subscriptions.New(e, s, subscriptions.Options{NoInbounds: o.NoInbounds})}
 }
 
 // load reads the document once.
@@ -140,8 +149,12 @@ func (p *Components) SetActive(active bool) {
 	p.env.Server.Stop()
 }
 
-// Close stops the page's live state for good. UI thread.
-func (p *Components) Close() { p.SetActive(false) }
+// Close stops the page's live state and its background work for good.
+// UI thread.
+func (p *Components) Close() {
+	p.SetActive(false)
+	p.cancel()
+}
 
 // Frame runs the page's background work's results without drawing it,
 // for the frames the page does not show in. UI thread.
@@ -182,13 +195,21 @@ func (p *Components) Doc() *Doc { return p.store.Doc() }
 
 // Update changes the document through fn, which receives a copy, and
 // saves it; a change breaking the document's references is refused with
-// the first problem. It is not applied: see ApplyLive. UI thread, once
-// Loaded.
-func (p *Components) Update(fn func(doc *Doc)) error {
+// the first problem. saved, when set, receives the save's outcome on the
+// UI thread: nil once the server took the change, else why not (a failed
+// save, or another client's change that took its place). It is not
+// applied: see ApplyLive. UI thread, once Loaded.
+func (p *Components) Update(fn func(doc *Doc), saved func(error)) error {
 	if !p.store.Loaded {
 		return ErrNotLoaded
 	}
-	return p.store.Update(fn)
+	if err := p.store.Update(fn); err != nil {
+		return err
+	}
+	if saved != nil {
+		p.store.AfterSave(saved)
+	}
+	return nil
 }
 
 // OnChange calls fn after every change of the document, those of other
@@ -240,8 +261,10 @@ func (p *Components) applyBar(c *ui.Context) {
 	}
 	k := kit.T(c)
 	server := p.env.Server
-	running := server.HasRuntime && server.Runtime.Running()
-	busy := p.store.Applying() || server.Runtime.State == "reloading"
+	// Apply restarts the core's services: only for a core the server
+	// reports stopped, else live.
+	stopped := server.HasRuntime && server.Runtime.State == "stopped"
+	busy := p.store.Applying() || !server.HasRuntime || server.Runtime.State == "reloading"
 	count := fmt.Sprintf(locales.OverviewChangesCount(), changes.Count())
 	var button ui.Element
 	ui.Row(c.Key("kiko-components-apply")).FillWidth().Shrink(0).Gap(10).AlignItems(ui.Center).Padding(8, 16).
@@ -256,7 +279,7 @@ func (p *Components) applyBar(c *ui.Context) {
 		kit.Hint(c, head, strings.Join(changes.Parts, locales.CommonListSep()))
 		button = kit.Button(c, locales.OverviewApply(), kit.ButtonOptions{Variant: kit.Primary, Small: true, Disabled: busy})
 		if button.Clicked() {
-			p.applyNow(running)
+			p.applyNow(stopped)
 		}
 	})
 	kit.ConfirmPopover(c, button, &p.restart, kit.ConfirmOptions{
@@ -268,7 +291,7 @@ func (p *Components) applyBar(c *ui.Context) {
 // applyNow applies the document: live while the core runs, asking to
 // restart when it cannot take the changes so; for the core's next start
 // while it is stopped.
-func (p *Components) applyNow(running bool) {
+func (p *Components) applyNow(stopped bool) {
 	if model.HasBlockingReferenceWarnings(p.store.Doc(), p.store.NetworkConfigs()) {
 		p.env.Toast(locales.OverviewBlockingRefs())
 		return
@@ -284,10 +307,10 @@ func (p *Components) applyNow(running bool) {
 		}
 		p.env.Toast(locales.OverviewApplied())
 	}
-	if running {
-		p.store.ApplyLive(report)
-	} else {
+	if stopped {
 		p.store.Apply(report)
+	} else {
+		p.store.ApplyLive(report)
 	}
 }
 

@@ -52,14 +52,14 @@ names.
 (`kiko-server --embedded`), read and saved through its API. Its
 package documentation shows a host; in short:
 
-- `components.New(components.Options{ServerURL: …})` once; each frame
+- `components.New(components.Options{ServerURL: …, Token: …})` once (`Token` is the server's `KIKO_EMBEDDED_TOKEN`); each frame
   the window calls `View` where the page goes, or `Frame` while the page
   is not shown, also while it is inactive.
 - `SetActive` follows whether the page shows: the server's event stream
   and the page's polling run only while it does.
 - Under the page, an apply bar applies the document live; a change the
   core can only take with a restart asks before restarting.
-- `Doc`, `Update` and `OnChange` read and change the document (an import
+- `Doc`, `Update` (with the save's outcome) and `OnChange` read and change the document (an import
   of the app's own library, a picker of outbounds); `OutboundTags` names
   the tags the core runs the outbounds under, by their IDs.
 - It shows neither endpoints (the package endpoints is not linked) nor,
