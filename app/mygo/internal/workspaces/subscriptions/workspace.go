@@ -7,8 +7,8 @@
 // groups' cards open their members in a side sheet. What opens over the page
 // (editors, sheets, menus and confirmations) is built after the list, so
 // a row scrolling out takes none away. The Endpoints section is the
-// package endpoints; the DNS servers live in Settings › DNS
-// (settings/dnsservers).
+// package endpoints, which the console hands New (Options.Endpoints); the
+// DNS servers live in Settings › DNS (settings/dnsservers).
 package subscriptions
 
 import (
@@ -23,16 +23,24 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/store"
-	"github.com/getkiko/kiko/app/mygo/internal/workspaces/subscriptions/endpoints"
 	"github.com/getkiko/kiko/app/mygo/pkg/proxyui"
 )
 
-// section is a section of the page built by another package: its
+// Section is a section of the page built by another package: its
 // heading, its content and, after the list, its overlays.
-type section interface {
+type Section interface {
 	Heading(c *ui.Context)
 	Content(c *ui.Context)
 	Overlays(c *ui.Context)
+}
+
+// Options choose the page's sections.
+type Options struct {
+	// Endpoints is the Endpoints section (package endpoints); nil leaves
+	// it out.
+	Endpoints Section
+	// NoInbounds leaves out the Inbounds section.
+	NoInbounds bool
 }
 
 // Workspace is the subscriptions page.
@@ -48,10 +56,10 @@ type Workspace struct {
 	subs      subsSection
 	inbounds  inboundsSection
 	outbounds outboundsSection
-	endpoints section
-	// tailscale is the Endpoints section's Tailscale panel, which the Overview
-	// card shows.
-	tailscale *endpoints.TailscalePanel
+	// endpoints is the Endpoints section, nil for none; noInbounds
+	// leaves out the Inbounds section (Options).
+	endpoints  Section
+	noInbounds bool
 	// conns are the inbounds' active connections, polled while the page
 	// shows.
 	conns connCounts
@@ -70,31 +78,25 @@ type Workspace struct {
 	chainCache chainCache
 }
 
-// New returns the workspace.
-func New(e *env.Env, s *store.Store) *Workspace {
-	w := &Workspace{env: e, store: s, jumped: -1}
+// New returns the workspace with the sections of o.
+func New(e *env.Env, s *store.Store, o Options) *Workspace {
+	w := &Workspace{env: e, store: s, jumped: -1, endpoints: o.Endpoints, noInbounds: o.NoInbounds}
 	w.conns.env = e
 	w.subs.init(w)
 	w.inbounds.init(w)
 	w.outbounds.init(w)
-	ep := endpoints.New(e, s)
-	w.endpoints, w.tailscale = ep, ep.Tailscale()
 	return w
 }
-
-// Tailscale is the Tailscale endpoint's live state and control sheet,
-// sharing the Endpoints section's runtime state, for the Overview card.
-func (w *Workspace) Tailscale() *endpoints.TailscalePanel { return w.tailscale }
 
 // SetActive starts or stops the live state of the page: the inbounds'
 // connection counts and the endpoints' runtime status.
 func (w *Workspace) SetActive(active bool) {
-	if active {
+	if active && !w.noInbounds {
 		w.conns.start()
 	} else {
 		w.conns.stop()
 	}
-	for _, s := range []section{w.endpoints} {
+	for _, s := range []Section{w.endpoints} {
 		if a, ok := s.(env.Activator); ok {
 			a.SetActive(active)
 		}
@@ -135,7 +137,9 @@ func (w *Workspace) View(c *ui.Context) {
 		w.subs.overlays(c)
 		w.inbounds.overlays(c, doc)
 		w.outbounds.overlays(c, doc)
-		w.endpoints.Overlays(c)
+		if w.endpoints != nil {
+			w.endpoints.Overlays(c)
+		}
 	})
 }
 

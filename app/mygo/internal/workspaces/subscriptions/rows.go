@@ -239,7 +239,7 @@ func (w *Workspace) rowsOf(doc *model.Doc, query string) *pageRows {
 		body(pageRow{kind: rowCardGrid, sec: secSubs, key: "grid:subs"})
 		end()
 	}
-	if query == "" || len(r.inbounds) > 0 {
+	if !w.noInbounds && (query == "" || len(r.inbounds) > 0) {
 		head(secInbounds)
 		body(pageRow{kind: rowCardGrid, sec: secInbounds, key: "grid:inbounds"})
 		end()
@@ -271,7 +271,7 @@ func (w *Workspace) rowsOf(doc *model.Doc, query string) *pageRows {
 		}
 		end()
 	}
-	if endpoints {
+	if endpoints && w.endpoints != nil {
 		head(secEndpoints)
 		body(pageRow{kind: rowEndpoints, sec: secEndpoints, key: "endpoints"})
 	}

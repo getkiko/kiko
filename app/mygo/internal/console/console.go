@@ -23,6 +23,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/workspaces/routes"
 	"github.com/getkiko/kiko/app/mygo/internal/workspaces/settings"
 	"github.com/getkiko/kiko/app/mygo/internal/workspaces/subscriptions"
+	"github.com/getkiko/kiko/app/mygo/internal/workspaces/subscriptions/endpoints"
 	"github.com/getkiko/kiko/app/mygo/internal/workspaces/usage"
 )
 
@@ -92,8 +93,9 @@ func New(e *env.Env) *Console {
 	route, set := routes.New(e, s), settings.New(e, s)
 	set.RuleSets = route
 	// The Overview Tailscale card shares the Components page's endpoint state.
-	subs, home := subscriptions.New(e, s), overview.New(e, s)
-	home.Tailscale = subs.Tailscale()
+	ep := endpoints.New(e, s)
+	subs, home := subscriptions.New(e, s, subscriptions.Options{Endpoints: ep}), overview.New(e, s)
+	home.Tailscale = ep.Tailscale()
 	c.home = home
 	c.workspaces = map[string]env.Workspace{
 		env.PageOverview:      home,

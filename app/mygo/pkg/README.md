@@ -3,7 +3,8 @@
 The packages here are for other projects to import, from the module
 `github.com/getkiko/kiko/app/mygo`. They are under the GNU General Public
 License v3.0 or later, like the rest of Kiko, and under the MIT License
-too, as [LICENSE](LICENSE) says, with the app's packages `proxyui` links.
+too, as [LICENSE](LICENSE) says, with the app's packages `proxyui` and
+`components` link.
 
 | Package | What it is |
 | --- | --- |
@@ -11,6 +12,7 @@ too, as [LICENSE](LICENSE) says, with the app's packages `proxyui` links.
 | `schema` | The sing-box field tables of every inbound, outbound, endpoint and service type: forms, visibility, validation; its texts go through `schema.SetLocalizer` |
 | `subscription` | Share links (parse and format), the `Subscription-Userinfo` header, and a subscription converter (sing-box JSON, Clash YAML, share links) |
 | `proxyui` | Kiko's editor of proxy subscriptions and nodes for another app's window: the cards, editors, add menu and clipboard import of Kiko's Components page, the proxy chain editor, and the library behind them (`NewDoc`, `Encode`, `Decode`, `Apply`, `SingBox`) |
+| `components` | Kiko's Components page for another app's window, showing a kiko-server's document (`kiko-server --embedded`): subscriptions, outbounds and policy groups, with an apply bar |
 
 ## proxyui
 
@@ -40,6 +42,28 @@ shows a host and its use; in short:
   MyGo's i18n as it links them: they follow `mygo.App.SetLocale`. Under
   `go test` they follow `MYGO_LOCALE`, Simplified Chinese when it is
   empty.
+
+Its `TestDependencies` keeps the packages it links to those `LICENSE`
+names.
+
+## components
+
+`components` shows the Components page of a kiko-server the app runs
+(`kiko-server --embedded`), read and saved through its API. Its
+package documentation shows a host; in short:
+
+- `components.New(components.Options{ServerURL: …})` once; each frame
+  the window calls `View` where the page goes, or `Frame` while the page
+  is not shown, also while it is inactive.
+- `SetActive` follows whether the page shows: the server's event stream
+  and the page's polling run only while it does.
+- Under the page, an apply bar applies the document live; a change the
+  core can only take with a restart asks before restarting.
+- `Doc`, `Update` and `OnChange` read and change the document (an import
+  of the app's own library, a picker of outbounds); `OutboundTags` names
+  the tags the core runs the outbounds under, by their IDs.
+- It shows neither endpoints (the package endpoints is not linked) nor,
+  with `Options.NoInbounds`, inbounds.
 
 Its `TestDependencies` keeps the packages it links to those `LICENSE`
 names.

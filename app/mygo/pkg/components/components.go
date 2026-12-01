@@ -1,0 +1,319 @@
+// Package components is Kiko's Components page for another app's
+// window: the subscriptions, the outbounds and the policy groups of a
+// kiko-server's document, with the page's search, cards, editors, sheets
+// and latency tests, and an apply bar under them while the document
+// differs from the configuration the core runs. The app runs the
+// kiko-server (kiko-server --embedded) and hands its local API to New.
+//
+// The page shows no endpoints: the package endpoints, with Tailscale's
+// logo, is not linked (pkg/LICENSE). Options.NoInbounds leaves out the
+// inbounds.
+//
+// # Usage
+//
+//	page := components.New(components.Options{ServerURL: "http://127.0.0.1:9180", NoInbounds: true})
+//
+//	// In every frame of the window:
+//	if shown {
+//		page.View(c) // fills the area it is given
+//	} else {
+//		page.Frame(c)
+//	}
+//
+//	// As the page shows and hides (and the window with it):
+//	page.SetActive(shown)
+//
+//	// The document, for an import or a picker of outbounds:
+//	doc := page.Doc()
+//	tags := components.OutboundTags(doc) // outbound ID → the tag the core runs it as
+//	err := page.Update(func(doc *components.Doc) { … })
+//
+// # Apply
+//
+// The apply bar applies the document live (ApplyLive); a change the core
+// cannot take live asks to restart the core's services first, and never
+// restarts them on its own. While the core is stopped it applies the
+// document for the core's next start (Apply). An app applying itself
+// calls ApplyLive and Apply, and RestartRequired tells a change that needs
+// the restart.
+//
+// # Threading
+//
+// Every method but OutboundTags and RestartRequired is called on the UI
+// thread. Work the page does in the background reaches it through the
+// frames: the window calls View, or Frame while the page is not shown, in
+// each frame, also while the page is inactive.
+//
+// # Language
+//
+// The page says its messages with Kiko's catalogs (package locales), as
+// proxyui does: they follow mygo.App.SetLocale.
+package components
+
+import (
+	"errors"
+	"fmt"
+	"runtime"
+	"strings"
+
+	"github.com/egoist/mygo/ui"
+	"github.com/getkiko/kiko/app/mygo/internal/api"
+	"github.com/getkiko/kiko/app/mygo/internal/emit"
+	"github.com/getkiko/kiko/app/mygo/internal/env"
+	"github.com/getkiko/kiko/app/mygo/internal/kit"
+	"github.com/getkiko/kiko/app/mygo/internal/model"
+	"github.com/getkiko/kiko/app/mygo/internal/store"
+	"github.com/getkiko/kiko/app/mygo/internal/workspaces/subscriptions"
+	"github.com/getkiko/kiko/app/mygo/locales"
+)
+
+// Doc is kiko-server's document: its Outbounds (the nodes added by hand,
+// those subscriptions brought and the policy groups), its Subscriptions
+// and OutboundOrder, its route and DNS. Each outbound has an ID the
+// document keeps across renames.
+type Doc = model.Doc
+
+// ErrNotLoaded refuses an Update before the document was read.
+var ErrNotLoaded = errors.New("the document is not loaded yet")
+
+// Shell is the desktop around the page.
+type Shell interface {
+	// OpenURL opens a web address in the browser.
+	OpenURL(url string) error
+}
+
+// Options choose the server and what the page shows.
+type Options struct {
+	// ServerURL is kiko-server's local API, as "http://127.0.0.1:9180".
+	ServerURL string
+	// Shell is the desktop around the page; nil opens nothing.
+	Shell Shell
+	// NoInbounds leaves out the Inbounds section.
+	NoInbounds bool
+}
+
+// Components is the page of one kiko-server.
+type Components struct {
+	env   *env.Env
+	store *store.Store
+	page  *subscriptions.Workspace
+
+	loading, active bool
+
+	// restart asks to restart the core when it cannot take the changes
+	// live; reason is why.
+	restart kit.ConfirmState
+	reason  string
+}
+
+// New returns the page of the kiko-server at o.ServerURL. It reads the
+// document as it first shows (View or SetActive).
+func New(o Options) *Components {
+	e := env.New(api.New(o.ServerURL), shell{o.Shell})
+	s := store.New(e)
+	return &Components{env: e, store: s, page: subscriptions.New(e, s, subscriptions.Options{NoInbounds: o.NoInbounds})}
+}
+
+// load reads the document once.
+func (p *Components) load() {
+	if !p.loading {
+		p.loading = true
+		p.store.Load()
+	}
+}
+
+// SetActive starts the page's live state as it shows: the server's event
+// stream, which keeps the document current, and the page's own polling;
+// false stops them. UI thread.
+func (p *Components) SetActive(active bool) {
+	if active == p.active {
+		return
+	}
+	p.active = active
+	if active {
+		p.env.Server.Start()
+		p.load()
+		p.page.SetActive(true)
+		return
+	}
+	p.page.SetActive(false)
+	p.env.Server.Stop()
+}
+
+// Close stops the page's live state for good. UI thread.
+func (p *Components) Close() { p.SetActive(false) }
+
+// Frame runs the page's background work's results without drawing it,
+// for the frames the page does not show in. UI thread.
+func (p *Components) Frame(c *ui.Context) { p.env.Drain(c) }
+
+// View builds the page, which fills the area it is given, with the apply
+// bar under it. UI thread.
+func (p *Components) View(c *ui.Context) {
+	theme := c.Theme()
+	kit.Apply(c)
+	defer c.SetTheme(theme)
+	p.env.Drain(c)
+	p.load()
+	k := kit.T(c)
+	ui.Column(c.Key("kiko-components")).Grow(1).MinHeight(0).Background(k.Surface).Children(func() {
+		switch {
+		case p.store.LoadError != "" && !p.store.Loaded:
+			kit.EmptyState(c, kit.SymTriangleAlert, locales.ConsoleCantReadConfig(), p.store.LoadError, func() {
+				kit.Button(c, locales.CommonRetry(), kit.ButtonOptions{Variant: kit.Primary}).OnClick(p.store.Load)
+			})
+		case !p.store.Loaded:
+			ui.Column(c).Grow(1).Center().Gap(10).Children(func() {
+				ui.Spinner(c)
+				ui.Text(c, locales.CommonLoadingConfig()).TextColor(k.Label3)
+			})
+		default:
+			ui.Column(c).Grow(1).MinHeight(0).Children(func() { p.page.View(c) })
+			p.applyBar(c)
+		}
+	})
+}
+
+// Loaded reports that the document was read. UI thread.
+func (p *Components) Loaded() bool { return p.store.Loaded }
+
+// Doc is the document as it is now; change it through Update. UI thread.
+func (p *Components) Doc() *Doc { return p.store.Doc() }
+
+// Update changes the document through fn, which receives a copy, and
+// saves it; a change breaking the document's references is refused with
+// the first problem. It is not applied: see ApplyLive. UI thread, once
+// Loaded.
+func (p *Components) Update(fn func(doc *Doc)) error {
+	if !p.store.Loaded {
+		return ErrNotLoaded
+	}
+	return p.store.Update(fn)
+}
+
+// OnChange calls fn after every change of the document, those of other
+// clients too while the page is active. UI thread.
+func (p *Components) OnChange(fn func()) { p.store.OnChange(fn) }
+
+// Unapplied is how many parts of the document differ from the
+// configuration the running core applied. UI thread.
+func (p *Components) Unapplied() int { return p.store.Unapplied().Count() }
+
+// ApplyLive applies the document to the running core without restarting
+// it; done receives the outcome on the UI thread: an error RestartRequired
+// tells when the core needs its services restarted for it (Apply). UI
+// thread.
+func (p *Components) ApplyLive(done func(error)) { p.store.ApplyLive(done) }
+
+// Apply applies the document restarting the core's services, or, while
+// the core is stopped, for its next start. UI thread.
+func (p *Components) Apply(done func(error)) { p.store.Apply(done) }
+
+// RestartRequired reports whether err, from ApplyLive, asks for a restart
+// of the core's services, and why.
+func RestartRequired(err error) (reason string, ok bool) {
+	var restart *api.RestartRequiredError
+	if errors.As(err, &restart) {
+		return restart.Reason, true
+	}
+	return "", false
+}
+
+// OutboundTags are the tags the core runs doc's enabled outbounds (nodes
+// and policy groups) under, by the outbounds' IDs, as applying doc names
+// them.
+func OutboundTags(doc *Doc) map[string]string {
+	if doc == nil {
+		return map[string]string{}
+	}
+	return emit.EmittedTags(doc).Outbounds
+}
+
+// applyBar is the page's apply entry while the document differs from the
+// applied configuration: how many parts changed, a hint naming them, and
+// Apply.
+func (p *Components) applyBar(c *ui.Context) {
+	changes := p.store.Unapplied()
+	if changes.Count() == 0 {
+		p.restart.Open = false
+		return
+	}
+	k := kit.T(c)
+	server := p.env.Server
+	running := server.HasRuntime && server.Runtime.Running()
+	busy := p.store.Applying() || server.Runtime.State == "reloading"
+	count := fmt.Sprintf(locales.OverviewChangesCount(), changes.Count())
+	var button ui.Element
+	ui.Row(c.Key("kiko-components-apply")).FillWidth().Shrink(0).Gap(10).AlignItems(ui.Center).Padding(8, 16).
+		Background(k.Accent.Alpha(0.08)).BorderWidth(0.5, 0, 0, 0).BorderColor(k.HairlineSoft).
+		Label(locales.OverviewUnappliedChanges()).Children(func() {
+		head := ui.Row(c).Gap(6).AlignItems(ui.Center).Grow(1).MinWidth(0)
+		head.Children(func() {
+			ui.Box(c).Size(7, 7).Radius(3.5).Background(k.Accent).Shrink(0)
+			ui.Text(c, count).FontSize(kit.FontTable).FontWeight(600).TextColor(k.Label).FontFeatures("tnum").
+				SingleLine().Ellipsis("…").MinWidth(0)
+		})
+		kit.Hint(c, head, strings.Join(changes.Parts, locales.CommonListSep()))
+		button = kit.Button(c, locales.OverviewApply(), kit.ButtonOptions{Variant: kit.Primary, Small: true, Disabled: busy})
+		if button.Clicked() {
+			p.applyNow(running)
+		}
+	})
+	kit.ConfirmPopover(c, button, &p.restart, kit.ConfirmOptions{
+		Title: locales.OverviewRestartRequired(), Message: p.reason, Confirm: locales.OverviewRestartAndApply(),
+		Run: func(done func(error)) { p.store.Apply(done) },
+	})
+}
+
+// applyNow applies the document: live while the core runs, asking to
+// restart when it cannot take the changes so; for the core's next start
+// while it is stopped.
+func (p *Components) applyNow(running bool) {
+	if model.HasBlockingReferenceWarnings(p.store.Doc(), p.store.NetworkConfigs()) {
+		p.env.Toast(locales.OverviewBlockingRefs())
+		return
+	}
+	report := func(err error) {
+		if reason, ok := RestartRequired(err); ok {
+			p.reason, p.restart.Open = reason, true
+			return
+		}
+		if err != nil {
+			p.env.ToastError(err)
+			return
+		}
+		p.env.Toast(locales.OverviewApplied())
+	}
+	if running {
+		p.store.ApplyLive(report)
+	} else {
+		p.store.Apply(report)
+	}
+}
+
+// shell is Options.Shell as the console's shell: the page opens web
+// addresses and nothing else of the desktop's.
+type shell struct{ s Shell }
+
+var errNoShell = errors.New("not available here")
+
+func (sh shell) Platform() string                                      { return runtime.GOOS }
+func (shell) OpenLogsDirectory() error                                 { return errNoShell }
+func (shell) HelperStatus() (env.HelperStatus, error)                  { return env.HelperStatus{}, errNoShell }
+func (shell) InstallHelper() (bool, error)                             { return false, errNoShell }
+func (shell) AppIcon(string) []byte                                    { return nil }
+func (shell) SaveFile(string, []byte, ...env.FileFilter) (bool, error) { return false, errNoShell }
+func (shell) OpenFile(...env.FileFilter) ([]byte, string, bool, error) {
+	return nil, "", false, errNoShell
+}
+func (shell) OpenPath(string) error      { return errNoShell }
+func (shell) RevealPath(string) error    { return errNoShell }
+func (shell) OpenInConsole(string) error { return errNoShell }
+func (sh shell) OpenURL(url string) error {
+	if sh.s == nil {
+		return errNoShell
+	}
+	return sh.s.OpenURL(url)
+}
+
+var _ env.Shell = shell{}

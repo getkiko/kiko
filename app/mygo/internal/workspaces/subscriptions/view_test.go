@@ -21,6 +21,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/store"
 	"github.com/getkiko/kiko/app/mygo/internal/testkit"
+	"github.com/getkiko/kiko/app/mygo/internal/workspaces/subscriptions/endpoints"
 	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
@@ -45,7 +46,7 @@ func newFixture(t *testing.T, doc *model.Doc) *fixture {
 	}
 	f.env, _ = testkit.NewEnv(f.srv)
 	f.store = store.New(f.env)
-	f.w = New(f.env, f.store)
+	f.w = New(f.env, f.store, Options{Endpoints: endpoints.New(f.env, f.store)})
 	f.store.Load()
 	f.tt = ui.NewTester(f.view, 1280, 1000)
 	testkit.Until(t, f.tt, func() bool { return f.store.Loaded && !f.store.Saving() })
