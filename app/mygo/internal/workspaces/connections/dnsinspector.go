@@ -65,10 +65,10 @@ func (m *dnsMonitor) queryDetails(c *ui.Context, q *api.DNSQuery) {
 		property(c, locales.CommonResolvedAddresses(), strings.Join(q.ResolvedAddresses, "\n"))
 		kit.PropertyWith(c, locales.ConnDnsResult(), func() { kit.Status(c, lookup(dnsStatus(), q.Status), dnsTone(q)) })
 		property(c, locales.CommonDuration(), dnsDuration(q))
-		property(c, locales.CommonResolver(), dnsResolver(q))
+		property(c, locales.CommonResolver(), m.dnsResolver(q))
 		m.ruleProperty(c, q)
 		if len(q.Candidates) > 1 {
-			property(c, locales.ConnDnsParallelServers(), strings.Join(q.Candidates, "\n"))
+			property(c, locales.ConnDnsParallelServers(), m.tags.joined(strings.Join(q.Candidates, "\n"), "\n"))
 		}
 		property(c, locales.CommonCache(), dnsCache()[q.Cache])
 		if q.Rewritten != "" {
@@ -179,13 +179,13 @@ func (m *dnsMonitor) attempt(c *ui.Context, a *api.DNSAttempt, index int) {
 	if a.Reused {
 		reuse = locales.ConnDnsReusedConnection()
 	}
-	title := fmt.Sprintf("%d · %s · %s · %s", index+1, strings.ToUpper(a.Protocol), firstNonEmpty(a.Endpoint, a.Resolver), reuse)
+	title := fmt.Sprintf("%d · %s · %s · %s", index+1, strings.ToUpper(a.Protocol), firstNonEmpty(a.Endpoint, m.tags.text(a.Resolver)), reuse)
 	kit.Disclosure(c.Key("attempt"+a.ID), title, m.disclosure("attempt:"+a.ID, true), func() {
 		conn := a.Connection
 		if conn == nil {
 			conn = &api.DNSConnection{}
 		}
-		property(c, locales.CommonResolver(), a.Resolver)
+		property(c, locales.CommonResolver(), m.tags.text(a.Resolver))
 		property(c, locales.CommonEndpoint(), firstNonEmpty(a.Endpoint, conn.Configured))
 		network := locales.ConnDnsLocalHandling()
 		if a.NetworkUsed {

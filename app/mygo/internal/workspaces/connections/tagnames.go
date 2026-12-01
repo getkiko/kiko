@@ -89,6 +89,31 @@ func (t tagNamer) chain(tags []string) string {
 // tagToken is a word of a rule's text a tag may be.
 var tagToken = regexp.MustCompile(`[^\s\[\],=()]+`)
 
+// search is what a filter option of value is found by: its shown text
+// and value, value alone when nothing is named.
+func search(shown, value string) string {
+	if shown == value {
+		return value
+	}
+	return shown + " " + value
+}
+
+// joined is a text of tags joined by seps (chains, candidates), each
+// named.
+func (t tagNamer) joined(text string, seps ...string) string {
+	if t.name == nil || text == "" {
+		return text
+	}
+	if len(seps) == 0 {
+		return t.text(text)
+	}
+	parts := strings.Split(text, seps[0])
+	for i, part := range parts {
+		parts[i] = t.joined(part, seps[1:]...)
+	}
+	return strings.Join(parts, seps[0])
+}
+
 // rule is a rule's text with the tags it names named.
 func (t tagNamer) rule(text string) string {
 	if t.name == nil {

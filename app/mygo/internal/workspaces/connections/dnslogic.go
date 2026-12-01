@@ -199,6 +199,12 @@ func dnsResolver(q *api.DNSQuery) string {
 	return q.Resolver
 }
 
+// dnsResolver is dnsResolver with each server named as the host names
+// it.
+func (m *dnsMonitor) dnsResolver(q *api.DNSQuery) string {
+	return m.tags.joined(dnsResolver(q), locales.CommonListSep())
+}
+
 // dnsOutbound is dnsOutbound with the hops named as the host names them.
 func (m *dnsMonitor) dnsOutbound(q *api.DNSQuery) string {
 	if m.tags.name == nil {

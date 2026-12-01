@@ -70,7 +70,7 @@ func ruleTarget(d *connDerived, conn *api.Connection) ruleactions.Target {
 // ruleActions reports whether "Add to rule" shows: the host shows the
 // Routing workspace it adds to.
 func (m *connMonitor) ruleActions() bool {
-	return !m.noRuleActions && m.store != nil && m.env.CanNavigate(env.PageRoute)
+	return !m.noRuleActions && m.env.CanNavigate(env.PageRoute)
 }
 
 // processUsage shows the usage of a process path by main domain.

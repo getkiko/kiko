@@ -193,6 +193,8 @@ func (m *connMonitor) ruleProperty(c *ui.Context, conn *api.Connection) {
 		property(c, locales.CommonRule(), m.tags.rule(rule))
 		if conn.CoreRule != "" && conn.CoreRule != rule {
 			property(c, locales.ConnCoreRule(), m.tags.rule(conn.CoreRule))
+		} else if conn.CoreRule != "" {
+			property(c, locales.ConnCoreRule(), locales.ConnCoreRuleUnnumbered())
 		}
 		return
 	}

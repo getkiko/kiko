@@ -293,9 +293,9 @@ func (m *connMonitor) filterPane(c *ui.Context, d *connDerived) {
 					case facetPID:
 						return strings.TrimSpace(options[i].value + " " + d.pidName(options[i].value))
 					case facetInbound, facetOutbound:
-						return strings.TrimSpace(m.tags.text(options[i].value) + " " + options[i].value)
+						return search(m.tags.text(options[i].value), options[i].value)
 					case facetRule:
-						return strings.TrimSpace(m.tags.rule(options[i].value) + " " + options[i].value)
+						return search(m.tags.rule(options[i].value), options[i].value)
 					}
 					return options[i].value
 				},

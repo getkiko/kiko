@@ -241,8 +241,12 @@ func (m *dnsMonitor) filterPane(c *ui.Context, d *dnsDerived, filtered bool) {
 						return lookup(dnsStatus(), options[i].value)
 					case "source":
 						return names.Text(options[i].value)
-					case "inbound", "outbound":
-						return strings.TrimSpace(m.tags.text(options[i].value) + " " + options[i].value)
+					case "inbound":
+						return search(m.tags.text(options[i].value), options[i].value)
+					case "outbound":
+						return search(m.tags.joined(options[i].value, " / ", " → "), options[i].value)
+					case "resolver":
+						return search(m.tags.joined(options[i].value, locales.CommonListSep()), options[i].value)
 					}
 					return options[i].value
 				},
@@ -259,8 +263,15 @@ func (m *dnsMonitor) filterPane(c *ui.Context, d *dnsDerived, filtered bool) {
 					switch {
 					case f.key == "source":
 						o = kit.FilterOptionNamed(key, kit.FilterConnection, m.filter.Has(f.key, option.value), label, names.Name(option.value), optionCount(option.count))
-					case (f.key == "inbound" || f.key == "outbound") && named:
+					case f.key == "inbound" && named:
 						o = kit.FilterOption(key, kit.FilterConnection, m.filter.Has(f.key, option.value), nil, name, option.count)
+						kit.Hint(c, o, option.value)
+					case f.key == "outbound" && m.tags.joined(option.value, " / ", " → ") != option.value:
+						// A chain's hops named; the chain, the filter's value, in the hint.
+						o = kit.FilterOption(key, kit.FilterConnection, m.filter.Has(f.key, option.value), nil, m.tags.joined(option.value, " / ", " → "), option.count)
+						kit.Hint(c, o, option.value)
+					case f.key == "resolver" && m.tags.joined(option.value, locales.CommonListSep()) != option.value:
+						o = kit.FilterOption(key, kit.FilterConnection, m.filter.Has(f.key, option.value), nil, m.tags.joined(option.value, locales.CommonListSep()), option.count)
 						kit.Hint(c, o, option.value)
 					default:
 						o = kit.FilterOption(key, kit.FilterConnection, m.filter.Has(f.key, option.value), nil, label, option.count)
@@ -458,7 +469,7 @@ func (m *dnsMonitor) cell(c *ui.Context, q *api.DNSQuery, col string) {
 			}
 		})
 	case "resolver":
-		kit.Cell(c, firstNonEmpty(dnsResolver(q), locales.CommonLocalPolicy()), secondary(firstNonEmpty(dnsCache()[q.Cache], "—")))
+		kit.Cell(c, firstNonEmpty(m.dnsResolver(q), locales.CommonLocalPolicy()), secondary(firstNonEmpty(dnsCache()[q.Cache], "—")))
 	case "protocol":
 		kit.Cell(c, dnsProtocol(q), "")
 	case "outbound":

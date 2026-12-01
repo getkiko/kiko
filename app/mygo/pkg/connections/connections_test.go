@@ -70,6 +70,10 @@ func vmName(tag string) (string, bool) {
 		return "Ubuntu", true
 	case "kfrag.vm_b.in":
 		return "Debian", true
+	case "kfrag.vm_a.dns":
+		return "Ubuntu DNS", true
+	case "kfrag.vm_a.exit":
+		return "Ubuntu exit", true
 	}
 	return "", false
 }
@@ -85,6 +89,8 @@ func newFixture(t *testing.T) *fixture {
 		f.live++
 		f.mu.Unlock()
 		w.Header().Set("Content-Type", "application/x-ndjson")
+		raw, _ := json.Marshal(dnsFixture())
+		w.Write(append(raw, '\n'))
 		w.(http.Flusher).Flush()
 		<-r.Context().Done()
 		f.mu.Lock()
@@ -103,6 +109,48 @@ func newFixture(t *testing.T) *fixture {
 	f.page.SetActive(true)
 	testkit.UntilText(t, f.tt, "a.example.com")
 	return f
+}
+
+// dnsFixture is a query of a virtual machine, answered by its own DNS
+// server through its exit and a proxy.
+func dnsFixture() api.DNSView {
+	q := api.DNSQuery{ID: "q1", Revision: 1, Seq: 1, StartedAt: "2026-12-01T08:00:01.125Z", FinishedAt: "2026-12-01T08:00:01.150Z",
+		DurationMS: 25, Role: "query", Status: "success",
+		Source:    api.DNSSource{Address: "127.0.0.1:53001", Inbound: "kfrag.vm_a.in"},
+		Questions: []api.DNSQuestion{{Name: "vm.example.org.", Type: "A", Class: "IN"}}, Resolver: "kfrag.vm_a.dns", ResolvedAddresses: []string{"93.184.216.34"},
+		Attempts: []api.DNSAttempt{{ID: "q1a", Protocol: "tcp", Resolver: "kfrag.vm_a.dns",
+			Connection: &api.DNSConnection{Outbound: []string{"kfrag.vm_a.exit", "proxy"}}}},
+		Response: &api.DNSMessage{Rcode: "NOERROR", Size: 64}}
+	return api.DNSView{Instance: "a", Seq: 1, Reset: true, Queries: []api.DNSQuery{q}, Stats: api.DNSStats{Total: 1, Retained: 1}}
+}
+
+// A virtual machine's DNS queries name its inbound, its DNS server and
+// the hops of its chain, in the list and the inspector.
+func TestDNSNames(t *testing.T) {
+	f := newFixture(t)
+	if err := f.tt.Click(locales.ConnViewDnsQueries()); err != nil {
+		t.Fatal(err)
+	}
+	testkit.UntilText(t, f.tt, "vm.example.org")
+	for _, text := range []string{"Ubuntu DNS", "Ubuntu exit → proxy", "Ubuntu"} {
+		if !f.tt.HasText(text) {
+			t.Errorf("list lacks %q: %q", text, f.tt.Texts())
+		}
+	}
+	if err := f.tt.Click("vm.example.org."); err != nil {
+		t.Fatal(err, f.tt.Texts())
+	}
+	testkit.Until(t, f.tt, func() bool { return f.tt.HasText(locales.CommonOutboundChain()) })
+	title := false
+	for _, text := range f.tt.Texts() {
+		title = title || strings.Contains(text, "· Ubuntu DNS ·")
+		if strings.Contains(text, "kfrag.vm_a.dns") || strings.Contains(text, "kfrag.vm_a.exit") {
+			t.Errorf("tag shown: %q", text)
+		}
+	}
+	if !title {
+		t.Errorf("attempt title lacks the resolver's name: %q", f.tt.Texts())
+	}
 }
 
 // The connections of virtual machines show the machines' names; the
