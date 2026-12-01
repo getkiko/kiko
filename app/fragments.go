@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -13,15 +12,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
-	"sync"
-	"time"
 )
-
-// refuseLocalProbe's outcome (refuseLocalSupported).
-type refuseLocalState struct {
-	once      sync.Once
-	supported bool
-}
 
 // A fragment is a part of the core's configuration another app keeps
 // beside the document: its own inbounds, with the outbounds, DNS servers,
@@ -387,23 +378,45 @@ func collectFragmentRefs(f fragment) fragmentRefs {
 }
 
 // documentTags are the tags of a document's configuration, by kind, and
-// its direct outbounds.
+// its outbounds and endpoints by tag.
 type documentTags struct {
 	outbounds, dnsServers, ruleSets map[string]bool
-	direct                          map[string]bool
+	entries                         map[string]map[string]any
 }
 
-// directRefs are the document's direct outbounds refs names: a fragment
-// dials directly through its own, which refuse this computer's addresses
-// (refuse_local), never through the document's.
+// directRefs are the document's outbounds refs names that dial directly
+// without refusing this computer's addresses (a direct outbound without
+// refuse_local), or groups holding one, however deep: a fragment dials
+// directly through its own direct outbounds alone.
 func (d documentTags) directRefs(refs fragmentRefs) []string {
 	var out []string
 	for _, tag := range refs.outbounds {
-		if d.direct[tag] {
+		if d.dialsLocal(tag, map[string]bool{}) {
 			out = append(out, tag)
 		}
 	}
 	return out
+}
+
+func (d documentTags) dialsLocal(tag string, seen map[string]bool) bool {
+	if seen[tag] {
+		return false
+	}
+	seen[tag] = true
+	entry := d.entries[tag]
+	switch entry["type"] {
+	case "direct":
+		refuses, _ := entry["refuse_local"].(bool)
+		return !refuses
+	case "selector", "urltest":
+		members := append(stringList(entry["outbounds"]), stringList(entry["default"])...)
+		for _, member := range members {
+			if d.dialsLocal(member, seen) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // missing are the tags of refs the document lacks.
@@ -452,10 +465,10 @@ func configSection(config map[string]any, key string) map[string]any {
 // scanDocument reads a document's tags, refusing those a fragment's could
 // be (kfrag.) and anything naming a fragment's tags.
 func scanDocument(config map[string]any) (documentTags, error) {
-	tags := documentTags{outbounds: map[string]bool{}, dnsServers: map[string]bool{}, ruleSets: map[string]bool{}, direct: map[string]bool{}}
-	for _, o := range configObjects(config["outbounds"]) {
-		if tag, _ := o["tag"].(string); o["type"] == "direct" && tag != "" {
-			tags.direct[tag] = true
+	tags := documentTags{outbounds: map[string]bool{}, dnsServers: map[string]bool{}, ruleSets: map[string]bool{}, entries: map[string]map[string]any{}}
+	for _, o := range append(configObjects(config["outbounds"]), configObjects(config["endpoints"])...) {
+		if tag, _ := o["tag"].(string); tag != "" {
+			tags.entries[tag] = o
 		}
 	}
 	dns, _ := config["dns"].(map[string]any)
@@ -539,6 +552,11 @@ func catchAll(rule map[string]any, dns bool) bool {
 		}
 	}
 	action, _ := rule["action"].(string)
+	if action == "bypass" && rule["outbound"] == nil {
+		// Bypass without an outbound goes on matching (the TUN's
+		// auto-redirect bypass).
+		return false
+	}
 	return slices.Contains(final, action)
 }
 
@@ -567,7 +585,7 @@ func (s *server) mergeFragments(config map[string]any, fragments []namedFragment
 	if err != nil || len(fragments) == 0 {
 		return nil, err
 	}
-	mitm, refuseLocal := s.mitmSupported(), s.refuseLocalSupported()
+	mitm := s.mitmSupported()
 	var inbounds, outbounds, servers, ruleSets, routeRules, dnsRules []any
 	var guard []any
 	statuses := make([]fragmentStatus, 0, len(fragments))
@@ -589,7 +607,7 @@ func (s *server) mergeFragments(config map[string]any, fragments []namedFragment
 			}
 		}
 		if direct := doc.directRefs(refs); err == nil && len(direct) > 0 && status.State == "running" {
-			status.State, status.Reason = "refusing", "A fragment dials directly through its own direct outbound, not "+strings.Join(direct, ", ")
+			status.State, status.Reason = "refusing", "A fragment dials directly only through its own direct outbounds; "+strings.Join(direct, ", ")+" dials directly without refusing this computer's addresses"
 		}
 		statuses = append(statuses, status)
 		if status.State == "left-out" {
@@ -612,11 +630,9 @@ func (s *server) mergeFragments(config map[string]any, fragments []namedFragment
 		}
 		for _, o := range body.Outbounds {
 			if o["type"] == "direct" {
-				if refuseLocal {
-					o["refuse_local"] = true
-				} else {
-					delete(o, "refuse_local")
-				}
+				// Fail closed: a core without the option refuses the
+				// fragment in its check, which reduces it.
+				o["refuse_local"] = true
 			}
 			outbounds = append(outbounds, o)
 		}
@@ -671,34 +687,6 @@ func (s *server) mergeFragments(config map[string]any, fragments []namedFragment
 		route["rule_set"] = append(list(route["rule_set"]), ruleSets...)
 	}
 	return statuses, nil
-}
-
-// refuseLocalProbe carries the direct outbound's refuse_local option: a
-// core without it rejects it.
-const refuseLocalProbe = `{"outbounds":[{"type":"direct","tag":"probe","refuse_local":true}]}`
-
-// refuseLocalSupported reports, once, whether the core's direct outbound
-// refuses this computer's own addresses after resolution (refuse_local);
-// without it, a fragment's direct outbound reaches a name that resolves
-// to them.
-func (s *server) refuseLocalSupported() bool {
-	s.refuseLocal.once.Do(func() {
-		if s.singBox == "" || s.dataDir == "" {
-			return
-		}
-		path := filepath.Join(s.dataDir, "runtime", "refuse-local-probe.json")
-		if atomicWrite(path, []byte(refuseLocalProbe), 0o600) != nil {
-			return
-		}
-		defer os.Remove(path)
-		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-		defer cancel()
-		s.refuseLocal.supported = hiddenCommandContext(ctx, s.singBox, "check", "-c", path).Run() == nil
-		if !s.refuseLocal.supported {
-			s.logFragment("[kiko] The core's direct outbound cannot refuse this computer's addresses after resolution (refuse_local); update kiko-core")
-		}
-	})
-	return s.refuseLocal.supported
 }
 
 func (s *server) logFragment(line string) {

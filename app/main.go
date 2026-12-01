@@ -156,7 +156,6 @@ type server struct {
 	gate                      *writeGate
 	fragmentStatus            fragmentStatuses
 	checks                    checkCache
-	refuseLocal               refuseLocalState
 }
 
 type stopTarget struct {

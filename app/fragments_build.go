@@ -10,9 +10,11 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 )
 
@@ -263,19 +265,13 @@ func busyFragments(doc map[string]any, fragments []namedFragment, held map[int]b
 			if port <= 0 {
 				continue
 			}
-			listen, _ := in["listen"].(string)
-			if listen == "" {
-				listen = "0.0.0.0"
-			}
 			reason := ""
 			if document[port] {
 				reason = fmt.Sprintf("Port %d is the configuration's own", port)
 			} else if held[port] {
 				continue
-			} else if listener, err := net.Listen("tcp", net.JoinHostPort(listen, strconv.Itoa(port))); err != nil {
+			} else if err := probeListen(in, port); err != nil {
 				reason = fmt.Sprintf("Port %d cannot be listened on: %s", port, err.Error())
-			} else {
-				_ = listener.Close()
 			}
 			if reason != "" {
 				busy[f.name] = namedFragment{name: f.name, mode: fragmentLeftOut, reason: reason}
@@ -284,6 +280,57 @@ func busyFragments(doc map[string]any, fragments []namedFragment, held map[int]b
 		}
 	}
 	return busy
+}
+
+// udpInbounds are the inbound types that listen on UDP; udpOnly those
+// that listen on nothing else.
+var udpInbounds, udpOnly = []string{"direct", "shadowsocks", "hysteria", "hysteria2", "tuic", "naive"}, []string{"hysteria", "hysteria2", "tuic"}
+
+// probeListen tries the listeners an inbound opens on port: TCP and, for
+// the types that take UDP, UDP (an inbound's network limits them); on an
+// unspecified address both address families, the second counting only
+// when its port is taken.
+func probeListen(inbound map[string]any, port int) error {
+	kind, _ := inbound["type"].(string)
+	network, _ := inbound["network"].(string)
+	tcp := network != "udp" && !slices.Contains(udpOnly, kind)
+	udp := network != "tcp" && slices.Contains(udpInbounds, kind)
+	listen, _ := inbound["listen"].(string)
+	hosts := []string{listen}
+	if listen == "" || listen == "0.0.0.0" || listen == "::" {
+		hosts = []string{"0.0.0.0", "::"}
+	}
+	for i, host := range hosts {
+		address := net.JoinHostPort(host, strconv.Itoa(port))
+		var errs []error
+		if tcp {
+			listener, err := net.Listen("tcp", address)
+			if err == nil {
+				_ = listener.Close()
+			}
+			errs = append(errs, err)
+		}
+		if udp {
+			conn, err := net.ListenPacket("udp", address)
+			if err == nil {
+				_ = conn.Close()
+			}
+			errs = append(errs, err)
+		}
+		for _, err := range errs {
+			if err != nil && (i == 0 || addressInUse(err)) {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// addressInUse reports a listen error for a port another socket holds.
+func addressInUse(err error) bool {
+	message := err.Error()
+	return errors.Is(err, syscall.EADDRINUSE) || strings.Contains(message, "address already in use") ||
+		strings.Contains(message, "Only one usage of each socket address")
 }
 
 // prepareFragmentsForStart makes the runtime configuration one the core

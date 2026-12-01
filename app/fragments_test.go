@@ -597,14 +597,30 @@ func TestBusyFragments(t *testing.T) {
 // its connections.
 func TestFragmentsDialDirectlyOnTheirOwn(t *testing.T) {
 	s := mergeServer(t)
-	s.refuseLocal.once.Do(func() { s.refuseLocal.supported = true })
-	config := decodeConfig(t, `{"outbounds":[{"type":"direct","tag":"direct"},{"type":"socks","tag":"proxy","server":"1.2.3.4","server_port":1}]}`)
+	config := decodeConfig(t, `{"outbounds":[
+		{"type":"direct","tag":"direct"},
+		{"type":"direct","tag":"safe-direct","refuse_local":true},
+		{"type":"socks","tag":"proxy","server":"1.2.3.4","server_port":1},
+		{"type":"selector","tag":"inner","outbounds":["proxy","direct"]},
+		{"type":"urltest","tag":"auto","outbounds":["proxy","inner"]},
+		{"type":"selector","tag":"safe","outbounds":["proxy","safe-direct"]}
+	]}`)
 	statuses, err := s.mergeFragments(config, []namedFragment{
 		{name: "vma", fragment: mustFragment(t, vmFragment("vma", "proxy"))},
 		{name: "vmb", fragment: mustFragment(t, vmFragment("vmb", "direct"))},
+		{name: "vmc", fragment: mustFragment(t, vmFragment("vmc", "auto"))},
+		{name: "vmd", fragment: mustFragment(t, vmFragment("vmd", "safe"))},
 	})
-	if err != nil || statuses[0].State != "running" || statuses[1].State != "refusing" {
+	states := []string{}
+	for _, status := range statuses {
+		states = append(states, status.State)
+	}
+	if err != nil || strings.Join(states, ",") != "running,refusing,refusing,running" {
 		t.Fatalf("%v %+v", err, statuses)
+	}
+	if !catchAll(map[string]any{"inbound": "x", "action": "bypass", "outbound": "proxy"}, false) ||
+		catchAll(map[string]any{"inbound": "x", "action": "bypass"}, false) {
+		t.Fatal("bypass")
 	}
 	data, _ := json.Marshal(config)
 	if !strings.Contains(string(data), `{"refuse_local":true,"tag":"kfrag.vma.direct","type":"direct"}`) {
