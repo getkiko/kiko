@@ -107,15 +107,17 @@ func (m *connMonitor) rowMenu(c *ui.Context, d *connDerived, menu *ui.Menu, v vi
 			m.onlyFilter(facetPID, pid)
 		}
 	}
-	menu.Separator()
-	if m.env.CanNavigate(env.PageProcesses) && menu.Item(locales.ConnShowProcessDetails()).Disabled(p.PID <= 0).Chosen() {
-		m.env.Navigate(env.PageProcesses, p.PID)
-	}
-	if m.env.CanNavigate(env.PageUsage) && menu.Item(locales.ConnShowProcessUsage()).Disabled(p.Path == "").Chosen() {
-		m.processUsage(p.Path)
-	}
-	if m.env.CanNavigate(env.PageUsage) && menu.Item(locales.CommonShowDomainUsage()).Disabled(conn.Domain == "").Chosen() {
-		m.env.Navigate(env.PageUsage, env.UsageView{Group: "host", Filters: map[string]string{"rootDomain": ruleactions.RootDomain(conn.Domain)}})
+	if processes, usage := m.env.CanNavigate(env.PageProcesses), m.env.CanNavigate(env.PageUsage); processes || usage {
+		menu.Separator()
+		if processes && menu.Item(locales.ConnShowProcessDetails()).Disabled(p.PID <= 0).Chosen() {
+			m.env.Navigate(env.PageProcesses, p.PID)
+		}
+		if usage && menu.Item(locales.ConnShowProcessUsage()).Disabled(p.Path == "").Chosen() {
+			m.processUsage(p.Path)
+		}
+		if usage && menu.Item(locales.CommonShowDomainUsage()).Disabled(conn.Domain == "").Chosen() {
+			m.env.Navigate(env.PageUsage, env.UsageView{Group: "host", Filters: map[string]string{"rootDomain": ruleactions.RootDomain(conn.Domain)}})
+		}
 	}
 	m.exitTests(menu, conn)
 	menu.Separator()
@@ -176,12 +178,14 @@ func (m *connMonitor) groupMenu(c *ui.Context, menu *ui.Menu, group *node) {
 	if menu.Item(map[bool]string{true: locales.ConnCollapseGroup(), false: locales.ConnExpandGroup()}[open]).Chosen() {
 		m.expanded()[group.Key] = !open
 	}
-	menu.Separator()
-	if m.env.CanNavigate(env.PageProcesses) && menu.Item(locales.ConnShowProcessDetails()).Disabled(p.PID <= 0).Chosen() {
-		m.env.Navigate(env.PageProcesses, p.PID)
-	}
-	if m.env.CanNavigate(env.PageUsage) && menu.Item(locales.ConnShowProcessUsage()).Disabled(p.Path == "").Chosen() {
-		m.processUsage(p.Path)
+	if processes, usage := m.env.CanNavigate(env.PageProcesses), m.env.CanNavigate(env.PageUsage); processes || usage {
+		menu.Separator()
+		if processes && menu.Item(locales.ConnShowProcessDetails()).Disabled(p.PID <= 0).Chosen() {
+			m.env.Navigate(env.PageProcesses, p.PID)
+		}
+		if usage && menu.Item(locales.ConnShowProcessUsage()).Disabled(p.Path == "").Chosen() {
+			m.processUsage(p.Path)
+		}
 	}
 	menu.Separator()
 	if m.ruleActions() {
@@ -212,13 +216,15 @@ func (m *connMonitor) domainGroupMenu(c *ui.Context, menu *ui.Menu, group *node)
 		return
 	}
 	domain := group.Label
-	menu.Separator()
-	if m.env.CanNavigate(env.PageUsage) && menu.Item(locales.CommonShowDomainUsage()).Chosen() {
-		filter := map[string]string{"host": domain}
-		if strings.HasPrefix(group.Key, "root:") {
-			filter = map[string]string{"rootDomain": domain}
+	if m.env.CanNavigate(env.PageUsage) {
+		menu.Separator()
+		if menu.Item(locales.CommonShowDomainUsage()).Chosen() {
+			filter := map[string]string{"host": domain}
+			if strings.HasPrefix(group.Key, "root:") {
+				filter = map[string]string{"rootDomain": domain}
+			}
+			m.env.Navigate(env.PageUsage, env.UsageView{Group: "host", Filters: filter})
 		}
-		m.env.Navigate(env.PageUsage, env.UsageView{Group: "host", Filters: filter})
 	}
 	menu.Separator()
 	if m.ruleActions() {

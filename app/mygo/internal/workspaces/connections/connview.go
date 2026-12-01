@@ -294,6 +294,8 @@ func (m *connMonitor) filterPane(c *ui.Context, d *connDerived) {
 						return strings.TrimSpace(options[i].value + " " + d.pidName(options[i].value))
 					case facetInbound, facetOutbound:
 						return strings.TrimSpace(m.tags.text(options[i].value) + " " + options[i].value)
+					case facetRule:
+						return strings.TrimSpace(m.tags.rule(options[i].value) + " " + options[i].value)
 					}
 					return options[i].value
 				},
@@ -321,6 +323,8 @@ func (m *connMonitor) filterPane(c *ui.Context, d *connDerived) {
 						// The host's name; its tag, the filter's value, in the hint.
 						o = kit.FilterOption(key, kit.FilterConnection, m.filter.Has(f, option.value), icon, name, option.count)
 						kit.Hint(c, o, option.value)
+					case f == facetRule:
+						o = kit.FilterOption(key, kit.FilterConnection, m.filter.Has(f, option.value), icon, m.tags.rule(locales.T(option.value)), option.count)
 					default:
 						o = kit.FilterOption(key, kit.FilterConnection, m.filter.Has(f, option.value), icon, locales.T(option.value), option.count)
 					}
@@ -795,8 +799,8 @@ func (m *connMonitor) columnSettings(c *ui.Context) {
 		})
 	}, func() {
 		kit.Button(c, locales.KitResetColumns(), kit.ButtonOptions{}).OnClick(func() {
-			m.columnOrder = append(slices.Clone(defaultColumns), restColumns(defaultColumns)...)
-			m.setColumns(slices.Clone(defaultColumns))
+			m.columnOrder = append(slices.Clone(m.defaults), restColumns(m.defaults)...)
+			m.setColumns(slices.Clone(m.defaults))
 		})
 	})
 }

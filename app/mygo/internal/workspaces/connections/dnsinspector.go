@@ -133,11 +133,7 @@ func (m *dnsMonitor) queryDetails(c *ui.Context, q *api.DNSQuery) {
 		if q.Source.Network != "" {
 			property(c, locales.ConnDnsClientProtocol(), strings.ToUpper(q.Source.Network))
 		}
-		if q.Source.Inbound != "" {
-			m.tags.property(c, m.tags.inbound(), q.Source.Inbound, "")
-		} else {
-			property(c, m.tags.inbound(), "")
-		}
+		m.tags.property(c, m.tags.inbound(), q.Source.Inbound, q.Source.Inbound)
 		process := firstNonEmpty(q.Source.Process, "—")
 		if q.Source.PID != 0 {
 			process += fmt.Sprintf(" · %d", q.Source.PID)
@@ -196,7 +192,7 @@ func (m *dnsMonitor) attempt(c *ui.Context, a *api.DNSAttempt, index int) {
 			network = locales.ConnDnsNetworkAccessed()
 		}
 		property(c, locales.ConnDnsTransport(), a.Transport+" · "+network)
-		property(c, locales.CommonOutboundChain(), firstNonEmpty(strings.Join(conn.Outbound, " → "), locales.CommonUnknown()))
+		property(c, locales.CommonOutboundChain(), firstNonEmpty(m.tags.chain(conn.Outbound), locales.CommonUnknown()))
 		connID := locales.ConnDnsConnUnknown()
 		if conn.ID != "" {
 			connID = "#" + conn.ID

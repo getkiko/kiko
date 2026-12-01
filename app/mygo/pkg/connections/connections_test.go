@@ -41,11 +41,12 @@ func (f *fakeConnections) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	row := func(id, inbound, host string) api.ConnectionRow {
 		return api.ConnectionRow{Connection: api.Connection{ID: id, Inbound: inbound, InboundType: "socks", Network: "tcp",
 			Source: "127.0.0.1:50000", Destination: "93.184.216.34:443", Domain: host, Protocol: "tls", CreatedAt: api.Int64(now),
-			Rule: "inbound=[" + inbound + "] => route(proxy)", Outbound: "proxy", OutboundType: "socks", ChainList: []string{"proxy"}, User: "vm-user"}}
+			Rule: "inbound=[" + inbound + "] => route(proxy)", Outbound: "proxy", OutboundType: "socks", ChainList: []string{"proxy"}, User: "vm-user",
+			ProcessInfo: &api.ProcessInfo{ProcessID: 4242, ProcessPath: "/usr/bin/curl"}}}
 	}
 	page := api.ConnectionPage{
 		Counts: api.ConnectionCounts{All: 2, Active: 2}, Totals: api.ConnectionCounts{All: 2, Active: 2}, Total: 2, Matched: 2, MatchedActive: 2,
-		Rows:   []api.ConnectionRow{row("c1", "kfrag.vm_a.in", "a.example"), row("c2", "kfrag.vm_b.in", "b.example")},
+		Rows:   []api.ConnectionRow{row("c1", "kfrag.vm_a.in", "a.example.com"), row("c2", "kfrag.vm_b.in", "b.example.com")},
 		Facets: map[string][]api.ConnectionFacet{"inbound": {{Value: "kfrag.vm_a.in", Count: 1}, {Value: "kfrag.vm_b.in", Count: 1}}},
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -58,8 +59,9 @@ type fixture struct {
 	conns *fakeConnections
 	page  *Page
 	tt    *ui.Tester
-	dns   int
-	mu    sync.Mutex
+	// dns counts the DNS streams opened, live those still open.
+	dns, live int
+	mu        sync.Mutex
 }
 
 func vmName(tag string) (string, bool) {
@@ -80,9 +82,14 @@ func newFixture(t *testing.T) *fixture {
 	f.srv.Route("GET", "/dns/stream", func(w http.ResponseWriter, r *http.Request) {
 		f.mu.Lock()
 		f.dns++
+		f.live++
 		f.mu.Unlock()
 		w.Header().Set("Content-Type", "application/x-ndjson")
+		w.(http.Flusher).Flush()
 		<-r.Context().Done()
+		f.mu.Lock()
+		f.live--
+		f.mu.Unlock()
 	})
 	// The list ungrouped, so its rows show.
 	prefs := filepath.Join(t.TempDir(), "prefs.json")
@@ -94,7 +101,7 @@ func newFixture(t *testing.T) *fixture {
 	t.Cleanup(f.page.Close)
 	f.tt = ui.NewTester(f.page.View, 1440, 900)
 	f.page.SetActive(true)
-	testkit.UntilText(t, f.tt, "a.example")
+	testkit.UntilText(t, f.tt, "a.example.com")
 	return f
 }
 
@@ -115,23 +122,36 @@ func TestVMNames(t *testing.T) {
 }
 
 // The inspector of a connection links to no page the host lacks and
-// offers no rule to add to.
+// offers no rule to add to: its values are plain text.
 func TestInspectorStaysOnThePage(t *testing.T) {
 	f := newFixture(t)
-	if err := f.tt.Click("a.example"); err != nil {
+	if err := f.tt.Click("a.example.com"); err != nil {
 		t.Fatal(err)
 	}
 	testkit.UntilText(t, f.tt, locales.ConnCloseThis())
 	if f.tt.HasText(locales.CommonAddToRule()) {
 		t.Error("Add to rule shown")
 	}
+	// The links' names, as their hints say them: what precedes the value.
+	prefix := func(format func(string) string) string { return strings.Split(format("\x00"), "\x00")[0] }
+	links := []string{
+		prefix(locales.ConnShowUsageFor), prefix(locales.ConnShowInProcesses), prefix(locales.ConnShowRuleInRoutes),
+		strings.Split(locales.ConnShowPidInProcesses(), "%")[0], locales.ConnShowProcessUsage(), locales.ConnShowDefaultOutbound(),
+	}
 	for _, a := range f.tt.AccessAll() {
-		if a.Role == ui.RoleLink || strings.Contains(a.Name, locales.ConnShowUsageFor("example.com")) {
+		if a.Role == ui.RoleLink {
 			t.Errorf("link %q", a.Name)
 		}
+		for _, link := range links {
+			if link != "" && strings.HasPrefix(a.Name, link) {
+				t.Errorf("link %q", a.Name)
+			}
+		}
 	}
-	if !f.tt.HasText("Ubuntu") {
-		t.Errorf("inspector lacks the VM: %q", f.tt.Texts())
+	for _, text := range []string{"Ubuntu", "4242", "curl", "/usr/bin/curl"} {
+		if !f.tt.HasText(text) {
+			t.Errorf("inspector lacks %q: %q", text, f.tt.Texts())
+		}
 	}
 	for _, r := range f.srv.Requests() {
 		if strings.Contains(r, "/favicon") {
@@ -140,31 +160,40 @@ func TestInspectorStaysOnThePage(t *testing.T) {
 	}
 }
 
-// A hidden page polls nothing and follows no DNS stream.
+// A hidden page polls nothing and follows no DNS stream, also when
+// reconfigured.
 func TestHiddenPageStops(t *testing.T) {
 	f := newFixture(t)
 	if err := f.tt.Click(locales.ConnViewDnsQueries()); err != nil {
 		t.Fatal(err)
 	}
-	testkit.Until(t, f.tt, func() bool { f.mu.Lock(); defer f.mu.Unlock(); return f.dns > 0 })
-	if err := f.tt.Click(locales.ConnViewConnections()); err != nil {
-		t.Fatal(err)
-	}
-	time.Sleep(1500 * time.Millisecond)
-	f.tt.Frame()
+	streams := func() (int, int) { f.mu.Lock(); defer f.mu.Unlock(); return f.dns, f.live }
+	testkit.Until(t, f.tt, func() bool { _, live := streams(); return live > 0 })
 	f.page.SetActive(false)
+	testkit.Until(t, f.tt, func() bool { _, live := streams(); return live == 0 })
+	opened, _ := streams()
 	before := f.conns.count()
-	for range 25 {
-		f.tt.Frame()
-		time.Sleep(100 * time.Millisecond)
+	idle := func() {
+		for range 25 {
+			f.tt.Frame()
+			time.Sleep(100 * time.Millisecond)
+		}
 	}
+	idle()
 	if after := f.conns.count(); after != before {
 		t.Fatalf("hidden page polled: %d → %d", before, after)
 	}
 	f.page.Reconfigure(f.srv.URL, "")
+	idle()
 	if f.conns.count() != before {
 		t.Fatal("an inactive page reconfigured polls")
 	}
+	if now, _ := streams(); now != opened {
+		t.Fatal("an inactive page reconfigured follows DNS")
+	}
+	// Shown again, it follows the DNS stream it shows.
+	f.page.SetActive(true)
+	testkit.Until(t, f.tt, func() bool { _, live := streams(); return live > 0 })
 }
 
 // No button, link or menu item the page shows ends in an ellipsis.
@@ -182,14 +211,18 @@ func TestNoTrailingEllipsis(t *testing.T) {
 						}
 					}
 				}
-				for _, item := range f.tt.Menu() {
+				items := f.tt.Menu()
+				for i, item := range items {
 					if ellipsis(item) {
 						t.Errorf("%s menu: %q", where, item)
+					}
+					if item == "-" && (i == 0 || i == len(items)-1 || items[i-1] == "-") {
+						t.Errorf("%s menu: separator out of place in %q", where, items)
 					}
 				}
 			}
 			check("list")
-			if err := f.tt.RightClick("a.example"); err != nil {
+			if err := f.tt.RightClick("a.example.com"); err != nil {
 				t.Fatal(err)
 			}
 			f.tt.Frame()
@@ -207,7 +240,7 @@ func TestNoTrailingEllipsis(t *testing.T) {
 			}
 			check("more menu")
 			f.tt.CloseMenu()
-			if err := f.tt.Click("a.example"); err != nil {
+			if err := f.tt.Click("a.example.com"); err != nil {
 				t.Fatal(err)
 			}
 			testkit.UntilText(t, f.tt, locales.ConnCloseThis())

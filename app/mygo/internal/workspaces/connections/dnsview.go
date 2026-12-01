@@ -191,10 +191,12 @@ func (m *dnsMonitor) toolbar(c *ui.Context, d *dnsDerived, selected *api.DNSQuer
 			enabled := m.cap != nil && m.cap.Enabled
 			more := kit.IconButton(c, kit.SymEllipsis, locales.ConnDnsMoreActions(), kit.IconButtonOptions{})
 			more.PopoverMenuButton(func(menu *ui.Menu) {
-				if m.env.SavesFiles() && menu.Item(locales.ConnDnsExportQueries()).Disabled(len(d.rows) == 0).Chosen() {
-					m.export(d.rows, nil)
+				if m.env.SavesFiles() {
+					if menu.Item(locales.ConnDnsExportQueries()).Disabled(len(d.rows) == 0).Chosen() {
+						m.export(d.rows, nil)
+					}
+					menu.Separator()
 				}
-				menu.Separator()
 				if menu.Item(locales.ConnDnsClearHistory()).Disabled(!enabled).Chosen() {
 					m.confirm.Open = true
 				}
@@ -472,7 +474,7 @@ func (m *dnsMonitor) cell(c *ui.Context, q *api.DNSQuery, col string) {
 		case dnsCached(q):
 			detail = locales.ConnDnsCachedResult()
 		}
-		kit.Cell(c, dnsOutbound(q), secondary(detail))
+		kit.Cell(c, m.dnsOutbound(q), secondary(detail))
 	case "addresses":
 		kit.Cell(c, firstNonEmpty(strings.Join(q.ResolvedAddresses, " · "), "—"), "")
 	case "duration":

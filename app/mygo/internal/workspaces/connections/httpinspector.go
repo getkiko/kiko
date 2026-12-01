@@ -208,9 +208,9 @@ func (m *httpMonitor) overview(c *ui.Context, r *httpRow) {
 			property(c, locales.CommonConnection(), conn.ID)
 			kit.NamedProperty(c, locales.CommonSourceAddress(), firstNonEmpty(conn.Source, "—"), sourceName(m.names.get(), conn.Source))
 			property(c, locales.CommonDestination(), conn.Destination)
-			m.tags.property(c, m.tags.inbound(), conn.Inbound, conn.InboundType)
-			m.tags.property(c, locales.CommonOutbound(), conn.Outbound, conn.OutboundType)
-			property(c, locales.CommonRule(), conn.Rule)
+			m.tags.property(c, m.tags.inbound(), conn.Inbound, join(" · ", conn.Inbound, conn.InboundType))
+			m.tags.property(c, locales.CommonOutbound(), conn.Outbound, join(" · ", conn.Outbound, conn.OutboundType))
+			property(c, locales.CommonRule(), m.tags.rule(conn.Rule))
 			property(c, locales.CommonProcess(), join(" · ", conn.ProcessName, pidText(conn.ProcessID)))
 		}
 		property(c, locales.ConnHttpRecord(), fmt.Sprintf(locales.ConnHttpRecordIndex(), r.ID, r.RequestIndex+1))

@@ -199,6 +199,20 @@ func dnsResolver(q *api.DNSQuery) string {
 	return q.Resolver
 }
 
+// dnsOutbound is dnsOutbound with the hops named as the host names them.
+func (m *dnsMonitor) dnsOutbound(q *api.DNSQuery) string {
+	if m.tags.name == nil {
+		return dnsOutbound(q)
+	}
+	var chains []string
+	for _, a := range q.Attempts {
+		if a.Connection != nil {
+			chains = append(chains, m.tags.chain(a.Connection.Outbound))
+		}
+	}
+	return firstNonEmpty(uniqueJoin(chains, " / "), "—")
+}
+
 // dnsOutbound is the outbound chains of the query's attempts.
 func dnsOutbound(q *api.DNSQuery) string {
 	var chains []string

@@ -39,6 +39,7 @@ import (
 	"context"
 	"errors"
 	"runtime"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
@@ -92,6 +93,29 @@ type Page struct {
 
 	loading, active, closed bool
 	cancel                  context.CancelFunc
+	// stale marks a Reconfigure since the document was read; hiddenAt
+	// is when the page went inactive (reread).
+	stale    bool
+	hiddenAt time.Time
+}
+
+// staleAfter is how long the page stays inactive before it reads the
+// document anew as it shows again.
+const staleAfter = 5 * time.Minute
+
+// reread reads the document anew once the page went to another server
+// or was hidden long. UI thread.
+func (p *Page) reread() {
+	if !p.stale && (p.hiddenAt.IsZero() || time.Since(p.hiddenAt) < staleAfter) {
+		return
+	}
+	p.stale, p.hiddenAt = false, time.Time{}
+	if p.store.Loaded {
+		p.store.Resync()
+		p.store.RefreshApplied()
+	} else if p.loading {
+		p.loading = false
+	}
 }
 
 // New returns the page of the kiko-server at o.ServerURL.
@@ -127,6 +151,7 @@ func (p *Page) SetActive(active bool) {
 	p.active = active
 	if active {
 		p.env.Server.Start()
+		p.reread()
 		if !p.loading {
 			p.loading = true
 			p.store.Load()
@@ -136,17 +161,19 @@ func (p *Page) SetActive(active bool) {
 	}
 	p.ws.SetActive(false)
 	p.env.Server.Stop()
+	p.hiddenAt = time.Now()
 }
 
 // Reconfigure points the page at a kiko-server restarted with another
-// address or token; an active page follows it at once. UI thread.
+// address or token: an active page follows it at once, an inactive one
+// as it shows again, reading the document anew either way. UI thread.
 func (p *Page) Reconfigure(serverURL, token string) {
 	active := p.active
 	p.SetActive(false)
 	p.env.API.Retarget(serverURL, api.Options{Token: token})
+	p.stale = true
 	if active {
 		p.SetActive(true)
-		p.store.Resync()
 	}
 }
 

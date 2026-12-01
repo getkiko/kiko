@@ -67,14 +67,23 @@ func (t tagNamer) cell(c *ui.Context, tag, kind string) {
 	kit.Hint(c, kit.Cell(c, name, ""), strings.TrimSpace(tag+" "+kind))
 }
 
-// property is an inspector row of tag: its name with the tag, or the tag
-// and kind.
-func (t tagNamer) property(c *ui.Context, label, tag, kind string) {
+// property is an inspector row of tag: its name with the tag, or plain,
+// the row as the page shows a tag without a name.
+func (t tagNamer) property(c *ui.Context, label, tag, plain string) {
 	if name, ok := t.named(tag); ok {
 		kit.NamedProperty(c, label, name, tag)
 		return
 	}
-	property(c, label, firstNonEmpty(tag, "—")+" · "+firstNonEmpty(kind, "—"))
+	property(c, label, plain)
+}
+
+// chain is an outbound chain with its hops named.
+func (t tagNamer) chain(tags []string) string {
+	named := make([]string, len(tags))
+	for i, tag := range tags {
+		named[i] = t.text(tag)
+	}
+	return strings.Join(named, " → ")
 }
 
 // tagToken is a word of a rule's text a tag may be.

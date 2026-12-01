@@ -93,7 +93,7 @@ func (m *connMonitor) detail(c *ui.Context, d *connDerived, row *Row, now time.T
 			property(c, locales.CommonIPVersion(), ipVersion)
 			kit.NamedProperty(c, locales.CommonSourceAddress(), firstNonEmpty(conn.Source, "—"), sourceName(m.sourceNames(), conn.Source))
 			property(c, locales.CommonDestination(), conn.Destination)
-			m.tags.property(c, m.tags.inbound(), conn.Inbound, conn.InboundType)
+			m.tags.property(c, m.tags.inbound(), conn.Inbound, firstNonEmpty(conn.Inbound, "—")+" · "+firstNonEmpty(conn.InboundType, "—"))
 			property(c, locales.CommonNetwork(), connectionNetworkText(conn))
 			switch conn.Mitm {
 			case api.MitmFailed:
@@ -126,7 +126,7 @@ func (m *connMonitor) detail(c *ui.Context, d *connDerived, row *Row, now time.T
 			if conn.Rejected() {
 				property(c, locales.CommonOutbound(), locales.CommonReject())
 			} else {
-				m.tags.property(c, locales.CommonOutbound(), conn.Outbound, conn.OutboundType)
+				m.tags.property(c, locales.CommonOutbound(), conn.Outbound, firstNonEmpty(conn.Outbound, "—")+" · "+firstNonEmpty(conn.OutboundType, "—"))
 			}
 			if !conn.Rejected() {
 				property(c, locales.ConnChain(), pathDetail(m.tags.path(m.path(conn))))
@@ -144,10 +144,8 @@ func (m *connMonitor) detail(c *ui.Context, d *connDerived, row *Row, now time.T
 				pid, path = info.ProcessID, info.ProcessPath
 				user = firstNonEmpty(user, info.UserName)
 			}
-			if pid != 0 && m.env.CanNavigate(env.PageProcesses) {
+			if pid != 0 {
 				m.pidLink(c, pid)
-			} else if pid != 0 {
-				property(c, "PID", strconv.Itoa(pid))
 			} else {
 				property(c, "PID", "—")
 			}
@@ -253,6 +251,10 @@ func (m *connMonitor) linkedProperty(c *ui.Context, page, label, value, link, hi
 
 // pidLink is the PID row, opening the process in Processes.
 func (m *connMonitor) pidLink(c *ui.Context, pid int) {
+	if !m.env.CanNavigate(env.PageProcesses) {
+		property(c, "PID", strconv.Itoa(pid))
+		return
+	}
 	k := kit.T(c)
 	kit.PropertyWith(c, "PID", func() {
 		link := ui.ButtonBase(c).Label(fmt.Sprintf(locales.ConnShowPidInProcesses(), pid)).TextColor(k.AccentText).FontSize(kit.FontTable)

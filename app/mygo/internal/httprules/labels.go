@@ -15,6 +15,7 @@ import (
 // URLPattern is the pattern matching url alone.
 func URLPattern(url string) string { return "^" + regexp.QuoteMeta(url) + "$" }
 
+// rulesOf returns the rewrite rules of doc, nil without any.
 func rulesOf(doc *model.Doc) *model.HTTPRewrites {
 	if doc == nil || doc.HTTPTools == nil {
 		return nil

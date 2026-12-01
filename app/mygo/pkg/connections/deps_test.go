@@ -40,7 +40,7 @@ var allowedDeps = []string{
 	"pkg/schema",
 }
 
-// TestDependencies checks every package of Kiko's repository components
+// TestDependencies checks every package of Kiko's repository connections
 // links, also those of its other modules (app, core), which go.work puts
 // beside this one.
 func TestDependencies(t *testing.T) {

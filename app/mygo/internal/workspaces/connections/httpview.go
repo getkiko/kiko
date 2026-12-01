@@ -134,9 +134,11 @@ func (m *httpMonitor) toolbar(c *ui.Context, d *httpDerived, selected *httpRow) 
 						m.inspector = !m.inspector
 					}
 				})
-			export := kit.IconButton(c, kit.SymDownload, locales.ConnHttpExportHar(), kit.IconButtonOptions{Active: m.har.open, Disabled: len(d.rows) == 0})
-			export.OnClick(func() { m.har.open = !m.har.open })
-			m.exportPopover(c, export, d)
+			if m.env.SavesFiles() {
+				export := kit.IconButton(c, kit.SymDownload, locales.ConnHttpExportHar(), kit.IconButtonOptions{Active: m.har.open, Disabled: len(d.rows) == 0})
+				export.OnClick(func() { m.har.open = !m.har.open })
+				m.exportPopover(c, export, d)
+			}
 			clear := kit.IconButton(c, kit.SymTrash2, locales.ConnHttpClear(), kit.IconButtonOptions{Disabled: len(m.store.rows) == 0})
 			clear.OnClick(func() { m.confirm.Open = true })
 			kit.ConfirmPopover(c, clear, &m.confirm, kit.ConfirmOptions{
@@ -285,9 +287,11 @@ func (m *httpMonitor) rowMenu(c *ui.Context, menu *ui.Menu, r *httpRow) {
 	if m.canReplay() && menu.Item(locales.ConnHttpEditReplay()).Chosen() {
 		m.openReplay(r, false)
 	}
-	menu.Separator()
-	if r.Host != "" && menu.Item(locales.ConnHttpShowOnlyHost()).Checked(m.filter.IsOnly(hfHost, r.Host)).Chosen() {
-		m.filter.Only(hfHost, r.Host)
+	if r.Host != "" {
+		menu.Separator()
+		if menu.Item(locales.ConnHttpShowOnlyHost()).Checked(m.filter.IsOnly(hfHost, r.Host)).Chosen() {
+			m.filter.Only(hfHost, r.Host)
+		}
 	}
 	if conn := r.Connection; conn != nil && m.nodes != nil {
 		x := m.exits.Of(m.nodes, exits.LiveGroups(m.env))

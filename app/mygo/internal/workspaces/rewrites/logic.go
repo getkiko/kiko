@@ -58,6 +58,7 @@ func (k Kind) idPrefix() string {
 // URLPattern is the pattern that matches exactly url.
 func URLPattern(url string) string { return httprules.URLPattern(url) }
 
+// rulesOf returns the rewrite rules of doc, nil without any.
 func rulesOf(doc *model.Doc) *model.HTTPRewrites {
 	if doc == nil || doc.HTTPTools == nil {
 		return nil

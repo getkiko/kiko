@@ -106,8 +106,10 @@ type connMonitor struct {
 
 	columns     []Column
 	columnOrder []Column
-	settings    bool
-	columnList  ui.ListState
+	// defaults are the columns Reset brings back (Options.DefaultColumns).
+	defaults   []Column
+	settings   bool
+	columnList ui.ListState
 
 	table    kit.TableState
 	sortCol  Column
@@ -162,7 +164,7 @@ func newConnMonitor(e *env.Env, icons *iconCache, defaults []string) *connMonito
 	}
 	m := &connMonitor{
 		env: e, icons: icons, filter: kit.FacetChoice[facet]{},
-		columns: slices.Clone(columns), mode: groupApp,
+		columns: slices.Clone(columns), defaults: columns, mode: groupApp,
 		expansions: map[string]map[string]bool{}, limits: map[string]map[string]int{},
 		derivedKey: -1,
 	}
@@ -356,6 +358,17 @@ func (m *connMonitor) applyHeld() {
 
 // applyPage shows page, the answer of the query key.
 func (m *connMonitor) applyPage(page *api.ConnectionPage, key string) {
+	if m.sortCol == colInbound && m.tags.name != nil {
+		// The server sorts by tag: the page sorts by the names shown.
+		desc := m.table.Sort.Descending
+		slices.SortStableFunc(page.Rows, func(a, b api.ConnectionRow) int {
+			order := collateCompare(m.tags.text(a.Inbound), m.tags.text(b.Inbound))
+			if desc {
+				return -order
+			}
+			return order
+		})
+	}
 	m.data, m.dataKey, m.loaded = page, key, true
 	m.version++
 	if page.Page != m.page {
