@@ -28,7 +28,6 @@ import (
 // Client talks to one kiko-server origin, such as http://127.0.0.1:9099
 // for the desktop's own server or https://nas:9443 for a paired remote one.
 type Client struct {
-	base  atomic.Pointer[string]
 	state atomic.Pointer[transport]
 	// info is the server's GET /info, cached for the capabilities applies
 	// depend on; dropped when the event stream ends (the server may have
@@ -74,9 +73,12 @@ func (c *infoCache) drop() {
 	c.info = nil
 }
 
-// transport is what a client sends its requests with.
+// transport is what a client sends its requests with: its origin and
+// options too, replaced together.
 type transport struct {
-	http *http.Client
+	base    string
+	options Options
+	http    *http.Client
 	// stream has no overall timeout: event and NDJSON streams stay open.
 	stream *http.Client
 	tls    *tls.Config
@@ -106,15 +108,22 @@ func New(origin string) *Client { return NewWith(origin, Options{}) }
 // included, carries them.
 func NewWith(origin string, o Options) *Client {
 	c := &Client{}
-	c.SetOrigin(origin)
-	c.Reconfigure(o)
+	c.Retarget(origin, o)
 	return c
 }
 
 // Reconfigure replaces the token and pin, as after pairing again.
 // Requests already sent keep the old ones.
-func (c *Client) Reconfigure(o Options) {
-	t := &transport{token: o.Token}
+func (c *Client) Reconfigure(o Options) { c.Retarget(c.Origin(), o) }
+
+// SetOrigin points the client at another origin, as a server restarted
+// elsewhere, with the same token and pin.
+func (c *Client) SetOrigin(origin string) { c.Retarget(origin, c.state.Load().options) }
+
+// Retarget replaces the origin, the token and the pin in one step.
+// Requests already sent keep the old ones.
+func (c *Client) Retarget(origin string, o Options) {
+	t := &transport{base: strings.TrimRight(origin, "/"), options: o, token: o.Token}
 	base := http.DefaultTransport.(*http.Transport).Clone()
 	if len(o.Fingerprint) > 0 {
 		t.tls = pinnedTLS(o.Fingerprint)
@@ -181,15 +190,7 @@ func (c *Client) Header() http.Header {
 }
 
 // Origin is the server origin the client was created with.
-func (c *Client) Origin() string { return *c.base.Load() }
-
-// SetOrigin points the client at another origin, as a server restarted
-// elsewhere. Requests already sent keep the old one.
-func (c *Client) SetOrigin(origin string) {
-	origin = strings.TrimRight(origin, "/")
-	c.base.Store(&origin)
-	c.info.drop()
-}
+func (c *Client) Origin() string { return c.state.Load().base }
 
 // URL returns the absolute URL of an API path such as "/info".
 func (c *Client) URL(path string) string { return c.Origin() + "/api/v1" + path }

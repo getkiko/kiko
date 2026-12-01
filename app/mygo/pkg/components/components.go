@@ -57,6 +57,7 @@ import (
 	"fmt"
 	"runtime"
 	"strings"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
@@ -108,6 +109,10 @@ type Components struct {
 	page  *subscriptions.Workspace
 
 	loading, active, closed bool
+	// stale marks a Reconfigure since the document was read; hiddenAt
+	// is when the page went inactive (reread).
+	stale    bool
+	hiddenAt time.Time
 	// cancel ends the page's background work (Close).
 	cancel context.CancelFunc
 
@@ -145,12 +150,14 @@ func (p *Components) SetActive(active bool) {
 	p.active = active
 	if active {
 		p.env.Server.Start()
+		p.reread()
 		p.load()
 		p.page.SetActive(true)
 		return
 	}
 	p.page.SetActive(false)
 	p.env.Server.Stop()
+	p.hiddenAt = time.Now()
 }
 
 // Close stops the page's live state for good: Update's saved functions
@@ -174,11 +181,32 @@ func (p *Components) Close() {
 // address or token; an active page connects again and reads the
 // document anew. UI thread.
 func (p *Components) Reconfigure(serverURL, token string) {
-	p.env.API.SetOrigin(serverURL)
-	p.env.API.Reconfigure(api.Options{Token: token})
+	p.env.API.Retarget(serverURL, api.Options{Token: token})
+	p.stale = true
 	if p.active {
 		p.env.Server.Stop()
 		p.env.Server.Start()
+		p.reread()
+	}
+}
+
+// staleAfter is how long the page stays inactive before it reads the
+// document anew as it shows again.
+const staleAfter = 5 * time.Minute
+
+// reread reads the document anew once the page went to another server
+// or was hidden long. UI thread.
+func (p *Components) reread() {
+	if !p.stale && (p.hiddenAt.IsZero() || time.Since(p.hiddenAt) < staleAfter) {
+		return
+	}
+	p.stale, p.hiddenAt = false, time.Time{}
+	if p.store.Loaded {
+		p.store.Resync()
+		p.store.RefreshApplied()
+	} else if p.loading {
+		p.loading = false
+		p.load()
 	}
 }
 
