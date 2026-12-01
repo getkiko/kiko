@@ -19912,7 +19912,7 @@
   "@subChooseRegion": {
     "description": "internal/workspaces/subscriptions/regionpicker.go:132 *outEditor.regionPicker"
   },
-  "subChooseRegionLink": "+ Choose regions…",
+  "subChooseRegionLink": "+ Choose regions",
   "@subChooseRegionLink": {
     "description": "internal/workspaces/subscriptions/memberfilter.go:133 *outEditor.regionSection"
   },

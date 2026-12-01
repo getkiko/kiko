@@ -118,8 +118,8 @@
 "关闭"
 "来源"
 "按地区"
-"＋ 选择地区…"
-"＋ 选择地区…"
+"＋ 选择地区"
+"＋ 选择地区"
 "名称包含任一"
 "名称包含任一"
 "名称包含任一"
@@ -164,7 +164,7 @@ role=7 name="智能" box=924,180,101,28 focusable segment
 role=4 name="关闭" box=1040,182,26,26 focusable
 role=14 name="来源" box=190,230,379,551
 role=3 name="按地区" box=210,246,339,13
-role=4 name="＋ 选择地区…" box=210,266,85,24 focusable
+role=4 name="＋ 选择地区" box=210,266,75,24 focusable
 role=3 name="名称包含任一" box=210,308,339,13
 role=2 name="名称包含任一" box=210,329,339,30
 role=11 name="名称包含任一" placeholder="输入后回车" box=218,337,325,14 focusable

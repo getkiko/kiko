@@ -100,7 +100,7 @@ func filterChip(c *ui.Context, key, removeLabel string, content func()) bool {
 	return removed
 }
 
-// linkButton is an accent text button of 12 DIPs, as "+ Choose regions…".
+// linkButton is an accent text button of 12 DIPs, as "+ Choose regions".
 func linkButton(c *ui.Context, key, text string) ui.Element {
 	k := kit.T(c)
 	b := ui.ButtonBase(c.Key(key)).Height(24).PaddingX(6).Radius(7).Label(text).Transition(kit.HoverMotion).Shrink(0)
@@ -114,7 +114,7 @@ func linkButton(c *ui.Context, key, text string) ui.Element {
 }
 
 // regionSection is "By region": the chosen regions as chips with their
-// node counts, and "+ Choose regions…" opening the region picker.
+// node counts, and "+ Choose regions" opening the region picker.
 func (e *outEditor) regionSection(c *ui.Context, doc *model.Doc, o *model.Outbound, f *model.GroupFilter) {
 	idx := e.group.index.of(e.w.store.Version(), doc, o.ID)
 	ui.Column(c.Key("regions")).Gap(8).Shrink(0).Children(func() {

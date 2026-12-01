@@ -60806,14 +60806,14 @@ func (msgs Messages) SubChooseRegion() string {
 	return Catalog.Format(msgs.locale, "subChooseRegion", nil)
 }
 
-// SubChooseRegionLink says "+ Choose regions…"
+// SubChooseRegionLink says "+ Choose regions"
 // in the language the app shows.
 //
 // internal/workspaces/subscriptions/memberfilter.go:133
 // *outEditor.regionSection
 func SubChooseRegionLink() string { return In(i18n.Locale()).SubChooseRegionLink() }
 
-// SubChooseRegionLink says "+ Choose regions…"
+// SubChooseRegionLink says "+ Choose regions"
 // in the language of msgs.
 //
 // internal/workspaces/subscriptions/memberfilter.go:133

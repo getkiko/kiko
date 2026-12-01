@@ -122,7 +122,7 @@ func (x *nodeIndex) region(id string) model.Region {
 	return model.Region{ID: id}
 }
 
-// regionPicker is the popover of "+ Choose regions…" at anchor: a search
+// regionPicker is the popover of "+ Choose regions" at anchor: a search
 // over the regions that have nodes and those chosen, the most nodes first, then the rest by
 // name (matches by name while searching), each row toggling the region
 // in f; its footer counts the choice and clears it.
