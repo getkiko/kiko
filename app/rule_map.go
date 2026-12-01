@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -70,6 +71,10 @@ type ruleMapState struct {
 	// dns names the DNS rules of the applied configuration by their
 	// index in dns.rules, dns.final at -1, for GET /dns/rule-map.
 	dns dnsRuleMap
+	// routeOffset and dnsOffset are how many rules of fragments
+	// (fragments.go) the core runs before the document's route and DNS
+	// rules: the maps index the document's rules.
+	routeOffset, dnsOffset int
 }
 
 // dnsRuleMap is the DNS rule map of the configuration applied at
@@ -119,6 +124,33 @@ func (s *server) loadRuleMap() {
 	var dns dnsRuleMap
 	_ = readJSON(s.dnsRuleMapPath(), &dns)
 	s.ruleMap.setDNS(dns)
+	if runtime, err := os.ReadFile(filepath.Join(s.dataDir, "runtime", "config.json")); err == nil {
+		s.ruleMap.routeOffset, s.ruleMap.dnsOffset = fragmentRuleOffsets(runtime)
+	}
+}
+
+// noteRuntimeRules follows the fragments' rules of runtime, the
+// configuration the core now runs: the document's rules come after them.
+// Queries named by the DNS rule map before a change of their count are
+// left unnamed, as after an apply.
+func (s *server) noteRuntimeRules(runtime []byte) {
+	route, dns := fragmentRuleOffsets(runtime)
+	s.ruleMap.mu.Lock()
+	moved := s.ruleMap.dnsOffset != dns
+	s.ruleMap.routeOffset, s.ruleMap.dnsOffset = route, dns
+	if moved {
+		s.ruleMap.dns.AppliedAt = time.Now()
+	}
+	saved := s.ruleMap.dns
+	s.ruleMap.mu.Unlock()
+	if moved {
+		if saved.Rules == nil {
+			saved.Rules = []ruleRef{}
+		}
+		if err := atomicJSON(s.dnsRuleMapPath(), saved); err != nil && s.logs != nil {
+			s.logs.add(fmt.Sprintf("[kiko] Failed to save the DNS rule map: %s", err.Error()))
+		}
+	}
 }
 
 // storeDNSRuleMap keeps the DNS rule map of the configuration just
@@ -147,11 +179,17 @@ func (s *server) storeDNSRuleMap(refs []ruleRef, same bool) {
 // configuration.
 func (s *server) dnsRuleMap(w http.ResponseWriter, r *http.Request) {
 	s.ruleMap.mu.RLock()
-	dns := s.ruleMap.dns
+	dns, offset := s.ruleMap.dns, s.ruleMap.dnsOffset
 	s.ruleMap.mu.RUnlock()
-	if dns.Rules == nil {
-		dns.Rules = []ruleRef{}
+	// The core counts the fragments' rules too.
+	rules := make([]ruleRef, 0, len(dns.Rules))
+	for _, ref := range dns.Rules {
+		if ref.Index >= 0 {
+			ref.Index += offset
+		}
+		rules = append(rules, ref)
 	}
+	dns.Rules = rules
 	writeJSON(w, http.StatusOK, dns)
 }
 
@@ -199,7 +237,7 @@ func (m *ruleMapState) resolve(rule string) connRule {
 		return resolved
 	}
 	m.mu.RLock()
-	ref, ok := m.byIndex[index]
+	ref, ok := m.byIndex[index-m.routeOffset]
 	m.mu.RUnlock()
 	if !ok {
 		return resolved

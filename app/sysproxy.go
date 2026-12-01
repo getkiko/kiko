@@ -180,6 +180,7 @@ func (s *server) proxyTarget() (port int, listen string, tun bool) {
 	var value struct {
 		Inbounds []struct {
 			Type       string `json:"type"`
+			Tag        string `json:"tag"`
 			Listen     string `json:"listen"`
 			ListenPort int    `json:"listen_port"`
 		} `json:"inbounds"`
@@ -188,6 +189,10 @@ func (s *server) proxyTarget() (port int, listen string, tun bool) {
 		return 0, "", false
 	}
 	for _, in := range value.Inbounds {
+		if strings.HasPrefix(in.Tag, fragmentTagPrefix) {
+			// Another app's inbounds are its own (fragments.go).
+			continue
+		}
 		switch in.Type {
 		case "tun":
 			tun = true
@@ -290,7 +295,7 @@ func (s *server) putSysProxy(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) syncSysProxy() {
-	if !sysProxySupported() {
+	if !sysProxySupported() || s.embedded {
 		return
 	}
 	s.sys.mu.Lock()

@@ -342,6 +342,9 @@ var errMITMUnimplemented = errors.New("core has no MITM service")
 // and reconciles every 30 seconds. If the core has no MITM service, it is not
 // called again for this run.
 func (s *server) mitmSession(ctx context.Context, client mitmapi.MITMClient, runID int64) {
+	if s.embedded {
+		return
+	}
 	s.mitm.mu.Lock()
 	if s.mitm.coreUnsupported && s.mitm.unsupportedRun == runID {
 		s.mitm.mu.Unlock()

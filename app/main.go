@@ -127,6 +127,7 @@ type server struct {
 	clashAddr, clashSecret    string
 	usePrivilegedHelper       bool
 	autoStart                 bool
+	embedded                  bool // --embedded (embedded.go)
 	disableTailscaleUDPDirect bool
 	metricsSampleAt           time.Time
 	metricsUploadTotal        uint64
@@ -186,7 +187,7 @@ func main() {
 	desktopToken := os.Getenv("KIKO_DESKTOP_SHUTDOWN_TOKEN")
 	_ = os.Unsetenv("KIKO_DESKTOP_SHUTDOWN_TOKEN")
 	var binary, listen, remoteListen, data string
-	var privilegedHelper, autoStart bool
+	var privilegedHelper, autoStart, embedded bool
 	flag.StringVar(&binary, "core", "", "kiko-core absolute path (required)")
 	// --sing-box is the flag's name before the core was renamed kiko-core,
 	// kept as a hidden alias for existing service files and scripts.
@@ -196,10 +197,14 @@ func main() {
 	flag.StringVar(&data, "data-dir", "", "data directory")
 	flag.BoolVar(&privilegedHelper, "privileged-helper", false, "start kiko-core through the macOS privileged helper")
 	flag.BoolVar(&autoStart, "auto-start", false, "start kiko-core on launch and keep retrying failures until stopped")
+	flag.BoolVar(&embedded, "embedded", false, "run for another app: no system proxy, sync, remote access, HTTPS decryption or TUN; implies --auto-start")
 	flag.Usage = func() { printUsage(flag.CommandLine) }
 	flag.Parse()
 	if err := validateLoopbackListen(listen); err != nil {
 		log.Fatal(err)
+	}
+	if embedded && (remoteListen != "" || privilegedHelper) {
+		log.Fatal("--embedded takes neither --remote-listen nor --privileged-helper")
 	}
 	if remoteListen != "" {
 		if _, err := normalizeRemoteListen(remoteListen); err != nil {
@@ -232,7 +237,9 @@ func main() {
 		log.Fatal(err)
 	}
 	s.usePrivilegedHelper = privilegedHelper
-	if autoStart {
+	s.embedded = embedded
+	s.stopLeftoverCore()
+	if autoStart || embedded {
 		if err = s.enableAutoStart(); err != nil {
 			log.Fatal(err)
 		}
@@ -265,6 +272,8 @@ func main() {
 		if status := s.remote.configure(remoteConfig{Enabled: true, Listen: remoteListen}); status.Error != "" {
 			log.Fatalf("remote access failed to start: %s", status.Error)
 		}
+	} else if embedded {
+		// No remote access: an app's own server answers only to it.
 	} else if status := s.remote.startSaved(); status.Error != "" {
 		log.Printf("remote access failed to start: %s", status.Error)
 	}
@@ -289,8 +298,10 @@ func main() {
 	go s.apiSupported()
 	go s.monitor(ctx)
 	go s.usageMaintenance(ctx)
-	go s.sysProxyGuard(ctx)
-	go s.syncLoop(ctx)
+	if !embedded {
+		go s.sysProxyGuard(ctx)
+		go s.syncLoop(ctx)
+	}
 	log.Printf("Kiko server listening on http://%s", localListener.Addr())
 	if err = h.Serve(localListener); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Print(err)
@@ -404,7 +415,9 @@ func readJSON(path string, v any) error {
 }
 func token() string { b := make([]byte, 24); _, _ = rand.Read(b); return hex.EncodeToString(b) }
 
-func (s *server) routes() http.Handler { return s.serveAPI(translateResponses(s.routeTable())) }
+func (s *server) routes() http.Handler {
+	return s.serveAPI(translateResponses(s.refuseEmbedded(s.routeTable())))
+}
 
 // routeTable registers every API route with its write-gate class.
 func (s *server) routeTable() *routeMux {
@@ -547,6 +560,7 @@ func (s *server) routeTable() *routeMux {
 	m.get("GET /api/v1/fetch", s.fetch)
 	m.handle("POST /api/v1/latency/test", routeRead, "", s.latency)
 	s.registerRemoteRoutes(m)
+	s.registerFragmentRoutes(m)
 	return m
 }
 
@@ -736,7 +750,8 @@ func (s *server) info(w http.ResponseWriter, r *http.Request) {
 			"lanDevices": lanDevicesSupported(), "process": true, "processMonitor": true, "logs": true, "fetch": true, "fetchPublic": true, "fetchPublicRedirects": true, "latency": true,
 			"clashMetrics": strings.Contains(s.sbVersion, "with_clash_api"), "usbip": strings.Contains(s.sbVersion, "with_usbip"), "tailscale": strings.Contains(s.sbVersion, "with_tailscale"),
 			// kikoRuntime: apply takes runtime options under _kiko_runtime.
-			"kikoRuntime": true, "remoteAccess": true, "writeLock": true, "groupModes": s.groupModesSupported(), "mitm": s.mitmSupported(), "rewriteBody": s.httpRewriteBodySupported(), "scripts": s.scriptsSupported(), "scriptsCron": s.scriptsCronSupported(), "scriptsRule": s.scriptsRuleSupported(),
+			"kikoRuntime": true, "remoteAccess": !s.embedded, "writeLock": true, "groupModes": s.groupModesSupported(), "mitm": !s.embedded && s.mitmSupported(),
+			"embedded": s.embedded, "fragments": true, "rewriteBody": s.httpRewriteBodySupported(), "scripts": s.scriptsSupported(), "scriptsCron": s.scriptsCronSupported(), "scriptsRule": s.scriptsRuleSupported(),
 		},
 	})
 }
@@ -843,6 +858,12 @@ func (s *server) checkCandidate(w http.ResponseWriter, r *http.Request) (*applyC
 		return nil, false
 	}
 	runtimeConfig, err := s.injectRuntime(obj)
+	var refused *configError
+	if errors.As(err, &refused) {
+		s.logs.add(fmt.Sprintf("[kiko] Configuration refused: %s", err.Error()))
+		writeJSON(w, http.StatusUnprocessableEntity, map[string]any{"error": err.Error()})
+		return nil, false
+	}
 	if err != nil {
 		s.logs.add(fmt.Sprintf("[kiko] Failed to generate the run configuration: %s", err.Error()))
 		http.Error(w, err.Error(), 500)
@@ -952,6 +973,7 @@ func (s *server) apply(w http.ResponseWriter, r *http.Request) {
 	}
 	s.storeRuleMap(c.ruleMap)
 	s.storeDNSRuleMap(c.dnsRuleMap, unchanged)
+	s.noteRuntimeRules(runtimeConfig)
 	s.mu.Lock()
 	s.disableTailscaleUDPDirect = c.disableUDP
 	s.persisted.LastApplied = time.Now()
@@ -1002,7 +1024,20 @@ func (s *server) coreCheckCommand(ctx context.Context, configPath string) *exec.
 	return cmd
 }
 
+// injectRuntime makes config, a document's configuration, the one the
+// core runs: the services kiko-server talks to the core through, what the
+// core supports, and the fragments of other apps (fragments.go).
 func (s *server) injectRuntime(config map[string]any) ([]byte, error) {
+	if err := s.checkEmbeddedConfig(config); err != nil {
+		return nil, err
+	}
+	fragments, err := s.loadFragments()
+	if err != nil {
+		return nil, err
+	}
+	if err := s.mergeFragments(config, fragments); err != nil {
+		return nil, err
+	}
 	address, secret, err := s.runtimeController()
 	if err != nil {
 		return nil, err
@@ -1261,6 +1296,13 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 		s.logs.add(fmt.Sprintf("[kiko] Configuration reference check failed: %s", err.Error()))
 		return err
 	}
+	if s.embedded {
+		if _, _, tun := s.proxyTarget(); tun {
+			s.startFailureLocked(errEmbeddedTUN.Error(), "failed", true)
+			s.mu.Unlock()
+			return errEmbeddedTUN
+		}
+	}
 	if runtime.GOOS == "windows" && !isElevated() {
 		_, _, tun := s.proxyTarget()
 		if tun {
@@ -1350,6 +1392,7 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 		return e
 	}
 	s.cmd = cmd
+	s.writeCorePID(cmd.Process.Pid)
 	exited := make(chan struct{})
 	s.coreDone = exited
 	s.state.PID = cmd.Process.Pid
@@ -1408,6 +1451,7 @@ func tailscaleUDPEnvironment(current []string, disabled bool) []string {
 }
 func (s *server) wait(cmd *exec.Cmd) {
 	e := cmd.Wait()
+	s.removeCorePID(cmd.Process.Pid)
 	s.mu.Lock()
 	if s.cmd != cmd {
 		s.mu.Unlock()

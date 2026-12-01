@@ -295,6 +295,11 @@ func (s *server) mitmNow() time.Time {
 }
 
 func (s *server) mitmSecretsLocked() secretStore {
+	if s.mitm.secrets == nil && s.embedded {
+		// The credential store's entry is the desktop app's (one service
+		// name per user): an embedded server never reads or writes it.
+		s.mitm.secrets = embeddedSecretStore{}
+	}
 	if s.mitm.secrets == nil {
 		s.mitm.secrets = newSecretStore(s.dataDir)
 	}

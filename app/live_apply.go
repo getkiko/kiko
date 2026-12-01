@@ -151,6 +151,7 @@ func (s *server) applyLive(w http.ResponseWriter, r *http.Request) {
 	}
 	s.storeRuleMap(c.ruleMap)
 	s.storeDNSRuleMap(c.dnsRuleMap, same)
+	s.noteRuntimeRules(c.runtime)
 	s.mu.Lock()
 	s.persisted.LastApplied = time.Now()
 	_ = atomicJSON(filepath.Join(s.dataDir, "runtime-state.json"), s.persisted)
