@@ -775,22 +775,7 @@ func planUsbIP(doc *model.Doc, role, path string) usbIPPlan {
 
 // allTags are the tags inbounds, outbounds, endpoints and DNS servers
 // share.
-func allTags(doc *model.Doc) []string {
-	var tags []string
-	for _, in := range doc.Inbounds {
-		tags = append(tags, in.Tag)
-	}
-	for _, o := range doc.Outbounds {
-		tags = append(tags, o.Tag)
-	}
-	for _, e := range doc.Endpoints {
-		tags = append(tags, e.Tag)
-	}
-	for _, s := range doc.DNS.Servers {
-		tags = append(tags, s.Tag)
-	}
-	return tags
-}
+func allTags(doc *model.Doc) []string { return model.AllTags(doc) }
 
 func cloneFields(f model.Fields) model.Fields {
 	out := model.Fields{}

@@ -12,9 +12,10 @@
 // their type's icon instead of pictures, and its links to the pages the
 // app does not show (Connections, Rewrites) are left out.
 //
-// Without a page, EditDocument changes the document and ApplyDocument
-// applies it, as an app keeping inbounds of its own in it does
-// (NewSocksInbound, InboundTags); Reread brings a page up to date then.
+// Without a page, SeedDocument and EditDocument change the document and
+// ApplyDocument applies it, as an app keeping inbounds of its own in it
+// does (NewSocksInbound, InboundTags); Reread (after an edit) and
+// NoteApplied (after an apply) bring a page up to date then.
 //
 // # Usage
 //
@@ -209,11 +210,22 @@ func (p *Components) routingPage() *routes.Workspace {
 // Components page's document, its apply bar and its event stream. UI
 // thread.
 func (p *Components) RoutingView(c *ui.Context) {
-	p.frame(c, func() { p.routingPage().View(c) })
+	p.frame(c, "kiko-routing", func() { p.routingPage().View(c) })
+}
+
+// NoteApplied takes doc, which ApplyDocument answered, as the document the
+// core runs: the page's unapplied changes and its marks follow, as after
+// its own apply. The app calls it after each ApplyDocument that succeeded.
+// UI thread.
+func (p *Components) NoteApplied(doc *Doc) {
+	if doc != nil {
+		p.store.NoteAppliedElsewhere(doc)
+	}
 }
 
 // Reread reads the document anew from the server, as after the app
-// changed it with EditDocument. UI thread.
+// changed it with EditDocument: the app calls it after each EditDocument
+// that saved. UI thread.
 func (p *Components) Reread() {
 	if !p.store.Loaded {
 		p.loading = false
@@ -281,18 +293,18 @@ func (p *Components) Frame(c *ui.Context) { p.env.Drain(c) }
 
 // View builds the page, which fills the area it is given, with the apply
 // bar under it. UI thread.
-func (p *Components) View(c *ui.Context) { p.frame(c, func() { p.page.View(c) }) }
+func (p *Components) View(c *ui.Context) { p.frame(c, "kiko-components", func() { p.page.View(c) }) }
 
 // frame builds a page, page, with the apply bar under it once the
 // document is read.
-func (p *Components) frame(c *ui.Context, page func()) {
+func (p *Components) frame(c *ui.Context, key string, page func()) {
 	theme := c.Theme()
 	kit.Apply(c)
 	defer c.SetTheme(theme)
 	p.env.Drain(c)
 	p.load()
 	k := kit.T(c)
-	ui.Column(c.Key("kiko-components")).Grow(1).MinHeight(0).Background(k.Surface).Children(func() {
+	ui.Column(c.Key(key)).Grow(1).MinHeight(0).Background(k.Surface).Children(func() {
 		switch {
 		case p.store.LoadError != "" && !p.store.Loaded:
 			kit.EmptyState(c, kit.SymTriangleAlert, locales.ConsoleCantReadConfig(), p.store.LoadError, func() {

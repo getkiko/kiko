@@ -13,6 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
+	"github.com/getkiko/kiko/app/mygo/internal/store"
 	"github.com/getkiko/kiko/app/mygo/internal/testkit"
 	"github.com/getkiko/kiko/app/mygo/locales"
 )
@@ -173,24 +174,39 @@ func TestCloseAndReconfigure(t *testing.T) {
 	}
 }
 
-// An app keeps an inbound of its own in the document without a page: made
-// as Kiko makes one, saved over another client's save, applied live.
-func TestHeadlessInbound(t *testing.T) {
+// headlessServer is a server holding a document of linux in a profile,
+// with a shared network config, on a darwin host.
+func headlessServer(t *testing.T) (*testkit.Server, *model.Doc) {
 	srv := testkit.NewServer(t)
-	raw, _ := json.Marshal(sampleDoc())
-	srv.SetStore(api.ServerStore{Revision: 1, Doc: raw, Profiles: json.RawMessage("[]")})
+	doc := sampleDoc()
+	raw, _ := json.Marshal(doc)
+	profiles, _ := json.Marshal([]*model.Profile{{ID: "prof_a", Name: "A", Doc: doc}})
+	library, _ := json.Marshal([]*model.NetworkConfig{{ID: "net_1", Name: "TLS", Kind: "tls-client", Fields: model.Fields{"tls.min_version": "1.3"}}})
+	active := "prof_a"
+	srv.SetStore(api.ServerStore{Revision: 1, Doc: raw, Profiles: profiles, NetworkConfigs: library, ActiveProfileID: &active})
+	srv.Route(http.MethodGet, "/info", testkit.JSON(api.ServerInfo{Version: "test", OS: "darwin", Arch: "arm64"}))
+	return srv, doc
+}
+
+// An app keeps an inbound of its own in the document without a page: made
+// as Kiko makes one, saved over other clients' saves and write gate, in
+// the active profile too, applied live.
+func TestHeadlessInbound(t *testing.T) {
+	srv, _ := headlessServer(t)
 	ctx := context.Background()
 	id := NewInboundID()
-	// Another client saves first: the edit reads again and saves on it.
-	conflicts := 1
+	// Another client saves, then holds the write gate: the edit reads
+	// again and saves on what it finds.
+	refusals := []int{http.StatusConflict, http.StatusLocked}
 	srv.Route(http.MethodPut, "/store", func(w http.ResponseWriter, r *http.Request) {
-		if conflicts > 0 {
-			conflicts--
+		if len(refusals) > 0 {
+			status := refusals[0]
+			refusals = refusals[1:]
 			current := srv.Store()
 			current.Revision++
 			srv.SetStore(current)
 			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusConflict)
+			w.WriteHeader(status)
 			_ = json.NewEncoder(w).Encode(current)
 			return
 		}
@@ -198,15 +214,25 @@ func TestHeadlessInbound(t *testing.T) {
 		srv.Config.Handler.ServeHTTP(w, r)
 	})
 	calls := 0
+	var platform string
 	doc, err := EditDocument(ctx, srv.URL, "", func(doc *Doc) error {
 		calls++
+		platform = doc.Platform
+		if slices.ContainsFunc(doc.Inbounds, func(in *Inbound) bool { return in.ID == id }) {
+			return nil
+		}
 		doc.Inbounds = append(doc.Inbounds, NewSocksInbound(doc, id, "mixed-in", 20000, "vm", "secret"))
 		return nil
 	})
-	if err != nil || calls != 2 {
+	if err != nil || calls != 3 {
 		t.Fatalf("edit: %v, %d calls", err, calls)
 	}
-	saved := model.DecodeDoc(srv.Store().Doc)
+	// fn sees the document as it shows on this Mac; it is stored as it was.
+	if platform != model.PlatformDarwin || doc.Platform != model.PlatformLinux {
+		t.Fatalf("platforms %q %q", platform, doc.Platform)
+	}
+	stored := srv.Store()
+	saved := model.DecodeDoc(stored.Doc)
 	var in *Inbound
 	for _, x := range saved.Inbounds {
 		if x.ID == id {
@@ -217,12 +243,36 @@ func TestHeadlessInbound(t *testing.T) {
 		in.Fields["auth_enabled"] != true || in.Fields["username"] != "vm" || in.Fields["password"] != "secret" {
 		t.Fatalf("inbound %+v", in)
 	}
+	profiles := model.DecodeProfiles(stored.Profiles)
+	if len(profiles) != 1 || !slices.ContainsFunc(profiles[0].Doc.Inbounds, func(x *Inbound) bool { return x.ID == id }) {
+		t.Fatal("the active profile does not follow")
+	}
+	if !strings.Contains(string(stored.NetworkConfigs), "net_1") {
+		t.Fatalf("library lost: %s", stored.NetworkConfigs)
+	}
 	if tags := InboundTags(doc); tags[id] != "mixed-in 2" {
 		t.Fatalf("tags %v", tags)
 	}
-	// fn's error saves nothing.
+	// fn's error and a broken reference save nothing.
 	revision := srv.Store().Revision
-	if _, err := EditDocument(ctx, srv.URL, "", func(*Doc) error { return errors.New("no") }); err == nil || srv.Store().Revision != revision {
+	if _, err := EditDocument(ctx, srv.URL, "", func(*Doc) error { return errors.New("no") }); err == nil {
+		t.Fatal("fn's error ignored")
+	}
+	if _, err := EditDocument(ctx, srv.URL, "", func(doc *Doc) error {
+		// Two groups holding each other: a dependency cycle.
+		loop := outboundOf("out_loop", "selector", "环", model.Fields{})
+		loop.Members = []string{"out_sel"}
+		doc.Outbounds = append(doc.Outbounds, loop)
+		for _, o := range doc.Outbounds {
+			if o.ID == "out_sel" {
+				o.Members = append(o.Members, "out_loop")
+			}
+		}
+		return nil
+	}); !errors.Is(err, store.ErrDependencies) {
+		t.Fatalf("broken reference: %v", err)
+	}
+	if srv.Store().Revision != revision {
 		t.Fatal("a refused edit saved")
 	}
 	var applied map[string]any
@@ -230,12 +280,62 @@ func TestHeadlessInbound(t *testing.T) {
 		_ = json.NewDecoder(r.Body).Decode(&applied)
 		testkit.JSON(map[string]any{"applied": true, "live": true})(w, r)
 	})
-	if err := ApplyDocument(ctx, srv.URL, "", nil, true); err != nil {
-		t.Fatal(err)
+	appliedDoc, err := ApplyDocument(ctx, srv.URL, "", true)
+	if err != nil || appliedDoc.Platform != model.PlatformDarwin {
+		t.Fatalf("apply: %v", err)
 	}
 	encoded, _ := json.Marshal(applied)
 	if !strings.Contains(string(encoded), `"tag":"mixed-in 2"`) || !strings.Contains(string(encoded), `"username":"vm"`) {
 		t.Fatalf("applied %s", encoded)
+	}
+	// Without this computer's addresses nothing is applied.
+	srv.Route(http.MethodGet, "/local-addresses", func(w http.ResponseWriter, r *http.Request) { http.Error(w, "down", 500) })
+	if _, err := ApplyDocument(ctx, srv.URL, "", true); err == nil {
+		t.Fatal("applied without the addresses")
+	}
+}
+
+// An empty store gets this computer's first-start document, which the app
+// changes before it is saved; a store holding one stays as it is.
+func TestSeedDocument(t *testing.T) {
+	srv := testkit.NewServer(t)
+	srv.Route(http.MethodGet, "/info", testkit.JSON(api.ServerInfo{Version: "test", OS: "darwin", Arch: "arm64"}))
+	ctx := context.Background()
+	seeded, err := SeedDocument(ctx, srv.URL, "", func(doc *Doc) error {
+		doc.Inbounds = nil
+		return nil
+	})
+	if err != nil || !seeded {
+		t.Fatalf("seed: %v %v", seeded, err)
+	}
+	stored := srv.Store()
+	doc := model.DecodeDoc(stored.Doc)
+	profiles := model.DecodeProfiles(stored.Profiles)
+	if doc == nil || doc.Platform != model.PlatformDarwin || len(doc.Inbounds) != 0 || len(profiles) != 1 || stored.ActiveProfileID == nil || *stored.ActiveProfileID != profiles[0].ID {
+		t.Fatalf("seeded %s", stored.Doc)
+	}
+	again, err := SeedDocument(ctx, srv.URL, "", func(*Doc) error { t.Fatal("fn on a seeded store"); return nil })
+	if err != nil || again {
+		t.Fatalf("seeded twice: %v %v", again, err)
+	}
+}
+
+// The Components and Routing pages share one event stream: it runs while
+// either shows.
+func TestSharedStream(t *testing.T) {
+	f := newFixture(t)
+	streams := func() int { return f.count("GET /api/v1/events") }
+	f.page.SetActive(true)
+	testkit.Until(t, f.tt, func() bool { return f.page.env.Server.Connected })
+	f.page.SetRoutingActive(true)
+	f.page.SetActive(false)
+	f.tt.Frame()
+	if !f.page.following || streams() != 1 {
+		t.Fatalf("stream stopped with Routing shown: %d", streams())
+	}
+	f.page.SetRoutingActive(false)
+	if f.page.following {
+		t.Fatal("stream runs with no page shown")
 	}
 }
 

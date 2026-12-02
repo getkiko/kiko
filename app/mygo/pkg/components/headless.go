@@ -29,7 +29,7 @@ func NewInboundID() string { return model.NewID("in") }
 // tags are unique across inbounds, outbounds, endpoints and DNS servers).
 // It is not added to doc.
 func NewSocksInbound(doc *Doc, id, tag string, port int, user, pass string) *Inbound {
-	in := model.MakeInbound("socks", model.UniqueTag(tag, documentTags(doc)), doc.Platform, doc.IPv6Enabled)
+	in := model.MakeInbound("socks", model.UniqueTag(tag, model.AllTags(doc)), doc.Platform, doc.IPv6Enabled)
 	in.ID = id
 	in.Fields["listen"] = "127.0.0.1"
 	in.Fields["listen_port"] = float64(port)
@@ -37,25 +37,6 @@ func NewSocksInbound(doc *Doc, id, tag string, port int, user, pass string) *Inb
 	in.Fields["username"] = user
 	in.Fields["password"] = pass
 	return in
-}
-
-// documentTags are the tags of doc's inbounds, outbounds, endpoints and
-// DNS servers.
-func documentTags(doc *Doc) []string {
-	var tags []string
-	for _, in := range doc.Inbounds {
-		tags = append(tags, in.Tag)
-	}
-	for _, o := range doc.Outbounds {
-		tags = append(tags, o.Tag)
-	}
-	for _, e := range doc.Endpoints {
-		tags = append(tags, e.Tag)
-	}
-	for _, s := range doc.DNS.Servers {
-		tags = append(tags, s.Tag)
-	}
-	return tags
 }
 
 // InboundTags are the tags the core runs doc's enabled inbounds under, by
@@ -71,78 +52,138 @@ func InboundTags(doc *Doc) map[string]string {
 const editAttempts = 5
 
 // EditDocument changes the document of the kiko-server at serverURL
-// without a page: it reads the server's store, hands fn a copy of the
-// document, checks it as the page's Update does and saves it, reading
-// again and calling fn anew when another client saved meanwhile. fn's
-// error stops it, saving nothing. It answers the document saved; nothing
-// is applied (ApplyDocument). Any goroutine.
+// without a page, as the page's Update does: fn changes a copy of the
+// document as it shows on this computer's platform; the active profile's
+// copy follows it, inline network and TLS fields move into the shared
+// library, and a change breaking the document's references is refused.
+// fn's error stops it, saving nothing. A server whose store holds no
+// document yet gets the document of a first start for this computer
+// (SeedDocument), changed by fn.
+//
+// When another client saved meanwhile, or holds the server's write gate,
+// it reads the store again and calls fn anew: fn finds what it changes by
+// ID, and changes it as the first time. An error after a save may hide a
+// save that took (a reply lost on the way): the caller reads the document
+// again and finds its entries by ID. It answers the document saved;
+// nothing is applied (ApplyDocument). Any goroutine.
 func EditDocument(ctx context.Context, serverURL, token string, fn func(doc *Doc) error) (*Doc, error) {
+	doc, _, err := editStore(ctx, serverURL, token, fn, false)
+	return doc, err
+}
+
+// SeedDocument gives a server whose store holds no document yet the
+// document of a first start for this computer, changed by fn before it is
+// saved: an app removes there what it does not want, as the mixed inbound
+// on 0.0.0.0:7890 a first start brings. A store holding a document stays
+// as it is, and seeded is false. Any goroutine.
+func SeedDocument(ctx context.Context, serverURL, token string, fn func(doc *Doc) error) (seeded bool, err error) {
+	_, seeded, err = editStore(ctx, serverURL, token, fn, true)
+	return seeded, err
+}
+
+// errSeeded stops SeedDocument on a store that holds a document.
+var errSeeded = errors.New("the store holds a document")
+
+func editStore(ctx context.Context, serverURL, token string, fn func(doc *Doc) error, seedOnly bool) (*Doc, bool, error) {
 	client := api.NewWith(serverURL, api.Options{Token: token})
+	info, err := client.Info(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	platform := model.ServerPlatform(info.OS)
 	for attempt := 0; ; attempt++ {
 		remote, err := client.Store(ctx)
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
-		next, value, err := editedStore(remote, fn)
+		edit, err := editedStore(remote, platform, fn, seedOnly)
+		if errors.Is(err, errSeeded) {
+			return nil, false, nil
+		}
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
-		_, err = client.SaveStore(ctx, value)
+		_, err = client.SaveStore(ctx, edit.value)
 		var apiErr *api.Error
 		switch {
 		case err == nil:
-			return next, nil
+			return edit.doc, edit.seeded, nil
 		case errors.As(err, &apiErr) && (apiErr.Status == http.StatusConflict || apiErr.Status == http.StatusLocked) && attempt+1 < editAttempts:
-			// Another client saved, or holds the server's write gate: try
-			// again on what it saved.
 			select {
 			case <-ctx.Done():
-				return nil, ctx.Err()
+				return nil, false, ctx.Err()
 			case <-time.After(time.Duration(attempt) * 200 * time.Millisecond):
 			}
 		default:
-			return nil, err
+			return nil, false, err
 		}
 	}
 }
 
-// editedStore is remote with its document changed by fn, as the page's
-// store keeps it: the active profile's copy follows the document, inline
-// network and TLS fields move into the shared library.
-func editedStore(remote api.ServerStore, fn func(doc *Doc) error) (*Doc, api.ServerStore, error) {
-	profiles := model.DecodeProfiles(remote.Profiles)
+// edit is a store changed by editedStore.
+type edit struct {
+	// doc is the document saved; library the shared network library.
+	doc     *Doc
+	library []*model.NetworkConfig
+	value   api.ServerStore
+	seeded  bool
+}
+
+// storedDoc is the document remote holds: its active profile's, else its
+// own; nil for none.
+func storedDoc(remote api.ServerStore, profiles []*model.Profile) (*Doc, string) {
 	active := ""
 	if remote.ActiveProfileID != nil {
 		active = *remote.ActiveProfileID
 	}
-	if !profileListed(profiles, active) {
+	listed := false
+	for _, p := range profiles {
+		listed = listed || p.ID == active && active != ""
+	}
+	if !listed {
 		active = ""
 		if len(profiles) > 0 {
 			active = profiles[0].ID
 		}
 	}
-	var doc *Doc
 	for _, p := range profiles {
 		if p.ID == active && p.Doc != nil {
-			doc = model.Clone(p.Doc)
+			return model.Clone(p.Doc), active
 		}
 	}
-	if doc == nil {
-		doc = model.DecodeDoc(remote.Doc)
+	return model.DecodeDoc(remote.Doc), active
+}
+
+// editedStore is remote with its document changed by fn on platform, as
+// the page's store keeps it. An empty store gets the document of a first
+// start and its profile, as the page's first load makes them; seedOnly
+// changes an empty store alone (errSeeded).
+func editedStore(remote api.ServerStore, platform string, fn func(doc *Doc) error, seedOnly bool) (edit, error) {
+	profiles := model.DecodeProfiles(remote.Profiles)
+	doc, active := storedDoc(remote, profiles)
+	seeded := doc == nil && len(profiles) == 0
+	if seedOnly && !seeded {
+		return edit{}, errSeeded
 	}
 	if doc == nil {
-		doc = model.EmptyDoc("")
+		doc = model.AddDNSPresets(model.EmptyDoc(platform))
+	}
+	if len(profiles) == 0 {
+		profile := &model.Profile{ID: model.NewID("prof"), Name: locales.CommonUntitledConfig(), SavedAt: time.Now().UnixMilli(), Doc: model.Clone(doc)}
+		profiles, active = []*model.Profile{profile}, profile.ID
 	}
 	var library []*model.NetworkConfig
 	_ = json.Unmarshal(remote.NetworkConfigs, &library)
-	next := model.Clone(doc)
+	next := model.Clone(model.ProjectRuntimeDoc(doc, platform))
 	if err := fn(next); err != nil {
-		return nil, api.ServerStore{}, err
+		return edit{}, err
 	}
+	// Edits use this computer's defaults; the stored document keeps its
+	// own platform.
 	next.Platform = doc.Platform
 	next, library = model.MigrateNetworkDoc(next, library, model.DefaultNetworkProfileName())
 	if problems := emit.Emit(next, emit.Options{NetworkConfigs: library}).DependencyErrors; len(problems) > 0 {
-		return nil, api.ServerStore{}, fmt.Errorf(locales.StoreErrDependenciesDetail(), store.ErrDependencies, problems[0])
+		return edit{}, fmt.Errorf(locales.StoreErrDependenciesDetail(), store.ErrDependencies, problems[0])
 	}
 	for i, p := range profiles {
 		if p.ID == active {
@@ -152,78 +193,64 @@ func editedStore(remote api.ServerStore, fn func(doc *Doc) error) (*Doc, api.Ser
 			profiles[i] = &copied
 		}
 	}
-	if profiles == nil {
-		profiles = []*model.Profile{}
-	}
 	if library == nil {
 		library = []*model.NetworkConfig{}
 	}
 	rawDoc, err := json.Marshal(next)
 	if err != nil {
-		return nil, api.ServerStore{}, err
+		return edit{}, err
 	}
 	rawProfiles, _ := json.Marshal(profiles)
 	rawLibrary, _ := json.Marshal(library)
-	value := api.ServerStore{Revision: remote.Revision, Doc: rawDoc, Profiles: rawProfiles, NetworkConfigs: rawLibrary}
-	if active != "" {
-		value.ActiveProfileID = &active
-	}
-	return next, value, nil
+	value := api.ServerStore{Revision: remote.Revision, Doc: rawDoc, Profiles: rawProfiles, NetworkConfigs: rawLibrary, ActiveProfileID: &active}
+	return edit{doc: next, library: library, value: value, seeded: seeded}, nil
 }
 
-func profileListed(profiles []*model.Profile, id string) bool {
-	for _, p := range profiles {
-		if p.ID == id && id != "" {
-			return true
-		}
-	}
-	return false
-}
-
-// ApplyDocument applies doc, or the server's document when doc is nil, to
-// the core of the kiko-server at serverURL, as the page's apply does: with
-// the server's addresses and shared library, live when live (an error
+// ApplyDocument applies the document the kiko-server at serverURL holds
+// to its core, as the page's apply does: on this computer's platform,
+// with its addresses and the shared library; live when live (an error
 // RestartRequired tells a change that needs the core's services
 // restarted), else restarting them, or for the core's next start while it
-// is stopped. Any goroutine.
-func ApplyDocument(ctx context.Context, serverURL, token string, doc *Doc, live bool) error {
+// is stopped. It answers the document applied, which the page takes with
+// Components.NoteApplied. Any goroutine.
+func ApplyDocument(ctx context.Context, serverURL, token string, live bool) (*Doc, error) {
 	client := api.NewWith(serverURL, api.Options{Token: token})
+	info, err := client.Info(ctx)
+	if err != nil {
+		return nil, err
+	}
+	platform := model.ServerPlatform(info.OS)
 	remote, err := client.Store(ctx)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	if doc == nil {
-		doc, _, err = editedStore(remote, func(*Doc) error { return nil })
-		if err != nil {
-			return err
-		}
+	stored, err := editedStore(remote, platform, func(*Doc) error { return nil }, false)
+	if err != nil {
+		return nil, err
 	}
-	var library []*model.NetworkConfig
-	_ = json.Unmarshal(remote.NetworkConfigs, &library)
-	addresses, _ := client.LocalAddresses(ctx)
+	if stored.seeded {
+		return nil, errors.New("the server holds no document yet")
+	}
+	doc := model.ProjectRuntimeDoc(stored.doc, platform)
+	addresses, err := client.LocalAddresses(ctx)
+	if err != nil {
+		return nil, err
+	}
 	if problem := model.TailscaleLimitError(doc); problem != "" {
-		return errors.New(problem)
+		return nil, errors.New(problem)
 	}
-	result := emit.Emit(doc, emit.Options{NetworkConfigs: library, LocalAddresses: addresses})
+	result := emit.Emit(doc, emit.Options{NetworkConfigs: stored.library, LocalAddresses: addresses})
 	if len(result.Errors) > 0 {
-		return errors.New(strings.Join(result.Errors, locales.CommonSemicolonSep()))
+		return nil, errors.New(strings.Join(result.Errors, locales.CommonSemicolonSep()))
 	}
-	options := api.ApplyOptions{DisableTailscaleUDPDirect: tailscaleUDPDirectDisabled(doc), RuleMap: result.RuleMap, DNSRuleMap: result.DNSRuleMap}
+	options := api.ApplyOptions{DisableTailscaleUDPDirect: model.TailscaleUDPDirectDisabled(doc), RuleMap: result.RuleMap, DNSRuleMap: result.DNSRuleMap}
 	if live {
 		_, err = client.ApplyLive(ctx, result.JSON, options)
 	} else {
 		_, err = client.Apply(ctx, result.JSON, options)
 	}
-	return err
-}
-
-// tailscaleUDPDirectDisabled reports a Tailscale endpoint that turns off
-// direct UDP, a runtime option sent with the configuration.
-func tailscaleUDPDirectDisabled(doc *Doc) bool {
-	for _, e := range doc.Endpoints {
-		if e.Enabled && e.Type == "tailscale" && e.Fields["disable_udp_direct"] == true {
-			return true
-		}
+	if err != nil {
+		return nil, err
 	}
-	return false
+	return doc, nil
 }

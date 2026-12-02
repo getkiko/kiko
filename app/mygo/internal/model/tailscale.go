@@ -107,3 +107,14 @@ func TailscaleLimitError(doc *Doc) string {
 	}
 	return ""
 }
+
+// TailscaleUDPDirectDisabled reports a Tailscale endpoint that turns off
+// direct UDP, a runtime option sent with the configuration.
+func TailscaleUDPDirectDisabled(doc *Doc) bool {
+	for _, e := range doc.Endpoints {
+		if e.Enabled && e.Type == "tailscale" && e.Fields["disable_udp_direct"] == true {
+			return true
+		}
+	}
+	return false
+}

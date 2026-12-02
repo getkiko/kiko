@@ -791,14 +791,7 @@ func (s *Store) apply(live bool, done func(error)) {
 	})
 }
 
-func tailscaleUDPDirectDisabled(doc *model.Doc) bool {
-	for _, e := range doc.Endpoints {
-		if e.Enabled && e.Type == "tailscale" && e.Fields["disable_udp_direct"] == true {
-			return true
-		}
-	}
-	return false
-}
+func tailscaleUDPDirectDisabled(doc *model.Doc) bool { return model.TailscaleUDPDirectDisabled(doc) }
 
 // UseLocalAddresses keeps the addresses a configuration was emitted with
 // for an apply, so the unapplied changes compare against the same ones.

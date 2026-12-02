@@ -70,7 +70,7 @@ func TestEmbeddedConfig(t *testing.T) {
 		"POST /api/v1/remote/pairing":  http.StatusForbidden,
 		"POST /api/v1/mitm/ca":         http.StatusForbidden,
 		"GET /api/v1/system-proxy":     http.StatusTeapot,
-		"PUT /api/v1/fragments/vma":    http.StatusTeapot,
+		"PUT /api/v1/store":            http.StatusTeapot,
 		"POST /api/v1/config/apply":    http.StatusTeapot,
 		"POST /api/v1/apply/live":      http.StatusTeapot,
 		"POST /api/v1/runtime/restart": http.StatusTeapot,

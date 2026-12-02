@@ -46,8 +46,8 @@ func (f *fakeConnections) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	page := api.ConnectionPage{
 		Counts: api.ConnectionCounts{All: 2, Active: 2}, Totals: api.ConnectionCounts{All: 2, Active: 2}, Total: 2, Matched: 2, MatchedActive: 2,
-		Rows:   []api.ConnectionRow{row("c1", "kfrag.vm_a.in", "a.example.com"), row("c2", "kfrag.vm_b.in", "b.example.com")},
-		Facets: map[string][]api.ConnectionFacet{"inbound": {{Value: "kfrag.vm_a.in", Count: 1}, {Value: "kfrag.vm_b.in", Count: 1}}},
+		Rows:   []api.ConnectionRow{row("c1", "vm-a-in", "a.example.com"), row("c2", "vm-b-in", "b.example.com")},
+		Facets: map[string][]api.ConnectionFacet{"inbound": {{Value: "vm-a-in", Count: 1}, {Value: "vm-b-in", Count: 1}}},
 	}
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(page)
@@ -66,13 +66,13 @@ type fixture struct {
 
 func vmName(tag string) (string, bool) {
 	switch tag {
-	case "kfrag.vm_a.in":
+	case "vm-a-in":
 		return "Ubuntu", true
-	case "kfrag.vm_b.in":
+	case "vm-b-in":
 		return "Debian", true
-	case "kfrag.vm_a.dns":
+	case "vm-a-dns":
 		return "Ubuntu DNS", true
-	case "kfrag.vm_a.exit":
+	case "vm-a-exit":
 		return "Ubuntu exit", true
 	}
 	return "", false
@@ -116,10 +116,10 @@ func newFixture(t *testing.T) *fixture {
 func dnsFixture() api.DNSView {
 	q := api.DNSQuery{ID: "q1", Revision: 1, Seq: 1, StartedAt: "2026-12-01T08:00:01.125Z", FinishedAt: "2026-12-01T08:00:01.150Z",
 		DurationMS: 25, Role: "query", Status: "success",
-		Source:    api.DNSSource{Address: "127.0.0.1:53001", Inbound: "kfrag.vm_a.in"},
-		Questions: []api.DNSQuestion{{Name: "vm.example.org.", Type: "A", Class: "IN"}}, Resolver: "kfrag.vm_a.dns", ResolvedAddresses: []string{"93.184.216.34"},
-		Attempts: []api.DNSAttempt{{ID: "q1a", Protocol: "tcp", Resolver: "kfrag.vm_a.dns",
-			Connection: &api.DNSConnection{Outbound: []string{"kfrag.vm_a.exit", "proxy"}}}},
+		Source:    api.DNSSource{Address: "127.0.0.1:53001", Inbound: "vm-a-in"},
+		Questions: []api.DNSQuestion{{Name: "vm.example.org.", Type: "A", Class: "IN"}}, Resolver: "vm-a-dns", ResolvedAddresses: []string{"93.184.216.34"},
+		Attempts: []api.DNSAttempt{{ID: "q1a", Protocol: "tcp", Resolver: "vm-a-dns",
+			Connection: &api.DNSConnection{Outbound: []string{"vm-a-exit", "proxy"}}}},
 		Response: &api.DNSMessage{Rcode: "NOERROR", Size: 64}}
 	return api.DNSView{Instance: "a", Seq: 1, Reset: true, Queries: []api.DNSQuery{q}, Stats: api.DNSStats{Total: 1, Retained: 1}}
 }
@@ -144,7 +144,7 @@ func TestDNSNames(t *testing.T) {
 	title := false
 	for _, text := range f.tt.Texts() {
 		title = title || strings.Contains(text, "· Ubuntu DNS ·")
-		if strings.Contains(text, "kfrag.vm_a.dns") || strings.Contains(text, "kfrag.vm_a.exit") {
+		if strings.Contains(text, "vm-a-dns") || strings.Contains(text, "vm-a-exit") {
 			t.Errorf("tag shown: %q", text)
 		}
 	}
@@ -162,7 +162,7 @@ func TestVMNames(t *testing.T) {
 			t.Errorf("no %q in %q", text, f.tt.Texts())
 		}
 	}
-	for _, text := range []string{"kfrag.vm_a.in", locales.ConnHttpRequests(), "vm-user"} {
+	for _, text := range []string{"vm-a-in", locales.ConnHttpRequests(), "vm-user"} {
 		if f.tt.HasText(text) {
 			t.Errorf("%q shown", text)
 		}

@@ -82,6 +82,17 @@ func (s *Store) NoteApplied(doc *model.Doc) {
 	s.noteAppliedScopes(doc)
 }
 
+// NoteAppliedElsewhere records doc as applied another way than this
+// store's apply, as a host applying without the page (components'
+// ApplyDocument): the rules' exits and the scopes it ran, and the
+// interruption marks spent, their changes having run without closing the
+// connections. UI thread.
+func (s *Store) NoteAppliedElsewhere(doc *model.Doc) {
+	s.ClearInterrupts()
+	s.NoteApplied(doc)
+	s.RefreshApplied()
+}
+
 func (s *Store) appliedExits() map[string]string {
 	var exits map[string]string
 	s.env.Prefs.Load(prefAppliedExits, &exits)

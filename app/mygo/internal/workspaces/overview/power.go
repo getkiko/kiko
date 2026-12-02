@@ -41,14 +41,7 @@ type powerControl struct {
 
 // tailscaleUDPDirectDisabled reports a Tailscale endpoint that turns off
 // direct UDP, a desktop runtime option sent with the configuration.
-func tailscaleUDPDirectDisabled(doc *model.Doc) bool {
-	for _, e := range doc.Endpoints {
-		if e.Enabled && e.Type == "tailscale" && e.Fields["disable_udp_direct"] == true {
-			return true
-		}
-	}
-	return false
-}
+func tailscaleUDPDirectDisabled(doc *model.Doc) bool { return model.TailscaleUDPDirectDisabled(doc) }
 
 // emitForApply emits the document with the host's current addresses, and
 // the runtime options to apply it with.

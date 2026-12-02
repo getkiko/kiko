@@ -69,12 +69,17 @@ package documentation shows a host; in short:
   same document with the same apply bar; its devices show their type's
   icon (the device pictures, `deviceimg`, are not linked), and its links
   to Connections and Rewrites are left out.
-- Without a page, `EditDocument` changes the document (reading it again
-  when another client saved meanwhile) and `ApplyDocument` applies it,
-  live or restarting the core's services: an app keeps inbounds of its
-  own in the document with `NewSocksInbound` (Kiko's constructors, a
-  unique tag) and `NewInboundID`, and finds their tags with
-  `InboundTags`; `Reread` brings a page up to date then.
+- Without a page, `SeedDocument` gives an empty server this computer's
+  first-start document (the app removes there what it does not want, as
+  the mixed inbound on 0.0.0.0:7890), `EditDocument` changes the
+  document on this computer's platform (reading it again, and calling
+  its function again, when another client saved meanwhile: the function
+  finds its entries by ID) and `ApplyDocument` applies the server's
+  document, live or restarting the core's services. An app keeps inbounds
+  of its own in the document with `NewSocksInbound` (Kiko's constructors,
+  a unique tag) and `NewInboundID`, and finds their tags with
+  `InboundTags`. A page shown meanwhile takes `Reread` after an edit and
+  `NoteApplied` with the applied document after an apply.
 
 Its `TestDependencies` keeps the packages it links to those `LICENSE`
 names.

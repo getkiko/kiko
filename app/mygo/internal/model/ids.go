@@ -371,3 +371,22 @@ func ReorderTopLevel(doc *Doc, key, targetKey string) {
 	order = slices.Insert(order, to, item)
 	doc.OutboundOrder = order
 }
+
+// AllTags are the tags of doc's inbounds, outbounds, endpoints and DNS
+// servers, which share one namespace for UniqueTag.
+func AllTags(doc *Doc) []string {
+	var tags []string
+	for _, in := range doc.Inbounds {
+		tags = append(tags, in.Tag)
+	}
+	for _, o := range doc.Outbounds {
+		tags = append(tags, o.Tag)
+	}
+	for _, e := range doc.Endpoints {
+		tags = append(tags, e.Tag)
+	}
+	for _, s := range doc.DNS.Servers {
+		tags = append(tags, s.Tag)
+	}
+	return tags
+}
