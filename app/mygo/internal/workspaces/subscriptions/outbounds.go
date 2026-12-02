@@ -46,7 +46,7 @@ func (s *outboundsSection) items(doc *model.Doc) (all []model.TopLevelItem, grou
 	for _, item := range model.TopLevelOutboundItems(doc) {
 		o := item.Outbound
 		switch {
-		case o == nil:
+		case o == nil || model.IsHidden(o):
 			continue
 		case model.IsGroup(o.Type):
 			groups = append(groups, o)

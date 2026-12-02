@@ -356,11 +356,11 @@ func RegionOf(doc *Doc, name string) (Region, bool) {
 }
 
 // IsFilterableNode reports whether an outbound may be a filtered member:
-// an enabled proxy node (not a group, direct, block or bridge) whose
-// subscription, if any, is enabled.
+// an enabled proxy node (not a group, direct, block or bridge, nor
+// hidden) whose subscription, if any, is enabled.
 func IsFilterableNode(o *Outbound, subscriptions map[string]bool) bool {
 	switch {
-	case o == nil || !o.Enabled || IsGroup(o.Type):
+	case o == nil || !o.Enabled || IsGroup(o.Type) || IsHidden(o):
 		return false
 	case o.Type == "direct" || o.Type == "block" || o.Type == "bridge":
 		return false

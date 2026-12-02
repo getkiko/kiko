@@ -56,7 +56,7 @@ func (x *nodeIndex) of(version int, doc *model.Doc, self string) *nodeIndex {
 	}
 	var tags []string
 	for _, o := range doc.Outbounds {
-		if model.IsGroup(o.Type) {
+		if model.IsGroup(o.Type) || model.IsHidden(o) {
 			continue
 		}
 		tags = append(tags, o.Tag)

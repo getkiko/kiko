@@ -24,7 +24,7 @@ func sortedKeys(m map[string]any) []string {
 }
 
 // DocRefOptions are the outbounds and endpoints a reference may name:
-// enabled ones, and nodes only of enabled subscriptions.
+// enabled ones, nodes only of enabled subscriptions, none hidden.
 func DocRefOptions(doc *model.Doc) []RefOption {
 	if doc == nil {
 		return nil
@@ -37,7 +37,7 @@ func DocRefOptions(doc *model.Doc) []RefOption {
 	}
 	var out []RefOption
 	for _, o := range doc.Outbounds {
-		if o.Enabled && (o.SubID == "" || enabledSubs[o.SubID]) {
+		if o.Enabled && !model.IsHidden(o) && (o.SubID == "" || enabledSubs[o.SubID]) {
 			out = append(out, RefOption{o.ID, o.Tag, o.Type})
 		}
 	}
@@ -72,8 +72,8 @@ func targetAddress(t model.Target) string {
 }
 
 // OutboundOptions are the choices of an outbound reference, in the
-// outbounds' order: the tag, with the protocol, the address and "Disabled"
-// for disabled ones as detail (outboundSelectOptions).
+// outbounds' order, none hidden: the tag, with the protocol, the address
+// and "Disabled" for disabled ones as detail (outboundSelectOptions).
 func OutboundOptions(doc *model.Doc, exclude ...string) []kit.Option {
 	if doc == nil {
 		return nil
@@ -84,7 +84,7 @@ func OutboundOptions(doc *model.Doc, exclude ...string) []kit.Option {
 	}
 	var out []kit.Option
 	for _, t := range model.AllOutboundTargets(doc) {
-		if containsString(exclude, t.ID()) {
+		if containsString(exclude, t.ID()) || t.Hidden() {
 			continue
 		}
 		disabled := !t.Enabled()

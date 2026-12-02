@@ -53,7 +53,7 @@ func (e *Editor) View(c *ui.Context, h Host, o Options) {
 	for _, item := range model.TopLevelOutboundItems(doc) {
 		if item.Subscription != nil {
 			subs = append(subs, item)
-		} else if item.Outbound != nil {
+		} else if item.Outbound != nil && !model.IsHidden(item.Outbound) {
 			outs = append(outs, item)
 		}
 	}

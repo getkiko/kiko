@@ -33,7 +33,7 @@ type OutboundSelectOptions struct {
 
 // TargetOptions are the outbounds and endpoints a reference may choose,
 // as every outbound choice shows them: enabled ones (nodes only of
-// enabled subscriptions) in the outbounds' order: the name, the protocol
+// enabled subscriptions, none hidden) in the outbounds' order: the name, the protocol
 // tag and the server address, as a subscription's node row shows them.
 func TargetOptions(doc *model.Doc, exclude ...string) []kit.Option {
 	if doc == nil {
@@ -45,7 +45,7 @@ func TargetOptions(doc *model.Doc, exclude ...string) []kit.Option {
 	}
 	var out []kit.Option
 	for _, t := range model.AllOutboundTargets(doc) {
-		if !t.Enabled() || slices.Contains(exclude, t.ID()) {
+		if !t.Enabled() || t.Hidden() || slices.Contains(exclude, t.ID()) {
 			continue
 		}
 		if t.Outbound != nil && t.Outbound.SubID != "" {
@@ -59,10 +59,14 @@ func TargetOptions(doc *model.Doc, exclude ...string) []kit.Option {
 }
 
 // staleTarget is the option of a chosen outbound no longer offered: its
-// name when it is only disabled, marked for fixing.
+// name when it is only disabled, marked for fixing; a hidden one's name
+// alone, as it is never offered.
 func staleTarget(doc *model.Doc, id string) kit.Option {
 	if doc != nil {
 		for _, t := range model.AllOutboundTargets(doc) {
+			if t.ID() == id && t.Hidden() {
+				return kit.Option{Value: id, Label: t.Tag()}
+			}
 			if t.ID() == id {
 				detail := locales.CommonNeedsFix()
 				if !t.Enabled() {

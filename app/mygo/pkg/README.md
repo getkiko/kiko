@@ -96,6 +96,19 @@ package documentation shows a host; in short:
   `NewSocksOutbound` and `ChainedCopy` make nodes and chains as Kiko's
   editors do; `OutboundSelect` is Kiko's outbound picker, in Kiko's
   theme, with the reject action offered when asked.
+- An app sending an inbound's DNS queries itself does it as Kiko's DNS
+  editor: `ParseDNSAddress` reads an address (a bare one is UDP),
+  `NewDNSServer` makes a server without a detour (append it after the
+  document's servers), `NewInboundDNSRule` matches the inbound before
+  every device and `SetDNSRuleTarget` asks the server through an
+  outbound (the rule's detour) or refuses (`RejectTarget`);
+  `DNSTargetProblem` says why a target cannot take it.
+- An app chaining an exit for itself keeps a hidden outbound:
+  `VirtualOutbound` is the exit as it is now through the app's hops,
+  hidden (`IsHidden`, `SetHidden`), which Kiko emits after every other
+  outbound and offers nowhere, showing it by its tag where it is chosen;
+  `TagTaken` checks a tag against the one namespace of tags, and
+  `ChainEditor` is Kiko's chain editor for the hops of an exit.
 
 Its `TestDependencies` keeps the packages it links to those `LICENSE`
 names.

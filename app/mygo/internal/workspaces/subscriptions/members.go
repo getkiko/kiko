@@ -31,7 +31,7 @@ func memberCandidates(doc *model.Doc, id string, selected map[string]bool, openi
 	}
 	var targets []model.Target
 	for _, o := range doc.Outbounds {
-		if o.ID != id && (o.Enabled || selected[o.ID] || o.SubID == "" || active[o.SubID]) {
+		if o.ID != id && (o.Enabled || selected[o.ID] || o.SubID == "" || active[o.SubID]) && (!model.IsHidden(o) || selected[o.ID]) {
 			targets = append(targets, model.Target{Outbound: o})
 		}
 	}

@@ -144,20 +144,28 @@ func TopLevelOutboundItems(doc *Doc) []TopLevelItem {
 	if order == nil {
 		order = keys
 	}
-	var result []TopLevelItem
+	var result, hidden []TopLevelItem
 	seen := map[string]bool{}
+	add := func(item TopLevelItem) {
+		// Hidden outbounds come last, never the core's default.
+		if item.Subscription == nil && IsHidden(item.Outbound) {
+			hidden = append(hidden, item)
+		} else {
+			result = append(result, item)
+		}
+	}
 	for _, key := range order {
 		if item, ok := byKey[key]; ok && !seen[key] {
 			seen[key] = true
-			result = append(result, item)
+			add(item)
 		}
 	}
 	for _, key := range keys {
 		if !seen[key] {
-			result = append(result, byKey[key])
+			add(byKey[key])
 		}
 	}
-	return result
+	return append(result, hidden...)
 }
 
 // OrderedOutbounds returns the outbounds in the order the list shows them

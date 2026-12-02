@@ -403,7 +403,7 @@ func (w *Workspace) ruleSetClientSelect(c *ui.Context, doc *model.Doc, d *ruleSe
 		}
 	}
 	for _, t := range model.AllOutboundTargets(doc) {
-		if t.Enabled() && !slices.ContainsFunc(clients, func(cl *model.HTTPClient) bool { return cl.Enabled && cl.Detour.ID() == t.ID() }) {
+		if t.Enabled() && !t.Hidden() && !slices.ContainsFunc(clients, func(cl *model.HTTPClient) bool { return cl.Enabled && cl.Detour.ID() == t.ID() }) {
 			options = append(options, kit.Option{Value: "outbound:" + t.ID(), Label: locales.RoutesNewClientTag(t.Tag())})
 		}
 	}

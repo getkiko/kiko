@@ -599,7 +599,7 @@ func (w *Workspace) downloadClients(c *ui.Context, doc *model.Doc, remote []*mod
 				}
 			}
 			for _, o := range doc.Outbounds {
-				if o.Enabled {
+				if o.Enabled && !model.IsHidden(o) {
 					options = append(options, kit.Option{Value: "outbound:" + o.ID, Label: locales.RoutesNewClientTag(o.Tag)})
 				}
 			}

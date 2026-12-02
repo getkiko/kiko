@@ -699,7 +699,9 @@ func (w *Workspace) fieldForm(c *ui.Context, doc *model.Doc, e *ruleEditor, grou
 				}
 			default:
 				for _, o := range doc.Outbounds {
-					opts = append(opts, kit.Option{Value: o.ID, Label: o.Tag})
+					if !model.IsHidden(o) || slices.Contains(current, o.ID) {
+						opts = append(opts, kit.Option{Value: o.ID, Label: o.Tag})
+					}
 				}
 				for _, ep := range doc.Endpoints {
 					opts = append(opts, kit.Option{Value: ep.ID, Label: ep.Tag})
