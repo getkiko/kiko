@@ -447,6 +447,8 @@ func (w *Workspace) exportCSV(all bool) {
 		scope = "details"
 	}
 	name := "usage-" + scope + "-" + timefmt.Format(time.Now(), "2006-01-02") + ".csv"
+	// Shadows by their exits' names, as the page shows them.
+	shadows := w.store.Shadows()
 	w.env.Run(func(context.Context) error {
 		data, err := w.env.API.UsageExport(ctx, params)
 		if err != nil {
@@ -455,6 +457,7 @@ func (w *Workspace) exportCSV(all bool) {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
+		data = []byte(shadows.Replace(string(data)))
 		_, err = w.env.Shell.SaveFile(name, data, env.FileFilter{Name: "CSV", Extensions: []string{"csv"}})
 		return err
 	}, func(err error) {

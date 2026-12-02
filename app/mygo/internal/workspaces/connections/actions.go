@@ -128,7 +128,7 @@ func (m *connMonitor) rowMenu(c *ui.Context, d *connDerived, menu *ui.Menu, v vi
 		copyItem(c, sub, locales.CommonHost(), hostName(conn))
 		copyItem(c, sub, locales.CommonDestination(), conn.Destination)
 		copyItem(c, sub, locales.CommonProcessPath(), p.Path)
-		copyItem(c, sub, locales.CommonRule(), ruleText(conn))
+		copyItem(c, sub, locales.CommonRule(), m.tags.shadows.replace(ruleText(conn)))
 	})
 	if !row.Closed() {
 		menu.Separator()

@@ -130,3 +130,27 @@ func TestDNSQueryScripts(t *testing.T) {
 		t.Fatal("labels")
 	}
 }
+
+// "Test Exit" of a DNS query tests the server its queries left through:
+// the first outbound of the core's chain that is no group, not the hop
+// nearest this device.
+func TestDNSExitHop(t *testing.T) {
+	groups := map[string]bool{"G": true, "H": true}
+	isGroup := func(tag string) bool { return groups[tag] }
+	q := &api.DNSQuery{Attempts: []api.DNSAttempt{
+		{Connection: &api.DNSConnection{Outbound: []string{"old"}}},
+		{Connection: &api.DNSConnection{Outbound: []string{"G", "C", "B", "A"}}},
+		{},
+	}}
+	if got := dnsExitHop(q, isGroup); got != "C" {
+		t.Fatalf("server %q", got)
+	}
+	q.Attempts[1].Connection.Outbound = []string{"G", "H"}
+	if got := dnsExitHop(q, isGroup); got != "G" {
+		t.Fatalf("groups alone %q", got)
+	}
+	q.Attempts[1].Connection.Outbound = []string{"proxy"}
+	if got := dnsExitHop(q, isGroup); got != "proxy" {
+		t.Fatalf("one %q", got)
+	}
+}

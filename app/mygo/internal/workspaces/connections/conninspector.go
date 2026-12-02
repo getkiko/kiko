@@ -173,7 +173,7 @@ func (m *connMonitor) detail(c *ui.Context, d *connDerived, row *Row, now time.T
 		}
 		kit.Button(c, label, kit.ButtonOptions{Small: true, Icon: kit.SymCopy}).FillWidth().OnClick(func() {
 			raw, _ := json.MarshalIndent(detailJSON(row, false), "", "  ")
-			c.WriteClipboard(string(raw))
+			c.WriteClipboard(m.tags.shadows.replace(string(raw)))
 			m.copied = true
 		})
 		ui.Text(c, "ID "+conn.ID).FontSize(10).Font(kit.MonoFont).TextColor(k.Label4).Selectable()
@@ -299,7 +299,7 @@ func (m *connMonitor) groupDetail(c *ui.Context, group *node, missing bool) {
 			})
 		}
 		kit.Section(c, locales.ConsoleRoute(), nil, func() {
-			ui.Text(c, connectionGroupText(group, colRule)).FontSize(kit.FontTable).TextColor(k.Label3)
+			ui.Text(c, m.tags.shadows.replace(connectionGroupText(group, colRule))).FontSize(kit.FontTable).TextColor(k.Label3)
 		})
 	})
 }

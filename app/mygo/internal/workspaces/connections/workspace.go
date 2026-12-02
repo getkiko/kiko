@@ -74,9 +74,7 @@ func New(e *env.Env, s *store.Store) *Workspace { return NewWith(e, s, Options{}
 func NewWith(e *env.Env, s *store.Store, o Options) *Workspace {
 	icons := newIconCache(e)
 	tags := tagNamer{name: o.TagName, inboundTitle: o.InboundTitle}
-	if s != nil {
-		tags.shadows = &shadowNames{store: s}
-	}
+	tags.shadows = shadowSource{store: s}
 	w := &Workspace{env: e, store: s, opts: o, conn: newConnMonitor(e, icons, o.DefaultColumns), http: newHTTPMonitor(e, icons), dns: newDNSMonitor(e, icons)}
 	w.conn.header, w.http.header, w.dns.header = w.header, w.header, w.header
 	w.conn.tags, w.http.tags, w.dns.tags = tags, tags, tags

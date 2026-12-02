@@ -97,6 +97,12 @@ func (w *Workspace) connect() {
 						w.defaultLevel = *u.DefaultLevel
 					}
 					if u.Messages != nil || u.Reset {
+						// A shadow by its exit's name, as every page shows it.
+						if shadows := w.store.Shadows(); shadows.Len() > 0 {
+							for i := range u.Messages {
+								u.Messages[i].Message = shadows.Replace(u.Messages[i].Message)
+							}
+						}
 						w.entries = AppendCoreLogs(w.entries, u, func() int { w.nextID++; return w.nextID })
 					}
 				})
@@ -128,9 +134,10 @@ func (w *Workspace) current() []Entry {
 		return w.entries
 	}
 	var out []Entry
+	shadows := w.store.Shadows()
 	for i, line := range w.env.Server.Logs {
 		if IsApplicationLog(line, false) {
-			out = append(out, Entry{ID: w.env.Server.LogsVersion - len(w.env.Server.Logs) + i, Level: appLogLevel(line), Text: line})
+			out = append(out, Entry{ID: w.env.Server.LogsVersion - len(w.env.Server.Logs) + i, Level: appLogLevel(line), Text: shadows.Replace(line)})
 		}
 	}
 	return out

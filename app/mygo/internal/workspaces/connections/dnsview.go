@@ -384,14 +384,33 @@ func (m *dnsMonitor) list(c *ui.Context, d *dnsDerived, rows []*api.DNSQuery, fi
 	}
 }
 
-// dnsExitHop is the outbound query q's exit chain ends at, that of its
-// latest attempt with one; "" for none.
-func dnsExitHop(q *api.DNSQuery) string {
+// dnsExitHop is the server query q's queries left through, that of its
+// last attempt with one: the first outbound of the attempt's chain that
+// is no group (isGroup). The core lists the chain from the outbound the
+// DNS server dials through, a group before the member it chose, to the
+// hop nearest this device (trafficOrder), so the server comes after the
+// groups and before its own hops. A chain of groups alone gives its
+// first, which the speed test brings down to its server.
+func dnsExitHop(q *api.DNSQuery, isGroup func(string) bool) string {
 	for i := len(q.Attempts) - 1; i >= 0; i-- {
-		if conn := q.Attempts[i].Connection; conn != nil {
-			if hop := exits.LastHop(conn.Outbound...); hop != "" {
-				return hop
+		conn := q.Attempts[i].Connection
+		if conn == nil {
+			continue
+		}
+		first := ""
+		for _, tag := range conn.Outbound {
+			if tag = strings.TrimSpace(tag); tag == "" || tag == "—" {
+				continue
 			}
+			if !isGroup(tag) {
+				return tag
+			}
+			if first == "" {
+				first = tag
+			}
+		}
+		if first != "" {
+			return first
 		}
 	}
 	return ""
@@ -404,7 +423,7 @@ func (m *dnsMonitor) exitTest(q *api.DNSQuery) string {
 		return ""
 	}
 	x := m.exits.Of(m.nodes, exits.LiveGroups(m.env))
-	final, _ := exits.Targets(m.nodes, x, dnsExitHop(q), false)
+	final, _ := exits.Targets(m.nodes, x, dnsExitHop(q, x.IsGroup), false)
 	return final
 }
 
@@ -415,7 +434,7 @@ func (m *dnsMonitor) exitTests(menu *ui.Menu, q *api.DNSQuery) {
 		return
 	}
 	x := m.exits.Of(m.nodes, exits.LiveGroups(m.env))
-	exits.Tests(menu, m.nodes, x, dnsExitHop(q), "", false, m.env.Toast)
+	exits.Tests(menu, m.nodes, x, dnsExitHop(q, x.IsGroup), "", false, m.env.Toast)
 }
 
 // queryIcon is the process's icon of a query, or a globe.

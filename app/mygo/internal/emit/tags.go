@@ -1,6 +1,7 @@
 package emit
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -128,23 +129,6 @@ func outboundTags(outbounds []*model.Outbound, endpoints []*model.Endpoint) (tag
 	return tags, renamed
 }
 
-// ShadowNames are the tags Emit gives doc's shadows (model.IsShadow) with
-// the name each shows by, its exit's tag now (model.ShownTag), for pages
-// that show the running configuration's tags.
-func ShadowNames(doc *model.Doc) map[string]string {
-	var out map[string]string
-	tags := EmittedTags(doc).Outbounds
-	for _, o := range doc.Outbounds {
-		if tag := tags[o.ID]; tag != "" && model.IsShadow(o) {
-			if out == nil {
-				out = map[string]string{}
-			}
-			out[tag] = model.ShownTag(doc, model.Target{Outbound: o})
-		}
-	}
-	return out
-}
-
 // inboundTags names inbounds; renamed lists the renamed tags in order.
 func inboundTags(inbounds []*model.Inbound) (tags map[string]string, renamed []string) {
 	tags = map[string]string{}
@@ -157,4 +141,52 @@ func inboundTags(inbounds []*model.Inbound) (tags map[string]string, renamed []s
 		tags[ib.ID] = t
 	}
 	return tags, renamed
+}
+
+// Shadows are the tags Emit gives a document's shadows (model.IsShadow),
+// each with the name it shows by: its exit's tag now (model.ShownTag).
+// No such tag is shown or exported as it is: pages name it, alone or in
+// a text (a rule, a log line), with Name and Replace.
+type Shadows struct {
+	names map[string]string
+	// tags are the shadows' tags, the longest first: one may start
+	// another ("shadow a", "shadow a 2").
+	tags []string
+}
+
+// ShadowNames are doc's Shadows.
+func ShadowNames(doc *model.Doc) Shadows {
+	var s Shadows
+	tags := EmittedTags(doc).Outbounds
+	for _, o := range doc.Outbounds {
+		if tag := tags[o.ID]; tag != "" && model.IsShadow(o) {
+			if s.names == nil {
+				s.names = map[string]string{}
+			}
+			s.names[tag] = model.ShownTag(doc, model.Target{Outbound: o})
+			s.tags = append(s.tags, tag)
+		}
+	}
+	slices.SortFunc(s.tags, func(a, b string) int { return len(b) - len(a) })
+	return s
+}
+
+// Len is how many shadows there are.
+func (s Shadows) Len() int { return len(s.names) }
+
+// Name is the name of the shadow tagged tag.
+func (s Shadows) Name(tag string) (string, bool) {
+	name, ok := s.names[tag]
+	return name, ok && name != ""
+}
+
+// Replace names the shadows in text.
+func (s Shadows) Replace(text string) string {
+	if len(s.tags) == 0 || !strings.Contains(text, ShadowTagPrefix) {
+		return text
+	}
+	for _, tag := range s.tags {
+		text = strings.ReplaceAll(text, tag, s.names[tag])
+	}
+	return text
 }

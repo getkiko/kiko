@@ -210,9 +210,14 @@ func (m *dnsMonitor) dnsOutbound(q *api.DNSQuery) string {
 	return m.tags.joined(dnsOutbound(q), " / ", " → ")
 }
 
-// trafficOrder is an outbound chain as the core lists it, from the group
-// to the hop nearest this device, in traffic order: from this device
-// outward.
+// trafficOrder is a DNS query's outbound chain as the core lists it, in
+// traffic order: from this device outward. kiko-core's dnsmonitor
+// (common/dnsmonitor/connection.go WithOutbound) appends each outbound as
+// the dial goes deeper: the DNS server's detour (common/dialer/detour.go
+// DetourDialer), a group and then the member it chose
+// (protocol/group/selector.go, urltest.go, policy.go), then each detour
+// that member dials through; so it lists the outermost first and the hop
+// nearest this device last.
 func trafficOrder(chain []string) []string {
 	shown := slices.Clone(chain)
 	slices.Reverse(shown)

@@ -591,7 +591,7 @@ func (m *connMonitor) cell(c *ui.Context, d *connDerived, names *srcname.Names, 
 			ui.Text(c, upperOr(conn.Network, "—")).FontSize(kit.FontCaption).SingleLine()
 		})
 	default:
-		kit.Cell(c, firstNonEmpty(columnText(row, col), "—"), "")
+		kit.Cell(c, firstNonEmpty(m.tags.shadows.replace(columnText(row, col)), "—"), "")
 	}
 }
 
@@ -715,6 +715,8 @@ func (m *connMonitor) exportRows(kind string) {
 		if kind == "csv" {
 			data = connectionsCSV(rows, columns)
 		}
+		// Shadows by their exits' names, as the page shows them.
+		data = []byte(m.tags.shadows.replace(string(data)))
 		_, err := m.env.Shell.SaveFile(name, data, filter)
 		return err
 	}, func(err error) {

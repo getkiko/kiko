@@ -201,7 +201,7 @@ func (w *Workspace) filterPane(c *ui.Context, dims []Dimension, width float32) {
 					if d.Value == "source" {
 						return names.Text(facets[i].Value)
 					}
-					return Label(facets[i].Value, d.Value)
+					return w.label(facets[i].Value, d.Value)
 				},
 				func(i int) bool { return chosen(facets[i].Value) },
 				func(i int) {
@@ -221,7 +221,7 @@ func (w *Workspace) filterPane(c *ui.Context, dims []Dimension, width float32) {
 						if d.Value == "process" {
 							icon = func() { w.processIcon(c, f.Value, 20) }
 						}
-						if kit.FilterOptionIconDetail(c, kit.FilterConnection, chosen(f.Value), icon, Label(f.Value, d.Value), detail).Clicked() {
+						if kit.FilterOptionIconDetail(c, kit.FilterConnection, chosen(f.Value), icon, w.label(f.Value, d.Value), detail).Clicked() {
 							w.toggleFilter(d.Value, f.Value)
 						}
 					})
@@ -338,7 +338,7 @@ func (w *Workspace) list(c *ui.Context) {
 			kit.NamedCell(c, value, names.Name(value), "")
 			return
 		}
-		kit.Cell(c, Label(value, dimension), "")
+		kit.Cell(c, w.label(value, dimension), "")
 	}
 	list := kit.Table(c, &w.table, columns, len(rows), kit.TableOptions{
 		Label: locales.UsageGroupList(), Density: kit.Compact, Striped: true,
@@ -523,7 +523,7 @@ func (w *Workspace) dimensionProperty(c *ui.Context, dimension, value string) {
 	if dimension == "rule" && w.data != nil {
 		if link, ok := w.data.RuleLinks[value]; ok && link.ID != "" {
 			target := env.RouteRule{ID: link.ID, Owner: link.Owner, Section: link.Section}
-			kit.LinkProperty(c, DimensionLabel(dimension), value, locales.UsageViewRuleInRoutes(value), func() { w.env.Navigate(env.PageRoute, target) })
+			kit.LinkProperty(c, DimensionLabel(dimension), w.label(value, dimension), locales.UsageViewRuleInRoutes(w.label(value, dimension)), func() { w.env.Navigate(env.PageRoute, target) })
 			return
 		}
 	}
@@ -538,7 +538,7 @@ func (w *Workspace) dimensionProperty(c *ui.Context, dimension, value string) {
 		})
 		return
 	}
-	kit.Property(c, DimensionLabel(dimension), value)
+	kit.Property(c, DimensionLabel(dimension), w.label(value, dimension))
 }
 
 func (w *Workspace) footer(c *ui.Context, q Query, k *kit.Tokens) {

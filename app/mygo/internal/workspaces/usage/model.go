@@ -65,6 +65,12 @@ func Label(value, dimension string) string {
 	return value
 }
 
+// label is Label with the document's shadows named by their exits
+// (store.Shadows): no shadow's tag shows.
+func (w *Workspace) label(value, dimension string) string {
+	return w.store.Shadows().Replace(Label(value, dimension))
+}
+
 // Bytes formats a byte count as usageBytes: zh-CN digits, at most one
 // decimal, up to PB.
 func Bytes(bytes uint64) string {

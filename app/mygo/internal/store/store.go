@@ -27,8 +27,12 @@ import (
 type Store struct {
 	env *env.Env
 
-	doc            *model.Doc
-	profiles       []*model.Profile
+	doc      *model.Doc
+	profiles []*model.Profile
+	// shadows are Shadows as of the document's shadowsVersion.
+	shadows        emit.Shadows
+	shadowsVersion int
+	shadowsKnown   bool
 	activeProfile  string
 	networkConfigs []*model.NetworkConfig
 	revision       uint64
@@ -131,6 +135,18 @@ func New(e *env.Env) *Store {
 // Doc returns the current document, projected onto the host platform. Do
 // not modify it: change it through Update.
 func (s *Store) Doc() *model.Doc { return model.ProjectRuntimeDoc(s.doc, s.platform) }
+
+// Shadows are the document's emit.Shadows, worked out once a version of
+// it, for the pages that show the running core's tags.
+func (s *Store) Shadows() emit.Shadows {
+	if s == nil {
+		return emit.Shadows{}
+	}
+	if !s.shadowsKnown || s.shadowsVersion != s.version {
+		s.shadows, s.shadowsVersion, s.shadowsKnown = emit.ShadowNames(s.Doc()), s.version, true
+	}
+	return s.shadows
+}
 
 // Version changes with every change of the document, for views that cache
 // what they derive from it.

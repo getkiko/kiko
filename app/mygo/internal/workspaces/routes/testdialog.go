@@ -13,6 +13,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
+	"github.com/getkiko/kiko/app/mygo/internal/emit"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/mitmpolicy"
@@ -301,7 +302,7 @@ func (w *Workspace) testDialogView(c *ui.Context, doc *model.Doc) {
 		}
 		if t.result != nil {
 			mitm, show := t.mitmOutcome(doc, w.untrusted, *t.result)
-			testResultView(c, *t.result, t.dns, func() {
+			testResultView(c, shadowsNamed(*t.result, w.store.Shadows()), t.dns, func() {
 				if show {
 					mitmProperty(c, mitm)
 				}
@@ -412,4 +413,18 @@ func trafficPath(path []string) string {
 	shown := slices.Clone(path)
 	slices.Reverse(shown)
 	return strings.Join(shown, " → ")
+}
+
+// shadowsNamed is r with the shadows the core names by their exits'
+// names (store.Shadows), as every page shows them.
+func shadowsNamed(r api.PolicyTestResult, shadows emit.Shadows) api.PolicyTestResult {
+	if shadows.Len() == 0 {
+		return r
+	}
+	r.OutboundPath = slices.Clone(r.OutboundPath)
+	for i, tag := range r.OutboundPath {
+		r.OutboundPath[i] = shadows.Replace(tag)
+	}
+	r.Rule, r.DNSDetour = shadows.Replace(r.Rule), shadows.Replace(r.DNSDetour)
+	return r
 }

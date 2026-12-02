@@ -359,7 +359,7 @@ func (m *httpMonitor) cell(c *ui.Context, r *httpRow, col string) {
 		if r.Connection != nil {
 			rule = r.Connection.Rule
 		}
-		kit.Cell(c, firstNonEmpty(r.outbound, "—"), secondary(rule))
+		kit.Cell(c, firstNonEmpty(m.tags.text(r.outbound), "—"), secondary(m.tags.rule(rule)))
 	case "flags":
 		ui.Row(c).Gap(4).MinWidth(0).Children(func() {
 			for _, f := range httpFlags(r) {

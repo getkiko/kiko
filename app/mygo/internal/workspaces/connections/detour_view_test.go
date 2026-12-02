@@ -92,4 +92,13 @@ func TestShadowShowsExit(t *testing.T) {
 			t.Fatalf("a shadow's tag shows: %q", text)
 		}
 	}
+	// Nor in what the page exports or copies.
+	h.conns.mu.Lock()
+	row := rowOf(h.conns.rows[0])
+	h.conns.mu.Unlock()
+	csv := h.w.conn.tags.shadows.replace(string(connectionsCSV([]*Row{row}, []Column{colRule, colOutbound})))
+	exported := h.w.conn.tags.shadows.replace(string(connectionsJSON([]*Row{row})))
+	if strings.Contains(csv+exported, "shadow ") || !strings.Contains(csv, "香港 01") {
+		t.Fatalf("exported %q %q", csv, exported)
+	}
 }

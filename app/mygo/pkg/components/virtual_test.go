@@ -237,12 +237,15 @@ func TestShadows(t *testing.T) {
 	if byTag["香港 01"] == nil || byTag["香港 01"]["detour"] != nil || byTag["shadow 香港 01"]["detour"] != "Mega" || byTag["shadow 香港 01 2"]["detour"] != "Mega" {
 		t.Fatalf("outbounds %v", byTag)
 	}
-	if names := emit.ShadowNames(doc); len(names) != 2 || names["shadow 香港 01"] != "香港 01" || names["shadow 香港 01 2"] != "香港 01" {
+	names := emit.ShadowNames(doc)
+	first, _ := names.Name("shadow 香港 01")
+	second, _ := names.Name("shadow 香港 01 2")
+	if names.Len() != 2 || first != "香港 01" || second != "香港 01" {
 		t.Fatalf("names %v", names)
 	}
 	// Renamed, the exit names its shadows at once.
 	exit.Tag = "香港 02"
-	if model.TagByID(doc, "out_v1") != "香港 02" || emit.ShadowNames(doc)["shadow 香港 02"] != "香港 02" {
+	if renamed, _ := emit.ShadowNames(doc).Name("shadow 香港 02"); model.TagByID(doc, "out_v1") != "香港 02" || renamed != "香港 02" {
 		t.Fatal("not the exit's name now")
 	}
 	// A rule routing to a shadow is shown by the exit's name in Kiko's

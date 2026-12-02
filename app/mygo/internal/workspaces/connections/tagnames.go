@@ -1,13 +1,10 @@
 package connections
 
 import (
-	"maps"
 	"regexp"
-	"slices"
 	"strings"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/getkiko/kiko/app/mygo/internal/emit"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/store"
 	"github.com/getkiko/kiko/app/mygo/locales"
@@ -19,49 +16,32 @@ import (
 type tagNamer struct {
 	name         func(tag string) (string, bool)
 	inboundTitle string
-	shadows      *shadowNames
-}
-
-// shadowNames are the document's emit.ShadowNames, worked out once a
-// version of it.
-type shadowNames struct {
-	store   *store.Store
-	version int
-	known   bool
-	names   map[string]string
-}
-
-// current are the names of the document as it is now.
-func (s *shadowNames) current() map[string]string {
-	if s == nil || s.store == nil {
-		return nil
-	}
-	if v := s.store.Version(); !s.known || s.version != v {
-		s.names, s.version, s.known = emit.ShadowNames(s.store.Doc()), v, true
-	}
-	return s.names
+	shadows      shadowSource
 }
 
 // of is the name of the shadow tagged tag.
-func (s *shadowNames) of(tag string) (string, bool) {
-	name, ok := s.current()[tag]
-	return name, ok && name != ""
+func (s shadowSource) of(tag string) (string, bool) {
+	if s.store == nil || tag == "" {
+		return "", false
+	}
+	return s.store.Shadows().Name(tag)
 }
 
-// replace names the shadows in a rule's text, whose tags have spaces:
-// the longest tags first, as one may start another ("shadow a 2").
-func (s *shadowNames) replace(text string) string {
-	names := s.current()
-	tags := slices.Collect(maps.Keys(names))
-	slices.SortFunc(tags, func(a, b string) int { return len(b) - len(a) })
-	for _, tag := range tags {
-		text = strings.ReplaceAll(text, tag, names[tag])
+// replace names the shadows in a text, whose tags have spaces.
+func (s shadowSource) replace(text string) string {
+	if s.store == nil {
+		return text
 	}
-	return text
+	return s.store.Shadows().Replace(text)
 }
+
+// shadowSource names shadows by the document of store (Store.Shadows).
+type shadowSource struct{ store *store.Store }
 
 // naming reports whether any tag may be shown by another name.
-func (t tagNamer) naming() bool { return t.name != nil || t.shadows != nil }
+func (t tagNamer) naming() bool {
+	return t.name != nil || t.shadows.store != nil && t.shadows.store.Shadows().Len() > 0
+}
 
 // named is the host's name of tag, or a shadow's.
 func (t tagNamer) named(tag string) (string, bool) {
@@ -177,9 +157,7 @@ func (t tagNamer) rule(text string) string {
 	if !t.naming() {
 		return text
 	}
-	if t.shadows != nil {
-		text = t.shadows.replace(text)
-	}
+	text = t.shadows.replace(text)
 	return tagToken.ReplaceAllStringFunc(text, t.text)
 }
 
