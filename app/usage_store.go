@@ -183,7 +183,7 @@ func connectionUsageDimensions(c *daemon.Connection) map[string]string {
 	_, port, _ := net.SplitHostPort(c.GetDestination())
 	values := map[string]string{
 		"source": usageHost(c.GetSource()), "process": process, "host": host, "rootDomain": root,
-		"outbound": c.GetOutbound(), "chain": strings.Join(chainOrder(c.GetChainList()), " → "), "rule": stripConnRuleIndex(c.GetRule()),
+		"outbound": c.GetOutbound(), "chain": strings.Join(c.GetChainList(), " → "), "rule": stripConnRuleIndex(c.GetRule()),
 		"inbound": c.GetInbound(), "user": c.GetUser(), "network": strings.ToUpper(c.GetNetwork()),
 		"protocol": strings.ToUpper(c.GetProtocol()), "destination": usageHost(c.GetDestination()), "port": port,
 	}

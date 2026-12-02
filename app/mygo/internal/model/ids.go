@@ -215,7 +215,7 @@ func FindOutboundTarget(doc *Doc, id string) Target {
 // TagByID returns the tag of the target or DNS server with id, "" if none.
 func TagByID(doc *Doc, id string) string {
 	if t := FindOutboundTarget(doc, id); t.Valid() {
-		return t.Tag()
+		return ShownTag(doc, t)
 	}
 	for _, s := range doc.DNS.Servers {
 		if s.ID == id {
@@ -388,7 +388,10 @@ func AllTags(doc *Doc) []string {
 		tags = append(tags, in.Tag)
 	}
 	for _, o := range doc.Outbounds {
-		tags = append(tags, o.Tag)
+		// A shadow has its exit's name, which is no tag of its own.
+		if !IsShadow(o) {
+			tags = append(tags, o.Tag)
+		}
 	}
 	for _, e := range doc.Endpoints {
 		tags = append(tags, e.Tag)

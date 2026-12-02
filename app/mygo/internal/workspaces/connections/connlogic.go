@@ -3,6 +3,7 @@ package connections
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -103,10 +104,9 @@ func rejectedLabel(c *api.Connection) string {
 	return locales.CommonRejectedChain()
 }
 
-// chainName is the outbound chain in the order traffic takes it, the
-// groups first and the outbound they chose last, "group → outbound";
-// "Rejected" for a refused connection. The server sends it in that order
-// (the core lists it the other way).
+// chainName is the outbound chain in traffic order, from this device
+// outward: the outbound, then the groups that chose it, "outbound →
+// group"; "Rejected" for a refused connection.
 func chainName(c *api.Connection) string {
 	if c.Rejected() {
 		return locales.CommonRejectedChain()
@@ -131,11 +131,13 @@ type hop struct {
 // maxDetourHops bounds a detour chain, against a loop the core refuses.
 const maxDetourHops = 8
 
-// connectionPath is the outbounds c passes through in the order traffic
-// takes them: the groups and the outbound the core reported, then the
-// detours that outbound dials through (detours, by tag), a detour that is
-// a group followed by its chosen member (selected, by group); nil for a
-// refused connection.
+// connectionPath is the outbounds c passes through in traffic order,
+// from this device outward: the detours the outbound dials through
+// (detours, by tag), the one nearest this device first and a detour that
+// is a group after its chosen member (selected, by group); then the
+// outbound; then the groups that chose it, the rule's own last. The
+// server sends the chain the other way, the rule's group first. nil for
+// a refused connection.
 func connectionPath(c *api.Connection, detours, selected map[string]string) []hop {
 	if c.Rejected() {
 		return nil
@@ -174,6 +176,7 @@ func connectionPath(c *api.Connection, detours, selected map[string]string) []ho
 			last = member
 		}
 	}
+	slices.Reverse(path)
 	return path
 }
 
@@ -190,7 +193,7 @@ func pathText(path []hop) string {
 }
 
 // pathDetail is a path with each hop's role, for the inspector:
-// "自选（策略组） → 马来西亚服务器 → 香港 01（前置代理）".
+// "香港 01（前置代理） → 马来西亚服务器 → 自选（策略组）".
 func pathDetail(path []hop) string {
 	if len(path) == 0 {
 		return "—"

@@ -88,12 +88,23 @@ func (n *tagNamer) claim(want, fallback string) (string, bool) {
 	return t, renamed
 }
 
+// ShadowTagPrefix starts the tag Emit gives a shadow of an exit
+// (model.IsShadow), which has no name of its own: "shadow " and the
+// exit's tag, numbered when several shadow it ("shadow 香港 01 2").
+const ShadowTagPrefix = "shadow "
+
 // outboundTags names outbounds, then endpoints, in one namespace. renamed
-// lists the tags that were renamed, in claim order.
+// lists the tags that were renamed, in claim order; a shadow, named after
+// its exit (ShadowTagPrefix) once the others are named, is never one.
 func outboundTags(outbounds []*model.Outbound, endpoints []*model.Endpoint) (tags map[string]string, renamed []string) {
 	tags = map[string]string{}
 	var n tagNamer
+	var shadows []*model.Outbound
 	for _, o := range outbounds {
+		if model.IsShadow(o) {
+			shadows = append(shadows, o)
+			continue
+		}
 		t, r := n.claim(o.Tag, o.Type)
 		if r {
 			renamed = append(renamed, t)
@@ -107,7 +118,31 @@ func outboundTags(outbounds []*model.Outbound, endpoints []*model.Endpoint) (tag
 		}
 		tags[ep.ID] = t
 	}
+	for _, o := range shadows {
+		exit := tags[model.VirtualOf(o)]
+		if exit == "" {
+			exit = strings.TrimSpace(o.Tag)
+		}
+		tags[o.ID], _ = n.claim(ShadowTagPrefix+exit, o.Type)
+	}
 	return tags, renamed
+}
+
+// ShadowNames are the tags Emit gives doc's shadows (model.IsShadow) with
+// the name each shows by, its exit's tag now (model.ShownTag), for pages
+// that show the running configuration's tags.
+func ShadowNames(doc *model.Doc) map[string]string {
+	var out map[string]string
+	tags := EmittedTags(doc).Outbounds
+	for _, o := range doc.Outbounds {
+		if tag := tags[o.ID]; tag != "" && model.IsShadow(o) {
+			if out == nil {
+				out = map[string]string{}
+			}
+			out[tag] = model.ShownTag(doc, model.Target{Outbound: o})
+		}
+	}
+	return out
 }
 
 // inboundTags names inbounds; renamed lists the renamed tags in order.

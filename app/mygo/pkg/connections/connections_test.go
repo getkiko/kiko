@@ -132,7 +132,7 @@ func TestDNSNames(t *testing.T) {
 		t.Fatal(err)
 	}
 	testkit.UntilText(t, f.tt, "vm.example.org")
-	for _, text := range []string{"Ubuntu DNS", "Ubuntu exit → proxy", "Ubuntu"} {
+	for _, text := range []string{"Ubuntu DNS", "proxy → Ubuntu exit", "Ubuntu"} {
 		if !f.tt.HasText(text) {
 			t.Errorf("list lacks %q: %q", text, f.tt.Texts())
 		}

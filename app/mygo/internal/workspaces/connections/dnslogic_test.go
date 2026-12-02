@@ -99,7 +99,8 @@ func TestDNSLabels(t *testing.T) {
 		{Protocol: "tcp", Connection: &api.DNSConnection{Outbound: []string{"direct"}}},
 		{Protocol: "https", Connection: &api.DNSConnection{Outbound: []string{"proxy", "node"}}},
 	}
-	if dnsProtocol(&q) != "UDP → TCP → HTTPS" || dnsOutbound(&q) != "direct / proxy → node" {
+	// The core lists a chain from the group; it shows in traffic order.
+	if dnsProtocol(&q) != "UDP → TCP → HTTPS" || dnsOutbound(&q) != "direct / node → proxy" {
 		t.Fatal(dnsProtocol(&q), dnsOutbound(&q))
 	}
 }

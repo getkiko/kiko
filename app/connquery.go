@@ -153,10 +153,11 @@ func chainOrder(chain []string) []string {
 	return ordered
 }
 
-// connChainName is the outbound chain, "a → b".
+// connChainName is the outbound chain in traffic order, the outbound
+// before the groups that chose it, "server → group": the core's order.
 func connChainName(c *connInfo) string {
 	if len(c.ChainList) > 0 {
-		if s := strings.Join(c.ChainList, " → "); s != "" {
+		if s := strings.Join(chainOrder(c.ChainList), " → "); s != "" {
 			return s
 		}
 	}

@@ -74,7 +74,7 @@ func TagValidationError(doc *Doc, tag, selfID string) string {
 		duplicate = duplicate || taken(in.ID, in.Tag)
 	}
 	for _, o := range doc.Outbounds {
-		duplicate = duplicate || taken(o.ID, o.Tag)
+		duplicate = duplicate || !IsShadow(o) && taken(o.ID, o.Tag)
 	}
 	for _, e := range doc.Endpoints {
 		duplicate = duplicate || taken(e.ID, e.Tag)

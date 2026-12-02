@@ -101,7 +101,7 @@ func (w *Workspace) topologyPreview(c *ui.Context, doc *model.Doc, g *topoGraph)
 			if e := g.exit(node.exit); e != nil {
 				exit := e.label
 				if e.detail != "" {
-					exit += " → " + e.detail
+					exit = e.detail + " → " + exit
 				}
 				kit.Property(c, locales.CommonOutbound2(), exit)
 			}

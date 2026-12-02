@@ -196,7 +196,7 @@ func (m *dnsMonitor) attempt(c *ui.Context, a *api.DNSAttempt, index int) {
 			network = locales.ConnDnsNetworkAccessed()
 		}
 		property(c, locales.ConnDnsTransport(), a.Transport+" · "+network)
-		property(c, locales.CommonOutboundChain(), firstNonEmpty(m.tags.chain(conn.Outbound), locales.CommonUnknown()))
+		property(c, locales.CommonOutboundChain(), firstNonEmpty(m.tags.chain(trafficOrder(conn.Outbound)), locales.CommonUnknown()))
 		connID := locales.ConnDnsConnUnknown()
 		if conn.ID != "" {
 			connID = "#" + conn.ID

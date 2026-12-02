@@ -102,13 +102,16 @@ package documentation shows a host; in short:
   every device and `SetDNSRuleTarget` asks the server through an
   outbound (the rule's detour) or refuses (`RejectTarget`);
   `DNSTargetProblem` says why a target cannot take it.
-- An app chaining an exit for itself keeps a hidden outbound:
+- An app chaining an exit for itself keeps a shadow of it:
   `VirtualOutbound` is the exit as it is now through the app's hops,
-  hidden (`IsHidden`, `SetHidden`), which Kiko emits after every other
-  outbound and offers nowhere, showing it by its tag where it is chosen;
-  `TakesChain` says whether an outbound can be the exit of a chain,
-  `TagTaken` checks a tag against the one namespace of tags, and
-  `ChainEditor` is Kiko's chain editor for the hops of an exit.
+  hidden (`IsHidden`, `SetHidden`) and recording its exit (`VirtualOf`).
+  A shadow has the exit's name: Kiko shows it by the exit's tag now
+  wherever it shows it, its tag clashes with none of the user's, the
+  configuration gives it a tag of its own (`shadow <exit>`), and several
+  may shadow one exit. Kiko emits it after every other outbound and
+  offers it nowhere. `TakesChain` says whether an outbound can be the
+  exit of a chain, and `ChainEditor` is Kiko's chain editor for the hops
+  of an exit.
 
 Its `TestDependencies` keeps the packages it links to those `LICENSE`
 names.

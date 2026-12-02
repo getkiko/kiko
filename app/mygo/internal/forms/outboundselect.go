@@ -65,7 +65,7 @@ func staleTarget(doc *model.Doc, id string) kit.Option {
 	if doc != nil {
 		for _, t := range model.AllOutboundTargets(doc) {
 			if t.ID() == id && t.Hidden() {
-				return kit.Option{Value: id, Label: t.Tag()}
+				return kit.Option{Value: id, Label: model.ShownTag(doc, t)}
 			}
 			if t.ID() == id {
 				detail := locales.CommonNeedsFix()

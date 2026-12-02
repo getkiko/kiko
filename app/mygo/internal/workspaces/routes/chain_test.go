@@ -17,18 +17,18 @@ func TestOutboundChain(t *testing.T) {
 	pick.Members = []string{auto.ID, us02.ID}
 	doc.Outbounds = append(doc.Outbounds, us01, us02, auto, pick)
 	byTag := tagIndex(doc)
-	if got := outboundChain(doc, pick.ID, nil, byTag); got != "自选 → 美国节点" {
+	if got := outboundChain(doc, pick.ID, nil, byTag); got != "美国节点 → 自选" {
 		t.Fatalf("stopped core: %q", got)
 	}
 	now := map[string]string{"自选": "美国节点", "美国节点": "US01"}
-	if got := outboundChain(doc, pick.ID, now, byTag); got != "自选 → 美国节点 → US01" {
+	if got := outboundChain(doc, pick.ID, now, byTag); got != "US01 → 美国节点 → 自选" {
 		t.Fatalf("running core: %q", got)
 	}
 	if pick.Fields == nil {
 		pick.Fields = model.Fields{}
 	}
 	pick.Fields["default_ref"] = us02.ID
-	if got := outboundChain(doc, pick.ID, nil, byTag); got != "自选 → US02" {
+	if got := outboundChain(doc, pick.ID, nil, byTag); got != "US02 → 自选" {
 		t.Fatalf("default: %q", got)
 	}
 	if got := outboundChain(doc, us01.ID, now, byTag); got != "US01" {

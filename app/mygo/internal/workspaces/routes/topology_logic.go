@@ -99,9 +99,10 @@ func buildTopology(doc *model.Doc, owner string, chain func(id string) string) *
 		if id == "" || tag == "" {
 			return addExit(topoExit{key: "unset", label: locales.RoutesErrSelectOutbound(), kind: exitUnset})
 		}
+		// The members the outbound uses, before it in its chain.
 		detail := ""
 		if parts := strings.Split(chain(id), " → "); len(parts) > 1 {
-			detail = strings.Join(parts[1:], " → ")
+			detail = strings.Join(parts[:len(parts)-1], " → ")
 		}
 		return addExit(topoExit{key: "out:" + id, label: tag, detail: detail, kind: exitOutbound})
 	}

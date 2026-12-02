@@ -19,7 +19,7 @@ func virtualDoc(t *testing.T) (*Doc, *Outbound) {
 	t.Helper()
 	doc := sampleDoc()
 	doc.Outbounds = append(doc.Outbounds, outboundOf("out_hop", "socks", "上海中转", model.Fields{"server": "192.0.2.1", "server_port": 1080.0}))
-	v, err := VirtualOutbound(doc, "out_v", "vm-a-outbound", "out_ss", []string{"out_hop"})
+	v, err := VirtualOutbound(doc, "out_v", "out_ss", []string{"out_hop"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,7 +41,7 @@ func TestHiddenOutbound(t *testing.T) {
 	}
 	outs := r.Config["outbounds"].([]any)
 	last := outs[len(outs)-1].(map[string]any)
-	if last["tag"] != "vm-a-outbound" || last["detour"] != "上海中转" || last["server"] != "hk.example" {
+	if last["tag"] != "shadow 香港 SS" || last["detour"] != "上海中转" || last["server"] != "hk.example" {
 		t.Fatalf("last %v", last)
 	}
 	raw, _ := json.Marshal(r.Config)
@@ -80,13 +80,13 @@ func TestHiddenOutbound(t *testing.T) {
 		t.Fatalf("offered %v %v %v", target, outbound, refs)
 	}
 
-	// Where it is chosen, it shows by its tag, not as needing a fix.
+	// Where it is chosen, it shows by its exit's name, not as needing a fix.
 	value := "out_v"
 	tt := ui.NewTester(func(c *ui.Context) {
 		OutboundSelect(c, "vm-outbound", doc, &value, OutboundSelectOptions{Label: "Outbound"})
 	}, 400, 200)
 	tt.Frame()
-	if !tt.HasText("vm-a-outbound") || strings.Contains(strings.Join(tt.Texts(), "|"), locales.CommonNeedsFix()) {
+	if !tt.HasText("香港 SS") || strings.Contains(strings.Join(tt.Texts(), "|"), locales.CommonNeedsFix()) {
 		t.Fatalf("texts %q", tt.Texts())
 	}
 }
@@ -102,55 +102,54 @@ func TestVirtualOutbound(t *testing.T) {
 	doc.Subscriptions = append(doc.Subscriptions, &model.Subscription{ID: "sub_1", Tag: "机场", Enabled: true})
 	hop := outboundOf("out_hop", "socks", "上海中转", model.Fields{"server": "192.0.2.1", "server_port": 1080.0})
 	doc.Outbounds = append(doc.Outbounds, hop)
-	v, err := VirtualOutbound(doc, "out_v", "vm-a-outbound", "out_ss", []string{"out_hop"})
+	v, err := VirtualOutbound(doc, "out_v", "out_ss", []string{"out_hop"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if v.SubID != "" || v.Fields["__key"] != nil || exit.Fields["__key"] != "abc" || v.NetworkConfigRefs["tls"] != "nc_1" ||
-		!slices.Equal(v.Chain, []string{"out_hop"}) || !v.Enabled || v.Fields["password"] != "secret" || v.Tag != "vm-a-outbound" {
+		!slices.Equal(v.Chain, []string{"out_hop"}) || !v.Enabled || v.Fields["password"] != "secret" || v.Tag != "香港 SS" ||
+		VirtualOf(v) != "out_ss" {
 		t.Fatalf("virtual %+v", v)
 	}
-	if v, err := VirtualOutbound(doc, "out_v", "vm-a-outbound", "out_ss", nil); err != nil || len(v.Chain) != 0 {
+	if v, err := VirtualOutbound(doc, "out_v", "out_ss", nil); err != nil || len(v.Chain) != 0 {
 		t.Fatalf("no hops %v %v", v, err)
 	}
-	// Rebuilt in a document that has it, its own tag is no clash.
+	// Several shadow one exit.
 	doc.Outbounds = append(doc.Outbounds, v)
-	if _, err := VirtualOutbound(doc, "out_v", "vm-a-outbound", "out_ss", []string{"out_hop"}); err != nil {
-		t.Fatal(err)
-	}
-	if !TagTaken(doc, "vm-a-outbound", "") || TagTaken(doc, "vm-a-outbound", "out_v") || !TagTaken(doc, "mixed-in", "out_v") {
-		t.Fatal("TagTaken")
+	if w, err := VirtualOutbound(doc, "out_w", "out_ss", []string{"out_hop"}); err != nil || w.Tag != "香港 SS" {
+		t.Fatal(w, err)
 	}
 	off := outboundOf("out_off", "socks", "停用", model.Fields{"server": "192.0.2.2", "server_port": 1080.0})
 	off.Enabled = false
 	direct := outboundOf("out_direct", "direct", "直连", model.Fields{})
 	doc.Outbounds = append(doc.Outbounds, off, direct)
 	for _, c := range []struct {
-		name, tag, exit string
-		hops            []string
-		want            string
+		name, exit string
+		hops       []string
+		want       string
 	}{
-		{"exit gone", "x", "out_gone", nil, locales.EmitRouteTargetDeleted()},
-		{"exit off", "x", "out_off", nil, locales.ModelChainHopDisabled("停用")},
-		{"group exit", "x", "out_sel", []string{"out_hop"}, locales.ModelChainHopInvalid("节点选择")},
-		{"group exit without hops", "x", "out_sel", nil, locales.ModelChainHopInvalid("节点选择")},
-		{"direct exit", "x", "out_direct", []string{"out_hop"}, locales.ModelChainHopInvalid("直连")},
-		{"hop gone", "x", "out_ss", []string{"out_gone"}, ""},
-		{"hop off", "x", "out_ss", []string{"out_off"}, locales.ModelChainHopDisabled("停用")},
-		{"hop is the exit", "x", "out_ss", []string{"out_ss"}, locales.ModelChainSelf()},
-		{"tag taken", "mixed-in", "out_ss", nil, locales.ModelNameTaken("mixed-in")},
+		{"exit gone", "out_gone", nil, locales.EmitRouteTargetDeleted()},
+		{"exit off", "out_off", nil, locales.ModelChainHopDisabled("停用")},
+		{"group exit", "out_sel", []string{"out_hop"}, locales.ModelChainHopInvalid("节点选择")},
+		{"group exit without hops", "out_sel", nil, locales.ModelChainHopInvalid("节点选择")},
+		{"direct exit", "out_direct", []string{"out_hop"}, locales.ModelChainHopInvalid("直连")},
+		{"hop gone", "out_ss", []string{"out_gone"}, ""},
+		{"hop off", "out_ss", []string{"out_off"}, locales.ModelChainHopDisabled("停用")},
+		{"hop is the exit", "out_ss", []string{"out_ss"}, locales.ModelChainSelf()},
 	} {
-		_, err := VirtualOutbound(doc, "out_w", c.tag, c.exit, c.hops)
+		_, err := VirtualOutbound(doc, "out_x", c.exit, c.hops)
 		if err == nil || c.want != "" && err.Error() != c.want {
 			t.Errorf("%s: %v", c.name, err)
 		}
 	}
 }
 
-// The chain editor draws in Kiko's theme, outbound first: the exit, then
-// the hops, then where traffic starts.
+// The chain editor draws in Kiko's theme, in traffic order: where traffic
+// starts, the hops, "+ Add", then the exit.
 func TestChainEditor(t *testing.T) {
 	doc, _ := virtualDoc(t)
+	// Another node, for "+ Add" to offer.
+	doc.Outbounds = append(doc.Outbounds, outboundOf("out_more", "socks", "备用中转", model.Fields{"server": "192.0.2.3", "server_port": 1080.0}))
 	hops := []string{"out_hop"}
 	tt := ui.NewTester(func(c *ui.Context) {
 		theme := c.Theme()
@@ -161,8 +160,8 @@ func TestChainEditor(t *testing.T) {
 	}, 600, 300)
 	tt.Frame()
 	texts := strings.Join(tt.Texts(), "|")
-	end, hop, start := strings.Index(texts, "香港 SS"), strings.Index(texts, "上海中转"), strings.Index(texts, "This Mac")
-	if end < 0 || hop < end || start < hop {
+	start, hop, add, end := strings.Index(texts, "This Mac"), strings.Index(texts, "上海中转"), strings.Index(texts, "＋ 添加"), strings.LastIndex(texts, "香港 SS")
+	if start < 0 || hop < start || add < hop || end < add {
 		t.Fatalf("texts %q", tt.Texts())
 	}
 }
@@ -193,8 +192,67 @@ func TestTakesChain(t *testing.T) {
 		if got := TakesChain(doc, id); got != want {
 			t.Errorf("%s: %v", id, got)
 		}
-		if _, err := VirtualOutbound(doc, "out_v", "vm-v", id, []string{"out_hop"}); (err == nil) != want {
+		if _, err := VirtualOutbound(doc, "out_v", id, []string{"out_hop"}); (err == nil) != want {
 			t.Errorf("%s: VirtualOutbound %v", id, err)
 		}
+	}
+}
+
+// Shadows have their exit's name: no tag of their own in Kiko's checks,
+// a tag of their own in the configuration, the exit's name now wherever
+// Kiko shows them; several may shadow one exit.
+func TestShadows(t *testing.T) {
+	doc := sampleDoc()
+	doc.Outbounds = append(doc.Outbounds, outboundOf("out_mega", "socks", "Mega", model.Fields{"server": "192.0.2.1", "server_port": 1080.0}))
+	exit := model.FindOutboundTarget(doc, "out_ss").Outbound
+	exit.Tag = "香港 01"
+	for _, id := range []string{"out_v1", "out_v2"} {
+		v, err := VirtualOutbound(doc, id, "out_ss", []string{"out_mega"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		doc.Outbounds = append(doc.Outbounds, v)
+	}
+	// The user's outbounds keep their names, and may take the exit's.
+	if problem := model.TagValidationError(doc, "香港 01", "out_ss"); problem != "" {
+		t.Fatalf("the exit's own name: %q", problem)
+	}
+	if model.UniqueTag("Mega", model.AllTags(doc)) != "Mega 2" || model.UniqueTag("新节点", model.AllTags(doc)) != "新节点" {
+		t.Fatal("AllTags")
+	}
+	r := emit.Emit(doc, emit.Options{})
+	if len(r.Errors) > 0 || len(r.Warnings) > 0 || len(r.DependencyErrors) > 0 {
+		t.Fatalf("problems %v %v %v", r.Errors, r.Warnings, r.DependencyErrors)
+	}
+	seen := map[string]bool{}
+	byTag := map[string]map[string]any{}
+	for _, o := range r.Config["outbounds"].([]any) {
+		o := o.(map[string]any)
+		tag := o["tag"].(string)
+		if seen[tag] {
+			t.Fatalf("tag %q twice", tag)
+		}
+		seen[tag], byTag[tag] = true, o
+	}
+	if byTag["香港 01"] == nil || byTag["香港 01"]["detour"] != nil || byTag["shadow 香港 01"]["detour"] != "Mega" || byTag["shadow 香港 01 2"]["detour"] != "Mega" {
+		t.Fatalf("outbounds %v", byTag)
+	}
+	if names := emit.ShadowNames(doc); len(names) != 2 || names["shadow 香港 01"] != "香港 01" || names["shadow 香港 01 2"] != "香港 01" {
+		t.Fatalf("names %v", names)
+	}
+	// Renamed, the exit names its shadows at once.
+	exit.Tag = "香港 02"
+	if model.TagByID(doc, "out_v1") != "香港 02" || emit.ShadowNames(doc)["shadow 香港 02"] != "香港 02" {
+		t.Fatal("not the exit's name now")
+	}
+	// A rule routing to a shadow is shown by the exit's name in Kiko's
+	// picker.
+	value := "out_v1"
+	tt := ui.NewTester(func(c *ui.Context) {
+		OutboundSelect(c, "vm-outbound", doc, &value, OutboundSelectOptions{Label: "Outbound"})
+	}, 400, 200)
+	tt.Frame()
+	if !tt.HasText("香港 02") {
+		t.Fatalf("texts %q", tt.Texts())
 	}
 }

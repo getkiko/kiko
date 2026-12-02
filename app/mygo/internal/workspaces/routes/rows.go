@@ -102,15 +102,15 @@ func refTag(doc *model.Doc, id string) string {
 			}
 		}
 	}
-	return t.Tag()
+	return model.ShownTag(doc, t)
 }
 
-// outboundChain is the tag of the outbound or endpoint id, followed for a
-// selector or urltest by the member it uses, " → " between them, member
-// after member: the running core's choice (now, by group tag), else a
-// selector's default or first member; a urltest without a choice ends
-// the chain. byTag finds the outbounds and endpoints by tag (tagIndex).
-// "" when id is not usable.
+// outboundChain is the tag of the outbound or endpoint id with, for a
+// selector or urltest, the member it uses, member after member, in
+// traffic order ("server → group", " → " between them): the running
+// core's choice (now, by group tag), else a selector's default or first
+// member; a urltest without a choice ends the chain. byTag finds the
+// outbounds and endpoints by tag (tagIndex). "" when id is not usable.
 func outboundChain(doc *model.Doc, id string, now, byTag map[string]string) string {
 	tag := refTag(doc, id)
 	if tag == "" {
@@ -149,6 +149,7 @@ func outboundChain(doc *model.Doc, id string, now, byTag map[string]string) stri
 		seen[next] = true
 		id, tag = next, nextTag
 	}
+	slices.Reverse(parts)
 	return strings.Join(parts, " → ")
 }
 

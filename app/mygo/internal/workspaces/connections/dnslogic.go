@@ -210,12 +210,22 @@ func (m *dnsMonitor) dnsOutbound(q *api.DNSQuery) string {
 	return m.tags.joined(dnsOutbound(q), " / ", " → ")
 }
 
-// dnsOutbound is the outbound chains of the query's attempts.
+// trafficOrder is an outbound chain as the core lists it, from the group
+// to the hop nearest this device, in traffic order: from this device
+// outward.
+func trafficOrder(chain []string) []string {
+	shown := slices.Clone(chain)
+	slices.Reverse(shown)
+	return shown
+}
+
+// dnsOutbound is the outbound chains of the query's attempts, each in
+// traffic order.
 func dnsOutbound(q *api.DNSQuery) string {
 	var chains []string
 	for _, a := range q.Attempts {
 		if a.Connection != nil {
-			chains = append(chains, strings.Join(a.Connection.Outbound, " → "))
+			chains = append(chains, strings.Join(trafficOrder(a.Connection.Outbound), " → "))
 		}
 	}
 	return firstNonEmpty(uniqueJoin(chains, " / "), "—")

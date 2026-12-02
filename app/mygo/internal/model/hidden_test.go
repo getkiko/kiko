@@ -1,6 +1,9 @@
 package model
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 // A hidden outbound's problems put no warning on the Components page.
 func TestHiddenTabWarnings(t *testing.T) {
@@ -17,5 +20,29 @@ func TestHiddenTabWarnings(t *testing.T) {
 	}
 	if SetHidden(o, ""); IsHidden(o) || o.Fields[FieldHidden] != nil {
 		t.Fatal("still hidden")
+	}
+}
+
+// A shadow shows by its exit's tag now, its own when the exit is gone,
+// and takes no tag from the user's outbounds.
+func TestShadowName(t *testing.T) {
+	doc := EmptyDoc(PlatformLinux)
+	exit := &Outbound{Entity: Entity{ID: "out_hk", Tag: "香港 01", Enabled: true}, Kind: "outbound", Type: "socks", Fields: Fields{}}
+	v := &Outbound{Entity: Entity{ID: "out_v", Tag: "香港 01", Enabled: true}, Kind: "outbound", Type: "socks", Fields: Fields{FieldVirtualOf: "out_hk"}}
+	SetHidden(v, "kikospace")
+	doc.Outbounds = append(doc.Outbounds, exit, v)
+	if !IsShadow(v) || IsShadow(exit) || TagByID(doc, "out_v") != "香港 01" {
+		t.Fatal("shadow")
+	}
+	if TagValidationError(doc, "香港 01", "out_hk") != "" || TagValidationError(doc, "香港 01", "out_new") == "" {
+		t.Fatal("validation")
+	}
+	exit.Tag = "香港 02"
+	if TagByID(doc, "out_v") != "香港 02" || slices.Contains(AllTags(doc), "香港 01") {
+		t.Fatal("not the exit's tag now")
+	}
+	doc.Outbounds = slices.DeleteFunc(doc.Outbounds, func(o *Outbound) bool { return o == exit })
+	if TagByID(doc, "out_v") != "香港 01" {
+		t.Fatal("the exit gone")
 	}
 }

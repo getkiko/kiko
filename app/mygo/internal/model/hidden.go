@@ -9,6 +9,36 @@ package model
 // tag.
 const FieldHidden = "__hidden"
 
+// FieldVirtualOf is the ID of the outbound a virtual outbound is a
+// shadow of: its exit. A shadow is the exit dialing through hops of an
+// app's own; Kiko shows it by the exit's name now, wherever it shows it.
+const FieldVirtualOf = "__virtual_of"
+
+// VirtualOf is the ID of the exit o is a shadow of (FieldVirtualOf), ""
+// for none.
+func VirtualOf(o *Outbound) string {
+	if o == nil {
+		return ""
+	}
+	id, _ := o.Fields[FieldVirtualOf].(string)
+	return id
+}
+
+// IsShadow reports whether o is a hidden shadow of an exit: it has no
+// name of its own, so the document's tags may repeat its tag.
+func IsShadow(o *Outbound) bool { return IsHidden(o) && VirtualOf(o) != "" }
+
+// ShownTag is the name t shows by: a shadow's exit's tag now (its own
+// when the exit is gone), any other target's tag.
+func ShownTag(doc *Doc, t Target) string {
+	if IsShadow(t.Outbound) {
+		if exit := FindOutboundTarget(doc, VirtualOf(t.Outbound)); exit.Valid() && !IsShadow(exit.Outbound) {
+			return exit.Tag()
+		}
+	}
+	return t.Tag()
+}
+
 // IsHidden reports whether o is hidden (FieldHidden).
 func IsHidden(o *Outbound) bool {
 	if o == nil {
@@ -32,29 +62,3 @@ func SetHidden(o *Outbound, app string) {
 
 // Hidden reports whether t is a hidden outbound (FieldHidden).
 func (t Target) Hidden() bool { return IsHidden(t.Outbound) }
-
-// TagTaken reports whether an inbound, outbound, endpoint or DNS server
-// of doc other than exceptID has tag, the one namespace of tags.
-func TagTaken(doc *Doc, tag, exceptID string) bool {
-	for _, in := range doc.Inbounds {
-		if in.Tag == tag && in.ID != exceptID {
-			return true
-		}
-	}
-	for _, o := range doc.Outbounds {
-		if o.Tag == tag && o.ID != exceptID {
-			return true
-		}
-	}
-	for _, e := range doc.Endpoints {
-		if e.Tag == tag && e.ID != exceptID {
-			return true
-		}
-	}
-	for _, s := range doc.DNS.Servers {
-		if s.Tag == tag && s.ID != exceptID {
-			return true
-		}
-	}
-	return false
-}

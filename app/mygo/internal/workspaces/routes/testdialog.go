@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -372,7 +373,7 @@ func testResultView(c *ui.Context, r api.PolicyTestResult, dns bool, extra func(
 			}
 			kit.Property(c, locales.CommonQueryOutbound(), out)
 			if len(r.OutboundPath) > 1 {
-				kit.Property(c, locales.RoutesOutboundPath(), strings.Join(r.OutboundPath, " → "))
+				kit.Property(c, locales.RoutesOutboundPath(), trafficPath(r.OutboundPath))
 			}
 			kit.Property(c, locales.RoutesResponseStatus(), r.DNSRcode)
 			addresses := strings.Join(r.ResolvedAddresses, locales.CommonListSep())
@@ -386,7 +387,7 @@ func testResultView(c *ui.Context, r api.PolicyTestResult, dns bool, extra func(
 			}
 			kit.Property(c, locales.RoutesFinalOutbound(), action)
 			if len(r.OutboundPath) > 1 {
-				kit.Property(c, locales.RoutesOutboundPath(), strings.Join(r.OutboundPath, " → "))
+				kit.Property(c, locales.RoutesOutboundPath(), trafficPath(r.OutboundPath))
 			}
 			if extra != nil {
 				extra()
@@ -402,4 +403,13 @@ func testResultView(c *ui.Context, r api.PolicyTestResult, dns bool, extra func(
 			kit.Property(c, locales.RoutesTestTime(), timefmt.FormatMilli(int64(ms), "2006/1/2 15:04:05"))
 		}
 	})
+}
+
+// trafficPath is an outbound path as the core lists it, from the rule's
+// outbound to the member each group chose, in traffic order: "server →
+// group".
+func trafficPath(path []string) string {
+	shown := slices.Clone(path)
+	slices.Reverse(shown)
+	return strings.Join(shown, " → ")
 }

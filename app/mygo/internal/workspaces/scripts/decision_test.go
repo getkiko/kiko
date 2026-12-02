@@ -99,7 +99,8 @@ func TestRuleScriptTrialRun(t *testing.T) {
 	e.test2.rule.domain = "a.example.com"
 	f.click("运行测试")
 	testkit.UntilText(t, tt, "匹配")
-	f.want("判定")
+	// The result shows once the run ends ("运行中…" meanwhile).
+	testkit.UntilText(t, tt, "判定")
 	got := f.srv.ScriptEvalRequests()[0]
 	if got.Type != api.ScriptTypeRule || got.Rule == nil || got.Rule.Domain != "a.example.com" || got.Rule.Port != 443 || got.Request != nil {
 		t.Fatalf("evaluate request %+v", got)

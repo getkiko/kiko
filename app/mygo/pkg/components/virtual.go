@@ -24,20 +24,19 @@ func IsHidden(o *Outbound) bool { return model.IsHidden(o) }
 // SetHidden hides o for app, or shows it again for "".
 func SetHidden(o *Outbound, app string) { model.SetHidden(o, app) }
 
-// TagTaken reports whether an inbound, outbound, endpoint or DNS server
-// of doc other than exceptID has tag: they share one namespace.
-func TagTaken(doc *Doc, tag, exceptID string) bool { return model.TagTaken(doc, tag, exceptID) }
-
-// VirtualOutbound is the outbound exitID of doc as it is now, dialing
-// through hops (ids, the hop nearest this host first) instead of its own
-// chain: ID id, tag tag, no subscription, enabled and hidden (HiddenBy),
-// without the exit's bookkeeping ("__" fields). Rebuild it when the exit
-// changes. Kiko's chain checks refuse it in their words: an exit that is
-// gone, off, hidden, no outbound or a group, or with hops one that cannot
-// dial through a chain (TakesChain); a tag taken; a hop that is gone,
-// disabled or may not stand where it is; a chain leading back. It is not
-// added to doc.
-func VirtualOutbound(doc *Doc, id, tag, exitID string, hops []string) (*Outbound, error) {
+// VirtualOutbound is a shadow of the outbound exitID of doc as it is
+// now, dialing through hops (ids, the hop nearest this host first)
+// instead of its own chain: ID id, no subscription, enabled and hidden
+// (HiddenBy), without the exit's bookkeeping ("__" fields), recording the
+// exit (VirtualOf). It has the exit's name: Kiko shows it by the exit's
+// tag now wherever it shows it, its tag repeats no other's in Kiko's
+// checks and the configuration gives it a tag of its own; several may
+// shadow one exit. Rebuild it when the exit changes. Kiko's chain checks
+// refuse it in their words: an exit that is gone, off, hidden, no
+// outbound or a group, or with hops one that cannot dial through a chain
+// (TakesChain); a hop that is gone, disabled or may not stand where it
+// is; a chain leading back. It is not added to doc.
+func VirtualOutbound(doc *Doc, id, exitID string, hops []string) (*Outbound, error) {
 	exit, problem := exitOf(doc, exitID, len(hops) > 0)
 	if problem != "" {
 		return nil, errors.New(problem)
@@ -45,18 +44,16 @@ func VirtualOutbound(doc *Doc, id, tag, exitID string, hops []string) (*Outbound
 	if issue, ok := model.ChainError(doc, []string{exitID, id}, hops); !ok {
 		return nil, errors.New(issue.Message)
 	}
-	if model.TagTaken(doc, tag, id) {
-		return nil, errors.New(locales.ModelNameTaken(tag))
-	}
 	o := model.Clone(exit)
 	for k := range o.Fields {
 		if strings.HasPrefix(k, "__") {
 			delete(o.Fields, k)
 		}
 	}
-	o.ID, o.Tag, o.SubID, o.Enabled = id, tag, "", true
+	o.ID, o.SubID, o.Enabled = id, "", true
 	o.Chain = slices.Clone(hops)
 	model.SetHidden(o, HiddenBy)
+	o.Fields[model.FieldVirtualOf] = exitID
 	return o, nil
 }
 
@@ -84,6 +81,10 @@ func exitOf(doc *Doc, exitID string, chained bool) (*Outbound, string) {
 	return exit.Outbound, ""
 }
 
+// VirtualOf is the ID of the exit o is a shadow of (VirtualOutbound), ""
+// for none.
+func VirtualOf(o *Outbound) string { return model.VirtualOf(o) }
+
 // ChainEditorOptions name the ends of ChainEditor's chain: Start where
 // traffic starts ("This device" when empty), End the exit (its tag when
 // empty). OutboundID is the virtual outbound the chain is of, when made,
@@ -95,7 +96,7 @@ type ChainEditorOptions struct {
 
 // ChainEditor edits *hops, the chain a virtual outbound of the exit
 // exitID dials through (VirtualOutbound), as Kiko's chain editor: shown
-// outbound first, "End → + Add → the last hop … the first → Start",
+// in traffic order, "Start → the first hop … the last → + Add → End",
 // offering what may stand next to each, a hop at fault marked with its
 // problem below. It reports whether the chain changed.
 func ChainEditor(c *ui.Context, key any, doc *Doc, exitID string, hops *[]string, o ChainEditorOptions) bool {
