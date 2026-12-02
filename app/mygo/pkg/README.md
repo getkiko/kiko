@@ -107,6 +107,7 @@ package documentation shows a host; in short:
   `VirtualOutbound` is the exit as it is now through the app's hops,
   hidden (`IsHidden`, `SetHidden`), which Kiko emits after every other
   outbound and offers nowhere, showing it by its tag where it is chosen;
+  `TakesChain` says whether an outbound can be the exit of a chain,
   `TagTaken` checks a tag against the one namespace of tags, and
   `ChainEditor` is Kiko's chain editor for the hops of an exit.
 

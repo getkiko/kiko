@@ -166,3 +166,35 @@ func TestChainEditor(t *testing.T) {
 		t.Fatalf("texts %q", tt.Texts())
 	}
 }
+
+// TakesChain is VirtualOutbound's own test of an exit with hops.
+func TestTakesChain(t *testing.T) {
+	doc := sampleDoc()
+	add := func(id, typ string, f func(o *Outbound)) {
+		o := outboundOf(id, typ, id, model.Fields{"server": "192.0.2.9", "server_port": 1080.0})
+		if f != nil {
+			f(o)
+		}
+		doc.Outbounds = append(doc.Outbounds, o)
+	}
+	add("out_hop", "socks", nil)
+	add("out_direct", "direct", nil)
+	add("out_block", "block", nil)
+	add("out_dns", "dns", nil)
+	add("out_urltest", "urltest", func(o *Outbound) { o.Members = []string{"out_ss"} })
+	add("out_empty", "selector", nil)
+	add("out_hidden", "socks", func(o *Outbound) { SetHidden(o, HiddenBy) })
+	add("out_off", "socks", func(o *Outbound) { o.Enabled = false })
+	doc.Endpoints = append(doc.Endpoints, &model.Endpoint{Entity: model.Entity{ID: "ep_wg", Tag: "wg", Enabled: true}, Type: "wireguard", Fields: model.Fields{}})
+	for id, want := range map[string]bool{
+		"out_ss": true, "out_direct": false, "out_block": false, "out_dns": false, "out_sel": false, "out_urltest": false,
+		"out_empty": false, "ep_wg": false, "out_hidden": false, "out_off": false, "out_gone": false,
+	} {
+		if got := TakesChain(doc, id); got != want {
+			t.Errorf("%s: %v", id, got)
+		}
+		if _, err := VirtualOutbound(doc, "out_v", "vm-v", id, []string{"out_hop"}); (err == nil) != want {
+			t.Errorf("%s: VirtualOutbound %v", id, err)
+		}
+	}
+}

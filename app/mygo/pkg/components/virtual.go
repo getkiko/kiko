@@ -33,20 +33,14 @@ func TagTaken(doc *Doc, tag, exceptID string) bool { return model.TagTaken(doc, 
 // chain: ID id, tag tag, no subscription, enabled and hidden (HiddenBy),
 // without the exit's bookkeeping ("__" fields). Rebuild it when the exit
 // changes. Kiko's chain checks refuse it in their words: an exit that is
-// gone, off, no outbound or a group, or with hops one that cannot dial
-// through a chain (direct, block or DNS); a tag taken; a hop that is gone,
+// gone, off, hidden, no outbound or a group, or with hops one that cannot
+// dial through a chain (TakesChain); a tag taken; a hop that is gone,
 // disabled or may not stand where it is; a chain leading back. It is not
 // added to doc.
 func VirtualOutbound(doc *Doc, id, tag, exitID string, hops []string) (*Outbound, error) {
-	exit := model.FindOutboundTarget(doc, exitID)
-	if !exit.Valid() {
-		return nil, errors.New(locales.EmitRouteTargetDeleted())
-	}
-	if exit.Outbound == nil || model.IsGroup(exit.Outbound.Type) || len(hops) > 0 && !model.ChainMiddleHop(exit) {
-		return nil, errors.New(locales.ModelChainHopInvalid(exit.Tag()))
-	}
-	if !model.IsOutboundUsable(doc, exitID) {
-		return nil, errors.New(locales.ModelChainHopDisabled(exit.Tag()))
+	exit, problem := exitOf(doc, exitID, len(hops) > 0)
+	if problem != "" {
+		return nil, errors.New(problem)
 	}
 	if issue, ok := model.ChainError(doc, []string{exitID, id}, hops); !ok {
 		return nil, errors.New(issue.Message)
@@ -54,7 +48,7 @@ func VirtualOutbound(doc *Doc, id, tag, exitID string, hops []string) (*Outbound
 	if model.TagTaken(doc, tag, id) {
 		return nil, errors.New(locales.ModelNameTaken(tag))
 	}
-	o := model.Clone(exit.Outbound)
+	o := model.Clone(exit)
 	for k := range o.Fields {
 		if strings.HasPrefix(k, "__") {
 			delete(o.Fields, k)
@@ -64,6 +58,30 @@ func VirtualOutbound(doc *Doc, id, tag, exitID string, hops []string) (*Outbound
 	o.Chain = slices.Clone(hops)
 	model.SetHidden(o, HiddenBy)
 	return o, nil
+}
+
+// TakesChain reports whether outbound id of doc can be the exit of a
+// VirtualOutbound with hops: an enabled outbound, not hidden, that dials
+// through a chain (a node; no group, direct, block, DNS or endpoint).
+func TakesChain(doc *Doc, id string) bool {
+	_, problem := exitOf(doc, id, true)
+	return problem == ""
+}
+
+// exitOf is the outbound exitID of doc as an exit of VirtualOutbound,
+// with hops when chained, or why it cannot be one, in Kiko's words.
+func exitOf(doc *Doc, exitID string, chained bool) (*Outbound, string) {
+	exit := model.FindOutboundTarget(doc, exitID)
+	switch {
+	case !exit.Valid():
+		return nil, locales.EmitRouteTargetDeleted()
+	case exit.Outbound == nil || model.IsGroup(exit.Outbound.Type) || model.IsHidden(exit.Outbound) ||
+		chained && !model.ChainMiddleHop(exit):
+		return nil, locales.ModelChainHopInvalid(exit.Tag())
+	case !model.IsOutboundUsable(doc, exitID):
+		return nil, locales.ModelChainHopDisabled(exit.Tag())
+	}
+	return exit.Outbound, ""
 }
 
 // ChainEditorOptions name the ends of ChainEditor's chain: Start where
