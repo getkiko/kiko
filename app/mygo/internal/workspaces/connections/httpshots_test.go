@@ -29,7 +29,7 @@ func longFrame() api.HTTPFrame {
 // The acceptance screenshots of review round 23: they are written when
 // CONN_PREVIEW_DIR is set.
 func TestHTTPAcceptanceScreens(t *testing.T) {
-	requests := new([]string)
+	requests := new(bodyLog)
 	h := newHTTPHarness(t, 1440, 900, enabled(), newHTTPFeed(longFrame()), bodyRoute(requests))
 	tt := h.tt
 	testkit.UntilText(t, tt, "/json")
@@ -105,7 +105,7 @@ func TestHTTPAcceptanceBodies(t *testing.T) {
 }
 
 func TestHTTPAcceptanceNarrow(t *testing.T) {
-	h := newHTTPHarness(t, 760, 760, enabled(), newHTTPFeed(longFrame()), bodyRoute(new([]string)))
+	h := newHTTPHarness(t, 760, 760, enabled(), newHTTPFeed(longFrame()), bodyRoute(new(bodyLog)))
 	tt := h.tt
 	testkit.UntilText(t, tt, "/json")
 	savePreview(t, tt, "15-narrow-list-light.png")

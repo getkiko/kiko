@@ -518,10 +518,8 @@ func TestHTTPSPolicyGroups(t *testing.T) {
 	// "Clear" forgets one host.
 	f.click("清除 cdn.example.net")
 	testkit.Until(t, f.tt, func() bool { return !f.w.https.skipBusy && slices.Contains(m.cleared, "cdn.example.net") })
-	f.tt.Frame()
-	if f.tt.HasText("解密失败的主机") {
-		t.Errorf("empty group shown: %q", f.tt.Texts())
-	}
+	// The group goes once the records are read again.
+	testkit.Until(t, f.tt, func() bool { return !f.tt.HasText("解密失败的主机") })
 }
 
 func TestHTTPSClearAllConfirm(t *testing.T) {

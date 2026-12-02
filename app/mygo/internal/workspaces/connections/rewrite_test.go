@@ -69,7 +69,7 @@ func newRewriteHarness(t *testing.T, width, height int) (*harness, *fakeDoc) {
 }
 
 func newRewriteHarnessFrame(t *testing.T, width, height int, frame api.HTTPFrame) (*harness, *fakeDoc) {
-	requests := new([]string)
+	requests := new(bodyLog)
 	h := newHTTPHarness(t, width, height, enabled(), newHTTPFeed(frame), bodyRoute(requests))
 	doc := &fakeDoc{doc: rewriteDoc()}
 	h.w.http.doc = doc

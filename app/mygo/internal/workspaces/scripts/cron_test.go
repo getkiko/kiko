@@ -410,7 +410,8 @@ func TestRunNowRequestFailure(t *testing.T) {
 	// The core is away: the retry says so while the counters do not list
 	// the script.
 	f.click("重试")
-	f.want("核心未运行")
+	// The retry runs ("运行中…") before it fails again.
+	testkit.UntilText(t, tt, "核心未运行")
 	f.srv.SetScriptsUnavailable(false)
 	f.srv.SetScriptRun(func(testkit.ScriptRunCall) api.ScriptRunResult {
 		return api.ScriptRunResult{Action: api.ScriptActionNone, DurationUS: 5, Output: "back"}

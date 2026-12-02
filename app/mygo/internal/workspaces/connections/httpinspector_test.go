@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
@@ -132,7 +133,27 @@ func inspectorFrame() api.HTTPFrame {
 // decodeErrorIDs are the records whose body route reports a decode error.
 var decodeErrorIDs = map[string]bool{}
 
-func bodyRoute(requests *[]string) func(*testkit.Server) {
+// bodyLog is the body reads bodyRoute answered, "id query", which the
+// server's handlers add to while a test reads them.
+type bodyLog struct {
+	mu   sync.Mutex
+	list []string
+}
+
+func (l *bodyLog) add(r string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.list = append(l.list, r)
+}
+
+// all is a copy of the reads so far.
+func (l *bodyLog) all() []string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return slices.Clone(l.list)
+}
+
+func bodyRoute(requests *bodyLog) func(*testkit.Server) {
 	binary := func() []byte {
 		b := make([]byte, 8000)
 		for i := range b {
@@ -155,7 +176,7 @@ func bodyRoute(requests *[]string) func(*testkit.Server) {
 			path := strings.TrimPrefix(r.URL.Path, "/api/v1/http/records/")
 			id, _, _ := strings.Cut(path, "/")
 			q := r.URL.Query()
-			*requests = append(*requests, id+" "+r.URL.RawQuery)
+			requests.add(id + " " + r.URL.RawQuery)
 			data := bodies[id+"/"+q.Get("side")]
 			if q.Get("side") == "response" && id == "22" && q.Get("decoded") != "true" {
 				data = []byte("\x1f\x8b raw gzip bytes")
@@ -185,8 +206,8 @@ func bodyRoute(requests *[]string) func(*testkit.Server) {
 	}
 }
 
-func newInspectorHarness(t *testing.T, width, height int) (*harness, *[]string) {
-	requests := new([]string)
+func newInspectorHarness(t *testing.T, width, height int) (*harness, *bodyLog) {
+	requests := new(bodyLog)
 	h := newHTTPHarness(t, width, height, enabled(), newHTTPFeed(inspectorFrame()), bodyRoute(requests))
 	h.w.http.doc = &fakeDoc{doc: model.EmptyDoc("")}
 	testkit.UntilText(t, h.tt, "/json")
@@ -247,10 +268,10 @@ func TestHTTPInspectorBodies(t *testing.T) {
 	testkit.Until(t, tt, func() bool { return !tt.HasText("hello decoded text\nsecond line") })
 	// The bytes as sent are no text: they list as hexadecimal.
 	testkit.Until(t, tt, func() bool { return strings.Contains(strings.Join(tt.Texts(), "|"), "1f 8b 20 72") })
-	if !slices.ContainsFunc(*requests, func(r string) bool {
+	if !slices.ContainsFunc(requests.all(), func(r string) bool {
 		return strings.HasPrefix(r, "22 ") && !strings.Contains(r, "decoded=true") && strings.Contains(r, "side=response")
 	}) {
-		t.Fatalf("requests %q", *requests)
+		t.Fatalf("requests %q", requests.all())
 	}
 
 	// An image is decoded and sized.
@@ -269,20 +290,21 @@ func TestHTTPInspectorBodies(t *testing.T) {
 	// A big truncated body loads by chunks and stops at the limit.
 	h.click(t, "/big")
 	testkit.UntilText(t, tt, "正文已截断，保存 2.0 MB / 3.0 MB")
-	if !strings.Contains(strings.Join(tt.Texts(), "|"), "加载更多 · 64.0 KB / 3.0 MB") {
-		t.Fatalf("more: %q", tt.Texts())
-	}
+	// The first chunk loads after the note shows ("读取中…" meanwhile).
+	testkit.Until(t, tt, func() bool {
+		return strings.Contains(strings.Join(tt.Texts(), "|"), "加载更多 · 64.0 KB / 3.0 MB")
+	})
 	h.click(t, "加载更多 · 64.0 KB / 3.0 MB")
 	testkit.UntilText(t, tt, "加载更多 · 128 KB / 3.0 MB")
 	savePreview(t, tt, "http-body-truncated-light.png")
 
 	// Dropped and unsaved bodies say so without a read.
-	before := len(*requests)
+	before := len(requests.all())
 	h.click(t, "/dropped")
 	testkit.UntilText(t, tt, "正文已丢弃")
 	h.click(t, "/unsaved")
 	testkit.UntilText(t, tt, "未保存正文")
-	for _, r := range (*requests)[before:] {
+	for _, r := range requests.all()[before:] {
 		if strings.HasPrefix(r, "26 ") || strings.HasPrefix(r, "27 ") && strings.Contains(r, "response") {
 			t.Errorf("read of a body that is not there: %q", r)
 		}
@@ -404,9 +426,8 @@ func TestConnectionLinksHTTP(t *testing.T) {
 	h.w.Open(env.ConnectionsView{ConnectionID: "c2"})
 	testkit.UntilText(t, tt, "连接 c2")
 	testkit.Until(t, tt, func() bool { return h.requestedAll("GET /api/v1/connections", "filter.id=c2") })
-	if tt.HasText("mtalk.google.com") || !tt.HasText("api.github.com") {
-		t.Fatalf("limited: %q", tt.Texts())
-	}
+	// The limited list shows once the request's answer arrives.
+	testkit.Until(t, tt, func() bool { return !tt.HasText("mtalk.google.com") && tt.HasText("api.github.com") })
 	h.click(t, "移除 连接 c2")
 	testkit.UntilText(t, tt, "mtalk.google.com")
 }
