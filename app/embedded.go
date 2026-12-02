@@ -16,9 +16,9 @@ import (
 // apply, and its HTTPS decryption section is left out.
 
 // embeddedTokenEnv holds the token every request to an embedded server
-// carries (Authorization: Bearer): the fragments' connections reach this
-// computer's loopback addresses only through the app's own rules, and a
-// process of another user may reach them anyway.
+// carries (Authorization: Bearer): the connections the core takes, as a
+// virtual machine's, may reach this computer's loopback addresses, and so
+// may a process of another user.
 const embeddedTokenEnv = "KIKO_EMBEDDED_TOKEN"
 
 // requireToken answers 401 to a request without token.

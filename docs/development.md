@@ -106,55 +106,6 @@ A core kiko-server started itself is recorded in `runtime/core.pid` while it run
 
 With `--embedded`, kiko-server serves another app (Kiko Space) that runs it, shows Kiko's Components page (`app/mygo/pkg/components`) and owns the machine's settings itself. It needs `--data-dir`, and a token of at least 16 characters in `KIKO_EMBEDDED_TOKEN`: every request carries it (`Authorization: Bearer <token>`), or is answered 401; the variable is removed from the environment the core starts with. The core starts at launch and is kept running. kiko-server sets no system proxy (it does not even restore one; a document inbound's `set_system_proxy` is left out), does not sync, takes no remote devices (`--remote-listen` and `--privileged-helper` are refused), never decrypts HTTPS (it never touches the desktop app's keychain entry for the root key) and runs no TUN inbound: the API answers 403 to changes of the system proxy, sync, remote access, HTTPS decryption and the sharing of USB devices (`/usbip/`) and files (`/taildrop/`), an apply with a TUN inbound fails with 422, and a configuration's `mitm` section is left out. `GET /api/v1/info` reports `capabilities.embedded`.
 
-### Fragments
-
-A fragment is a part of the running configuration another app keeps beside the document: its own inbounds, with the outbounds, DNS servers, rule sets and rules of the connections they take. Kiko Space keeps one per virtual machine.
-
-| Request | Answer |
-| --- | --- |
-| `GET /api/v1/fragments` | `{"fragments": [status, …]}`, one status per saved fragment |
-| `GET /api/v1/fragments/{name}` | The fragment as saved; 404 without one |
-| `PUT /api/v1/fragments/{name}` | Saves the fragment and runs it |
-| `DELETE /api/v1/fragments/{name}` | Removes the fragment and stops it; `deleted` is false when there was none |
-
-A status is `{"name", "state", "reason", "missing"}`: `state` is `running` (merged into the configuration as it was put; whether the core itself runs is the `runtime` state), `refusing` (its inbounds refuse their connections), `left-out` (not in the configuration the core runs) or `pending` (no configuration applied yet); `reason` says why it does not run as it was put, and `missing` lists the tags it names that the applied configuration lacks. The `fragments` event (`GET /api/v1/events`) carries the same list as the stream connects and whenever the statuses change.
-
-The body of a PUT has sing-box's sections and nothing else:
-
-```json
-{
-  "inbounds": [{"type": "socks", "tag": "kfrag.vma.in", "listen": "127.0.0.1", "listen_port": 20000}],
-  "outbounds": [{"type": "direct", "tag": "kfrag.vma.direct", "domain_resolver": "kfrag.vma.dns"}],
-  "dns": {
-    "servers": [{"type": "udp", "tag": "kfrag.vma.dns", "server": "1.1.1.1"}],
-    "rules": [{"inbound": "kfrag.vma.in", "server": "kfrag.vma.dns"}]
-  },
-  "route": {
-    "rules": [{"inbound": "kfrag.vma.in", "action": "route", "outbound": "proxy"}]
-  }
-}
-```
-
-- A name is 1 to 64 lowercase letters, digits and `_`. Every tag of fragment `<name>` starts with `kfrag.<name>.`; the document's tags may not start with `kfrag.`, and nothing of the document may name such a tag.
-- A fragment has at least one inbound, no TUN inbound and none setting the system proxy; an inbound's `detour` names only the fragment's own inbounds, and no two inbounds of the fragments and the document listen on one port.
-- It has no groups (`selector`, `urltest`): it names the document's. It has no fake IP DNS server. An outbound or DNS server naming its server by a domain name has its own `domain_resolver`, and a remote rule set its `download_detour`.
-- It dials directly only through its own `direct` outbounds, on which kiko-server always sets `refuse_local` (this computer's own addresses refused after resolution; a core without the option fails the check, and the fragment is reduced). A fragment naming an outbound of the document that dials directly without `refuse_local` (a `direct` outbound, or a `selector` or `urltest` group holding one, however deep) refuses its connections; this is checked again with every apply of the document, and the fragment's status says why. Its rules never set `override_address`.
-- Every route and DNS rule names some of the fragment's inbounds (`inbound`), is neither logical nor inverted, and runs no script.
-- It may name the document's outbounds, endpoints, DNS servers and rule sets (`outbound`, `detour`, `endpoint`, `server`, `domain_resolver`, `rule_set`…), never another fragment's tags.
-
-The fragments are merged into the configuration the core runs, never into the document: `config.json` and `GET /api/v1/config/applied` stay the document's. Their entries follow the document's; their rules come first, in the order of the fragments' names. Each fragment's route rules start with a rule refusing this computer itself (`127.0.0.0/8`, `::1`, `0.0.0.0/8`, `::`, their IPv4-mapped forms, `localhost` and `*.localhost`), then `{"inbound": [its inbounds], "action": "route-options", "mitm": "skip"}` (when the core decrypts HTTPS), and every route rule that routes carries `"mitm": "skip"`. A fragment whose last route or DNS rule does not take every connection of its inbounds (a rule matching on its inbounds alone with an action that ends the matching: `route`, `reject`, `hijack-dns`, `bypass` with an outbound; for DNS `route`, `reject`, `predefined`) gets one refusing them, and a guard refusing every fragment inbound stands before the document's rules, in route and DNS. The rule maps, connections and policy tests keep naming the document's rules by their own positions.
-
-A fragment never fails the document's apply or the core's start. One naming a tag the applied document lacks is refused by its PUT (422); when a later apply drops the tag, it refuses its connections. When the core's check fails with the fragments and passes without them, each fragment joins as it was put if the check passes so, else refusing its connections, else not at all. A fragment whose inbounds cannot listen (a port the document or another process holds, over TCP and, for inbounds taking UDP, UDP, on both address families of an unspecified address; the running core's own ports aside) is left out, with the listen error as its reason. The search for the fragments a failing check is due to takes at most 15 seconds, and checks each configuration once.
-
-A PUT or DELETE answers `{"applied": true, "live": true, "runtime": …}` once the core runs the change without a restart, `"restarted": true` when it needed its services restarted (kiko-server does it, as an apply does), and `"applied": false` while the core is stopped or before the first apply (the core runs the fragments as it starts). It fails with 400 for a body that is no fragment, 422 for a fragment refused (by the rules above, or by the core's check), 409 when the configuration is being applied or the running core cannot add and remove inbounds live (its live apply protocol is below 2: update kiko-core), and 500 for a failed apply; the fragments then stay as they were, but for a change the core took whose configuration file could not be saved.
-
-Known limits:
-
-- The rule refusing this computer matches destinations as the connection names them; a name that resolves to one of its addresses is refused by the direct outbounds' `refuse_local` (loopback, unspecified and this computer's interface addresses, after resolution).
-- A fragment's proxy outbounds dial their own servers directly, without `refuse_local`: the app writing the fragment chooses those servers. So do the document's proxies a fragment names.
-- DNS: the core's DNS cache is keyed by the DNS server (`dnsCacheKey` in the core's `dns/client.go` holds the server's tag and its network environment), so a fragment's own servers cache apart from the document's; `independent_cache` is deprecated in sing-box 1.14 and only reports that, so kiko-server does not set it. A fragment naming a DNS server of the document shares that server's answers, which are the same upstream's. Fake IPs are one store of the core: fragments have no fake IP server. The reverse mapping of answered addresses to names (`dns.reverse_mapping`, the document's option) is the router's one table: an address a fragment's query answered may name a connection of the document to the same address.
-- The document's own pages and API see the fragments' connections: the connections list, close-all and usage include them. The policy groups the document's pages switch are the document's (a fragment has none).
-
 ### Unattended start
 
 With `--auto-start`, kiko-server starts the core at launch. If the runtime configuration has not been generated yet, fails validation, or the process exits, the intent to run is kept and the start is retried with a back-off of up to 30 seconds. Stopping the core from the app cancels the retries for the current run; the next launch with `--auto-start` tries again. After a configuration is applied successfully, a waiting service starts on its next retry.

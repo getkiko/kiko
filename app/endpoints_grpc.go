@@ -344,21 +344,6 @@ func (s *server) testPolicy(w http.ResponseWriter, r *http.Request) {
 		writeRPCError(w, err)
 		return
 	}
-	// The test names the document's rules: the fragments' come first in
-	// the core (fragments.go), and never match a document's inbound.
-	s.ruleMap.mu.RLock()
-	offset := s.ruleMap.routeOffset
-	if body.Section == "dns" {
-		offset = s.ruleMap.dnsOffset
-	}
-	s.ruleMap.mu.RUnlock()
-	switch {
-	case result.RuleIndex >= int32(offset):
-		result.RuleIndex -= int32(offset)
-	case result.RuleIndex >= 0:
-		// A fragment's rule: none of the document's.
-		result.RuleIndex = -1
-	}
 	data, err := protoJSON.Marshal(result)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "Failed to encode the test result"})

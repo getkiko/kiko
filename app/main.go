@@ -154,8 +154,6 @@ type server struct {
 	remote                    *remoteManager
 	gateOnce                  sync.Once
 	gate                      *writeGate
-	fragmentStatus            fragmentStatuses
-	checks                    checkCache
 }
 
 type stopTarget struct {
@@ -581,7 +579,6 @@ func (s *server) routeTable() *routeMux {
 	m.get("GET /api/v1/fetch", s.fetch)
 	m.handle("POST /api/v1/latency/test", routeRead, "", s.latency)
 	s.registerRemoteRoutes(m)
-	s.registerFragmentRoutes(m)
 	return m
 }
 
@@ -772,7 +769,7 @@ func (s *server) info(w http.ResponseWriter, r *http.Request) {
 			"clashMetrics": strings.Contains(s.sbVersion, "with_clash_api"), "usbip": strings.Contains(s.sbVersion, "with_usbip"), "tailscale": strings.Contains(s.sbVersion, "with_tailscale"),
 			// kikoRuntime: apply takes runtime options under _kiko_runtime.
 			"kikoRuntime": true, "remoteAccess": !s.embedded, "writeLock": true, "groupModes": s.groupModesSupported(), "mitm": !s.embedded && s.mitmSupported(),
-			"embedded": s.embedded, "fragments": true, "rewriteBody": s.httpRewriteBodySupported(), "scripts": s.scriptsSupported(), "scriptsCron": s.scriptsCronSupported(), "scriptsRule": s.scriptsRuleSupported(),
+			"embedded": s.embedded, "rewriteBody": s.httpRewriteBodySupported(), "scripts": s.scriptsSupported(), "scriptsCron": s.scriptsCronSupported(), "scriptsRule": s.scriptsRuleSupported(),
 		},
 	})
 }
@@ -836,8 +833,6 @@ type applyCandidate struct {
 	// ruleMap names the configuration's route rules, dnsRuleMap its DNS
 	// rules.
 	ruleMap, dnsRuleMap []ruleRef
-	// fragments are how the fragments run in it.
-	fragments []fragmentStatus
 }
 
 // checkCandidate decodes the posted configuration, injects the runtime
@@ -880,22 +875,44 @@ func (s *server) checkCandidate(w http.ResponseWriter, r *http.Request) (*applyC
 		http.Error(w, marshalErr.Error(), 500)
 		return nil, false
 	}
-	checkBegan := time.Now()
-	build, err := s.buildRuntime(r.Context(), obj, nil)
-	if err != nil {
-		var failed *buildError
-		status := http.StatusInternalServerError
-		if errors.As(err, &failed) {
-			status = failed.status
-		}
-		s.logs.add(fmt.Sprintf("[kiko] Configuration check failed: %s", err.Error()))
-		writeJSON(w, status, map[string]any{"error": err.Error()})
+	runtimeConfig, err := s.injectRuntime(obj)
+	var refused *configError
+	if errors.As(err, &refused) {
+		s.logs.add(fmt.Sprintf("[kiko] Configuration refused: %s", err.Error()))
+		writeJSON(w, http.StatusUnprocessableEntity, map[string]any{"error": err.Error()})
 		return nil, false
 	}
-	runtimeConfig, out := build.runtime, build.output
+	if err != nil {
+		s.logs.add(fmt.Sprintf("[kiko] Failed to generate the run configuration: %s", err.Error()))
+		http.Error(w, err.Error(), 500)
+		return nil, false
+	}
+	candidate := filepath.Join(s.dataDir, "runtime", "candidate.json")
+	if e := atomicWrite(candidate, runtimeConfig, 0o600); e != nil {
+		http.Error(w, e.Error(), 500)
+		return nil, false
+	}
+	checkBegan := time.Now()
+	checkCtx, cancelCheck := context.WithTimeout(r.Context(), 15*time.Second)
+	out, e := s.coreCheckCommand(checkCtx, candidate).CombinedOutput()
+	cancelCheck()
+	if e != nil {
+		if errors.Is(checkCtx.Err(), context.DeadlineExceeded) {
+			s.logs.add("[kiko] Configuration check timed out (15 s)")
+			writeJSON(w, http.StatusGatewayTimeout, map[string]any{"error": "Configuration check timed out (15 s)"})
+			return nil, false
+		}
+		s.logs.add(fmt.Sprintf("[kiko] Configuration check failed: %s", strings.TrimSpace(string(out))))
+		writeJSON(w, 422, map[string]any{"error": string(out)})
+		return nil, false
+	}
+	if err := validateOutboundReferences(candidate); err != nil {
+		writeJSON(w, http.StatusUnprocessableEntity, map[string]any{"error": err.Error()})
+		return nil, false
+	}
 	s.logs.add(fmt.Sprintf("[kiko] Configuration check passed (took %s)", time.Since(checkBegan).Round(time.Millisecond)))
 	return &applyCandidate{clean: cleanConfig, runtime: runtimeConfig, disableUDP: runtimeOptions.DisableTailscaleUDPDirect, output: out,
-		ruleMap: runtimeOptions.RuleMap, dnsRuleMap: runtimeOptions.DNSRuleMap, fragments: build.fragments}, true
+		ruleMap: runtimeOptions.RuleMap, dnsRuleMap: runtimeOptions.DNSRuleMap}, true
 }
 
 func (s *server) apply(w http.ResponseWriter, r *http.Request) {
@@ -974,8 +991,6 @@ func (s *server) apply(w http.ResponseWriter, r *http.Request) {
 	}
 	s.storeRuleMap(c.ruleMap)
 	s.storeDNSRuleMap(c.dnsRuleMap, unchanged)
-	s.noteRuntimeRules(runtimeConfig)
-	s.setFragmentStatus(c.fragments)
 	s.mu.Lock()
 	s.disableTailscaleUDPDirect = c.disableUDP
 	s.persisted.LastApplied = time.Now()
@@ -1027,34 +1042,12 @@ func (s *server) coreCheckCommand(ctx context.Context, configPath string) *exec.
 }
 
 // injectRuntime makes config, a document's configuration, the one the
-// core runs: the services kiko-server talks to the core through, what the
-// core supports, and the fragments of other apps (fragments.go).
+// core runs: the services kiko-server talks to the core through, without
+// what the core or an embedded server does not support.
 func (s *server) injectRuntime(config map[string]any) ([]byte, error) {
-	fragments, err := s.loadFragments()
-	if err != nil {
+	if err := s.checkEmbeddedConfig(config); err != nil {
 		return nil, err
 	}
-	runtime, _, err := s.injectRuntimeWith(config, fragments)
-	return runtime, err
-}
-
-// injectRuntimeWith is injectRuntime with fragments as given, answering
-// their statuses.
-func (s *server) injectRuntimeWith(config map[string]any, fragments []namedFragment) ([]byte, []fragmentStatus, error) {
-	if err := s.checkEmbeddedConfig(config); err != nil {
-		return nil, nil, err
-	}
-	statuses, err := s.mergeFragments(config, fragments)
-	if err != nil {
-		return nil, nil, err
-	}
-	runtime, err := s.injectServices(config)
-	return runtime, statuses, err
-}
-
-// injectServices adds the services kiko-server talks to the core through
-// and drops what the core does not support.
-func (s *server) injectServices(config map[string]any) ([]byte, error) {
 	address, secret, err := s.runtimeController()
 	if err != nil {
 		return nil, err
@@ -1277,19 +1270,11 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 		s.mu.Unlock()
 		return errors.New(message)
 	}
-	// A stop cancels the fragments' preparation and the check alike.
-	startCtx, cancelStart := context.WithCancel(context.Background())
-	s.startCancel = cancelStart
+	checkCtx, cancelCheck := context.WithTimeout(context.Background(), 15*time.Second)
+	s.startCancel = cancelCheck
 	attempt = s.restartGeneration
 	s.state.State = "starting"
-	// A reload's recovery starts the configuration it restored, as it is.
-	recovering := s.activeReload != nil
 	s.mu.Unlock()
-	if !recovering {
-		s.prepareFragmentsForStart(startCtx)
-	}
-	checkCtx, cancelCheck := context.WithTimeout(startCtx, 15*time.Second)
-	defer cancelStart()
 	checkCommand := s.coreCheckCommand(checkCtx, configPath)
 	prepareProcess(checkCommand)
 	checkCommand.Cancel = func() error { return forceProcess(checkCommand) }
@@ -2204,8 +2189,6 @@ func (s *server) sse(w http.ResponseWriter, r *http.Request) {
 	for _, message := range s.endpointSnapshotMessages() {
 		fmt.Fprintf(w, "data: %s\n\n", message)
 	}
-	b, _ = json.Marshal(map[string]any{"type": "fragments", "data": map[string]any{"fragments": s.fragmentStatusList()}})
-	fmt.Fprintf(w, "data: %s\n\n", b)
 	for _, line := range s.logs.snapshot() {
 		b, _ = json.Marshal(map[string]any{"type": "log", "data": line})
 		fmt.Fprintf(w, "data: %s\n\n", b)
