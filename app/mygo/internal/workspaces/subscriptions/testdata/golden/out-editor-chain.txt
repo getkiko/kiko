@@ -125,17 +125,17 @@
 "服务器域名解析"
 "无"
 "代理链"
-"本机"
+"本出站"
+"→"
+"添加一跳：＋ 添加"
+"＋ 添加"
 "→"
 "第 1 跳 香港 SS"
 "香港 SS"
 "SS"
 "移除 香港 SS"
 "→"
-"添加一跳：＋ 添加"
-"＋ 添加"
-"→"
-"本出站"
+"本机"
 "通用网络配置"
 "通用网络配置"
 "核心默认"
@@ -194,16 +194,16 @@ role=3 name="服务器域名解析" box=362,320,83,14
 role=3 name="引用 DNS 模块中的服务器，用于解析当前出站的服务器域名" box=362,335,555,13
 role=18 name="服务器域名解析" box=362,353,555,30 focusable
 role=3 name="代理链" box=362,395,555,14
-role=3 name="本机" box=362,421,24,14
-role=3 name="→" box=390,421,11,14
-role=2 name="第 1 跳 香港 SS" box=405,415,104,26
-role=3 name="香港 SS" box=416,421,46,15
-role=3 name="SS" box=467,422,14,13
-role=4 name="移除 香港 SS" box=486,419,18,18 focusable
-role=3 name="→" box=513,421,11,14
-role=4 name="添加一跳：＋ 添加" box=528,415,66,26 focusable
-role=3 name="→" box=598,421,11,14
-role=3 name="本出站" box=613,421,36,14
+role=3 name="本出站" box=362,421,36,14
+role=3 name="→" box=402,421,11,14
+role=4 name="添加一跳：＋ 添加" box=417,415,66,26 focusable
+role=3 name="→" box=487,421,11,14
+role=2 name="第 1 跳 香港 SS" box=502,415,104,26
+role=3 name="香港 SS" box=513,421,46,15
+role=3 name="SS" box=564,422,14,13
+role=4 name="移除 香港 SS" box=583,419,18,18 focusable
+role=3 name="→" box=610,421,11,14
+role=3 name="本机" box=625,421,24,14
 role=3 name="通用网络配置" box=362,461,343,15
 role=18 name="通用网络配置" box=718,453,200,30 focusable
 role=3 name="使用核心默认网络参数" box=362,487,555,13
