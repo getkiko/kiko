@@ -61,10 +61,12 @@ const editAttempts = 5
 // (SeedDocument), changed by fn.
 //
 // When another client saved meanwhile, or holds the server's write gate,
-// it reads the store again and calls fn anew: fn finds what it changes by
-// ID, and changes it as the first time. An error after a save may hide a
-// save that took (a reply lost on the way): the caller reads the document
-// again and finds its entries by ID. It answers the document saved;
+// it reads the store again and calls fn anew, up to five times over about
+// a second and a half: fn finds what it changes by ID, and changes it as
+// the first time. It gives up after editTimeout, or as ctx ends. An error
+// after a save may hide a save that took (a reply lost on the way): the
+// caller reads the document again and finds its entries by ID. A document
+// fn leaves as it was is not saved. It answers the document as stored;
 // nothing is applied (ApplyDocument). Any goroutine.
 func EditDocument(ctx context.Context, serverURL, token string, fn func(doc *Doc) error) (*Doc, error) {
 	doc, _, err := editStore(ctx, serverURL, token, fn, false)
@@ -84,7 +86,12 @@ func SeedDocument(ctx context.Context, serverURL, token string, fn func(doc *Doc
 // errSeeded stops SeedDocument on a store that holds a document.
 var errSeeded = errors.New("the store holds a document")
 
+// editTimeout bounds an edit with its tries.
+const editTimeout = 30 * time.Second
+
 func editStore(ctx context.Context, serverURL, token string, fn func(doc *Doc) error, seedOnly bool) (*Doc, bool, error) {
+	ctx, cancel := context.WithTimeout(ctx, editTimeout)
+	defer cancel()
 	client := api.NewWith(serverURL, api.Options{Token: token})
 	info, err := client.Info(ctx)
 	if err != nil {
@@ -102,6 +109,9 @@ func editStore(ctx context.Context, serverURL, token string, fn func(doc *Doc) e
 		}
 		if err != nil {
 			return nil, false, err
+		}
+		if edit.unchanged {
+			return edit.doc, false, nil
 		}
 		_, err = client.SaveStore(ctx, edit.value)
 		var apiErr *api.Error
@@ -127,6 +137,8 @@ type edit struct {
 	library []*model.NetworkConfig
 	value   api.ServerStore
 	seeded  bool
+	// unchanged reports a store fn left as it was.
+	unchanged bool
 }
 
 // storedDoc is the document remote holds: its active profile's, else its
@@ -174,6 +186,7 @@ func editedStore(remote api.ServerStore, platform string, fn func(doc *Doc) erro
 	}
 	var library []*model.NetworkConfig
 	_ = json.Unmarshal(remote.NetworkConfigs, &library)
+	before := fingerprint(doc, library)
 	next := model.Clone(model.ProjectRuntimeDoc(doc, platform))
 	if err := fn(next); err != nil {
 		return edit{}, err
@@ -203,11 +216,22 @@ func editedStore(remote api.ServerStore, platform string, fn func(doc *Doc) erro
 	rawProfiles, _ := json.Marshal(profiles)
 	rawLibrary, _ := json.Marshal(library)
 	value := api.ServerStore{Revision: remote.Revision, Doc: rawDoc, Profiles: rawProfiles, NetworkConfigs: rawLibrary, ActiveProfileID: &active}
-	return edit{doc: next, library: library, value: value, seeded: seeded}, nil
+	unchanged := !seeded && fingerprint(next, library) == before
+	return edit{doc: next, library: library, value: value, seeded: seeded, unchanged: unchanged}, nil
+}
+
+// fingerprint tells a document and library apart from another.
+func fingerprint(doc *Doc, library []*model.NetworkConfig) string {
+	if library == nil {
+		library = []*model.NetworkConfig{}
+	}
+	raw, _ := json.Marshal([]any{doc, library})
+	return string(raw)
 }
 
 // ApplyDocument applies the document the kiko-server at serverURL holds
-// to its core, as the page's apply does: on this computer's platform,
+// to its core, the whole of it: what the user saved and did not apply yet
+// too. It applies as the page's apply does: on this computer's platform,
 // with its addresses and the shared library; live when live (an error
 // RestartRequired tells a change that needs the core's services
 // restarted), else restarting them, or for the core's next start while it

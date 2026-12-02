@@ -89,6 +89,12 @@ type Store struct {
 
 	listeners []func()
 	loading   bool
+	// loadAgain asks for another load once the one in flight ends.
+	loadAgain bool
+	// Seed, set by a host embedding the pages, changes the document of a
+	// first start before it is saved, as the host seeds one without the
+	// page (components.SeedDocument). UI thread.
+	Seed func(doc *model.Doc) error
 
 	// applying an apply is in flight; ApplyError the last one's failure.
 	applying   bool
@@ -155,6 +161,7 @@ func (s *Store) changed() {
 // Load reads the store from the server, completing and migrating it.
 func (s *Store) Load() {
 	if s.loading {
+		s.loadAgain = true
 		return
 	}
 	s.loading = true
@@ -176,6 +183,13 @@ func (s *Store) Load() {
 		return v, nil
 	}, func(v loaded, err error) {
 		s.loading = false
+		defer func() {
+			// A load asked for meanwhile reads what changed since.
+			if s.loadAgain {
+				s.loadAgain = false
+				s.Load()
+			}
+		}()
 		if err != nil {
 			s.LoadError = err.Error()
 			return
@@ -254,8 +268,16 @@ func (s *Store) adopt(remote *api.ServerStore, first bool) {
 	if doc == nil {
 		doc = decodeDoc(remote.Doc)
 	}
+	seed := false
 	if doc == nil {
 		doc = model.EmptyDoc(s.platform)
+		seed = first && len(profiles) == 0 && s.Seed != nil
+	}
+	if seed {
+		// The host's first-start document, as it seeds one without the page.
+		if err := s.Seed(doc); err != nil {
+			s.env.Toast(err.Error())
+		}
 	}
 	persist := false
 	if first && len(profiles) == 0 {

@@ -68,18 +68,25 @@ package documentation shows a host; in short:
 - `RoutingView` and `SetRoutingActive` show Kiko's Routing page of the
   same document with the same apply bar; its devices show their type's
   icon (the device pictures, `deviceimg`, are not linked), and its links
-  to Connections and Rewrites are left out.
+  to Connections lead to the app's own page (`Options.Pages` with
+  `PageConnections`, `Options.Navigate`, which hands the link's argument
+  to `pkg/connections`' `Page.Open`) or are left out.
 - Without a page, `SeedDocument` gives an empty server this computer's
-  first-start document (the app removes there what it does not want, as
-  the mixed inbound on 0.0.0.0:7890), `EditDocument` changes the
-  document on this computer's platform (reading it again, and calling
-  its function again, when another client saved meanwhile: the function
-  finds its entries by ID) and `ApplyDocument` applies the server's
-  document, live or restarting the core's services. An app keeps inbounds
-  of its own in the document with `NewSocksInbound` (Kiko's constructors,
-  a unique tag) and `NewInboundID`, and finds their tags with
-  `InboundTags`. A page shown meanwhile takes `Reread` after an edit and
-  `NoteApplied` with the applied document after an apply.
+  first-start document changed by the app's seed (it removes there what
+  it does not want, as the mixed inbound on 0.0.0.0:7890); the same seed
+  as `Options.Seed` serves the page's first load, so the store gets it
+  whichever saves first. `EditDocument` changes the document on this
+  computer's platform, saving only a change: when another client saved
+  meanwhile or holds the write gate, it reads again and calls its
+  function again, up to five times over about a second and a half and
+  within 30 seconds, so the function finds its entries by ID.
+  `ApplyDocument` applies the whole stored document, the user's saved
+  and not yet applied changes too, live or restarting the core's
+  services. An app keeps inbounds of its own in the document with
+  `NewSocksInbound` (Kiko's constructors, a unique tag) and
+  `NewInboundID`, and finds their tags with `InboundTags`. A page shown
+  meanwhile takes `Reread` after an edit and `NoteApplied` with the
+  applied document, and whether it was live, after an apply.
 
 Its `TestDependencies` keeps the packages it links to those `LICENSE`
 names.

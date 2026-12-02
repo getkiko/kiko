@@ -9,8 +9,8 @@
 // logo, is not linked (pkg/LICENSE). Options.NoInbounds leaves out the
 // inbounds. RoutingView shows Kiko's Routing page of the same document
 // (rules, devices, the topology) with the same apply bar; its devices show
-// their type's icon instead of pictures, and its links to the pages the
-// app does not show (Connections, Rewrites) are left out.
+// their type's icon instead of pictures, and its links lead to the app's
+// own pages (Options.Pages, Navigate) or are left out.
 //
 // Without a page, SeedDocument and EditDocument change the document and
 // ApplyDocument applies it, as an app keeping inbounds of its own in it
@@ -111,7 +111,21 @@ type Options struct {
 	Shell Shell
 	// NoInbounds leaves out the Inbounds section.
 	NoInbounds bool
+	// Seed changes the document of a first start before it is saved,
+	// whether the page reads an empty store first or SeedDocument seeds
+	// it: the app passes both the same function, so the store gets its
+	// seed whichever saves first.
+	Seed func(doc *Doc) error
+	// Pages are the app's own pages the Routing page's links lead to
+	// (PageConnections), which Navigate shows with the link's arg; without
+	// them those links are left out.
+	Pages    []string
+	Navigate func(page string, arg any)
 }
+
+// PageConnections is the Connections page (pkg/connections' Page.Open
+// takes the arg of a link to it).
+const PageConnections = env.PageConnections
 
 // Components is the page of one kiko-server.
 type Components struct {
@@ -146,6 +160,11 @@ func New(o Options) *Components {
 	ctx, cancel := context.WithCancel(context.Background())
 	e.SetContext(ctx)
 	s := store.New(e)
+	s.Seed = o.Seed
+	e.SetPages(o.Pages...)
+	if o.Navigate != nil {
+		e.SetNavigator(o.Navigate)
+	}
 	return &Components{env: e, store: s, cancel: cancel, page: subscriptions.New(e, s, subscriptions.Options{NoInbounds: o.NoInbounds})}
 }
 
@@ -214,12 +233,13 @@ func (p *Components) RoutingView(c *ui.Context) {
 }
 
 // NoteApplied takes doc, which ApplyDocument answered, as the document the
-// core runs: the page's unapplied changes and its marks follow, as after
-// its own apply. The app calls it after each ApplyDocument that succeeded.
+// core runs, applied live or not: the page's unapplied changes, its last
+// apply's failure and the marks to close connections follow, as after its
+// own apply. The app calls it after each ApplyDocument that succeeded.
 // UI thread.
-func (p *Components) NoteApplied(doc *Doc) {
+func (p *Components) NoteApplied(doc *Doc, live bool) {
 	if doc != nil {
-		p.store.NoteAppliedElsewhere(doc)
+		p.store.NoteAppliedElsewhere(doc, live)
 	}
 }
 
@@ -228,8 +248,9 @@ func (p *Components) NoteApplied(doc *Doc) {
 // that saved. UI thread.
 func (p *Components) Reread() {
 	if !p.store.Loaded {
-		p.loading = false
-		p.load()
+		// A load in flight reads again once it ends.
+		p.loading = true
+		p.store.Load()
 		return
 	}
 	p.store.Resync()

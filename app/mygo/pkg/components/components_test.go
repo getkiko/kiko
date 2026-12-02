@@ -40,12 +40,15 @@ type fixture struct {
 	tt   *ui.Tester
 }
 
-func newFixture(t *testing.T) *fixture {
+func newFixture(t *testing.T) *fixture { return newFixtureWith(t, Options{NoInbounds: true}) }
+
+func newFixtureWith(t *testing.T, o Options) *fixture {
 	t.Helper()
 	f := &fixture{t: t, srv: testkit.NewServer(t)}
 	raw, _ := json.Marshal(sampleDoc())
 	f.srv.SetStore(api.ServerStore{Revision: 1, Doc: raw, Profiles: json.RawMessage("[]")})
-	f.page = New(Options{ServerURL: f.srv.URL, NoInbounds: true})
+	o.ServerURL = f.srv.URL
+	f.page = New(o)
 	t.Cleanup(f.page.Close)
 	f.tt = ui.NewTester(f.page.View, 1280, 900)
 	testkit.Until(t, f.tt, f.page.Loaded)
@@ -339,20 +342,132 @@ func TestSharedStream(t *testing.T) {
 	}
 }
 
-// The Routing page shows Kiko's routing of the same document, without
-// links to the pages the app does not show, and shares the apply bar.
+// The Routing page shows Kiko's routing of the same document; its link to
+// the Connections page shows only where the app has one, and leads there.
 func TestRoutingView(t *testing.T) {
+	defaultMenu := func(f *fixture) []string {
+		tt := ui.NewTester(f.page.RoutingView, 1280, 900)
+		f.page.SetRoutingActive(true)
+		testkit.Until(t, tt, func() bool { return tt.HasText(locales.CommonDefaultOutbound()) })
+		if err := tt.RightClick(locales.CommonDefaultOutbound()); err != nil {
+			t.Fatal(err)
+		}
+		tt.Frame()
+		f.tt = tt
+		return tt.Menu()
+	}
 	f := newFixture(t)
-	tt := ui.NewTester(f.page.RoutingView, 1280, 900)
-	f.page.SetRoutingActive(true)
-	testkit.Until(t, tt, func() bool { return tt.HasText(locales.CommonDefaultOutbound()) })
-	if tt.HasText(locales.CommonViewInConnections()) {
-		t.Error("link to Connections shown")
+	if menu := defaultMenu(f); slices.Contains(menu, locales.CommonViewInConnections()) {
+		t.Errorf("link to Connections in %q", menu)
 	}
 	f.page.SetRoutingActive(false)
 	f.page.Close()
 	f.page.SetRoutingActive(true)
 	if f.page.routingActive {
 		t.Fatal("a closed page became active")
+	}
+
+	var opened []string
+	f = newFixtureWith(t, Options{Pages: []string{PageConnections}, Navigate: func(page string, arg any) { opened = append(opened, page) }})
+	menu := defaultMenu(f)
+	if !slices.Contains(menu, locales.CommonViewInConnections()) {
+		t.Fatalf("no link to Connections in %q", menu)
+	}
+	if err := f.tt.ChooseMenuItem(locales.CommonViewInConnections()); err != nil {
+		t.Fatal(err)
+	}
+	f.tt.Frame()
+	if !slices.Equal(opened, []string{PageConnections}) {
+		t.Fatalf("opened %q", opened)
+	}
+}
+
+// NoteApplied takes a document applied without the page: a live apply
+// spends the marks it satisfies and keeps the others, one restarting the
+// core's services spends them all; the last apply's failure clears.
+func TestNoteApplied(t *testing.T) {
+	f := newFixture(t)
+	s := f.page.store
+	s.SetInterrupt("r_done", "out_ss", "out_sel", true)
+	s.SetInterrupt("r_later", "out_ss", "out_sel", true)
+	s.SetInterrupt("r_gone", "out_ss", "out_sel", true)
+	s.ApplyError = "failed before"
+	doc := sampleDoc()
+	doc.Route.Rules = []*model.RouteRule{
+		{ID: "r_done", Enabled: true, Action: model.ActionRoute, Outbound: model.Some("out_sel")},
+		{ID: "r_later", Enabled: true, Action: model.ActionRoute, Outbound: model.Some("out_ss")},
+	}
+	f.page.NoteApplied(doc, true)
+	if rules := s.InterruptRules(); !slices.Equal(rules, []string{"r_later"}) || s.ApplyError != "" {
+		t.Fatalf("marks %q, error %q", rules, s.ApplyError)
+	}
+	if exit, ok := s.AppliedExit("r_done"); !ok || exit != "out_sel" {
+		t.Fatalf("applied exit %q %v", exit, ok)
+	}
+	f.page.NoteApplied(doc, false)
+	if rules := s.InterruptRules(); len(rules) != 0 {
+		t.Fatalf("marks after a restart %q", rules)
+	}
+}
+
+// Reread while the document loads reads it again once the load ends.
+func TestRereadWhileLoading(t *testing.T) {
+	srv := testkit.NewServer(t)
+	raw, _ := json.Marshal(sampleDoc())
+	srv.SetStore(api.ServerStore{Revision: 1, Doc: raw, Profiles: json.RawMessage("[]")})
+	page := New(Options{ServerURL: srv.URL})
+	t.Cleanup(page.Close)
+	tt := ui.NewTester(page.Frame, 400, 300)
+	page.Reread()
+	page.Reread()
+	testkit.Until(t, tt, func() bool {
+		n := 0
+		for _, r := range srv.Requests() {
+			if strings.HasPrefix(r, "GET /api/v1/store") {
+				n++
+			}
+		}
+		return page.Loaded() && n == 2
+	})
+}
+
+// The host's seed takes whichever saves first: the page's first load of
+// an empty store, or SeedDocument, the other then finding it.
+func TestSeedRace(t *testing.T) {
+	seed := func(doc *Doc) error {
+		doc.Inbounds = nil
+		return nil
+	}
+	srv := testkit.NewServer(t)
+	srv.Route(http.MethodGet, "/info", testkit.JSON(api.ServerInfo{Version: "test", OS: "darwin", Arch: "arm64"}))
+	// The page's first save waits while SeedDocument saves.
+	release := make(chan struct{})
+	held := false
+	srv.Route(http.MethodPut, "/store", func(w http.ResponseWriter, r *http.Request) {
+		if !held {
+			held = true
+			<-release
+		}
+		srv.Unroute(http.MethodPut, "/store")
+		srv.Config.Handler.ServeHTTP(w, r)
+	})
+	page := New(Options{ServerURL: srv.URL, Seed: seed})
+	t.Cleanup(page.Close)
+	tt := ui.NewTester(page.View, 1280, 900)
+	testkit.Until(t, tt, func() bool { return held })
+	srv.Unroute(http.MethodPut, "/store")
+	seeded, err := SeedDocument(context.Background(), srv.URL, "", seed)
+	if err != nil || !seeded {
+		t.Fatalf("seed: %v %v", seeded, err)
+	}
+	close(release)
+	testkit.Until(t, tt, func() bool { return page.Loaded() && !page.store.Saving() && page.store.Version() > 0 })
+	for _, doc := range []*model.Doc{model.DecodeDoc(srv.Store().Doc), page.Doc()} {
+		if doc == nil || len(doc.Inbounds) != 0 {
+			t.Fatalf("an unseeded document: %+v", doc)
+		}
+	}
+	if seeded, err := SeedDocument(context.Background(), srv.URL, "", seed); err != nil || seeded {
+		t.Fatalf("seeded twice: %v %v", seeded, err)
 	}
 }

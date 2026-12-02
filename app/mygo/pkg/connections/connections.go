@@ -199,6 +199,11 @@ func (p *Page) Close() {
 	p.cancel()
 }
 
+// Open shows what a link of another page asks, as the arg of a link to
+// the Connections page from components' Routing page (Options.Navigate):
+// the connections of a rule, or one connection. UI thread.
+func (p *Page) Open(arg any) { p.ws.Open(arg) }
+
 // Frame runs the page's background work's results without drawing it.
 // UI thread.
 func (p *Page) Frame(c *ui.Context) { p.env.Drain(c) }

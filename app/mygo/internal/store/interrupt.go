@@ -84,13 +84,47 @@ func (s *Store) NoteApplied(doc *model.Doc) {
 
 // NoteAppliedElsewhere records doc as applied another way than this
 // store's apply, as a host applying without the page (components'
-// ApplyDocument): the rules' exits and the scopes it ran, and the
-// interruption marks spent, their changes having run without closing the
-// connections. UI thread.
-func (s *Store) NoteAppliedElsewhere(doc *model.Doc) {
-	s.ClearInterrupts()
+// ApplyDocument): the rules' exits and the scopes it ran, the last apply's
+// failure and outcome cleared. A live apply spends the interruption marks
+// doc satisfies (their rules go to the marked outbound, or are gone or
+// off; their devices run the marked scope, or are gone), keeping the
+// others for a later apply; one restarting the core's services closed
+// every connection and spends them all. UI thread.
+func (s *Store) NoteAppliedElsewhere(doc *model.Doc, live bool) {
+	if live {
+		marks := s.loadInterrupts()
+		for id, mark := range marks {
+			satisfied := true
+			for _, r := range doc.Route.Rules {
+				if r.ID == id && r.Enabled && (r.Action == "" || r.Action == model.ActionRoute) {
+					satisfied = r.Outbound.ID() == mark.Exit
+				}
+			}
+			if satisfied {
+				delete(marks, id)
+			}
+		}
+		s.saveInterrupts(marks)
+		profiles := s.loadProfileMarks()
+		for id, mark := range profiles {
+			satisfied := true
+			for _, d := range model.ProfileDevices(doc) {
+				if d.ID == id {
+					satisfied = model.ActiveScope(d) == mark.To
+				}
+			}
+			if satisfied {
+				delete(profiles, id)
+			}
+		}
+		s.saveProfileMarks(profiles)
+	} else {
+		s.ClearInterrupts()
+	}
 	s.NoteApplied(doc)
+	s.ApplyError, s.interrupted = "", InterruptResult{}
 	s.RefreshApplied()
+	s.changed()
 }
 
 func (s *Store) appliedExits() map[string]string {
