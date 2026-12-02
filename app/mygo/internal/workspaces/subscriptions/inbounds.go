@@ -265,6 +265,9 @@ func inboundFacts(in *model.Inbound) (main, note string, mono bool) {
 		return addr, strings.Join(parts, " · "), true
 	case "burrow":
 		return jsv.StringOr(in.Fields["signal_address"], "—"), locales.SubHolePunchSignaling(), true
+	case "packet":
+		// The socket its peer's IP packets come over.
+		return jsv.StringOr(in.Fields["listen"], "—"), locales.T(schema.TypeLabel["packet"]), true
 	}
 	listen, port := inboundListen(in)
 	if port != "" {

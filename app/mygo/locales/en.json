@@ -16560,6 +16560,10 @@
   "@schemaSkipCertVerify": {
     "description": "pkg/schema/tables_gen.go:236 init"
   },
+  "schemaSocketPath": "Socket path",
+  "@schemaSocketPath": {
+    "description": "pkg/schema/tables_gen.go:1136 init"
+  },
   "schemaSs2022PasswordHint": "2022-* methods need 16 or 32 bytes after Base64 decoding",
   "@schemaSs2022PasswordHint": {
     "description": "pkg/schema/tables_gen.go:1536 init"
@@ -16811,6 +16815,10 @@
   "schemaTypeOpenvpnServer": "OpenVPN server",
   "@schemaTypeOpenvpnServer": {
     "description": "pkg/schema/tables_gen.go:2935 init"
+  },
+  "schemaTypePacket": "IP packets",
+  "@schemaTypePacket": {
+    "description": "pkg/schema/tables_gen.go:2851 init"
   },
   "schemaTypeSelector": "Selector (manual)",
   "@schemaTypeSelector": {

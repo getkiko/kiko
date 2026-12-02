@@ -1132,6 +1132,12 @@ func init() {
 			{Key: "tcp_keep_alive_interval", Label: "TCP keep-alive 探测时间", Type: Duration, Adv: true, Placeholder: "15s", Group: "listen"},
 			{Key: "udp_timeout", Label: "UDP 会话超时", Type: Duration, Adv: true, Placeholder: "5m", Group: "listen"},
 		},
+		"packet": []Field{
+			{Key: "listen", Label: "套接字路径", Type: Text, Placeholder: "/path/kiko.sock", Required: true},
+			{Key: "address", Label: "接口地址", Type: List, Placeholder: "172.18.0.1/30", Item: ItemCIDR},
+			{Key: "mtu", Label: "MTU", Type: Number, Def: float64(1500), Min: num(576), Max: num(65535)},
+			{Key: "udp_timeout", Label: "UDP 会话超时", Type: Duration, Adv: true, Placeholder: "5m"},
+		},
 		"redirect": []Field{
 			{Key: "listen", Label: "监听地址", Type: Combo, Placeholder: ":: 或 0.0.0.0", Presets: []Preset{{"127.0.0.1", "仅本机 · 127.0.0.1"}, {"0.0.0.0", "所有 IPv4 · 0.0.0.0"}, {"::", "所有 IPv4 + IPv6 · ::"}}, Def: "::", Span: 8},
 			{Key: "listen_port", Label: "监听端口", Type: Number, Placeholder: "随机端口", Action: ActionRandomPort, Min: num(1), Max: num(65535), Span: 4, Required: true},
@@ -2842,6 +2848,7 @@ func init() {
 		"bridge":         "Bridge",
 		"tor":            "Tor",
 		"redirect":       "Redirect",
+		"packet":         "IP 数据包",
 		"tproxy":         "TProxy",
 		"wireguard":      "WireGuard",
 		"ssh":            "SSH",

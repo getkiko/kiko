@@ -39,6 +39,22 @@ func NewSocksInbound(doc *Doc, id, tag string, port int, user, pass string) *Inb
 	return in
 }
 
+// NewPacketInbound is a packet inbound of doc: the core listens on the
+// unix socket at path and takes the IP packets its peer (a virtual
+// machine's network) sends, its flows entering the rules as any
+// inbound's, with ID id and a tag from vm no other entry of doc has. mtu
+// 0 is the core's 1500. Kiko lists it with the inbounds but offers it
+// only to apps. It is not added to doc.
+func NewPacketInbound(doc *Doc, id, vm, path string, mtu int) *Inbound {
+	in := model.MakeInbound("packet", model.UniqueTag(vm, model.AllTags(doc)), doc.Platform, doc.IPv6Enabled)
+	in.ID = id
+	in.Fields["listen"] = path
+	if mtu > 0 {
+		in.Fields["mtu"] = float64(mtu)
+	}
+	return in
+}
+
 // InboundTags are the tags the core runs doc's enabled inbounds under, by
 // the inbounds' IDs, as applying doc names them.
 func InboundTags(doc *Doc) map[string]string {

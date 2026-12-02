@@ -83,7 +83,9 @@ package documentation shows a host; in short:
   `ApplyDocument` applies the whole stored document, the user's saved
   and not yet applied changes too, live or restarting the core's
   services. An app keeps inbounds of its own in the document with
-  `NewSocksInbound` (Kiko's constructors, a unique tag) and
+  `NewSocksInbound` or `NewPacketInbound` (IP packets over a unix
+  socket, as a virtual machine's network hands them; Kiko's constructors,
+  a unique tag) and
   `NewInboundID`, and finds their tags with `InboundTags`. A page shown
   meanwhile takes `Reread` after an edit and `NoteApplied` with the
   applied document, and whether it was live, after an apply.
