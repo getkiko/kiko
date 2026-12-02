@@ -87,6 +87,14 @@ package documentation shows a host; in short:
   `NewInboundID`, and finds their tags with `InboundTags`. A page shown
   meanwhile takes `Reread` after an edit and `NoteApplied` with the
   applied document, and whether it was live, after an apply.
+- An app routing its inbounds itself writes Kiko's own model:
+  `NewInboundRule` is a rule of one inbound in the scope matched before
+  every device (after Kiko's sniffing and DNS hijack), `SetRuleTarget`
+  sends it to an outbound or Kiko's reject (`RejectTarget`), and
+  `TargetProblem` says, as an apply would, why a target cannot take it.
+  `NewSocksOutbound` and `ChainedCopy` make nodes and chains as Kiko's
+  editors do; `OutboundSelect` is Kiko's outbound picker, in Kiko's
+  theme, with the reject action offered when asked.
 
 Its `TestDependencies` keeps the packages it links to those `LICENSE`
 names.
