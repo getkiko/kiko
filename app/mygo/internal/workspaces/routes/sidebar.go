@@ -201,14 +201,14 @@ func (w *Workspace) deviceMenu(c *ui.Context, m *ui.Menu, doc *model.Doc, scope 
 			}
 		}
 	})
-	if dev != nil && dev.ID != model.LocalDeviceID {
+	if dev != nil && dev.ID != model.LocalDeviceID && (w.canPickImages() || dev.Image != "") {
 		m.Separator()
 		if dev.Image == "" {
 			if m.Item(locales.RoutesChooseImage2()).Chosen() {
 				w.chooseImage(dev.ID)
 			}
 		} else {
-			if m.Item(locales.RoutesChangeImage()).Chosen() {
+			if w.canPickImages() && m.Item(locales.RoutesChangeImage()).Chosen() {
 				w.chooseImage(dev.ID)
 			}
 			if m.Item(locales.RoutesRemoveImage()).Chosen() {

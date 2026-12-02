@@ -11,20 +11,26 @@ import (
 // makes available under the MIT License too. Another one joining them
 // fails this test: it must hold no third party's code under another
 // license, and pkg/LICENSE must name it, before it is added here. The
-// package endpoints, with Tailscale's logo (tailscalemark), stays out.
+// package endpoints, with Tailscale's logo (tailscalemark), and the
+// devices' pictures (deviceimg, which the Routing page takes from Kiko's
+// main) stay out.
 var allowedDeps = []string{
 	"internal/api",
 	"internal/emit",
 	"internal/env",
 	"internal/forms",
 	"internal/kit",
+	"internal/mitmpolicy",
 	"internal/model",
 	"internal/nodeview",
+	"internal/nodeview/exits",
 	"internal/plugin",
+	"internal/procicon",
 	"internal/servers",
 	"internal/store",
 	"internal/supervisor",
 	"internal/timefmt",
+	"internal/workspaces/routes",
 	"internal/workspaces/subscriptions",
 	"locales",
 	"pkg/components",

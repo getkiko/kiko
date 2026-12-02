@@ -10,7 +10,6 @@ import (
 	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/egoist/mygo/ui"
-	"github.com/getkiko/kiko/app/mygo/internal/deviceimg"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -104,7 +103,7 @@ func (w *Workspace) avatarBitmap(dark bool, d *model.RouteDevice) *ui.Bitmap {
 			}
 		} else {
 			var bitmap *ui.Bitmap
-			if data, err := deviceimg.Decode(d.Image); err == nil {
+			if data, err := deviceImages.decode(d.Image); err == nil {
 				bitmap, _ = ui.DecodeBitmap(data)
 			}
 			w.avatarPut(key, bitmap)
@@ -125,10 +124,10 @@ func (w *Workspace) builtinBitmap(dark bool, name string) *ui.Bitmap {
 		w.avatars, w.avatarUsed = map[string]*ui.Bitmap{}, map[string]uint64{}
 	}
 	key := "b:" + name
-	load := deviceimg.Builtin
+	load := deviceImages.builtin
 	if dark {
 		key += ":dark"
-		load = deviceimg.BuiltinDark
+		load = deviceImages.builtinDark
 	}
 	if b, ok := w.avatarGet(key); ok {
 		return b
@@ -152,6 +151,59 @@ func (w *Workspace) deviceAvatar(c *ui.Context, d *model.RouteDevice, icon kit.S
 	ui.Box(c).Size(avatarSize, avatarSize).Shrink(0).Center().Children(func() { kit.Icon(c, icon, 18) })
 }
 
+// ---- the pictures ----
+
+// DeviceImages are the devices' pictures: the built-in ones and the
+// custom ones' codec (package deviceimg, which holds others' pictures and
+// stays out of what pkg/LICENSE grants). Kiko's main installs them; without
+// them devices show their type's icon and take no custom picture.
+type DeviceImages struct {
+	Builtin, BuiltinDark func(key string) ([]byte, bool)
+	Decode               func(dataURL string) ([]byte, error)
+	Compress             func(data []byte) (string, error)
+}
+
+// deviceImages are the pictures SetDeviceImages installed.
+var deviceImages DeviceImages
+
+// SetDeviceImages installs the devices' pictures, before any workspace
+// shows.
+func SetDeviceImages(images DeviceImages) { deviceImages = images }
+
+func (i DeviceImages) builtin(key string) ([]byte, bool) {
+	if i.Builtin == nil {
+		return nil, false
+	}
+	return i.Builtin(key)
+}
+
+func (i DeviceImages) builtinDark(key string) ([]byte, bool) {
+	if i.BuiltinDark == nil {
+		return nil, false
+	}
+	return i.BuiltinDark(key)
+}
+
+func (i DeviceImages) decode(dataURL string) ([]byte, error) {
+	if i.Decode == nil {
+		return nil, errors.New("no device pictures")
+	}
+	return i.Decode(dataURL)
+}
+
+func (i DeviceImages) compress(data []byte) (string, error) {
+	if i.Compress == nil {
+		return "", errors.New("no device pictures")
+	}
+	return i.Compress(data)
+}
+
+// canPickImages reports whether a device can take a custom picture: the
+// codec is installed and the shell opens files.
+func (w *Workspace) canPickImages() bool {
+	return deviceImages.Compress != nil && w.env.SavesFiles()
+}
+
 // ---- custom picture ----
 
 var imageFilter = locales.Lazy(func() env.FileFilter {
@@ -166,7 +218,7 @@ func (w *Workspace) pickImage(done func(image string, problem string)) {
 		return
 	}
 	shell := w.env.Shell
-	if shell == nil {
+	if shell == nil || !w.canPickImages() {
 		done("", locales.CommonCannotChooseFile())
 		return
 	}
@@ -180,7 +232,7 @@ func (w *Workspace) pickImage(done func(image string, problem string)) {
 		if err != nil || !ok {
 			return result{}, err
 		}
-		image, err := deviceimg.Compress(data)
+		image, err := deviceImages.compress(data)
 		return result{image, true}, err
 	}, func(r result, err error) {
 		w.picking = false
@@ -294,7 +346,7 @@ func (w *Workspace) imageRow(c *ui.Context, d *deviceDialog) {
 			if dev.Image != "" {
 				label = locales.RoutesChange()
 			}
-			kit.Button(c, label, kit.ButtonOptions{Small: true, Disabled: w.picking}).OnClick(func() {
+			kit.Button(c, label, kit.ButtonOptions{Small: true, Disabled: w.picking || !w.canPickImages()}).OnClick(func() {
 				w.pickImage(func(image, problem string) {
 					if problem != "" {
 						d.validation = problem

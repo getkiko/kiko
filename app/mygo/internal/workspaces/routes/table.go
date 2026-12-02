@@ -259,7 +259,9 @@ func (w *Workspace) moduleGroupRow(c *ui.Context, r tableRow) {
 		kit.Icon(c, kit.SymLayers, 14).TextColor(k.Label3)
 		kit.Clipped(c, locales.T(model.ModuleRuleGroupPrefix)+r.moduleName, kit.FontTable, 600).Grow(1)
 		kit.Badge(c, fmt.Sprint(r.count), kit.Neutral)
-		kit.IconButton(c, kit.SymArrowRight, locales.CommonGoToModule(), kit.IconButtonOptions{Size: 24, IconSize: 13}).OnClick(func() { w.openModule(r.moduleID) })
+		if w.env.CanNavigate(env.PageRewrites) {
+			kit.IconButton(c, kit.SymArrowRight, locales.CommonGoToModule(), kit.IconButtonOptions{Size: 24, IconSize: 13}).OnClick(func() { w.openModule(r.moduleID) })
+		}
 	})
 }
 
@@ -291,7 +293,7 @@ func (w *Workspace) moduleRuleRow(c *ui.Context, r tableRow) {
 		if m.Item(locales.CommonCopy()).Chosen() {
 			c.WriteClipboard(rule.Summary)
 		}
-		if m.Item(locales.CommonGoToModule()).Chosen() {
+		if w.env.CanNavigate(env.PageRewrites) && m.Item(locales.CommonGoToModule()).Chosen() {
 			w.openModule(r.moduleID)
 		}
 		w.exitTests(m, rule.targetID, true)
@@ -366,7 +368,7 @@ func (w *Workspace) ruleRow(c *ui.Context, doc *model.Doc, t policyTable, r tabl
 		b.TextColor(k.Label2)
 	}
 	b.PopoverMenu(func(m *ui.Menu) {
-		if !dns && m.Item(locales.CommonViewInConnections()).Chosen() {
+		if !dns && w.env.CanNavigate(env.PageConnections) && m.Item(locales.CommonViewInConnections()).Chosen() {
 			w.env.Navigate(env.PageConnections, env.ConnectionsView{Filter: map[string][]string{"rule": {ruleLabel(r.ordinal, name)}}})
 		}
 		if kept {
@@ -513,7 +515,7 @@ func (w *Workspace) pinnedRow(c *ui.Context, doc *model.Doc, r tableRow) {
 	case b.Hovered():
 		b.Background(k.RowHover)
 	}
-	view := !dns && w.owner != model.PreDeviceID
+	view := !dns && w.owner != model.PreDeviceID && w.env.CanNavigate(env.PageConnections)
 	exit := w.fallbackExit(doc, dns)
 	if view || w.hasExitTests(exit) {
 		b.PopoverMenu(func(m *ui.Menu) {

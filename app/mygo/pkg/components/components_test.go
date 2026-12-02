@@ -1,7 +1,9 @@
 package components
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"slices"
 	"strings"
@@ -167,6 +169,90 @@ func TestCloseAndReconfigure(t *testing.T) {
 	f.page.Close()
 	f.page.SetActive(true)
 	if f.page.active {
+		t.Fatal("a closed page became active")
+	}
+}
+
+// An app keeps an inbound of its own in the document without a page: made
+// as Kiko makes one, saved over another client's save, applied live.
+func TestHeadlessInbound(t *testing.T) {
+	srv := testkit.NewServer(t)
+	raw, _ := json.Marshal(sampleDoc())
+	srv.SetStore(api.ServerStore{Revision: 1, Doc: raw, Profiles: json.RawMessage("[]")})
+	ctx := context.Background()
+	id := NewInboundID()
+	// Another client saves first: the edit reads again and saves on it.
+	conflicts := 1
+	srv.Route(http.MethodPut, "/store", func(w http.ResponseWriter, r *http.Request) {
+		if conflicts > 0 {
+			conflicts--
+			current := srv.Store()
+			current.Revision++
+			srv.SetStore(current)
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusConflict)
+			_ = json.NewEncoder(w).Encode(current)
+			return
+		}
+		srv.Unroute(http.MethodPut, "/store")
+		srv.Config.Handler.ServeHTTP(w, r)
+	})
+	calls := 0
+	doc, err := EditDocument(ctx, srv.URL, "", func(doc *Doc) error {
+		calls++
+		doc.Inbounds = append(doc.Inbounds, NewSocksInbound(doc, id, "mixed-in", 20000, "vm", "secret"))
+		return nil
+	})
+	if err != nil || calls != 2 {
+		t.Fatalf("edit: %v, %d calls", err, calls)
+	}
+	saved := model.DecodeDoc(srv.Store().Doc)
+	var in *Inbound
+	for _, x := range saved.Inbounds {
+		if x.ID == id {
+			in = x
+		}
+	}
+	if in == nil || in.Type != "socks" || in.Tag != "mixed-in 2" || in.Fields["listen"] != "127.0.0.1" || in.Fields["listen_port"] != 20000.0 ||
+		in.Fields["auth_enabled"] != true || in.Fields["username"] != "vm" || in.Fields["password"] != "secret" {
+		t.Fatalf("inbound %+v", in)
+	}
+	if tags := InboundTags(doc); tags[id] != "mixed-in 2" {
+		t.Fatalf("tags %v", tags)
+	}
+	// fn's error saves nothing.
+	revision := srv.Store().Revision
+	if _, err := EditDocument(ctx, srv.URL, "", func(*Doc) error { return errors.New("no") }); err == nil || srv.Store().Revision != revision {
+		t.Fatal("a refused edit saved")
+	}
+	var applied map[string]any
+	srv.Route(http.MethodPost, "/apply/live", func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewDecoder(r.Body).Decode(&applied)
+		testkit.JSON(map[string]any{"applied": true, "live": true})(w, r)
+	})
+	if err := ApplyDocument(ctx, srv.URL, "", nil, true); err != nil {
+		t.Fatal(err)
+	}
+	encoded, _ := json.Marshal(applied)
+	if !strings.Contains(string(encoded), `"tag":"mixed-in 2"`) || !strings.Contains(string(encoded), `"username":"vm"`) {
+		t.Fatalf("applied %s", encoded)
+	}
+}
+
+// The Routing page shows Kiko's routing of the same document, without
+// links to the pages the app does not show, and shares the apply bar.
+func TestRoutingView(t *testing.T) {
+	f := newFixture(t)
+	tt := ui.NewTester(f.page.RoutingView, 1280, 900)
+	f.page.SetRoutingActive(true)
+	testkit.Until(t, tt, func() bool { return tt.HasText(locales.CommonDefaultOutbound()) })
+	if tt.HasText(locales.CommonViewInConnections()) {
+		t.Error("link to Connections shown")
+	}
+	f.page.SetRoutingActive(false)
+	f.page.Close()
+	f.page.SetRoutingActive(true)
+	if f.page.routingActive {
 		t.Fatal("a closed page became active")
 	}
 }

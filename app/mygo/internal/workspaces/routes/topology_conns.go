@@ -346,8 +346,10 @@ func (w *Workspace) ruleConnsSection(c *ui.Context, t ruleConnTarget, rule strin
 			r.busy = false
 			w.fetchRuleConns()
 		}
-		kit.Button(c, locales.CommonViewInConnections(), kit.ButtonOptions{Small: true, Variant: kit.TextButton, Icon: kit.SymArrowRight}).
-			OnClick(func() { w.env.Navigate(env.PageConnections, w.ruleConnsView(rule)) })
+		if w.env.CanNavigate(env.PageConnections) {
+			kit.Button(c, locales.CommonViewInConnections(), kit.ButtonOptions{Small: true, Variant: kit.TextButton, Icon: kit.SymArrowRight}).
+				OnClick(func() { w.env.Navigate(env.PageConnections, w.ruleConnsView(rule)) })
+		}
 	}, func() {
 		empty := func(title string) {
 			ui.Column(c).Height(132).Shrink(0).Children(func() { kit.EmptyState(c, kit.SymCable, title, "", nil) })
@@ -395,7 +397,7 @@ func (w *Workspace) ruleConnRow(c *ui.Context, row *api.ConnectionRow, processes
 		if m.Item(locales.RoutesCopyTarget()).Chosen() {
 			c.WriteClipboard(target)
 		}
-		if m.Item(locales.RoutesViewThisConnection()).Chosen() {
+		if w.env.CanNavigate(env.PageConnections) && m.Item(locales.RoutesViewThisConnection()).Chosen() {
 			w.env.Navigate(env.PageConnections, env.ConnectionsView{ConnectionID: id, State: w.ruleConnState(row)})
 		}
 	})

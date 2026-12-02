@@ -12,7 +12,7 @@ too, as [LICENSE](LICENSE) says, with the app's packages `proxyui`,
 | `schema` | The sing-box field tables of every inbound, outbound, endpoint and service type: forms, visibility, validation; its texts go through `schema.SetLocalizer` |
 | `subscription` | Share links (parse and format), the `Subscription-Userinfo` header, and a subscription converter (sing-box JSON, Clash YAML, share links) |
 | `proxyui` | Kiko's editor of proxy subscriptions and nodes for another app's window: the cards, editors, add menu and clipboard import of Kiko's Components page, the proxy chain editor, and the library behind them (`NewDoc`, `Encode`, `Decode`, `Apply`, `SingBox`) |
-| `components` | Kiko's Components page for another app's window, showing a kiko-server's document (`kiko-server --embedded`): subscriptions, outbounds and policy groups, with an apply bar |
+| `components` | Kiko's Components and Routing pages for another app's window, showing a kiko-server's document (`kiko-server --embedded`): subscriptions, outbounds, policy groups and rules, with an apply bar; and the document edited and applied without a page |
 | `connections` | Kiko's Connections page for another app's window, showing a kiko-server's connections and DNS queries (`kiko-server --embedded`), optionally its HTTP requests |
 
 ## proxyui
@@ -65,6 +65,16 @@ package documentation shows a host; in short:
   the tags the core runs the outbounds under, by their IDs.
 - It shows neither endpoints (the package endpoints is not linked) nor,
   with `Options.NoInbounds`, inbounds.
+- `RoutingView` and `SetRoutingActive` show Kiko's Routing page of the
+  same document with the same apply bar; its devices show their type's
+  icon (the device pictures, `deviceimg`, are not linked), and its links
+  to Connections and Rewrites are left out.
+- Without a page, `EditDocument` changes the document (reading it again
+  when another client saved meanwhile) and `ApplyDocument` applies it,
+  live or restarting the core's services: an app keeps inbounds of its
+  own in the document with `NewSocksInbound` (Kiko's constructors, a
+  unique tag) and `NewInboundID`, and finds their tags with
+  `InboundTags`; `Reread` brings a page up to date then.
 
 Its `TestDependencies` keeps the packages it links to those `LICENSE`
 names.

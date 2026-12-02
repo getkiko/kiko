@@ -29,6 +29,7 @@ packages in this directory:
     app/mygo/internal/supervisor
     app/mygo/internal/timefmt
     app/mygo/internal/workspaces/connections
+    app/mygo/internal/workspaces/routes
     app/mygo/internal/workspaces/subscriptions
     app/mygo/locales
 
@@ -43,6 +44,8 @@ packages above:
                                      (GPL-3.0)
     app/mygo/internal/tailscalemark  Tailscale's logo, a trademark of
                                      Tailscale Inc.
+    app/mygo/internal/deviceimg      the devices' pictures, Apple's
+                                     product images by way of appledb
 
 The symbols of app/mygo/internal/kit (symbols_gen.go,
 symbols_overview.go) are icons of Lucide (lucide-static 1.63.0), under

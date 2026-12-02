@@ -7,7 +7,14 @@
 //
 // The page shows no endpoints: the package endpoints, with Tailscale's
 // logo, is not linked (pkg/LICENSE). Options.NoInbounds leaves out the
-// inbounds.
+// inbounds. RoutingView shows Kiko's Routing page of the same document
+// (rules, devices, the topology) with the same apply bar; its devices show
+// their type's icon instead of pictures, and its links to the pages the
+// app does not show (Connections, Rewrites) are left out.
+//
+// Without a page, EditDocument changes the document and ApplyDocument
+// applies it, as an app keeping inbounds of its own in it does
+// (NewSocksInbound, InboundTags); Reread brings a page up to date then.
 //
 // # Usage
 //
@@ -22,6 +29,7 @@
 //
 //	// As the page shows and hides (and the window with it):
 //	page.SetActive(shown)
+//	page.SetRoutingActive(routingShown) // with page.RoutingView(c)
 //
 //	// The document, for an import or a picker of outbounds:
 //	doc := page.Doc()
@@ -40,8 +48,9 @@
 //
 // # Threading
 //
-// Every method but OutboundTags and RestartRequired is called on the UI
-// thread. Work the page does in the background reaches it through the
+// Every method of Components is called on the UI thread; the package's
+// functions (EditDocument, ApplyDocument, OutboundTags, InboundTags,
+// NewSocksInbound, RestartRequired) on any goroutine. Work the page does in the background reaches it through the
 // frames: the window calls View, or Frame while the page is not shown, in
 // each frame, also while the page is inactive.
 //
@@ -66,6 +75,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/store"
+	"github.com/getkiko/kiko/app/mygo/internal/workspaces/routes"
 	"github.com/getkiko/kiko/app/mygo/internal/workspaces/subscriptions"
 	"github.com/getkiko/kiko/app/mygo/locales"
 )
@@ -107,8 +117,14 @@ type Components struct {
 	env   *env.Env
 	store *store.Store
 	page  *subscriptions.Workspace
+	// routing is Kiko's Routing page (RoutingView), made as it first
+	// shows; routingActive whether it shows.
+	routing       *routes.Workspace
+	routingActive bool
 
 	loading, active, closed bool
+	// following reports that the server's event stream runs (follow).
+	following bool
 	// stale marks a Reconfigure since the document was read; hiddenAt
 	// is when the page went inactive (reread).
 	stale    bool
@@ -148,16 +164,64 @@ func (p *Components) SetActive(active bool) {
 		return
 	}
 	p.active = active
-	if active {
+	p.follow()
+	p.page.SetActive(active)
+}
+
+// SetRoutingActive starts the Routing page's live state as it shows (the
+// server's event stream and the rules' live hits); false stops it. UI
+// thread.
+func (p *Components) SetRoutingActive(active bool) {
+	if active == p.routingActive || active && p.closed {
+		return
+	}
+	p.routingActive = active
+	p.follow()
+	p.routingPage().SetActive(active)
+}
+
+// follow runs the server's event stream while a page shows. UI thread.
+func (p *Components) follow() {
+	shown := p.active || p.routingActive
+	switch {
+	case shown && !p.following:
+		p.following = true
 		p.env.Server.Start()
 		p.reread()
 		p.load()
-		p.page.SetActive(true)
+	case !shown && p.following:
+		p.following = false
+		p.env.Server.Stop()
+		p.hiddenAt = time.Now()
+	}
+}
+
+// routingPage is the Routing workspace, sharing the page's document.
+func (p *Components) routingPage() *routes.Workspace {
+	if p.routing == nil {
+		p.routing = routes.New(p.env, p.store)
+	}
+	return p.routing
+}
+
+// RoutingView builds Kiko's Routing page of the same server, which fills
+// the area it is given, with the apply bar under it. It shares the
+// Components page's document, its apply bar and its event stream. UI
+// thread.
+func (p *Components) RoutingView(c *ui.Context) {
+	p.frame(c, func() { p.routingPage().View(c) })
+}
+
+// Reread reads the document anew from the server, as after the app
+// changed it with EditDocument. UI thread.
+func (p *Components) Reread() {
+	if !p.store.Loaded {
+		p.loading = false
+		p.load()
 		return
 	}
-	p.page.SetActive(false)
-	p.env.Server.Stop()
-	p.hiddenAt = time.Now()
+	p.store.Resync()
+	p.store.RefreshApplied()
 }
 
 // Close stops the page's live state for good: Update's saved functions
@@ -168,6 +232,7 @@ func (p *Components) Close() {
 		return
 	}
 	p.SetActive(false)
+	p.SetRoutingActive(false)
 	p.closed = true
 	p.store.DropSaveWaiters(ErrClosed)
 	if p.store.Saving() {
@@ -183,7 +248,7 @@ func (p *Components) Close() {
 func (p *Components) Reconfigure(serverURL, token string) {
 	p.env.API.Retarget(serverURL, api.Options{Token: token})
 	p.stale = true
-	if p.active {
+	if p.following {
 		p.env.Server.Stop()
 		p.env.Server.Start()
 		p.reread()
@@ -216,7 +281,11 @@ func (p *Components) Frame(c *ui.Context) { p.env.Drain(c) }
 
 // View builds the page, which fills the area it is given, with the apply
 // bar under it. UI thread.
-func (p *Components) View(c *ui.Context) {
+func (p *Components) View(c *ui.Context) { p.frame(c, func() { p.page.View(c) }) }
+
+// frame builds a page, page, with the apply bar under it once the
+// document is read.
+func (p *Components) frame(c *ui.Context, page func()) {
 	theme := c.Theme()
 	kit.Apply(c)
 	defer c.SetTheme(theme)
@@ -235,7 +304,7 @@ func (p *Components) View(c *ui.Context) {
 				ui.Text(c, locales.CommonLoadingConfig()).TextColor(k.Label3)
 			})
 		default:
-			ui.Column(c).Grow(1).MinHeight(0).Children(func() { p.page.View(c) })
+			ui.Column(c).Grow(1).MinHeight(0).Children(page)
 			p.applyBar(c)
 		}
 	})

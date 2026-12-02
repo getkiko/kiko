@@ -7,6 +7,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/egoist/mygo/ui"
+	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/pkg/jsv"
@@ -64,7 +65,7 @@ func (w *Workspace) topologyPreview(c *ui.Context, doc *model.Doc, g *topoGraph)
 		ui.Box(c).Size(32, 32).Radius(9).Center().Background(k.Fill).TextColor(tone).Shrink(0).
 			Children(func() { kit.Icon(c, icon, 15) })
 	}, func() {
-		if fromModule {
+		if fromModule && w.env.CanNavigate(env.PageRewrites) {
 			kit.Button(c, locales.CommonGoToModule(), kit.ButtonOptions{Small: true, Icon: kit.SymArrowRight}).OnClick(func() {
 				w.topoPreview = ""
 				w.openModule(moduleID)
