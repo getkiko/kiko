@@ -130,12 +130,10 @@ func SingBox(doc *Doc, ids []string) ([]map[string]any, error) {
 }
 
 // ChainEditor edits *chain, a proxy chain of doc's outbounds that no
-// outbound owns, as a virtual machine's way out, left to right, each item
-// dialing through the next: the end, "+ Add" offering the outbounds that
-// may stand next to it, a chip for each hop from the last to the first
-// (dragged onto another to take its place, removed by its ×), then the
-// start, as opts names them; *chain keeps the first hop (next to the
-// start) first. A hop at fault is marked and its problem shows below.
+// outbound owns, as a virtual machine's way out: the start, a chip for
+// each hop (dragged onto another to take its place, removed by its ×),
+// "+ Add" offering the outbounds that may stand next, then the end, as
+// opts names them; a hop at fault is marked and its problem shows below.
 // It reports whether the chain changed.
 func ChainEditor(c *ui.Context, key any, doc *Doc, chain *[]string, opts ChainOptions) bool {
 	return forms.ChainEditorWith(c, key, doc, chain, nil, opts)

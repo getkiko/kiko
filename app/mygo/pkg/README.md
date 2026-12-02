@@ -37,9 +37,8 @@ shows a host and its use; in short:
   dialog's last build: a press outside one of the editor's popovers closes
   it and goes on to what is under the pointer.
 - `proxyui.ChainEditor` edits a chain of the library's outbounds that no
-  outbound owns, shown from its end back to its start (each item dialing
-  through the next; the chain keeps its first hop first;
-  `ChainOptions.NoTitle` drops its title under a label of the app's); `proxyui.SingBox` writes the outbounds to run.
+  outbound owns (`ChainOptions.NoTitle` drops its title under a label
+  of the app's); `proxyui.SingBox` writes the outbounds to run.
 - Messages come from Kiko's catalogs (`locales`), registered with
   MyGo's i18n as it links them: they follow `mygo.App.SetLocale`. Under
   `go test` they follow `MYGO_LOCALE`, Simplified Chinese when it is

@@ -114,12 +114,12 @@
 "统一前缀"
 "统一前缀"
 "代理链"
-"各节点"
+"本机"
 "→"
 "添加一跳：＋ 添加"
 "＋ 添加"
 "→"
-"本机"
+"各节点"
 "订阅链接"
 "订阅链接"
 "更新订阅"
@@ -141,11 +141,11 @@ role=11 name="订阅名称" value="订阅 2" box=372,382,252,15 focusable
 role=3 name="统一前缀" box=646,356,272,14
 role=11 name="统一前缀" placeholder="例如 tass-" box=656,382,252,15 focusable
 role=3 name="代理链" box=362,417,555,14
-role=3 name="各节点" box=362,443,36,14
-role=3 name="→" box=402,443,11,14
-role=4 name="添加一跳：＋ 添加" box=417,437,66,26 focusable
-role=3 name="→" box=487,443,11,14
-role=3 name="本机" box=502,443,24,14
+role=3 name="本机" box=362,443,24,14
+role=3 name="→" box=390,443,11,14
+role=4 name="添加一跳：＋ 添加" box=405,437,66,26 focusable
+role=3 name="→" box=475,443,11,14
+role=3 name="各节点" box=490,443,36,14
 role=3 name="订阅链接" box=362,475,555,14
 role=11 name="订阅链接" placeholder="https://example.com/sub?token=..." box=372,501,447,15 focusable
 role=4 name="更新订阅" box=838,494,80,30 focusable

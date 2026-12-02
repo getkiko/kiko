@@ -192,10 +192,20 @@ func TestChainEditor(t *testing.T) {
 		kit.Apply(c)
 		ChainEditor(c, "chain", doc, &chain, ChainOptions{Start: "本机", End: "互联网", Max: 1})
 	}, 640, 200)
-	for _, text := range []string{"本机", "V", "互联网"} {
-		if !tt.HasText(text) {
-			t.Errorf("missing %q in %q", text, tt.Texts())
+	// In traffic order: this device, the hops, then where traffic goes.
+	inOrder := func(texts ...string) bool {
+		last := -1
+		for _, text := range texts {
+			i := slices.Index(tt.Texts(), text)
+			if i <= last {
+				return false
+			}
+			last = i
 		}
+		return true
+	}
+	if !inOrder("本机", "V", "互联网") {
+		t.Errorf("order in %q", tt.Texts())
 	}
 	if tt.HasText("＋ 添加") {
 		t.Error("add offered at Max")
@@ -204,7 +214,7 @@ func TestChainEditor(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if len(chain) != 0 || !tt.HasText("＋ 添加") {
+	if len(chain) != 0 || !inOrder("本机", "＋ 添加", "互联网") {
 		t.Errorf("chain %v, texts %q", chain, tt.Texts())
 	}
 }

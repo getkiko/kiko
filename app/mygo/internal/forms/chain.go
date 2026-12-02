@@ -26,12 +26,10 @@ const (
 )
 
 // ChainEditor edits *chain, the proxy chain of owners (the outbound or
-// endpoint edited, or every node of a subscription), left to right and
-// wrapping, each item dialing through the next: ownerName, "+ Add"
-// offering what may stand next to it, a chip for each hop from the last
-// (next to the owner) to the first (next to this device), dragged onto
-// another to take its place and removed by its ×, then this device. The
-// chain itself keeps the first hop first. A hop at fault is marked
+// endpoint edited, or every node of a subscription), as the path traffic
+// takes, left to right and wrapping: this device, a chip for each hop,
+// dragged onto another to take its place and removed by its ×, "+ Add"
+// offering what may stand next, then ownerName. A hop at fault is marked
 // and its problem, or a cycle, shows below. It reports whether the chain
 // changed.
 func ChainEditor(c *ui.Context, key any, doc *model.Doc, chain *[]string, owners []string, ownerName string) bool {
@@ -41,10 +39,9 @@ func ChainEditor(c *ui.Context, key any, doc *model.Doc, chain *[]string, owners
 // ChainOptions are what ChainEditorWith shows at the ends of a chain and
 // how long it may grow.
 type ChainOptions struct {
-	// Start names where traffic starts, after the first hop at the
-	// right end; "This device" when empty. End names where it goes after
-	// the last hop, as the outbound the chain is of, at the left end;
-	// nothing when empty.
+	// Start names where traffic starts, left of the first hop; "This
+	// device" when empty. End names where it goes after the last hop,
+	// as the outbound the chain is of; nothing when empty.
 	Start, End string
 	// Max is the most hops the chain takes: "+ Add" goes once it has
 	// that many. 0 is no limit.
@@ -77,18 +74,15 @@ func ChainEditorWith(c *ui.Context, key any, doc *model.Doc, chain *[]string, ow
 			end := func(text string) {
 				ui.Text(c, text).FontSize(kit.FontTable).TextColor(k.Label3).SingleLine().Shrink(0)
 			}
-			// An arrow stands between two items, each dialing through the
-			// next: the owner first, this device last.
-			first := true
 			arrow := func() {
-				if !first {
-					ui.Text(c, "→").FontSize(kit.FontTable).TextColor(k.Label4).SingleLine().Shrink(0)
-				}
-				first = false
+				ui.Text(c, "→").FontSize(kit.FontTable).TextColor(k.Label4).SingleLine().Shrink(0)
 			}
-			if opts.End != "" {
+			end(start)
+			for i, id := range *chain {
 				arrow()
-				end(opts.End)
+				if chainChip(c, doc, chain, i, id, !ok && issue.Hop == i, k) {
+					changed = true
+				}
 			}
 			if len(options) > 0 {
 				arrow()
@@ -110,17 +104,10 @@ func ChainEditorWith(c *ui.Context, key any, doc *model.Doc, chain *[]string, ow
 					changed = true
 				}
 			}
-			// The hops from the last (next to the owner) to the first (next
-			// to this device); the chain keeps them first hop first.
-			hops := *chain
-			for i := len(hops) - 1; i >= 0; i-- {
+			if opts.End != "" {
 				arrow()
-				if chainChip(c, doc, chain, i, hops[i], !ok && issue.Hop == i, k) {
-					changed = true
-				}
+				end(opts.End)
 			}
-			arrow()
-			end(start)
 		})
 		if !ok {
 			kit.FormError(c, issue.Message)

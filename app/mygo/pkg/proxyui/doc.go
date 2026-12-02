@@ -56,9 +56,9 @@
 //	// In the view:
 //	ui.Scroll(c).Children(func() {
 //		editor.View(c, lib, options)
-//		// Shown outbound first, as Kiko shows a chain: for the chain
-//		// [A, B] (A nearest this Mac) it reads
-//		// "VM exit → + Add → B → A → This Mac".
+//		// Shown in traffic order, as Kiko shows a chain: for the
+//		// chain [A, B] (A nearest this Mac) it reads
+//		// "This Mac → A → B → + Add → VM exit".
 //		proxyui.ChainEditor(c, "exit-chain", lib.Doc(), &vm.Chain, proxyui.ChainOptions{
 //			Start: "This Mac", End: "VM exit", Max: 8})
 //	})

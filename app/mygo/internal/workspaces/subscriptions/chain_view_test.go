@@ -67,16 +67,15 @@ func (f *fixture) shoot(name string) {
 	f.tt.Frame()
 }
 
-// hopsShown waits for the chain editor to show exactly hops, first hop
-// first: right to left, the outbound at the left end dialing through the
-// last hop.
+// hopsShown waits for the chain editor to show exactly hops, in order,
+// left to right.
 func (f *fixture) hopsShown(hops ...string) {
 	f.t.Helper()
 	testkit.Until(f.t, f.tt, func() bool {
-		var last float32 = 1e9
+		var last float32 = -1
 		for i, hop := range hops {
 			r, ok := f.tt.Find(fmt.Sprintf("第 %d 跳 %s", i+1, hop))
-			if !ok || r.X >= last {
+			if !ok || r.X <= last {
 				return false
 			}
 			last = r.X
@@ -86,8 +85,8 @@ func (f *fixture) hopsShown(hops ...string) {
 	})
 }
 
-// The outbound editor builds a proxy chain hop by hop, shown from the
-// outbound back to this device, and saves it first hop first; a group may only be the
+// The outbound editor builds a proxy chain hop by hop, in the order
+// traffic takes it, left to right, and saves it; a group may only be the
 // first hop, and a hop's × removes it.
 func TestOutboundEditorBuildsChain(t *testing.T) {
 	f := newFixture(t, chainFixtureDoc())
