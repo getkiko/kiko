@@ -69,7 +69,7 @@ func TagValidationError(doc *Doc, tag, selfID string) string {
 		return locales.CommonEnterName()
 	}
 	// The mark of a shadow's tag is the configuration's own.
-	if strings.HasPrefix(value, ShadowMark) {
+	if strings.Contains(value, ShadowMark) {
 		return locales.ModelNameTaken(value)
 	}
 	taken := func(id, t string) bool { return id != selfID && strings.TrimSpace(t) == value }

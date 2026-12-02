@@ -429,7 +429,8 @@ func connSearchMatch(row *connRow, query string) bool {
 		fields = append(fields, c.ProcessInfo.ProcessPath)
 	}
 	fields = append(fields, c.ChainList...)
-	return slices.ContainsFunc(fields, func(v string) bool { return strings.Contains(strings.ToLower(v), query) })
+	// Shadows as Kiko shows them, by their exits' tags.
+	return slices.ContainsFunc(fields, func(v string) bool { return strings.Contains(strings.ToLower(shownTags(v)), query) })
 }
 
 // filterConnectionRows keeps the rows matching every facet filter and the

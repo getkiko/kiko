@@ -122,8 +122,8 @@ func requiredArray(config jsonObject, key string) ([]jsonObject, error) {
 // already used.
 func uniqueTag(tag any, fallback string, used map[string]bool) string {
 	base := fallback
-	if s, ok := tag.(string); ok && strings.TrimSpace(s) != "" {
-		base = strings.TrimSpace(s)
+	if s, ok := tag.(string); ok && strings.TrimSpace(model.UserTag(s)) != "" {
+		base = strings.TrimSpace(model.UserTag(s))
 	}
 	result := base
 	for index := 2; used[result]; index++ {

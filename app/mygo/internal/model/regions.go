@@ -559,6 +559,7 @@ func AddRegionGroups(doc *Doc) []string {
 		taken[e.Tag] = true
 	}
 	unique := func(tag string) string {
+		tag = UserTag(tag)
 		next := tag
 		for i := 2; taken[next]; i++ {
 			next = tag + " " + strconv.Itoa(i)

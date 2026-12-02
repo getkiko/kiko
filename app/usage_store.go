@@ -57,72 +57,151 @@ type usageMetadata struct {
 	RetentionDays  int   `json:"retentionDays"`
 	EvictedBuckets int64 `json:"evictedBuckets"`
 	// ChainOrder is usageChainOrder once the stored "chain" values read in
-	// traffic order (migrateUsageChains).
-	ChainOrder int `json:"chainOrder,omitempty"`
+	// traffic order (migrateUsageChains); while they are turned round,
+	// ChainCursor is the last record key read and ChainMoving marks the
+	// records being put back.
+	ChainOrder  int    `json:"chainOrder,omitempty"`
+	ChainCursor string `json:"chainCursor,omitempty"`
+	ChainMoving bool   `json:"chainMoving,omitempty"`
 }
 
 // usageChainOrder marks "chain" values in traffic order: the outbound
 // before the groups that chose it, as the core lists them.
 const usageChainOrder = 1
 
+// usageChainBatch is how many records one transaction of
+// migrateUsageChains turns round or puts back.
+const usageChainBatch = 5000
+
+// usageChainBucket holds the records turned round until they go back.
+var usageChainBucket = []byte("minutes-v1-chain")
+
+// reverseUsageChain is a "chain" value recorded group first, in traffic
+// order.
+func reverseUsageChain(chain string) string {
+	if !strings.Contains(chain, " → ") {
+		return chain
+	}
+	hops := strings.Split(chain, " → ")
+	slices.Reverse(hops)
+	return strings.Join(hops, " → ")
+}
+
 // migrateUsageChains turns the "chain" values recorded group first round
-// once, merging the records that then fall together, and marks meta.
-func migrateUsageChains(tx *bolt.Tx, meta *usageMetadata) error {
-	if meta.ChainOrder == usageChainOrder {
-		return nil
-	}
-	bucket := tx.Bucket(usageRecordsBucket)
-	type change struct {
-		key    string
-		record usageRecord
-	}
-	var changes []change
-	err := bucket.ForEach(func(k, v []byte) error {
-		var record usageRecord
-		if err := json.Unmarshal(v, &record); err != nil {
-			return err
-		}
-		chain := record.Dimensions["chain"]
-		if !strings.Contains(chain, " → ") {
-			return nil
-		}
-		hops := strings.Split(chain, " → ")
-		slices.Reverse(hops)
-		record.Dimensions["chain"] = strings.Join(hops, " → ")
-		changes = append(changes, change{string(k), record})
-		return nil
-	})
-	if err != nil {
-		return err
-	}
-	for _, c := range changes {
-		if err := bucket.Delete([]byte(c.key)); err != nil {
-			return err
-		}
-	}
-	for _, c := range changes {
-		key := []byte(usageRecordKey(c.record))
-		if old := bucket.Get(key); old != nil {
-			var value usageRecord
-			if err := json.Unmarshal(old, &value); err != nil {
+// once, usageChainBatch records a transaction so a large history makes no
+// large one: it moves each record to usageChainBucket under its new key,
+// merging those falling together, then puts them back the same way;
+// meta keeps where it is, so a stop resumes. The open connections'
+// checkpoints turn round too.
+func migrateUsageChains(db *bolt.DB, meta *usageMetadata, checkpoints map[string]usageCheckpoint) error {
+	for meta.ChainOrder != usageChainOrder {
+		err := db.Update(func(tx *bolt.Tx) error {
+			moved, err := tx.CreateBucketIfNotExists(usageChainBucket)
+			if err != nil {
 				return err
 			}
-			c.record.add(value.usageCounters)
-		}
-		data, err := json.Marshal(c.record)
+			records := tx.Bucket(usageRecordsBucket)
+			merge := func(into *bolt.Bucket, key []byte, record usageRecord) error {
+				if old := into.Get(key); old != nil {
+					var value usageRecord
+					if err := json.Unmarshal(old, &value); err != nil {
+						return err
+					}
+					record.add(value.usageCounters)
+				}
+				data, err := json.Marshal(record)
+				if err != nil {
+					return err
+				}
+				return into.Put(key, data)
+			}
+			type entry struct {
+				key    []byte
+				record usageRecord
+			}
+			var batch []entry
+			read := func(c *bolt.Cursor, k, v []byte) error {
+				for ; k != nil && len(batch) < usageChainBatch; k, v = c.Next() {
+					var record usageRecord
+					if err := json.Unmarshal(v, &record); err != nil {
+						return err
+					}
+					batch = append(batch, entry{slices.Clone(k), record})
+				}
+				return nil
+			}
+			if !meta.ChainMoving {
+				c := records.Cursor()
+				k, v := c.First()
+				if meta.ChainCursor != "" {
+					if k, v = c.Seek([]byte(meta.ChainCursor)); k != nil && string(k) == meta.ChainCursor {
+						k, v = c.Next()
+					}
+				}
+				if err := read(c, k, v); err != nil {
+					return err
+				}
+				for _, e := range batch {
+					if !strings.Contains(e.record.Dimensions["chain"], " → ") {
+						continue
+					}
+					if err := records.Delete(e.key); err != nil {
+						return err
+					}
+					e.record.Dimensions["chain"] = reverseUsageChain(e.record.Dimensions["chain"])
+					if err := merge(moved, []byte(usageRecordKey(e.record)), e.record); err != nil {
+						return err
+					}
+				}
+				if len(batch) < usageChainBatch {
+					meta.ChainMoving, meta.ChainCursor = true, ""
+				} else {
+					meta.ChainCursor = string(batch[len(batch)-1].key)
+				}
+			} else {
+				c := moved.Cursor()
+				k, v := c.First()
+				if err := read(c, k, v); err != nil {
+					return err
+				}
+				for _, e := range batch {
+					if err := moved.Delete(e.key); err != nil {
+						return err
+					}
+					if err := merge(records, e.key, e.record); err != nil {
+						return err
+					}
+				}
+				if len(batch) < usageChainBatch {
+					if err := tx.DeleteBucket(usageChainBucket); err != nil {
+						return err
+					}
+					meta.ChainOrder, meta.ChainMoving = usageChainOrder, false
+					for _, checkpoint := range checkpoints {
+						if chain, ok := checkpoint.Dimensions["chain"]; ok {
+							checkpoint.Dimensions["chain"] = reverseUsageChain(chain)
+						}
+					}
+					data, err := json.Marshal(checkpoints)
+					if err != nil {
+						return err
+					}
+					if err := tx.Bucket(usageStateBucket).Put([]byte("checkpoints"), data); err != nil {
+						return err
+					}
+				}
+			}
+			data, err := json.Marshal(meta)
+			if err != nil {
+				return err
+			}
+			return tx.Bucket(usageStateBucket).Put([]byte("metadata"), data)
+		})
 		if err != nil {
 			return err
 		}
-		if err := bucket.Put(key, data); err != nil {
-			return err
-		}
 	}
-	meta.ChainOrder = usageChainOrder
-	data, err := json.Marshal(meta)
-	if err != nil {
-		return err
-	}
-	return tx.Bucket(usageStateBucket).Put([]byte("metadata"), data)
+	return nil
 }
 
 type usageObservation struct {
@@ -188,8 +267,11 @@ func (u *usageStore) database() (*bolt.DB, error) {
 				}
 				u.lastEvent = u.observation.LastEvent
 			}
-			return migrateUsageChains(tx, &u.meta)
+			return nil
 		})
+		if err == nil {
+			err = migrateUsageChains(db, &u.meta, u.checkpoints)
+		}
 		if err != nil {
 			_ = db.Close()
 			return nil, err

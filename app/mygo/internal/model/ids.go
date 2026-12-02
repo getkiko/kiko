@@ -29,8 +29,9 @@ func RandomUUID() string {
 }
 
 // UniqueTag returns base, or base with a number after it, not in taken.
+// The shadow mark is left out (UserTag).
 func UniqueTag(base string, taken []string) string {
-	b := strings.TrimSpace(base)
+	b := strings.TrimSpace(UserTag(base))
 	if b == "" {
 		b = "unnamed"
 	}

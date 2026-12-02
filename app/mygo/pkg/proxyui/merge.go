@@ -168,7 +168,7 @@ func retagNodes(doc *model.Doc, subID, prefix string) {
 			continue
 		}
 		original := jsv.StringOr(o.Fields["__subscription_name"], o.Tag)
-		base := prefix + original
+		base := model.UserTag(prefix + original)
 		tag := base
 		for suffix := 2; taken[tag]; suffix++ {
 			tag = fmt.Sprintf("%s %d", base, suffix)
@@ -231,7 +231,7 @@ func applyNodes(doc *model.Doc, subID string, result subscription.Result, conver
 		kept := map[string]bool{}
 		for i, node := range result.Nodes {
 			prev := prevs[i]
-			tag := sub.NamePrefix + node.Name
+			tag := model.UserTag(sub.NamePrefix + node.Name)
 			if taken[tag] {
 				suffix := 2
 				for taken[fmt.Sprintf("%s %d", tag, suffix)] {

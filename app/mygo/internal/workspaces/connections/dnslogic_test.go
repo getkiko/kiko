@@ -4,9 +4,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/getkiko/kiko/app/mygo/internal/api"
+	"github.com/getkiko/kiko/app/mygo/internal/emit"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 )
 
@@ -152,5 +154,37 @@ func TestDNSExitHop(t *testing.T) {
 	q.Attempts[1].Connection.Outbound = []string{"proxy"}
 	if got := dnsExitHop(q, isGroup); got != "proxy" {
 		t.Fatalf("one %q", got)
+	}
+}
+
+// A DNS query of a virtual machine names its DNS server's shadow through
+// the VM's exit by the exit, in the list, the inspector and what is
+// copied or exported, its raw record too.
+func TestDNSQueryShadows(t *testing.T) {
+	raw := `{"id":"q1","resolver":"shadow dns-vm · ⇢out_v 香港 01","candidates":["shadow dns-vm · ⇢out_v 香港 01","dns-cn"],` +
+		`"policy":["rule 1: inbound=[vm-a] → shadow dns-vm · ⇢out_v 香港 01"],` +
+		`"attempts":[{"id":"a1","resolver":"shadow dns-vm · ⇢out_v 香港 01","connection":{"outbound":["⇢out_v 香港 01","Mega"]}}],"extra":"<&>"}`
+	var q api.DNSQuery
+	if err := json.Unmarshal([]byte(raw), &q); err != nil {
+		t.Fatal(err)
+	}
+	var tags tagNamer
+	if got := tags.joined(dnsResolver(&q), "、"); got != "shadow dns-vm · 香港 01" {
+		t.Fatalf("resolver %q", got)
+	}
+	if got := tags.text(q.Attempts[0].Resolver); got != "shadow dns-vm · 香港 01" {
+		t.Fatalf("attempt %q", got)
+	}
+	shown := shownDNSQuery(q, emit.Shadows{})
+	out, err := json.Marshal(shown)
+	if err != nil || strings.Contains(string(out), "⇢") || !strings.Contains(string(out), "香港 01") || !json.Valid(out) {
+		t.Fatalf("shown %s %v", out, err)
+	}
+	var back map[string]any
+	if json.Unmarshal(out, &back); back["extra"] != "<&>" {
+		t.Fatalf("raw %v", back)
+	}
+	if !strings.Contains(string(q.Raw), "⇢") {
+		t.Fatal("the query itself changed")
 	}
 }

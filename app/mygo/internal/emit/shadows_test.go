@@ -29,6 +29,11 @@ func TestShadowsReplace(t *testing.T) {
 	if got := s.Replace("inbound=[vm-a] => route(⇢out_v2 香港 01) · outbound/socks[⇢out_v1 香港 01]"); got != "inbound=[vm-a] => route(香港 01) · outbound/socks[香港 01]" {
 		t.Fatalf("replace %q", got)
 	}
+	// A record made before the shadow changed exits keeps the exit it
+	// took; the tag the document gives it now shows the exit's name now.
+	if name, _ := s.Name("⇢out_v1 日本 01"); name != "日本 01" {
+		t.Fatalf("switched %q", name)
+	}
 	// A shadow since deleted shows by the exit its tag holds, & < > " \
 	// and all; a tag that only looks like one is no shadow's.
 	if name, ok := s.Name(`⇢out_gone A&B <"x"> \ y`); !ok || name != `A&B <"x"> \ y` {

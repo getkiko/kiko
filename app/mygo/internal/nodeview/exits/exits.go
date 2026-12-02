@@ -122,6 +122,7 @@ func Targets(s *store.Store, x Exits, name string, group bool) (final string, al
 	if s == nil || name == "" {
 		return "", nil
 	}
+	name = ExitName(name)
 	if id := x.FinalID(name); s.Measurable(id) {
 		final = id
 	}
@@ -164,4 +165,14 @@ func Tests(m *ui.Menu, s *store.Store, x Exits, name, batch string, separate boo
 		}
 	}
 	return true
+}
+
+// ExitName is the outbound the exit name tests: a shadow's exit
+// (model.ShadowTag), the running core's tag of it then; any other name
+// itself.
+func ExitName(name string) string {
+	if _, exit, ok := model.ShadowOf(name); ok {
+		return exit
+	}
+	return name
 }

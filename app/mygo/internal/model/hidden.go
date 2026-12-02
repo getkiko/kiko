@@ -99,3 +99,8 @@ func StripShadowMarks(text string) string {
 	}
 	return shadowMarks.ReplaceAllString(text, "")
 }
+
+// UserTag is a name given from outside (a subscription's node, an import,
+// a region) as a tag of the user's: without the shadow mark, which only
+// the configuration's shadows' tags hold (ShadowMark).
+func UserTag(name string) string { return strings.ReplaceAll(name, ShadowMark, "") }

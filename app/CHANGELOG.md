@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Every proxy chain reads in traffic order, as a request goes: from this device outward, the hops, the server, then the group that chose it ("A → B → C → G"). This covers the Connections page (row, inspector, rule and chain), DNS queries, the routing tables, the topology preview, the policy test and the usage "Outbound chain" dimension. Usage history recorded before this keeps the old order in its "Outbound chain" values; new records use the new one.
+- Every proxy chain reads in traffic order, as a request goes: from this device outward, the hops, the server, then the group that chose it ("A → B → C → G"). This covers the Connections page (row, inspector, rule and chain), DNS queries, the routing tables, the topology preview, the policy test and the usage "Outbound chain" dimension. Usage history recorded before this is turned round once when kiko-server first opens it. The connections' JSON exports (the page's and the server's history) list `chainList` in traffic order too.
 - An app may keep a shadow of an outbound, the outbound dialing through hops of its own: Kiko shows it by that outbound's name everywhere (pages, exports, logs), offers it nowhere and never renames the user's outbounds for it.
 - "Test Exit" on a DNS query tests the server its queries left through, not the hop nearest this device.
 

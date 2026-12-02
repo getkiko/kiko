@@ -1,6 +1,8 @@
 package connections
 
 import (
+	"bytes"
+	"encoding/json"
 	"regexp"
 	"slices"
 	"strings"
@@ -9,6 +11,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/emit"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
+	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/store"
 	"github.com/getkiko/kiko/app/mygo/locales"
 )
@@ -57,7 +60,8 @@ func (t tagNamer) text(tag string) string {
 	if name, ok := t.named(tag); ok {
 		return name
 	}
-	return tag
+	// A text naming a shadow, as a DNS server's shadow through it.
+	return t.shadows.replace(tag)
 }
 
 // inbound is the title of inbounds: the column, the filter, the property.
@@ -171,7 +175,7 @@ func (t tagNamer) path(path []hop) []hop {
 // (Shadows): for what the page copies and exports, value by value.
 func shownConnection(c api.Connection, s emit.Shadows) api.Connection {
 	c.Outbound, c.FromOutbound = s.Text(c.Outbound), s.Text(c.FromOutbound)
-	c.Rule, c.CoreRule = s.Replace(c.Rule), s.Replace(c.CoreRule)
+	c.Rule, c.CoreRule = s.Text(c.Rule), s.Text(c.CoreRule)
 	if len(c.ChainList) > 0 {
 		chain := make([]string, len(c.ChainList))
 		for i, tag := range c.ChainList {
@@ -183,30 +187,70 @@ func shownConnection(c api.Connection, s emit.Shadows) api.Connection {
 }
 
 // shownDNSQuery is q with its shadows' tags as Kiko shows them, for what
-// the page copies and exports; q itself is left as it is.
+// the page copies and exports, its raw record too; q itself is left as
+// it is.
 func shownDNSQuery(q api.DNSQuery, s emit.Shadows) api.DNSQuery {
-	if len(q.Policy) > 0 {
-		policy := make([]string, len(q.Policy))
-		for i, p := range q.Policy {
-			policy[i] = s.Replace(p)
+	texts := func(values []string) []string {
+		if len(values) == 0 {
+			return values
 		}
-		q.Policy = policy
+		out := make([]string, len(values))
+		for i, v := range values {
+			out[i] = s.Text(v)
+		}
+		return out
 	}
+	q.Resolver, q.Candidates, q.Policy = s.Text(q.Resolver), texts(q.Candidates), texts(q.Policy)
 	if len(q.Attempts) > 0 {
 		attempts := slices.Clone(q.Attempts)
 		for i, a := range attempts {
-			if a.Connection == nil {
-				continue
+			attempts[i].Resolver = s.Text(a.Resolver)
+			if a.Connection != nil {
+				conn := *a.Connection
+				conn.Outbound = texts(conn.Outbound)
+				attempts[i].Connection = &conn
 			}
-			conn := *a.Connection
-			outbound := make([]string, len(conn.Outbound))
-			for j, tag := range conn.Outbound {
-				outbound[j] = s.Text(tag)
-			}
-			conn.Outbound = outbound
-			attempts[i].Connection = &conn
 		}
 		q.Attempts = attempts
 	}
+	if len(q.Raw) > 0 {
+		q.Raw = shownJSON(q.Raw, s)
+	}
 	return q
+}
+
+// shownJSON is a JSON document with every string in it as Kiko shows it
+// (Shadows.Text), decoded and encoded again; raw itself when it does not
+// name a shadow or does not decode.
+func shownJSON(raw json.RawMessage, s emit.Shadows) json.RawMessage {
+	if !bytes.Contains(raw, []byte(model.ShadowMark)) {
+		return raw
+	}
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.UseNumber()
+	var value any
+	if err := decoder.Decode(&value); err != nil {
+		return raw
+	}
+	var walk func(v any) any
+	walk = func(v any) any {
+		switch v := v.(type) {
+		case string:
+			return s.Text(v)
+		case []any:
+			for i := range v {
+				v[i] = walk(v[i])
+			}
+		case map[string]any:
+			for k := range v {
+				v[k] = walk(v[k])
+			}
+		}
+		return v
+	}
+	out, err := json.Marshal(walk(value))
+	if err != nil {
+		return raw
+	}
+	return out
 }

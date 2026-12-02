@@ -42,6 +42,11 @@ func detailJSON(row *Row, rates bool) map[string]any {
 	raw, _ := json.Marshal(row.Conn)
 	var out map[string]any
 	_ = json.Unmarshal(raw, &out)
+	// The chain in traffic order, the outbound before the groups that
+	// chose it, as the server's history export lists it.
+	if len(row.Conn.ChainList) > 0 {
+		out["chainList"] = trafficOrder(row.Conn.ChainList)
+	}
 	out["uplinkTotal"] = strconv.FormatInt(row.UpTotal, 10)
 	out["downlinkTotal"] = strconv.FormatInt(row.DownTotal, 10)
 	if rates {

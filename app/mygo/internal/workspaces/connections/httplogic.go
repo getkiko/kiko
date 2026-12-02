@@ -16,6 +16,7 @@ import (
 
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
+	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/timefmt"
 )
 
@@ -103,7 +104,7 @@ func newHTTPRow(rec api.HTTPRecord) *httpRow {
 			r.total = time.Duration(t.End - t.Start)
 		}
 	}
-	r.hay = lower(strings.Join([]string{rec.Method, rec.URL, strconv.Itoa(rec.Status), r.process, r.ctype, r.outbound}, " "))
+	r.hay = lower(strings.Join([]string{rec.Method, rec.URL, strconv.Itoa(rec.Status), r.process, r.ctype, model.StripShadowMarks(r.outbound)}, " "))
 	return r
 }
 

@@ -16,6 +16,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
+	"github.com/getkiko/kiko/app/mygo/internal/model"
 	"github.com/getkiko/kiko/app/mygo/internal/nodeview/exits"
 	"github.com/getkiko/kiko/app/mygo/internal/store"
 )
@@ -394,7 +395,9 @@ func (m *dnsMonitor) derive() *dnsDerived {
 	}
 	if search := lower(m.search); search != "" {
 		conds.Add("", func(q *api.DNSQuery) bool {
-			fields := append([]string{dnsDomain(q), q.Source.Process, q.Source.ProcessPath, q.Source.Address, q.Resolver, strings.Join(q.Candidates, " "), dnsOutbound(q)}, q.ResolvedAddresses...)
+			// Shadows as the page shows them (their exits' tags).
+			fields := append([]string{dnsDomain(q), q.Source.Process, q.Source.ProcessPath, q.Source.Address, model.StripShadowMarks(q.Resolver),
+				model.StripShadowMarks(strings.Join(q.Candidates, " ")), model.StripShadowMarks(dnsOutbound(q))}, q.ResolvedAddresses...)
 			return slices.ContainsFunc(fields, func(v string) bool { return contains(lower(v), search) })
 		})
 	}

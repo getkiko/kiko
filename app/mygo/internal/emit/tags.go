@@ -1,6 +1,7 @@
 package emit
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -139,51 +140,67 @@ func inboundTags(inbounds []*model.Inbound) (tags map[string]string, renamed []s
 }
 
 // Shadows name the tags the configuration gives shadows (model.ShadowTag)
-// as Kiko shows them: by the exit's tag now while the shadow is in the
-// document (model.ShownTag), else by the exit's tag the tag holds, so a
-// closed connection, a usage record or a log line of a shadow since gone
-// shows its exit too. No such tag is shown or exported as it is.
+// as Kiko shows them: a shadow's tag as the document would emit it now
+// by the exit's tag now (model.ShownTag); any other, a shadow's since
+// gone or one made before it changed exits, by the exit's tag it holds,
+// so the records of a connection keep the exit it took. No such tag is
+// shown or exported as it is.
 type Shadows struct {
-	// names are the document's shadows' exits' tags by shadow ID.
+	// names are the shown names of the document's shadows, by the tag
+	// the document gives them now; tags are those tags, the longest
+	// first, as one may start another.
 	names map[string]string
+	tags  []string
 }
 
 // ShadowNames are doc's Shadows.
 func ShadowNames(doc *model.Doc) Shadows {
 	var s Shadows
+	tags := EmittedTags(doc).Outbounds
 	for _, o := range doc.Outbounds {
-		if model.IsShadow(o) {
+		if tag := tags[o.ID]; tag != "" && model.IsShadow(o) {
 			if s.names == nil {
 				s.names = map[string]string{}
 			}
-			s.names[o.ID] = model.ShownTag(doc, model.Target{Outbound: o})
+			s.names[tag] = model.ShownTag(doc, model.Target{Outbound: o})
+			s.tags = append(s.tags, tag)
 		}
 	}
+	slices.SortFunc(s.tags, func(a, b string) int { return len(b) - len(a) })
 	return s
 }
 
 // Name is the name of the shadow tagged tag; ok is false for a tag that
 // is no shadow's.
 func (s Shadows) Name(tag string) (string, bool) {
-	id, exit, ok := model.ShadowOf(tag)
-	if !ok {
-		return "", false
-	}
-	if name := s.names[id]; name != "" {
+	if name, ok := s.names[tag]; ok {
 		return name, true
 	}
-	return exit, true
+	if _, exit, ok := model.ShadowOf(tag); ok {
+		return exit, true
+	}
+	return "", false
 }
 
-// Text is tag as Kiko shows it: a shadow's by its name, any other as it
-// is.
-func (s Shadows) Text(tag string) string {
-	if name, ok := s.Name(tag); ok {
+// Text is a tag, or a text naming tags (a rule, a log line, a DNS
+// server's shadow "shadow dns · <tag>"), as Kiko shows it.
+func (s Shadows) Text(text string) string {
+	if name, ok := s.Name(text); ok {
 		return name
 	}
-	return tag
+	return s.Replace(text)
 }
 
-// Replace names the shadows in a text (a rule, a log line), where the
-// end of a tag is not known: by the exit's tag each holds.
-func (s Shadows) Replace(text string) string { return model.StripShadowMarks(text) }
+// Replace names the shadows in a text: the document's by their names,
+// the others by the exit's tag each holds.
+func (s Shadows) Replace(text string) string {
+	if !strings.Contains(text, model.ShadowMark) {
+		return text
+	}
+	for _, tag := range s.tags {
+		if name := s.names[tag]; name != "" {
+			text = strings.ReplaceAll(text, tag, name)
+		}
+	}
+	return model.StripShadowMarks(text)
+}

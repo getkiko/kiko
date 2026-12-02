@@ -255,14 +255,20 @@ func TestShadows(t *testing.T) {
 		t.Fatal("ShadowOf")
 	}
 	// The user's tags may not start with the mark.
-	if model.TagValidationError(doc, "⇢out_x 香港", "out_new") == "" {
+	if model.TagValidationError(doc, "⇢out_x 香港", "out_new") == "" || model.TagValidationError(doc, "香港 ⇢ 01", "out_new") == "" {
 		t.Fatal("a user tag with the mark")
+	}
+	// Names from outside leave the mark out.
+	if model.UniqueTag("⇢out_x 香港", model.AllTags(doc)) != "out_x 香港" {
+		t.Fatal("UniqueTag")
 	}
 	// Renamed, the exit names its shadows at once.
 	exit.Tag = "香港 02"
-	// The running configuration still names the exit as it was; the
-	// shadow shows by the exit's name now.
-	if renamed, _ := emit.ShadowNames(doc).Name("⇢out_v1 香港 01"); model.TagByID(doc, "out_v1") != "香港 02" || renamed != "香港 02" {
+	// Its tag in the configuration made now names the exit's name now; a
+	// record from before keeps the name it had.
+	now, _ := emit.ShadowNames(doc).Name("⇢out_v1 香港 02")
+	before, _ := emit.ShadowNames(doc).Name("⇢out_v1 香港 01")
+	if model.TagByID(doc, "out_v1") != "香港 02" || now != "香港 02" || before != "香港 01" {
 		t.Fatal("not the exit's name now")
 	}
 	// A rule routing to a shadow is shown by the exit's name in Kiko's
