@@ -45,7 +45,7 @@ func fixtureRows(now time.Time) []api.ConnectionRow {
 			Destination: fmt.Sprintf("142.250.141.%d:443", 180+i), Domain: s.host, Protocol: "tls",
 			CreatedAt:   api.Int64(now.Add(-time.Duration(i) * time.Minute).UnixMilli()),
 			UplinkTotal: api.Int64(2300 * (i + 1)), DownlinkTotal: api.Int64(5400 * (i + 1)),
-			Rule: s.rule, Outbound: s.outbound, OutboundType: "selector", ChainList: []string{s.outbound, "自选"},
+			Rule: s.rule, Outbound: s.outbound, OutboundType: "selector", ChainList: []string{"自选", s.outbound},
 			ProcessInfo: &api.ProcessInfo{ProcessID: 100 + i, UserID: 501, UserName: "me", ProcessPath: s.process},
 		}})
 	}

@@ -105,7 +105,8 @@ func rejectedLabel(c *api.Connection) string {
 
 // chainName is the outbound chain in the order traffic takes it, the
 // groups first and the outbound they chose last, "group → outbound";
-// "Rejected" for a refused connection. The core lists it the other way.
+// "Rejected" for a refused connection. The server sends it in that order
+// (the core lists it the other way).
 func chainName(c *api.Connection) string {
 	if c.Rejected() {
 		return locales.CommonRejectedChain()
@@ -140,8 +141,8 @@ func connectionPath(c *api.Connection, detours, selected map[string]string) []ho
 		return nil
 	}
 	var path []hop
-	for i := len(c.ChainList) - 1; i >= 0; i-- {
-		if tag := c.ChainList[i]; tag != "" {
+	for _, tag := range c.ChainList {
+		if tag != "" {
 			path = append(path, hop{Tag: tag, Role: hopGroup})
 		}
 	}

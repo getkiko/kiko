@@ -23,7 +23,7 @@ func TestConnectionShowsDetourPath(t *testing.T) {
 	})
 	h.conns.mu.Lock()
 	h.conns.rows[0].Outbound = "马来西亚服务器"
-	h.conns.rows[0].ChainList = []string{"马来西亚服务器", "自选"}
+	h.conns.rows[0].ChainList = []string{"自选", "马来西亚服务器"}
 	h.conns.mu.Unlock()
 	running := api.Runtime{State: "running", DesiredRunning: true, StartedAt: "t1"}
 	h.srv.SetRuntime(running)
