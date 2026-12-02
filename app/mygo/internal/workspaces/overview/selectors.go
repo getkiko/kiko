@@ -138,7 +138,7 @@ func (w *Workspace) selectorView() *selectorDerived {
 	d.groups = orderedSelectors(groups, doc)
 	d.ids = map[string]string{}
 	for _, o := range doc.Outbounds {
-		if _, taken := d.ids[o.Tag]; !taken {
+		if _, taken := d.ids[o.Tag]; !taken && !model.IsShadow(o) {
 			d.ids[o.Tag] = o.ID
 		}
 	}

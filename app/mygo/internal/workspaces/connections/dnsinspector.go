@@ -31,7 +31,7 @@ func (m *dnsMonitor) inspectorView(c *ui.Context, q *api.DNSQuery) {
 			label = locales.CommonCopied()
 		}
 		kit.Button(c, label, kit.ButtonOptions{Small: true, Icon: kit.SymCopy}).OnClick(func() {
-			c.WriteClipboard(prettyJSON(q))
+			c.WriteClipboard(prettyJSON(shownDNSQuery(*q, m.tags.shadows.get())))
 			m.copied = true
 		})
 		if m.env.SavesFiles() {
@@ -175,7 +175,7 @@ func (m *dnsMonitor) queryDetails(c *ui.Context, q *api.DNSQuery) {
 		})
 	}
 	kit.Disclosure(c, locales.ConnDnsRequestMessage(), m.disclosure("request", false), func() { dnsMessage(c, q.Request) })
-	kit.Disclosure(c, locales.ConnDnsRawRecord(), m.disclosure("raw", false), func() { kit.CodeBlock(c, prettyJSON(q)) })
+	kit.Disclosure(c, locales.ConnDnsRawRecord(), m.disclosure("raw", false), func() { kit.CodeBlock(c, prettyJSON(shownDNSQuery(*q, m.tags.shadows.get()))) })
 }
 
 func (m *dnsMonitor) attempt(c *ui.Context, a *api.DNSAttempt, index int) {

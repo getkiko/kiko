@@ -716,7 +716,7 @@ func (s *server) harEntry(ctx context.Context, client mitmapi.HTTPCaptureClient,
 		Rewrites: httpRewrites(record.Rewrites),
 	}
 	if c := record.Connection; c != nil {
-		kiko.Inbound, kiko.Outbound, kiko.Rule, kiko.Process = c.Inbound, c.Outbound, c.Rule, c.ProcessName
+		kiko.Inbound, kiko.Outbound, kiko.Rule, kiko.Process = c.Inbound, shownTags(c.Outbound), shownTags(c.Rule), c.ProcessName
 	}
 	h.raw(",")
 	h.field("_kiko", kiko)

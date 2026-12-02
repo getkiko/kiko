@@ -46,3 +46,29 @@ func TestShadowName(t *testing.T) {
 		t.Fatal("the exit gone")
 	}
 }
+
+// A shadow's tag holds its ID and its exit's tag; the cases are also the
+// server's TestShadowTags.
+func TestShadowCodec(t *testing.T) {
+	if tag := ShadowTag("out_v1", "香港 01"); tag != "⇢out_v1 香港 01" {
+		t.Fatal(tag)
+	}
+	if id, exit, ok := ShadowOf("⇢out_v1 香港 01"); !ok || id != "out_v1" || exit != "香港 01" {
+		t.Fatal(id, exit)
+	}
+	for in, want := range map[string]string{
+		"⇢out_v1 香港 01":                            "香港 01",
+		"inbound=[vm-a] => route(⇢out_v1 香港 01)":   "inbound=[vm-a] => route(香港 01)",
+		"⇢out_v1 香港 01 → ⇢out_v2 A&B <\"x\"> \\ y": "香港 01 → A&B <\"x\"> \\ y",
+		"⇢ 香港":    "⇢ 香港",
+		"香港 01 ⇢": "香港 01 ⇢",
+		"plain":   "plain",
+	} {
+		if got := StripShadowMarks(in); got != want {
+			t.Errorf("%q: %q, want %q", in, got, want)
+		}
+	}
+	if _, _, ok := ShadowOf("⇢ 香港"); ok {
+		t.Fatal("a lone mark")
+	}
+}

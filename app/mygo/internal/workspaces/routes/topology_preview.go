@@ -99,11 +99,7 @@ func (w *Workspace) topologyPreview(c *ui.Context, doc *model.Doc, g *topoGraph)
 				kit.Property(c, locales.CommonAction(), label)
 			}
 			if e := g.exit(node.exit); e != nil {
-				exit := e.label
-				if e.detail != "" {
-					exit = e.detail + " → " + exit
-				}
-				kit.Property(c, locales.CommonOutbound2(), exit)
+				kit.Property(c, locales.CommonOutbound2(), e.path())
 			}
 			if rule != nil && rule.Action == model.ActionSniff && rule.OverrideDestination {
 				kit.Property(c, locales.SchemaOverrideAddress(), locales.CommonYes())

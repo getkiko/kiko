@@ -107,11 +107,12 @@ package documentation shows a host; in short:
   hidden (`IsHidden`, `SetHidden`) and recording its exit (`VirtualOf`).
   A shadow has the exit's name: Kiko shows it by the exit's tag now
   wherever it shows it, its tag clashes with none of the user's, the
-  configuration gives it a tag of its own (`shadow <exit>`), and several
-  may shadow one exit. Kiko emits it after every other outbound and
+  configuration gives it a tag of its own that holds its ID and the
+  exit's tag (`ShadowTag`, read by `ShadowOf`: "⇢<id> <exit>", a mark no
+  tag of the user's may start with), and several may shadow one exit. Kiko emits it after every other outbound and
   offers it nowhere. `TakesChain` says whether an outbound can be the
   exit of a chain, and `ChainEditor` is Kiko's chain editor for the hops
-  of an exit.
+  of an exit (`NoTitle` under a label of the host's).
 
 Its `TestDependencies` keeps the packages it links to those `LICENSE`
 names.

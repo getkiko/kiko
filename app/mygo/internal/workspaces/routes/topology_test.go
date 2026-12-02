@@ -56,6 +56,20 @@ func TestTopologyGraph(t *testing.T) {
 	if !slices.Equal(exits, []string{"reject=拒绝连接", "out:proxy=代理", "out:direct=直连"}) {
 		t.Errorf("exits %v", exits)
 	}
+	// An exit reads in traffic order: the members the group uses, then
+	// the group; a note is no path.
+	chained := buildTopology(doc, model.LocalDeviceID, func(id string) string {
+		if id == "proxy" {
+			return "US01 → 美国节点 → 代理"
+		}
+		return ""
+	})
+	if e := chained.exit("out:proxy"); e == nil || e.caption() != "US01 → 美国节点" || e.path() != "US01 → 美国节点 → 代理" {
+		t.Errorf("exit %+v", e)
+	}
+	if e := (topoExit{label: "直连", detail: "核心默认", note: true}); e.caption() != "核心默认" || e.path() != "直连 · 核心默认" {
+		t.Errorf("note %q", e.path())
+	}
 	if g.final.exit != "out:direct" || g.final.hitKey != "final:local" {
 		t.Errorf("final %+v", g.final)
 	}

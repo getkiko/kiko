@@ -322,7 +322,9 @@ func (m *connMonitor) filterPane(c *ui.Context, d *connDerived) {
 					case (f == facetInbound || f == facetOutbound) && named:
 						// The host's name; its tag, the filter's value, in the hint.
 						o = kit.FilterOption(key, kit.FilterConnection, m.filter.Has(f, option.value), icon, name, option.count)
-						kit.Hint(c, o, option.value)
+						if _, shadow := m.tags.shadows.of(option.value); !shadow {
+							kit.Hint(c, o, option.value)
+						}
 					case f == facetRule:
 						o = kit.FilterOption(key, kit.FilterConnection, m.filter.Has(f, option.value), icon, m.tags.rule(locales.T(option.value)), option.count)
 					default:
@@ -697,6 +699,9 @@ func (m *connMonitor) exportRows(kind string) {
 	q.Group, q.Expand, q.Collapse, q.More, q.Limit = string(groupNone), nil, nil, nil, 200
 	columns := slices.Clone(m.columns)
 	m.exportErr = ""
+	// Shadows by their exits' names, as the page shows them; read here,
+	// on the UI thread.
+	shadows := m.tags.shadows.get()
 	m.env.Run(func(ctx context.Context) error {
 		var rows []*Row
 		for q.Page = 0; ; q.Page++ {
@@ -705,6 +710,7 @@ func (m *connMonitor) exportRows(kind string) {
 				return err
 			}
 			for _, r := range page.Rows {
+				r.Connection = shownConnection(r.Connection, shadows)
 				rows = append(rows, rowOf(r))
 			}
 			if len(page.Rows) == 0 || (q.Page+1)*q.Limit >= page.Total {
@@ -715,8 +721,6 @@ func (m *connMonitor) exportRows(kind string) {
 		if kind == "csv" {
 			data = connectionsCSV(rows, columns)
 		}
-		// Shadows by their exits' names, as the page shows them.
-		data = []byte(m.tags.shadows.replace(string(data)))
 		_, err := m.env.Shell.SaveFile(name, data, filter)
 		return err
 	}, func(err error) {

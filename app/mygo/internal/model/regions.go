@@ -551,7 +551,9 @@ func RegionGroupName(r Region) string {
 func AddRegionGroups(doc *Doc) []string {
 	taken := map[string]bool{}
 	for _, o := range doc.Outbounds {
-		taken[o.Tag] = true
+		if !IsShadow(o) {
+			taken[o.Tag] = true
+		}
 	}
 	for _, e := range doc.Endpoints {
 		taken[e.Tag] = true

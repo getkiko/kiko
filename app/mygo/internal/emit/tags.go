@@ -1,7 +1,6 @@
 package emit
 
 import (
-	"slices"
 	"strconv"
 	"strings"
 
@@ -89,14 +88,10 @@ func (n *tagNamer) claim(want, fallback string) (string, bool) {
 	return t, renamed
 }
 
-// ShadowTagPrefix starts the tag Emit gives a shadow of an exit
-// (model.IsShadow), which has no name of its own: "shadow " and the
-// exit's tag, numbered when several shadow it ("shadow 香港 01 2").
-const ShadowTagPrefix = "shadow "
-
 // outboundTags names outbounds, then endpoints, in one namespace. renamed
-// lists the tags that were renamed, in claim order; a shadow, named after
-// its exit (ShadowTagPrefix) once the others are named, is never one.
+// lists the tags that were renamed, in claim order; a shadow, tagged by
+// its ID and its exit (model.ShadowTag) once the others are named, is
+// never one.
 func outboundTags(outbounds []*model.Outbound, endpoints []*model.Endpoint) (tags map[string]string, renamed []string) {
 	tags = map[string]string{}
 	var n tagNamer
@@ -124,7 +119,7 @@ func outboundTags(outbounds []*model.Outbound, endpoints []*model.Endpoint) (tag
 		if exit == "" {
 			exit = strings.TrimSpace(o.Tag)
 		}
-		tags[o.ID], _ = n.claim(ShadowTagPrefix+exit, o.Type)
+		tags[o.ID], _ = n.claim(model.ShadowTag(o.ID, exit), o.Type)
 	}
 	return tags, renamed
 }
@@ -143,50 +138,52 @@ func inboundTags(inbounds []*model.Inbound) (tags map[string]string, renamed []s
 	return tags, renamed
 }
 
-// Shadows are the tags Emit gives a document's shadows (model.IsShadow),
-// each with the name it shows by: its exit's tag now (model.ShownTag).
-// No such tag is shown or exported as it is: pages name it, alone or in
-// a text (a rule, a log line), with Name and Replace.
+// Shadows name the tags the configuration gives shadows (model.ShadowTag)
+// as Kiko shows them: by the exit's tag now while the shadow is in the
+// document (model.ShownTag), else by the exit's tag the tag holds, so a
+// closed connection, a usage record or a log line of a shadow since gone
+// shows its exit too. No such tag is shown or exported as it is.
 type Shadows struct {
+	// names are the document's shadows' exits' tags by shadow ID.
 	names map[string]string
-	// tags are the shadows' tags, the longest first: one may start
-	// another ("shadow a", "shadow a 2").
-	tags []string
 }
 
 // ShadowNames are doc's Shadows.
 func ShadowNames(doc *model.Doc) Shadows {
 	var s Shadows
-	tags := EmittedTags(doc).Outbounds
 	for _, o := range doc.Outbounds {
-		if tag := tags[o.ID]; tag != "" && model.IsShadow(o) {
+		if model.IsShadow(o) {
 			if s.names == nil {
 				s.names = map[string]string{}
 			}
-			s.names[tag] = model.ShownTag(doc, model.Target{Outbound: o})
-			s.tags = append(s.tags, tag)
+			s.names[o.ID] = model.ShownTag(doc, model.Target{Outbound: o})
 		}
 	}
-	slices.SortFunc(s.tags, func(a, b string) int { return len(b) - len(a) })
 	return s
 }
 
-// Len is how many shadows there are.
-func (s Shadows) Len() int { return len(s.names) }
-
-// Name is the name of the shadow tagged tag.
+// Name is the name of the shadow tagged tag; ok is false for a tag that
+// is no shadow's.
 func (s Shadows) Name(tag string) (string, bool) {
-	name, ok := s.names[tag]
-	return name, ok && name != ""
+	id, exit, ok := model.ShadowOf(tag)
+	if !ok {
+		return "", false
+	}
+	if name := s.names[id]; name != "" {
+		return name, true
+	}
+	return exit, true
 }
 
-// Replace names the shadows in text.
-func (s Shadows) Replace(text string) string {
-	if len(s.tags) == 0 || !strings.Contains(text, ShadowTagPrefix) {
-		return text
+// Text is tag as Kiko shows it: a shadow's by its name, any other as it
+// is.
+func (s Shadows) Text(tag string) string {
+	if name, ok := s.Name(tag); ok {
+		return name
 	}
-	for _, tag := range s.tags {
-		text = strings.ReplaceAll(text, tag, s.names[tag])
-	}
-	return text
+	return tag
 }
+
+// Replace names the shadows in a text (a rule, a log line), where the
+// end of a tag is not known: by the exit's tag each holds.
+func (s Shadows) Replace(text string) string { return model.StripShadowMarks(text) }

@@ -41,7 +41,7 @@ func TestHiddenOutbound(t *testing.T) {
 	}
 	outs := r.Config["outbounds"].([]any)
 	last := outs[len(outs)-1].(map[string]any)
-	if last["tag"] != "shadow 香港 SS" || last["detour"] != "上海中转" || last["server"] != "hk.example" {
+	if last["tag"] != "⇢out_v 香港 SS" || last["detour"] != "上海中转" || last["server"] != "hk.example" {
 		t.Fatalf("last %v", last)
 	}
 	raw, _ := json.Marshal(r.Config)
@@ -161,8 +161,16 @@ func TestChainEditor(t *testing.T) {
 	tt.Frame()
 	texts := strings.Join(tt.Texts(), "|")
 	start, hop, add, end := strings.Index(texts, "This Mac"), strings.Index(texts, "上海中转"), strings.Index(texts, "＋ 添加"), strings.LastIndex(texts, "香港 SS")
-	if start < 0 || hop < start || add < hop || end < add {
+	if start < 0 || hop < start || add < hop || end < add || !tt.HasText(locales.FormsProxyChain()) {
 		t.Fatalf("texts %q", tt.Texts())
+	}
+	// Under a label of the host's, without its own title.
+	untitled := ui.NewTester(func(c *ui.Context) {
+		ChainEditor(c, "vm-chain", doc, "out_ss", &hops, ChainEditorOptions{Start: "This Mac", NoTitle: true})
+	}, 600, 300)
+	untitled.Frame()
+	if untitled.HasText(locales.FormsProxyChain()) || !untitled.HasText("上海中转") {
+		t.Fatalf("untitled %q", untitled.Texts())
 	}
 }
 
@@ -234,18 +242,27 @@ func TestShadows(t *testing.T) {
 		}
 		seen[tag], byTag[tag] = true, o
 	}
-	if byTag["香港 01"] == nil || byTag["香港 01"]["detour"] != nil || byTag["shadow 香港 01"]["detour"] != "Mega" || byTag["shadow 香港 01 2"]["detour"] != "Mega" {
+	if byTag["香港 01"] == nil || byTag["香港 01"]["detour"] != nil || byTag["⇢out_v1 香港 01"]["detour"] != "Mega" || byTag["⇢out_v2 香港 01"]["detour"] != "Mega" {
 		t.Fatalf("outbounds %v", byTag)
 	}
 	names := emit.ShadowNames(doc)
-	first, _ := names.Name("shadow 香港 01")
-	second, _ := names.Name("shadow 香港 01 2")
-	if names.Len() != 2 || first != "香港 01" || second != "香港 01" {
-		t.Fatalf("names %v", names)
+	first, _ := names.Name("⇢out_v1 香港 01")
+	second, _ := names.Name("⇢out_v2 香港 01")
+	if first != "香港 01" || second != "香港 01" || ShadowTag("out_v1", "香港 01") != "⇢out_v1 香港 01" {
+		t.Fatalf("names %q %q", first, second)
+	}
+	if id, exit, ok := ShadowOf("⇢out_v1 香港 01"); !ok || id != "out_v1" || exit != "香港 01" {
+		t.Fatal("ShadowOf")
+	}
+	// The user's tags may not start with the mark.
+	if model.TagValidationError(doc, "⇢out_x 香港", "out_new") == "" {
+		t.Fatal("a user tag with the mark")
 	}
 	// Renamed, the exit names its shadows at once.
 	exit.Tag = "香港 02"
-	if renamed, _ := emit.ShadowNames(doc).Name("shadow 香港 02"); model.TagByID(doc, "out_v1") != "香港 02" || renamed != "香港 02" {
+	// The running configuration still names the exit as it was; the
+	// shadow shows by the exit's name now.
+	if renamed, _ := emit.ShadowNames(doc).Name("⇢out_v1 香港 01"); model.TagByID(doc, "out_v1") != "香港 02" || renamed != "香港 02" {
 		t.Fatal("not the exit's name now")
 	}
 	// A rule routing to a shadow is shown by the exit's name in Kiko's

@@ -81,6 +81,15 @@ func exitOf(doc *Doc, exitID string, chained bool) (*Outbound, string) {
 	return exit.Outbound, ""
 }
 
+// ShadowTag is the tag the configuration gives the shadow id of the exit
+// tagged exit (as the exit's tag is emitted): the running core names it
+// so; Kiko shows it by the exit's tag alone.
+func ShadowTag(id, exit string) string { return model.ShadowTag(id, exit) }
+
+// ShadowOf reads a shadow's tag in the configuration: its ID and its
+// exit's tag; ok is false for any other tag.
+func ShadowOf(tag string) (id, exit string, ok bool) { return model.ShadowOf(tag) }
+
 // VirtualOf is the ID of the exit o is a shadow of (VirtualOutbound), ""
 // for none.
 func VirtualOf(o *Outbound) string { return model.VirtualOf(o) }
@@ -92,6 +101,9 @@ func VirtualOf(o *Outbound) string { return model.VirtualOf(o) }
 type ChainEditorOptions struct {
 	Start, End string
 	OutboundID string
+	// NoTitle leaves out the editor's "Proxy chain" title, under a label
+	// of the host's that names the chain already.
+	NoTitle bool
 }
 
 // ChainEditor edits *hops, the chain a virtual outbound of the exit
@@ -111,5 +123,5 @@ func ChainEditor(c *ui.Context, key any, doc *Doc, exitID string, hops *[]string
 	if end == "" {
 		end = model.FindOutboundTarget(doc, exitID).Tag()
 	}
-	return forms.ChainEditorWith(c, key, doc, hops, owners, forms.ChainOptions{Start: o.Start, End: end})
+	return forms.ChainEditorWith(c, key, doc, hops, owners, forms.ChainOptions{Start: o.Start, End: end, NoTitle: o.NoTitle})
 }

@@ -54,6 +54,26 @@ const (
 type topoExit struct {
 	key, label, detail string
 	kind               exitKind
+	// note marks a detail that says something of the exit ("Core
+	// default") rather than the members the outbound uses.
+	note bool
+}
+
+// caption is the line under an exit's label: the members the outbound
+// uses in traffic order, as a request takes them before the outbound
+// ("US01 → 美国节点" under 代理), or its note.
+func (e topoExit) caption() string { return e.detail }
+
+// path is the exit as one line: its members and then the outbound in
+// traffic order ("US01 → 美国节点 → 代理"), or the outbound and its note.
+func (e topoExit) path() string {
+	switch {
+	case e.detail == "":
+		return e.label
+	case e.note:
+		return e.label + " · " + e.detail
+	}
+	return e.detail + " → " + e.label
 }
 
 // topoGraph is a device's topology.
@@ -172,7 +192,7 @@ func buildTopology(doc *model.Doc, owner string, chain func(id string) string) *
 	case core:
 		g.final.exit = outboundExit(id)
 		if e := g.exit(g.final.exit); e != nil && e.kind == exitOutbound && e.detail == "" {
-			e.detail = locales.CommonCoreDefault()
+			e.detail, e.note = locales.CommonCoreDefault(), true
 		}
 	default:
 		g.final.exit = outboundExit(id)

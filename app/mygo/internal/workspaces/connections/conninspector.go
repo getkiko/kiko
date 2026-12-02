@@ -172,8 +172,10 @@ func (m *connMonitor) detail(c *ui.Context, d *connDerived, row *Row, now time.T
 			label = locales.ConnDetailsCopied()
 		}
 		kit.Button(c, label, kit.ButtonOptions{Small: true, Icon: kit.SymCopy}).FillWidth().OnClick(func() {
-			raw, _ := json.MarshalIndent(detailJSON(row, false), "", "  ")
-			c.WriteClipboard(m.tags.shadows.replace(string(raw)))
+			shown := *row
+			shown.Conn = shownConnection(row.Conn, m.tags.shadows.get())
+			raw, _ := json.MarshalIndent(detailJSON(&shown, false), "", "  ")
+			c.WriteClipboard(string(raw))
 			m.copied = true
 		})
 		ui.Text(c, "ID "+conn.ID).FontSize(10).Font(kit.MonoFont).TextColor(k.Label4).Selectable()

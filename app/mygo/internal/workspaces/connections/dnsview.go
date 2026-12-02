@@ -269,7 +269,7 @@ func (m *dnsMonitor) filterPane(c *ui.Context, d *dnsDerived, filtered bool) {
 					case f.key == "outbound" && m.tags.joined(option.value, " / ", " → ") != option.value:
 						// A chain's hops named; the chain, the filter's value, in the hint.
 						o = kit.FilterOption(key, kit.FilterConnection, m.filter.Has(f.key, option.value), nil, m.tags.joined(option.value, " / ", " → "), option.count)
-						kit.Hint(c, o, option.value)
+						kit.Hint(c, o, m.tags.shadows.replace(option.value))
 					case f.key == "resolver" && m.tags.joined(option.value, locales.CommonListSep()) != option.value:
 						o = kit.FilterOption(key, kit.FilterConnection, m.filter.Has(f.key, option.value), nil, m.tags.joined(option.value, locales.CommonListSep()), option.count)
 						kit.Hint(c, o, option.value)

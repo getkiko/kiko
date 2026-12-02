@@ -418,12 +418,9 @@ func trafficPath(path []string) string {
 // shadowsNamed is r with the shadows the core names by their exits'
 // names (store.Shadows), as every page shows them.
 func shadowsNamed(r api.PolicyTestResult, shadows emit.Shadows) api.PolicyTestResult {
-	if shadows.Len() == 0 {
-		return r
-	}
 	r.OutboundPath = slices.Clone(r.OutboundPath)
 	for i, tag := range r.OutboundPath {
-		r.OutboundPath[i] = shadows.Replace(tag)
+		r.OutboundPath[i] = shadows.Text(tag)
 	}
 	r.Rule, r.DNSDetour = shadows.Replace(r.Rule), shadows.Replace(r.DNSDetour)
 	return r

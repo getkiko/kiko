@@ -208,6 +208,8 @@ func (s *server) getUsage(w http.ResponseWriter, r *http.Request) {
 
 // CSV cells remain text when opened in a spreadsheet, including untrusted names.
 func usageCSVLabel(value string) string {
+	// A shadow's tag by its exit's, as Kiko shows it.
+	value = shownTags(value)
 	if strings.HasPrefix(strings.TrimSpace(value), "=") || strings.HasPrefix(strings.TrimSpace(value), "+") || strings.HasPrefix(strings.TrimSpace(value), "-") || strings.HasPrefix(strings.TrimSpace(value), "@") {
 		return "'" + value
 	}

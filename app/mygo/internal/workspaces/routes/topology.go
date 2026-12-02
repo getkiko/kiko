@@ -425,8 +425,8 @@ func (w *Workspace) exitNode(c *ui.Context, e topoExit, b topoBox, tested, taken
 		kit.Icon(c, icon, 17).TextColor(tone)
 		ui.Column(c).Grow(1).MinWidth(0).Gap(1).Children(func() {
 			kit.Clipped(c, e.label, kit.FontTable, 600)
-			if e.detail != "" {
-				kit.Clipped(c, "→ "+e.detail, kit.FontCaption, 400).TextColor(k.Label3)
+			if caption := e.caption(); caption != "" {
+				kit.Clipped(c, caption, kit.FontCaption, 400).TextColor(k.Label3)
 			}
 		})
 		if lock != nil && taken && e.kind != exitReject {

@@ -20,6 +20,7 @@ import (
 
 	"github.com/sagernet/sing-box/daemon"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
@@ -226,7 +227,7 @@ func (s *server) exportConnections(w http.ResponseWriter, r *http.Request) {
 			if r.Context().Err() != nil {
 				return
 			}
-			data, err := protoJSON.Marshal(conn)
+			data, err := protoJSON.Marshal(shownConnection(conn))
 			if err != nil {
 				return
 			}
@@ -461,4 +462,18 @@ func (s *server) closeMatchingConnections(w http.ResponseWriter, r *http.Request
 		return
 	}
 	writeJSON(w, http.StatusOK, result)
+}
+
+// shownConnection is conn with its shadows' tags shown as their exits'
+// (shownTags), as Kiko shows them; conn itself is left as it is.
+func shownConnection(conn *daemon.Connection) *daemon.Connection {
+	if !strings.Contains(conn.GetOutbound()+conn.GetRule()+strings.Join(conn.GetChainList(), ""), shadowMark) {
+		return conn
+	}
+	shown := proto.Clone(conn).(*daemon.Connection)
+	shown.Outbound, shown.Rule = shownTags(shown.Outbound), shownTags(shown.Rule)
+	for i, tag := range shown.ChainList {
+		shown.ChainList[i] = shownTags(tag)
+	}
+	return shown
 }

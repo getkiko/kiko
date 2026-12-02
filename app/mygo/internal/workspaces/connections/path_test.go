@@ -37,10 +37,11 @@ func TestConnectionPath(t *testing.T) {
 	if got := pathDetail(connectionPath(&api.Connection{Outbound: "G", ChainList: []string{"G", "C"}}, server, nil)); got != "A（前置代理） → B（前置代理） → C → G（策略组）" {
 		t.Fatalf("server chain %q", got)
 	}
-	// A virtual machine's outbound through its hop, by its exit's name.
-	vm := map[string]string{"t-outbound": "Mega"}
-	vmConn := &api.Connection{Outbound: "t-outbound", ChainList: []string{"t-outbound"}}
-	if got := pathDetail(connectionPath(vmConn, vm, nil)); got != "Mega（前置代理） → t-outbound" {
+	// A virtual machine's shadow of its exit through its hop, by the
+	// exit's name (tagNamer.path).
+	vm := map[string]string{"⇢out_v 香港 01": "Mega"}
+	vmConn := &api.Connection{Outbound: "⇢out_v 香港 01", ChainList: []string{"⇢out_v 香港 01"}}
+	if got := pathDetail((tagNamer{}).path(connectionPath(vmConn, vm, nil))); got != "Mega（前置代理） → 香港 01" {
 		t.Fatalf("vm %q", got)
 	}
 

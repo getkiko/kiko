@@ -1,5 +1,10 @@
 package model
 
+import (
+	"regexp"
+	"strings"
+)
+
 // FieldHidden marks an outbound an app keeps for itself, as Kiko Space a
 // virtual machine's chain: its value is the app ("kikospace"). A hidden
 // outbound is emitted as any other, after all the others so that it is
@@ -62,3 +67,35 @@ func SetHidden(o *Outbound, app string) {
 
 // Hidden reports whether t is a hidden outbound (FieldHidden).
 func (t Target) Hidden() bool { return IsHidden(t.Outbound) }
+
+// ShadowMark starts the tag the configuration gives a shadow: the mark,
+// the shadow's ID, a space and its exit's tag when the configuration was
+// made ("⇢out_1a2b 香港 01"). No tag of the user's may start with it
+// (TagValidationError), so a tag tells by itself whether it is a
+// shadow's and which exit it stands for, after the shadow is gone too.
+const ShadowMark = "⇢"
+
+// shadowMarks finds the mark and ID of shadows' tags in a text.
+var shadowMarks = regexp.MustCompile(ShadowMark + `[^\s` + ShadowMark + `]+ `)
+
+// ShadowTag is the tag of the shadow id of the exit tagged exit.
+func ShadowTag(id, exit string) string { return ShadowMark + id + " " + exit }
+
+// ShadowOf reads a shadow's tag: its ID and its exit's tag; ok is false
+// for any other tag.
+func ShadowOf(tag string) (id, exit string, ok bool) {
+	loc := shadowMarks.FindStringIndex(tag)
+	if loc == nil || loc[0] != 0 {
+		return "", tag, false
+	}
+	return tag[len(ShadowMark) : loc[1]-1], tag[loc[1]:], true
+}
+
+// StripShadowMarks is text with each shadow's tag in it shown as its
+// exit's tag: the marks and IDs left out.
+func StripShadowMarks(text string) string {
+	if !strings.Contains(text, ShadowMark) {
+		return text
+	}
+	return shadowMarks.ReplaceAllString(text, "")
+}

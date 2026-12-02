@@ -295,14 +295,20 @@ func (m *dnsMonitor) loadHistory() {
 func (m *dnsMonitor) export(rows []*api.DNSQuery, query *api.DNSQuery) {
 	var value any
 	name := fmt.Sprintf("dns-%d.json", time.Now().UnixMilli())
+	// Shadows by their exits' names, as the page shows them.
+	shadows := m.tags.shadows.get()
 	if query != nil {
-		value = query
+		value = shownDNSQuery(*query, shadows)
 		name = "dns-" + query.ID + ".json"
 	} else {
+		shown := make([]api.DNSQuery, len(rows))
+		for i, q := range rows {
+			shown[i] = shownDNSQuery(*q, shadows)
+		}
 		state := m.displayed()
 		value = map[string]any{
 			"instance": state.instance, "seq": state.seq, "exported_at": time.Now().UTC().Format(time.RFC3339Nano),
-			"scope": locales.ConnDnsExportScope(), "queries": rows,
+			"scope": locales.ConnDnsExportScope(), "queries": shown,
 		}
 	}
 	raw, err := json.MarshalIndent(value, "", "  ")

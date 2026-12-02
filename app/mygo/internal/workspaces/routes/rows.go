@@ -157,7 +157,10 @@ func outboundChain(doc *model.Doc, id string, now, byTag map[string]string) stri
 func tagIndex(doc *model.Doc) map[string]string {
 	byTag := map[string]string{}
 	for _, o := range doc.Outbounds {
-		byTag[strings.TrimSpace(o.Tag)] = o.ID
+		// A shadow has its exit's name, the exit's entry.
+		if !model.IsShadow(o) {
+			byTag[strings.TrimSpace(o.Tag)] = o.ID
+		}
 	}
 	for _, e := range doc.Endpoints {
 		byTag[strings.TrimSpace(e.Tag)] = e.ID

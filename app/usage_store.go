@@ -56,6 +56,73 @@ type usageMetadata struct {
 	Since          int64 `json:"since"`
 	RetentionDays  int   `json:"retentionDays"`
 	EvictedBuckets int64 `json:"evictedBuckets"`
+	// ChainOrder is usageChainOrder once the stored "chain" values read in
+	// traffic order (migrateUsageChains).
+	ChainOrder int `json:"chainOrder,omitempty"`
+}
+
+// usageChainOrder marks "chain" values in traffic order: the outbound
+// before the groups that chose it, as the core lists them.
+const usageChainOrder = 1
+
+// migrateUsageChains turns the "chain" values recorded group first round
+// once, merging the records that then fall together, and marks meta.
+func migrateUsageChains(tx *bolt.Tx, meta *usageMetadata) error {
+	if meta.ChainOrder == usageChainOrder {
+		return nil
+	}
+	bucket := tx.Bucket(usageRecordsBucket)
+	type change struct {
+		key    string
+		record usageRecord
+	}
+	var changes []change
+	err := bucket.ForEach(func(k, v []byte) error {
+		var record usageRecord
+		if err := json.Unmarshal(v, &record); err != nil {
+			return err
+		}
+		chain := record.Dimensions["chain"]
+		if !strings.Contains(chain, " → ") {
+			return nil
+		}
+		hops := strings.Split(chain, " → ")
+		slices.Reverse(hops)
+		record.Dimensions["chain"] = strings.Join(hops, " → ")
+		changes = append(changes, change{string(k), record})
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	for _, c := range changes {
+		if err := bucket.Delete([]byte(c.key)); err != nil {
+			return err
+		}
+	}
+	for _, c := range changes {
+		key := []byte(usageRecordKey(c.record))
+		if old := bucket.Get(key); old != nil {
+			var value usageRecord
+			if err := json.Unmarshal(old, &value); err != nil {
+				return err
+			}
+			c.record.add(value.usageCounters)
+		}
+		data, err := json.Marshal(c.record)
+		if err != nil {
+			return err
+		}
+		if err := bucket.Put(key, data); err != nil {
+			return err
+		}
+	}
+	meta.ChainOrder = usageChainOrder
+	data, err := json.Marshal(meta)
+	if err != nil {
+		return err
+	}
+	return tx.Bucket(usageStateBucket).Put([]byte("metadata"), data)
 }
 
 type usageObservation struct {
@@ -121,7 +188,7 @@ func (u *usageStore) database() (*bolt.DB, error) {
 				}
 				u.lastEvent = u.observation.LastEvent
 			}
-			return nil
+			return migrateUsageChains(tx, &u.meta)
 		})
 		if err != nil {
 			_ = db.Close()

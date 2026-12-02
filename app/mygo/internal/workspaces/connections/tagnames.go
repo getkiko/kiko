@@ -2,9 +2,12 @@ package connections
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/egoist/mygo/ui"
+	"github.com/getkiko/kiko/app/mygo/internal/api"
+	"github.com/getkiko/kiko/app/mygo/internal/emit"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/store"
 	"github.com/getkiko/kiko/app/mygo/locales"
@@ -19,29 +22,23 @@ type tagNamer struct {
 	shadows      shadowSource
 }
 
-// of is the name of the shadow tagged tag.
-func (s shadowSource) of(tag string) (string, bool) {
-	if s.store == nil || tag == "" {
-		return "", false
-	}
-	return s.store.Shadows().Name(tag)
-}
-
-// replace names the shadows in a text, whose tags have spaces.
-func (s shadowSource) replace(text string) string {
-	if s.store == nil {
-		return text
-	}
-	return s.store.Shadows().Replace(text)
-}
-
-// shadowSource names shadows by the document of store (Store.Shadows).
+// shadowSource names shadows by the document of store (Store.Shadows),
+// by the tags alone without one.
 type shadowSource struct{ store *store.Store }
 
-// naming reports whether any tag may be shown by another name.
-func (t tagNamer) naming() bool {
-	return t.name != nil || t.shadows.store != nil && t.shadows.store.Shadows().Len() > 0
+// get are the Shadows now; call it on the UI thread.
+func (s shadowSource) get() emit.Shadows {
+	if s.store == nil {
+		return emit.Shadows{}
+	}
+	return s.store.Shadows()
 }
+
+// of is the name of the shadow tagged tag.
+func (s shadowSource) of(tag string) (string, bool) { return s.get().Name(tag) }
+
+// replace names the shadows in a text.
+func (s shadowSource) replace(text string) string { return s.get().Replace(text) }
 
 // named is the host's name of tag, or a shadow's.
 func (t tagNamer) named(tag string) (string, bool) {
@@ -139,7 +136,7 @@ func search(shown, value string) string {
 // joined is a text of tags joined by seps (chains, candidates), each
 // named.
 func (t tagNamer) joined(text string, seps ...string) string {
-	if !t.naming() || text == "" {
+	if text == "" {
 		return text
 	}
 	if len(seps) == 0 {
@@ -154,21 +151,62 @@ func (t tagNamer) joined(text string, seps ...string) string {
 
 // rule is a rule's text with the tags it names named.
 func (t tagNamer) rule(text string) string {
-	if !t.naming() {
+	text = t.shadows.replace(text)
+	if t.name == nil {
 		return text
 	}
-	text = t.shadows.replace(text)
 	return tagToken.ReplaceAllStringFunc(text, t.text)
 }
 
 // path is a connection's path with the hops named.
 func (t tagNamer) path(path []hop) []hop {
-	if !t.naming() {
-		return path
-	}
 	out := make([]hop, len(path))
 	for i, h := range path {
 		out[i] = hop{Tag: t.text(h.Tag), Role: h.Role}
 	}
 	return out
+}
+
+// shownConnection is c with its shadows' tags as Kiko shows them
+// (Shadows): for what the page copies and exports, value by value.
+func shownConnection(c api.Connection, s emit.Shadows) api.Connection {
+	c.Outbound, c.FromOutbound = s.Text(c.Outbound), s.Text(c.FromOutbound)
+	c.Rule, c.CoreRule = s.Replace(c.Rule), s.Replace(c.CoreRule)
+	if len(c.ChainList) > 0 {
+		chain := make([]string, len(c.ChainList))
+		for i, tag := range c.ChainList {
+			chain[i] = s.Text(tag)
+		}
+		c.ChainList = chain
+	}
+	return c
+}
+
+// shownDNSQuery is q with its shadows' tags as Kiko shows them, for what
+// the page copies and exports; q itself is left as it is.
+func shownDNSQuery(q api.DNSQuery, s emit.Shadows) api.DNSQuery {
+	if len(q.Policy) > 0 {
+		policy := make([]string, len(q.Policy))
+		for i, p := range q.Policy {
+			policy[i] = s.Replace(p)
+		}
+		q.Policy = policy
+	}
+	if len(q.Attempts) > 0 {
+		attempts := slices.Clone(q.Attempts)
+		for i, a := range attempts {
+			if a.Connection == nil {
+				continue
+			}
+			conn := *a.Connection
+			outbound := make([]string, len(conn.Outbound))
+			for j, tag := range conn.Outbound {
+				outbound[j] = s.Text(tag)
+			}
+			conn.Outbound = outbound
+			attempts[i].Connection = &conn
+		}
+		q.Attempts = attempts
+	}
+	return q
 }

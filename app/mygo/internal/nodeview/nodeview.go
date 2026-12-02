@@ -110,7 +110,8 @@ func Members(doc *model.Doc) map[string]Member {
 	}
 	out := map[string]Member{}
 	for _, o := range doc.Outbounds {
-		if _, taken := out[o.Tag]; taken {
+		// A shadow has its exit's name, the exit's entry.
+		if _, taken := out[o.Tag]; taken || model.IsShadow(o) {
 			continue
 		}
 		m := Member{ID: o.ID, Name: o.Tag, Protocol: ProtocolTag(o.Type), Group: model.IsGroup(o.Type)}

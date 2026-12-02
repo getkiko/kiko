@@ -232,3 +232,26 @@ func TestConvertErrorAndTraffic(t *testing.T) {
 		t.Error("empty header")
 	}
 }
+
+// A shadow of a subscription's node has the node's name, which is no tag
+// of its own: a refresh or a new prefix keeps the node's name.
+func TestRefreshKeepsShadowedName(t *testing.T) {
+	doc := nodesDoc()
+	shadow := outboundOf("out_v", "trojan", "P-keep", model.Fields{model.FieldVirtualOf: "out_keep"})
+	model.SetHidden(shadow, "kikospace")
+	doc.Outbounds = append(doc.Outbounds, shadow)
+	applyNodes(doc, "s1", subscription.Result{Nodes: []subscription.Node{
+		{Type: "trojan", Name: "keep", Key: "trojan|k.example|443|pw", Fields: map[string]any{"server": "k.example", "server_port": 443.0, "password": "pw"}},
+	}}, 0, nil, 3)
+	if nodes := model.SubscriptionNodes(doc, "s1"); len(nodes) != 1 || nodes[0].Tag != "P-keep" {
+		t.Fatalf("refreshed %+v", nodes)
+	}
+	shadow.Tag = "Q-keep"
+	retagNodes(doc, "s1", "Q-")
+	if nodes := model.SubscriptionNodes(doc, "s1"); nodes[0].Tag != "Q-keep" {
+		t.Fatalf("retagged %q", nodes[0].Tag)
+	}
+	if got := importedOutbounds(doc, []subscription.Node{{Type: "trojan", Name: "Q-keep", Fields: map[string]any{"server": "x"}}}); got[0].Tag != "Q-keep 2" {
+		t.Fatalf("imported %q", got[0].Tag)
+	}
+}

@@ -158,7 +158,8 @@ func (e *Editor) refresh(id string) {
 func retagNodes(doc *model.Doc, subID, prefix string) {
 	taken := map[string]bool{}
 	for _, o := range doc.Outbounds {
-		if o.SubID != subID {
+		// A shadow has its exit's name, which is no tag of its own.
+		if o.SubID != subID && !model.IsShadow(o) {
 			taken[o.Tag] = true
 		}
 	}
@@ -220,7 +221,9 @@ func applyNodes(doc *model.Doc, subID string, result subscription.Result, conver
 		var others []*model.Outbound
 		for _, o := range doc.Outbounds {
 			if o.SubID != subID {
-				taken[o.Tag] = true
+				if !model.IsShadow(o) {
+					taken[o.Tag] = true
+				}
 				others = append(others, o)
 			}
 		}
@@ -316,7 +319,9 @@ func matchNodes(old []*model.Outbound, nodes []subscription.Node) []*model.Outbo
 func importedOutbounds(doc *model.Doc, nodes []subscription.Node) []*model.Outbound {
 	var taken []string
 	for _, o := range doc.Outbounds {
-		taken = append(taken, o.Tag)
+		if !model.IsShadow(o) {
+			taken = append(taken, o.Tag)
+		}
 	}
 	out := make([]*model.Outbound, 0, len(nodes))
 	for _, node := range nodes {

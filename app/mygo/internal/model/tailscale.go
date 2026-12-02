@@ -22,7 +22,9 @@ func TailscaleTagFor(doc *Doc, selfID string) string {
 		taken = append(taken, in.Tag)
 	}
 	for _, o := range doc.Outbounds {
-		taken = append(taken, o.Tag)
+		if !IsShadow(o) {
+			taken = append(taken, o.Tag)
+		}
 	}
 	for _, e := range doc.Endpoints {
 		taken = append(taken, e.Tag)

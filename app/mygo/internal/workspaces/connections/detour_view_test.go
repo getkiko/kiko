@@ -55,7 +55,7 @@ func TestShadowShowsExit(t *testing.T) {
 			testkit.JSON(map[string]any{"outbounds": []any{
 				map[string]any{"tag": "香港 01", "type": "shadowsocks"},
 				map[string]any{"tag": "Mega", "type": "socks"},
-				map[string]any{"tag": "shadow 香港 01", "type": "shadowsocks", "detour": "Mega"},
+				map[string]any{"tag": "⇢out_v 香港 01", "type": "shadowsocks", "detour": "Mega"},
 			}})(w, r)
 		})
 	})
@@ -71,10 +71,10 @@ func TestShadowShowsExit(t *testing.T) {
 	s.Load()
 	testkit.Until(t, h.tt, func() bool { return s.Loaded && len(s.Doc().Outbounds) == len(doc.Outbounds) })
 	h.conns.mu.Lock()
-	h.conns.rows[0].Outbound = "shadow 香港 01"
+	h.conns.rows[0].Outbound = "⇢out_v 香港 01"
 	h.conns.rows[0].OutboundType = "shadowsocks"
-	h.conns.rows[0].ChainList = []string{"shadow 香港 01"}
-	h.conns.rows[0].Rule = "inbound=[vm-a] => route(shadow 香港 01)"
+	h.conns.rows[0].ChainList = []string{"⇢out_v 香港 01"}
+	h.conns.rows[0].Rule = "inbound=[vm-a] => route(⇢out_v 香港 01)"
 	h.conns.mu.Unlock()
 	running := api.Runtime{State: "running", DesiredRunning: true, StartedAt: "t1"}
 	h.srv.SetRuntime(running)
@@ -88,7 +88,7 @@ func TestShadowShowsExit(t *testing.T) {
 		t.Fatalf("outbound or rule %q", tt.Texts())
 	}
 	for _, text := range tt.Texts() {
-		if strings.Contains(text, "shadow ") {
+		if strings.Contains(text, "⇢") {
 			t.Fatalf("a shadow's tag shows: %q", text)
 		}
 	}
@@ -96,9 +96,10 @@ func TestShadowShowsExit(t *testing.T) {
 	h.conns.mu.Lock()
 	row := rowOf(h.conns.rows[0])
 	h.conns.mu.Unlock()
-	csv := h.w.conn.tags.shadows.replace(string(connectionsCSV([]*Row{row}, []Column{colRule, colOutbound})))
-	exported := h.w.conn.tags.shadows.replace(string(connectionsJSON([]*Row{row})))
-	if strings.Contains(csv+exported, "shadow ") || !strings.Contains(csv, "香港 01") {
+	row.Conn = shownConnection(row.Conn, h.w.conn.tags.shadows.get())
+	csv := string(connectionsCSV([]*Row{row}, []Column{colRule, colOutbound}))
+	exported := string(connectionsJSON([]*Row{row}))
+	if strings.Contains(csv+exported, "⇢") || !strings.Contains(csv, "香港 01") {
 		t.Fatalf("exported %q %q", csv, exported)
 	}
 }
