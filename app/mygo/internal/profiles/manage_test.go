@@ -85,3 +85,15 @@ func TestImportProfilesRenamesAndActivates(t *testing.T) {
 		t.Errorf("empty import: %v", err)
 	}
 }
+
+// Hidden outbounds do not count in a profile's summary.
+func TestSummaryHidden(t *testing.T) {
+	doc := model.EmptyDoc("linux")
+	before := Summary(doc)
+	o := &model.Outbound{Entity: model.Entity{ID: "out_h", Tag: "h", Enabled: true}, Kind: "outbound", Type: "socks", Fields: model.Fields{}}
+	model.SetHidden(o, "kikospace")
+	doc.Outbounds = append(doc.Outbounds, o)
+	if got := Summary(doc); got != before {
+		t.Fatalf("%q, before %q", got, before)
+	}
+}

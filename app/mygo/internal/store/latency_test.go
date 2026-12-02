@@ -75,3 +75,25 @@ func TestLatencyTargetsFollowUnifiedSetting(t *testing.T) {
 		t.Fatalf("plain setting must not be unified: %+v", got)
 	}
 }
+
+// "Test all" leaves hidden outbounds out; one asked for by ID is tested.
+func TestLatencyTargetsHidden(t *testing.T) {
+	doc := model.EmptyDoc(model.PlatformLinux)
+	node := &model.Outbound{Entity: model.Entity{ID: "out_a", Tag: "a", Enabled: true}, Kind: "outbound", Type: "socks", Fields: model.Fields{"server": "192.0.2.1", "server_port": 1080.0}}
+	hidden := &model.Outbound{Entity: model.Entity{ID: "out_h", Tag: "h", Enabled: true}, Kind: "outbound", Type: "socks", Fields: model.Fields{"server": "192.0.2.2", "server_port": 1080.0}}
+	model.SetHidden(hidden, "kikospace")
+	doc.Outbounds = append(doc.Outbounds, node, hidden)
+	ids := func(want map[string]bool) []string {
+		var out []string
+		for _, t := range latencyTargets(doc, want) {
+			out = append(out, t.ID)
+		}
+		return out
+	}
+	if got := ids(nil); slices.Contains(got, "out_h") || !slices.Contains(got, "out_a") {
+		t.Fatalf("all %v", got)
+	}
+	if got := ids(map[string]bool{"out_h": true}); !slices.Equal(got, []string{"out_h"}) {
+		t.Fatalf("asked %v", got)
+	}
+}

@@ -133,6 +133,7 @@ func TestVirtualOutbound(t *testing.T) {
 		{"exit gone", "x", "out_gone", nil, locales.EmitRouteTargetDeleted()},
 		{"exit off", "x", "out_off", nil, locales.ModelChainHopDisabled("停用")},
 		{"group exit", "x", "out_sel", []string{"out_hop"}, locales.ModelChainHopInvalid("节点选择")},
+		{"group exit without hops", "x", "out_sel", nil, locales.ModelChainHopInvalid("节点选择")},
 		{"direct exit", "x", "out_direct", []string{"out_hop"}, locales.ModelChainHopInvalid("直连")},
 		{"hop gone", "x", "out_ss", []string{"out_gone"}, ""},
 		{"hop off", "x", "out_ss", []string{"out_off"}, locales.ModelChainHopDisabled("停用")},

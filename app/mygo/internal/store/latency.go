@@ -301,7 +301,7 @@ func (s *Store) ResetLatency() {
 }
 
 // latencyTargets are the outbounds of doc with a server and port, those
-// in want only unless it is nil.
+// in want only unless it is nil, when hidden ones are left out.
 func latencyTargets(doc *model.Doc, want map[string]bool) []api.LatencyTarget {
 	testURL := doc.LatencyTestURL
 	if testURL == "" {
@@ -309,7 +309,7 @@ func latencyTargets(doc *model.Doc, want map[string]bool) []api.LatencyTarget {
 	}
 	var targets []api.LatencyTarget
 	for _, o := range doc.Outbounds {
-		if want != nil && !want[o.ID] {
+		if want != nil && !want[o.ID] || want == nil && model.IsHidden(o) {
 			continue
 		}
 		host, port, ok := latencyAddress(o)

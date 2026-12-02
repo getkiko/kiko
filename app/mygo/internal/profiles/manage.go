@@ -14,9 +14,15 @@ import (
 )
 
 // Summary describes a document in a line: "1 in · 2 out · 3 rules" (in Chinese), with
-// subscriptions when it has some.
+// subscriptions when it has some; hidden outbounds do not count.
 func Summary(doc *model.Doc) string {
-	parts := []string{fmt.Sprintf(locales.ProfilesSummaryInbounds(), len(doc.Inbounds)), fmt.Sprintf(locales.ProfilesSummaryOutbounds(), len(doc.Outbounds))}
+	outbounds := 0
+	for _, o := range doc.Outbounds {
+		if !model.IsHidden(o) {
+			outbounds++
+		}
+	}
+	parts := []string{fmt.Sprintf(locales.ProfilesSummaryInbounds(), len(doc.Inbounds)), fmt.Sprintf(locales.ProfilesSummaryOutbounds(), outbounds)}
 	if len(doc.Subscriptions) > 0 {
 		parts = append(parts, fmt.Sprintf(locales.ProfilesSummarySubs(), len(doc.Subscriptions)))
 	}

@@ -95,12 +95,21 @@ func SetDNSRuleTarget(rule *DNSRule, serverID, detour string) {
 
 // DNSTargetProblem is why a DNS rule cannot ask the server serverID
 // through detour in doc now, in Kiko's words, as applying doc would say
-// it; "" when it can, and for RejectTarget.
+// it; "" when it can, and for RejectTarget. The rules of doc asking that
+// server through that detour already, as the caller's own, are left out
+// of the probe, so their problem is told and not taken as doc's own.
 func DNSTargetProblem(doc *Doc, serverID, detour string) string {
 	if serverID == RejectTarget {
 		return ""
 	}
 	probe := model.Clone(doc)
+	for _, r := range probe.DNS.Rules {
+		if r.Action != model.ActionReject && slices.ContainsFunc(r.Targets(), func(t model.DNSTarget) bool {
+			return t.Server.ID() == serverID && t.Detour.ID() == detour
+		}) {
+			r.Enabled = false
+		}
+	}
 	before := emit.Emit(probe, emit.Options{}).Errors
 	rule := NewInboundDNSRule(probe, model.NewID("dr"), "", "")
 	rule.ConditionTree.Rules[0].Match = map[string]any{"domain": []any{"probe.kiko.invalid"}}

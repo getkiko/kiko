@@ -528,7 +528,10 @@ func TabWarnings(doc *Doc, library []*NetworkConfig) map[string]bool {
 		return false
 	}
 	subscriptions := some(len(doc.Subscriptions), func(i int) bool { return HasInvalidSubscriptionReferences(doc, doc.Subscriptions[i]) })
-	outbounds := some(len(doc.Outbounds), func(i int) bool { return HasInvalidOutboundReferences(doc, doc.Outbounds[i], library) })
+	// A hidden outbound's app keeps it; its problems mark no page.
+	outbounds := some(len(doc.Outbounds), func(i int) bool {
+		return !IsHidden(doc.Outbounds[i]) && HasInvalidOutboundReferences(doc, doc.Outbounds[i], library)
+	})
 	inbounds := some(len(doc.Inbounds), func(i int) bool { return HasInvalidInboundReferences(doc, doc.Inbounds[i], library) })
 	endpoints := some(len(doc.Endpoints), func(i int) bool { return HasInvalidEndpointReferences(doc, doc.Endpoints[i], library) }) ||
 		some(len(doc.Services), func(i int) bool { return HasInvalidServiceReferences(doc, doc.Services[i], library) })

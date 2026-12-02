@@ -33,8 +33,8 @@ func TagTaken(doc *Doc, tag, exceptID string) bool { return model.TagTaken(doc, 
 // chain: ID id, tag tag, no subscription, enabled and hidden (HiddenBy),
 // without the exit's bookkeeping ("__" fields). Rebuild it when the exit
 // changes. Kiko's chain checks refuse it in their words: an exit that is
-// gone, off or no outbound, or with hops one that cannot dial through a
-// chain (a group, direct, block or DNS); a tag taken; a hop that is gone,
+// gone, off, no outbound or a group, or with hops one that cannot dial
+// through a chain (direct, block or DNS); a tag taken; a hop that is gone,
 // disabled or may not stand where it is; a chain leading back. It is not
 // added to doc.
 func VirtualOutbound(doc *Doc, id, tag, exitID string, hops []string) (*Outbound, error) {
@@ -42,7 +42,7 @@ func VirtualOutbound(doc *Doc, id, tag, exitID string, hops []string) (*Outbound
 	if !exit.Valid() {
 		return nil, errors.New(locales.EmitRouteTargetDeleted())
 	}
-	if exit.Outbound == nil || len(hops) > 0 && !model.ChainMiddleHop(exit) {
+	if exit.Outbound == nil || model.IsGroup(exit.Outbound.Type) || len(hops) > 0 && !model.ChainMiddleHop(exit) {
 		return nil, errors.New(locales.ModelChainHopInvalid(exit.Tag()))
 	}
 	if !model.IsOutboundUsable(doc, exitID) {

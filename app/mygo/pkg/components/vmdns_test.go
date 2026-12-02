@@ -111,6 +111,16 @@ func TestDNSTargetProblem(t *testing.T) {
 	if got := DNSTargetProblem(doc, "dns_gone", ""); got != locales.EmitDnsServerGone("dns_gone") {
 		t.Errorf("gone: %q", got)
 	}
+	// The caller's own rule asking the server through the turned off
+	// outbound already does not hide that problem.
+	rule := doc.DNS.Rules[len(doc.DNS.Rules)-1]
+	SetDNSRuleTarget(rule, server.ID, "out_off")
+	if got := DNSTargetProblem(doc, server.ID, "out_off"); got == "" {
+		t.Error("own rule hides the problem")
+	}
+	if !rule.Enabled {
+		t.Error("the document's rule turned off")
+	}
 }
 
 // A server named by a host name resolves it with the document's local
