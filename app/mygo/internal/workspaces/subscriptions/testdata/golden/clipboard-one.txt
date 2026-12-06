@@ -216,10 +216,10 @@ role=3 name="SNI" box=390,808,20,14
 role=11 name="SNI" value="e.example" placeholder="example.com" box=400,835,481,15 focusable
 role=3 name="启用 REALITY" box=390,877,457,15
 role=8 name="启用 REALITY" box=858,875,32,20 focusable
-role=3 name="启用 uTLS 指纹" box=390,919,457,15
-role=8 name="启用 uTLS 指纹" box=858,917,32,20 focusable
-role=4 name="传输层" box=364,980,553,48 focusable offscreen
-role=4 name="多路复用" box=364,1042,553,48 focusable offscreen
+role=3 name="启用 uTLS 指纹" box=390,919,457,5
+role=8 name="启用 uTLS 指纹" box=858,917,32,7 focusable
+role=4 name="传输层" box=364,980,0,0 focusable offscreen
+role=4 name="多路复用" box=364,1042,0,0 focusable offscreen
 role=4 name="复制分享链接" box=362,936,30,30 focusable
 role=4 name="取消" box=802,936,54,30 focusable
 role=4 name="保存" box=864,936,54,30 focusable

@@ -192,7 +192,7 @@ func (m *httpMonitor) exportPopover(c *ui.Context, anchor ui.Element, d *httpDer
 	if !h.open {
 		h.err = ""
 	}
-	ui.PopoverBase(c, anchor, &h.open, func(panel ui.Element) {
+	kit.PopoverBase(c, anchor, &h.open, func(panel ui.Element) {
 		kit.Popup(c, panel).Width(300).Padding(14).Label(locales.ConnHttpExportHar())
 		kit.AttachPopover(c, panel, anchor, ui.AnchorBottomStart, ui.AnchorTopStart, 6, 0)
 		kit.PopoverBody(c, 10, func() {

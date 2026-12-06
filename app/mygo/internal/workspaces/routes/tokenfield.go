@@ -587,7 +587,7 @@ func (w *Workspace) domainField(c *ui.Context, e *ruleEditor, group *model.Condi
 	if tested == nil || !s.regexOpen {
 		return
 	}
-	ui.PopoverBase(c, input, &s.regexOpen, func(panel ui.Element) {
+	kit.PopoverBase(c, input, &s.regexOpen, func(panel ui.Element) {
 		kit.Popup(c, panel).Width(320).Padding(12).Label(locales.RoutesRegexTest())
 		kit.AttachPopover(c, panel, input, ui.AnchorBottomStart, ui.AnchorTopStart, 6, 0)
 		kit.PopoverBody(c, 8, func() {

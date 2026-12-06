@@ -204,15 +204,15 @@ role=4 name="添加出站" box=20,785,301,72 focusable
 role=29 name="端点 0 个 · 0 个 USB/IP" box=0,879,1280,52 pos=10/11
 role=3 name="端点" box=20,898,26,15
 role=3 name="0 个 · 0 个 USB/IP" box=54,899,91,13
-role=29 name="端点与 USB/IP" box=0,932,1280,348 pos=11/11
-role=2 name="端点与 USB/IP" box=20,944,1240,312
+role=29 name="端点与 USB/IP" box=0,932,1280,68 pos=11/11
+role=2 name="端点与 USB/IP" box=20,944,1240,56
 role=3 name="Endpoint" box=24,952,56,15
 role=3 name="0" box=88,953,7,13
-role=4 name="添加端点" box=20,984,1240,104 focusable
-role=3 name="USB/IP" box=24,1120,43,15 offscreen
-role=3 name="0" box=75,1121,7,13 offscreen
-role=4 name="连接向导" box=1167,1115,89,26 focusable offscreen
-role=4 name="添加 USB/IP" box=20,1152,1240,104 focusable offscreen
+role=4 name="添加端点" box=20,984,1240,16 focusable
+role=3 name="USB/IP" box=24,1120,0,0 offscreen
+role=3 name="0" box=75,1121,0,0 offscreen
+role=4 name="连接向导" box=1167,1115,0,0 focusable offscreen
+role=4 name="添加 USB/IP" box=20,1152,0,0 focusable offscreen
 role=16 name="搜索出站类型" box=73,65,248,715
 role=11 name="搜索出站类型" placeholder="搜索出站类型" box=112,79,192,15 focusable focused
 role=14 name="" box=80,109,235,664
@@ -237,5 +237,5 @@ role=4 name="TUIC" box=80,637,235,32 focusable
 role=4 name="AnyTLS" box=80,670,235,32 focusable
 role=4 name="SSH" box=80,703,235,32 focusable
 role=4 name="ShadowTLS" box=80,736,235,32 focusable
-role=4 name="Burrow" box=80,769,235,32 focusable
-role=4 name="NaiveProxy" box=80,802,235,32 focusable offscreen
+role=4 name="Burrow" box=80,769,235,4 focusable
+role=4 name="NaiveProxy" box=80,802,0,0 focusable offscreen

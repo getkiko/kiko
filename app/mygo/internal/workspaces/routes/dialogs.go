@@ -297,7 +297,7 @@ func (w *Workspace) lanDevices(c *ui.Context, doc *model.Doc, d *deviceDialog) {
 			w.loadLAN(doc, p)
 		}
 	}
-	ui.PopoverBase(c, trigger, &p.open, func(panel ui.Element) {
+	kit.PopoverBase(c, trigger, &p.open, func(panel ui.Element) {
 		kit.Popup(c, panel).Margin(4, 0, 0, 0).Width(320).Padding(8).Gap(6).MaxHeight(min(400, kit.PopoverRoom(c, trigger, 4))).Label(locales.RoutesLanDevices())
 		ui.Row(c).Gap(6).Children(func() {
 			ui.Text(c, locales.RoutesLanDevices()).FontSize(kit.FontBody).FontWeight(600).Grow(1)

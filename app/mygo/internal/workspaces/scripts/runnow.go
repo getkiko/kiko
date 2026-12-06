@@ -160,7 +160,7 @@ func (w *Workspace) runPopover(c *ui.Context, anchor ui.Element, r scriptRow) {
 	k := kit.T(c)
 	title := r.title()
 	outside := false
-	panel := ui.PopoverBase(c, anchor, &st.open, func(panel ui.Element) {
+	panel := kit.PopoverBase(c, anchor, &st.open, func(panel ui.Element) {
 		outside = panel.PressedOutside()
 		kit.Popup(c, panel).Margin(6, 0, 0, 0).Width(360).MaxHeight(kit.PopoverRoom(c, anchor, 6)).Padding(14).Gap(8).Label(locales.ScriptsRunResultTitle(title))
 		ui.Text(c, title).FontSize(kit.FontBody).FontWeight(600).SingleLine().Ellipsis("…").MinWidth(0)

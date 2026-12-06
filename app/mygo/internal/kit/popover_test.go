@@ -244,3 +244,50 @@ func TestSelectStaysInTheWindow(t *testing.T) {
 		t.Fatalf("chose %q", value)
 	}
 }
+
+// TestMenuAndConfirmShareAnAnchor: a menu whose item opens a confirmation
+// on the menu's own anchor, as a card's more menu does, shows the
+// confirmation once the menu closed, without both panels in one pass; and
+// the anchor never shows two at once when a press opens the menu over an
+// open confirmation.
+func TestMenuAndConfirmShareAnAnchor(t *testing.T) {
+	var menu bool
+	var confirm ConfirmState
+	tt := ui.NewTester(func(c *ui.Context) {
+		Apply(c)
+		c.Root().Background(T(c).Surface).Padding(40).Children(func() {
+			more := IconButton(c, SymEllipsis, "更多", IconButtonOptions{})
+			if more.Clicked() {
+				menu = !menu
+			}
+			// The menu is built first, so its item's click opens the
+			// confirmation in the pass that still builds the menu.
+			ActionMenu(c, more, &menu, []ActionGroup{{Items: []ActionItem{
+				{ID: "delete", Label: "删除项", Run: func() { confirm.Open = true }},
+			}}}, ActionMenuOptions{Label: "菜单"})
+			ConfirmPopover(c, more, &confirm, ConfirmOptions{Title: "确认删除", Run: func(done func(error)) { done(nil) }})
+		})
+	}, 640, 400)
+	tt.Frame()
+	if err := tt.Click("更多"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if err := tt.Click("删除项"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if menu || !confirm.Open || !tt.HasText("确认删除") || tt.HasText("删除项") {
+		t.Fatalf("menu %v, confirm %v: %q", menu, confirm.Open, tt.Texts())
+	}
+	// A press on the anchor opens the menu with the confirmation open: the
+	// anchor shows one of them, the one built first.
+	if err := tt.Click("更多"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	tt.Frame()
+	if !menu || confirm.Open || !tt.HasText("删除项") || tt.HasText("确认删除") {
+		t.Fatalf("menu %v, confirm %v: %q", menu, confirm.Open, tt.Texts())
+	}
+}

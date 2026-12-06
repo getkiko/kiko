@@ -296,7 +296,7 @@ func (e *outEditor) nodePicker(c *ui.Context, anchor ui.Element, doc *model.Doc,
 			lines = lines[:head]
 		}
 	}
-	ui.PopoverBase(c, anchor, &g.nodeMenu, func(panel ui.Element) {
+	kit.PopoverBase(c, anchor, &g.nodeMenu, func(panel ui.Element) {
 		kit.Popup(c, panel).Margin(6, 0, 0, 0).Width(360).Height(min(520, kit.PopoverRoom(c, anchor, 6))).
 			Radius(16).Clip().Label(locales.SubAddNode())
 		panel.AttachTo(anchor, ui.AnchorBottomEnd, ui.AnchorTopEnd)

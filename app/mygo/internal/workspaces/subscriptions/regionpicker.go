@@ -129,7 +129,7 @@ func (x *nodeIndex) region(id string) model.Region {
 func (e *outEditor) regionPicker(c *ui.Context, anchor ui.Element, idx *nodeIndex, f *model.GroupFilter) {
 	g := &e.group
 	k := kit.T(c)
-	ui.PopoverBase(c, anchor, &g.regionMenu, func(panel ui.Element) {
+	kit.PopoverBase(c, anchor, &g.regionMenu, func(panel ui.Element) {
 		kit.Popup(c, panel).Margin(6, 0, 0, 0).Width(340).MaxHeight(min(500, kit.PopoverRoom(c, anchor, 6))).
 			Radius(16).Clip().Label(locales.SubChooseRegion())
 		panel.AttachTo(anchor, ui.AnchorBottomStart, ui.AnchorTopStart)

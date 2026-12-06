@@ -220,8 +220,8 @@ role=3 name="启用 REALITY" box=390,816,457,15
 role=8 name="启用 REALITY" box=858,813,32,20 focusable
 role=3 name="启用 uTLS 指纹" box=390,858,457,15
 role=8 name="启用 uTLS 指纹" box=858,855,32,20 focusable
-role=4 name="传输层" box=364,918,553,48 focusable
-role=4 name="多路复用" box=364,980,553,48 focusable offscreen
+role=4 name="传输层" box=364,918,553,5 focusable
+role=4 name="多路复用" box=364,980,0,0 focusable offscreen
 role=4 name="复制分享链接" box=362,936,30,30 focusable
 role=4 name="删除" box=400,938,44,26 focusable
 role=4 name="取消" box=802,936,54,30 focusable

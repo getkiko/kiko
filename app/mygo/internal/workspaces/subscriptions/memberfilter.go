@@ -267,7 +267,7 @@ func (e *outEditor) patternSection(c *ui.Context, f *model.GroupFilter) {
 			if kit.IconButton(c, kit.SymX, locales.SubClearCustomMatch(), kit.IconButtonOptions{Size: 22, IconSize: 12}).Clicked() {
 				f.Pattern, f.Exclude, g.patternMenu = "", "", false
 			}
-			ui.PopoverBase(c, chip, &g.patternMenu, func(panel ui.Element) {
+			kit.PopoverBase(c, chip, &g.patternMenu, func(panel ui.Element) {
 				kit.Popup(c, panel).Width(320).Padding(12).Radius(16).Label(locales.SubCustomMatch())
 				kit.AttachPopover(c, panel, chip, ui.AnchorBottomStart, ui.AnchorTopStart, 6, 0)
 				kit.PopoverBody(c, 8, func() {
