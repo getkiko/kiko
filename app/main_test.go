@@ -639,6 +639,14 @@ func TestClashSelectors(t *testing.T) {
 		t.Fatalf("unexpected selectors: %+v", list.Selectors)
 	}
 
+	// A switch does not wait for the write gate another operation holds.
+	s.writeGate().timeout = 50 * time.Millisecond
+	release, err := s.writeGate().acquire(context.Background(), holder("MacBook", "Apply configuration"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer release()
+
 	selectRecorder := httptest.NewRecorder()
 	selectRequest := httptest.NewRequest(http.MethodPatch, "/api/v1/runtime/selector",
 		strings.NewReader(`{"selector":"手动选择","outbound":"节点 B"}`))

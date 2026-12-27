@@ -229,6 +229,27 @@ func (s *server) writeGate() *writeGate {
 	return s.gate
 }
 
+// switchGate queues outbound switches among themselves, without announcing
+// them as writes.
+func (s *server) switchGate() *writeGate {
+	s.selectGateOnce.Do(func() { s.selectGate = newWriteGate(nil, nil) })
+	return s.selectGate
+}
+
+// writeGateError answers a failed acquire with 423 and reports true, or
+// does nothing when the caller has gone away.
+func writeGateError(w http.ResponseWriter, err error) bool {
+	var busy *gateBusyError
+	if !errors.As(err, &busy) {
+		return false
+	}
+	w.Header().Set("Retry-After", "2")
+	writeJSON(w, http.StatusLocked, map[string]any{
+		"error": busy.Error(), "holder": busy.Holder, "op": busy.Op, "since": busy.Since.Format(time.RFC3339),
+	})
+	return true
+}
+
 type gateHoldKey struct{}
 
 type gateHold struct {
@@ -265,15 +286,9 @@ func (s *server) gated(op string, next http.HandlerFunc) http.HandlerFunc {
 		client := requestClient(r)
 		release, err := s.writeGate().acquire(r.Context(), gateHolder{Client: client, Op: op})
 		if err != nil {
-			var busy *gateBusyError
-			if !errors.As(err, &busy) {
-				return
+			if writeGateError(w, err) {
+				s.audit(client, r, op, http.StatusLocked, began)
 			}
-			w.Header().Set("Retry-After", "2")
-			writeJSON(w, http.StatusLocked, map[string]any{
-				"error": busy.Error(), "holder": busy.Holder, "op": busy.Op, "since": busy.Since.Format(time.RFC3339),
-			})
-			s.audit(client, r, op, http.StatusLocked, began)
 			return
 		}
 		hold := &gateHold{release: release}

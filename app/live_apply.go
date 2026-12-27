@@ -110,32 +110,17 @@ func (s *server) applyLive(w http.ResponseWriter, r *http.Request) {
 	runtimePath := filepath.Join(s.dataDir, "runtime", "config.json")
 	previous, _ := os.ReadFile(runtimePath)
 	same := bytes.Equal(bytes.TrimSpace(previous), bytes.TrimSpace(c.runtime))
-	if same {
-		s.logs.add("[kiko] Configuration unchanged, keeping the running instance")
-	} else {
-		// Finish the transaction even if the browser disconnects meanwhile.
-		ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 30*time.Second)
-		result, err := client.ApplyLiveConfig(ctx, &daemon.LiveConfigRequest{ConfigJson: string(c.runtime), Revision: time.Now().UnixNano()})
-		cancel()
-		if err != nil {
-			s.logs.add(fmt.Sprintf("[kiko] Live apply failed: %s", err.Error()))
-			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": fmt.Sprintf("Live apply failed: %s", err.Error())})
-			return
-		}
-		if result.RestartRequired {
-			restart(liveRestartReason(result.Reason))
-			return
-		}
-		if !result.Applied {
-			s.logs.add(fmt.Sprintf("[kiko] Live apply failed, core kept the previous configuration: %s", result.Reason))
-			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": fmt.Sprintf("Live apply failed, core kept the previous configuration: %s", result.Reason)})
-			return
-		}
+	// selectMu keeps selector switches out of the swap: the core copies
+	// each rebuilt group's choice from the instance it replaces, so a
+	// switch landing in between would answer success on the retiring
+	// group and be lost; and the groups refreshed below would overwrite
+	// a switch's snapshot with an older frame.
+	s.selectMu.RLock()
+	applied := s.applyLiveLocked(w, r, client, c, same, restart)
+	s.selectMu.RUnlock()
+	if !applied {
+		return
 	}
-	// Before answering, so that clients reading the groups after the
-	// apply see the new ones; also when the content is the same, which
-	// recovers a snapshot an earlier refresh failed to update.
-	s.refreshGRPCGroups(context.WithoutCancel(r.Context()))
 	// The core runs the new configuration now: the files follow it.
 	if _, err := backupConfigFiles(config, runtimePath); err != nil {
 		s.logs.add(fmt.Sprintf("[kiko] Failed to back up the configuration: %s", err.Error()))
@@ -160,6 +145,40 @@ func (s *server) applyLive(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"applied": true, "live": true, "output": string(c.output), "runtime": s.snapshot()})
 	s.emit("runtime", s.snapshot())
 	s.logs.add("[kiko] Live apply complete")
+}
+
+// applyLiveLocked has the core take c live, unless same, and refreshes
+// the groups' snapshot; it answers the request and reports false when the
+// apply stops there. The caller shares selectMu.
+func (s *server) applyLiveLocked(w http.ResponseWriter, r *http.Request, client liveApplier, c *applyCandidate, same bool,
+	restart func(string)) bool {
+	if same {
+		s.logs.add("[kiko] Configuration unchanged, keeping the running instance")
+	} else {
+		// Finish the transaction even if the browser disconnects meanwhile.
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 30*time.Second)
+		result, err := client.ApplyLiveConfig(ctx, &daemon.LiveConfigRequest{ConfigJson: string(c.runtime), Revision: time.Now().UnixNano()})
+		cancel()
+		if err != nil {
+			s.logs.add(fmt.Sprintf("[kiko] Live apply failed: %s", err.Error()))
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": fmt.Sprintf("Live apply failed: %s", err.Error())})
+			return false
+		}
+		if result.RestartRequired {
+			restart(liveRestartReason(result.Reason))
+			return false
+		}
+		if !result.Applied {
+			s.logs.add(fmt.Sprintf("[kiko] Live apply failed, core kept the previous configuration: %s", result.Reason))
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": fmt.Sprintf("Live apply failed, core kept the previous configuration: %s", result.Reason)})
+			return false
+		}
+	}
+	// Before answering, so that clients reading the groups after the
+	// apply see the new ones; also when the content is the same, which
+	// recovers a snapshot an earlier refresh failed to update.
+	s.refreshGRPCGroups(context.WithoutCancel(r.Context()))
+	return true
 }
 
 // appliedConfig answers the configuration last applied (config.json), so

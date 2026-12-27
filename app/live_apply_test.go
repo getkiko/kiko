@@ -3,11 +3,13 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/sagernet/sing-box/daemon"
 	"google.golang.org/protobuf/types/known/emptypb"
@@ -17,6 +19,8 @@ type fakeLive struct {
 	protocol int32
 	result   *daemon.LiveConfigResult
 	calls    []*daemon.LiveConfigRequest
+	// during, when set, runs inside ApplyLiveConfig.
+	during func()
 }
 
 func (f *fakeLive) GetStartedAt(context.Context, *emptypb.Empty) (*daemon.StartedAt, error) {
@@ -24,6 +28,9 @@ func (f *fakeLive) GetStartedAt(context.Context, *emptypb.Empty) (*daemon.Starte
 }
 func (f *fakeLive) ApplyLiveConfig(_ context.Context, in *daemon.LiveConfigRequest) (*daemon.LiveConfigResult, error) {
 	f.calls = append(f.calls, in)
+	if f.during != nil {
+		f.during()
+	}
 	return f.result, nil
 }
 
@@ -122,4 +129,65 @@ func TestApplyLiveFailureAndStoppedCore(t *testing.T) {
 	if body := liveBody(res); res.Code != 409 || !body.RestartRequired || body.Error != "The core is not running" {
 		t.Fatalf("stopped live apply: %d %s", res.Code, res.Body)
 	}
+}
+
+// A selector switch arriving while the core swaps in a live configuration
+// waits for the swap: the core copies each rebuilt group's choice from the
+// instance it replaces, so a switch in between would be lost.
+func TestApplyLiveHoldsSelectorSwitches(t *testing.T) {
+	fake := &fakeLive{protocol: 1, result: &daemon.LiveConfigResult{Applied: true}}
+	s, _ := liveFixture(t, fake)
+	var switched <-chan struct{}
+	fake.during = func() { switched = switchHeld(t, s) }
+	if res := postJSON(s.applyLive, "POST", liveConfig); res.Code != 200 {
+		t.Fatalf("live apply: %d %s", res.Code, res.Body)
+	}
+	switchRuns(t, switched)
+}
+
+func switchRequest() *http.Request {
+	return httptest.NewRequest("PATCH", "/api/v1/runtime/selector", strings.NewReader(`{"selector":"proxy","outbound":"a"}`))
+}
+
+// switchHeld sends a selector switch and expects it to wait; the returned
+// channel closes once it is answered.
+func switchHeld(t *testing.T, s *server) <-chan struct{} {
+	switched := make(chan struct{})
+	go func() {
+		s.setSelector(httptest.NewRecorder(), switchRequest())
+		close(switched)
+	}()
+	select {
+	case <-switched:
+		t.Error("selector switch ran while the core's outbounds were replaced")
+	case <-time.After(200 * time.Millisecond):
+	}
+	return switched
+}
+
+func switchRuns(t *testing.T, switched <-chan struct{}) {
+	t.Helper()
+	select {
+	case <-switched:
+	case <-time.After(15 * time.Second):
+		t.Fatal("selector switch never ran after the replacement")
+	}
+}
+
+// A switch whose client goes away stops waiting and leaves selectMu free.
+func TestSelectorSwitchWaitHonorsCancellation(t *testing.T) {
+	s, _ := newGateServer(t)
+	s.selectMu.RLock()
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+	recorder := httptest.NewRecorder()
+	s.setSelector(recorder, switchRequest().WithContext(ctx))
+	if recorder.Code != http.StatusConflict {
+		t.Fatalf("canceled switch: %d %s", recorder.Code, recorder.Body)
+	}
+	s.selectMu.RUnlock()
+	if !s.selectMu.TryLock() {
+		t.Fatal("canceled switch kept selectMu")
+	}
+	s.selectMu.Unlock()
 }

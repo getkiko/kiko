@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -496,4 +497,97 @@ func TestGRPCWorkerReconnectsStalledStatusStream(t *testing.T) {
 	eventually(t, "a second status subscription", func() bool { return fake.count() >= 2 })
 	cancel()
 	<-done
+}
+
+func selectServer(t *testing.T, fake *fakeStarted) *server {
+	t.Helper()
+	_, address := startFakeStarted(t, "127.0.0.1:0", fake)
+	conn, err := daemon.NewRemoteClient(daemon.RemoteClientOptions{ServerURL: "http://" + address, Secret: testSecret})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { conn.Close() })
+	s := newGRPCTestServer(t)
+	s.rpc.client = daemon.NewStartedServiceClient(conn)
+	return s
+}
+
+// Switches waiting for the same replacement run in the order they arrived,
+// so the last choice wins.
+func TestSelectorSwitchesKeepTheirOrder(t *testing.T) {
+	fake := &fakeStarted{}
+	s := selectServer(t, fake)
+	s.selectMu.RLock()
+	var group sync.WaitGroup
+	want := []string{"proxy=a", "proxy=b", "proxy=c", "proxy=d"}
+	for i, choice := range want {
+		outbound := strings.TrimPrefix(choice, "proxy=")
+		group.Go(func() {
+			s.setSelector(httptest.NewRecorder(), httptest.NewRequest(http.MethodPatch, "/api/v1/runtime/selector",
+				strings.NewReader(`{"selector":"proxy","outbound":"`+outbound+`"}`)))
+		})
+		waitFor(t, "switch queued", func() bool {
+			state := s.switchGate().state()
+			return state.Held && state.Queued == i
+		})
+	}
+	s.selectMu.RUnlock()
+	group.Wait()
+	if !slices.Equal(fake.selected, want) {
+		t.Fatalf("switched %v, want %v", fake.selected, want)
+	}
+}
+
+// Choosing an outbound the running apply is still adding waits for it.
+func TestSelectorSwitchRetriesAfterRunningWrite(t *testing.T) {
+	fake := &fakeStarted{selectErr: status.Error(codes.NotFound, "outbound not found in selector")}
+	s := selectServer(t, fake)
+	release, err := s.writeGate().acquire(context.Background(), holder("MacBook", "Apply configuration"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	recorder := httptest.NewRecorder()
+	done := make(chan struct{})
+	go func() { s.setSelector(recorder, switchRequest()); close(done) }()
+	waitFor(t, "switch waiting for the write", func() bool { return s.writeGate().state().Queued == 1 })
+	fake.mu.Lock()
+	fake.selectErr = nil
+	fake.mu.Unlock()
+	release()
+	switchRuns(t, done)
+	if recorder.Code != http.StatusNoContent || !slices.Equal(fake.selected, []string{"proxy=a"}) {
+		t.Fatalf("switch: %d %s, selected %v", recorder.Code, recorder.Body, fake.selected)
+	}
+	if s.writeGate().state().Held {
+		t.Fatal("switch kept the write gate")
+	}
+}
+
+// A switch that gives up while the running write goes on is refused and
+// makes room for the next one.
+func TestSelectorSwitchGivesUpInTime(t *testing.T) {
+	fake := &fakeStarted{selectErr: status.Error(codes.NotFound, "outbound not found in selector")}
+	s := selectServer(t, fake)
+	release, err := s.writeGate().acquire(context.Background(), holder("MacBook", "Apply configuration"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer release()
+	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+	defer cancel()
+	s.setSelector(httptest.NewRecorder(), switchRequest().WithContext(ctx))
+	if state := s.switchGate().state(); state.Held || state.Queued != 0 {
+		t.Fatalf("switch queue after giving up: %+v", state)
+	}
+	if state := s.writeGate().state(); state.Queued != 0 {
+		t.Fatalf("write gate after giving up: %+v", state)
+	}
+	fake.mu.Lock()
+	fake.selectErr = nil
+	fake.mu.Unlock()
+	recorder := httptest.NewRecorder()
+	s.setSelector(recorder, switchRequest())
+	if recorder.Code != http.StatusNoContent || !slices.Equal(fake.selected, []string{"proxy=a"}) {
+		t.Fatalf("next switch: %d %s, selected %v", recorder.Code, recorder.Body, fake.selected)
+	}
 }

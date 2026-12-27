@@ -204,13 +204,37 @@ func TestRestartHoldsGateUntilDone(t *testing.T) {
 		s.configMu.Unlock()
 		t.Fatalf("restart: %d %s", recorder.Code, recorder.Body.String())
 	}
-	time.Sleep(20 * time.Millisecond)
+	// A selector switch skips the gate but still waits for the new core.
+	switched := switchHeld(t, s)
 	state := s.writeGate().state()
 	s.configMu.Unlock()
 	if !state.Held || state.Op != "Restart core" {
 		t.Fatalf("gate released before the restart finished: %+v", state)
 	}
 	waitFor(t, "restart release", func() bool { return !s.writeGate().state().Held })
+	switchRuns(t, switched)
+}
+
+func TestStopHoldsSelectorSwitches(t *testing.T) {
+	s, handler := newGateServer(t)
+	// A stop already under way keeps the requested one waiting.
+	done := make(chan struct{})
+	s.mu.Lock()
+	s.stopping, s.stopDone = true, done
+	s.mu.Unlock()
+	request := httptest.NewRequest(http.MethodPost, "/api/v1/runtime/stop", strings.NewReader(`{}`))
+	request.Header.Set("Content-Type", "application/json")
+	recorder := httptest.NewRecorder()
+	handler.ServeHTTP(recorder, request)
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("stop: %d %s", recorder.Code, recorder.Body)
+	}
+	switched := switchHeld(t, s)
+	s.mu.Lock()
+	s.stopping, s.stopDone = false, nil
+	s.mu.Unlock()
+	close(done)
+	switchRuns(t, switched)
 }
 
 func TestStopHoldsGateUntilDone(t *testing.T) {
@@ -227,22 +251,23 @@ func TestStopHoldsGateUntilDone(t *testing.T) {
 func TestEveryRouteIsClassified(t *testing.T) {
 	table := (&server{}).routeTable()
 	want := map[string]routeClass{
-		"POST /api/v1/shutdown":       routeExempt,
-		"PUT /api/v1/store":           routeWrite,
-		"POST /api/v1/config/apply":   routeWrite,
-		"POST /api/v1/runtime/start":  routeWrite,
-		"POST /api/v1/taildrop/send":  routeOwn,
-		"POST /api/v1/sync/now":       routeOwn,
-		"POST /api/v1/sync/reset":     routeOwn,
-		"POST /api/v1/sync/unlock":    routeOwn,
-		"POST /api/v1/fetch":          routeRead,
-		"POST /api/v1/latency/test":   routeRead,
-		"POST /api/v1/policy/test":    routeRead,
-		"POST /api/v1/tailscale/ping": routeRead,
-		"POST /api/v1/sync/test":      routeRead,
-		"PUT /api/v1/remote":          routeWrite,
-		"GET /api/v1/events":          routeRead,
-		"GET /api/v1/lock":            routeRead,
+		"POST /api/v1/shutdown":          routeExempt,
+		"PUT /api/v1/store":              routeWrite,
+		"POST /api/v1/config/apply":      routeWrite,
+		"POST /api/v1/runtime/start":     routeWrite,
+		"POST /api/v1/taildrop/send":     routeOwn,
+		"POST /api/v1/sync/now":          routeOwn,
+		"POST /api/v1/sync/reset":        routeOwn,
+		"POST /api/v1/sync/unlock":       routeOwn,
+		"PATCH /api/v1/runtime/selector": routeOwn,
+		"POST /api/v1/fetch":             routeRead,
+		"POST /api/v1/latency/test":      routeRead,
+		"POST /api/v1/policy/test":       routeRead,
+		"POST /api/v1/tailscale/ping":    routeRead,
+		"POST /api/v1/sync/test":         routeRead,
+		"PUT /api/v1/remote":             routeWrite,
+		"GET /api/v1/events":             routeRead,
+		"GET /api/v1/lock":               routeRead,
 	}
 	seen := map[string]bool{}
 	for _, spec := range table.specs {

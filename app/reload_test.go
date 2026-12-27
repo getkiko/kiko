@@ -17,6 +17,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -34,6 +35,8 @@ type reloadStarted struct {
 	legacy        bool
 	partial       bool
 	wrongRevision bool
+	// reloading, when set, runs before each answer after the first reload signal.
+	reloading func()
 }
 
 func (f *reloadStarted) GetStartedAt(context.Context, *emptypb.Empty) (*daemon.StartedAt, error) {
@@ -41,6 +44,9 @@ func (f *reloadStarted) GetStartedAt(context.Context, *emptypb.Empty) (*daemon.S
 		return nil, status.Error(codes.Unavailable, "core is initializing")
 	}
 	data, _ := os.ReadFile(f.marker)
+	if f.reloading != nil && len(data) > 0 {
+		f.reloading()
+	}
 	_, legacyErr := os.Stat(f.marker + ".legacy")
 	if f.legacy || legacyErr == nil {
 		return &daemon.StartedAt{StartedAt: 1000}, nil
@@ -154,6 +160,28 @@ func TestApplyReloadsConfigurationInSameProcess(t *testing.T) {
 	if elapsed := time.Since(began); elapsed > 2*time.Second {
 		t.Fatalf("config apply kept a fixed health wait: %v", elapsed)
 	}
+}
+
+// A selector switch arriving while the core reloads waits for the new
+// instance instead of failing on the closed one.
+func TestApplyReloadHoldsSelectorSwitches(t *testing.T) {
+	s, marker, _ := reloadFixture(t)
+	var switched <-chan struct{}
+	var once sync.Once
+	api, address := startFakeStarted(t, "127.0.0.1:0", &reloadStarted{marker: marker, config: filepath.Join(s.dataDir, "runtime", "config.json"),
+		reloading: func() {
+			once.Do(func() { switched = switchHeld(t, s) })
+		}})
+	t.Cleanup(api.Stop)
+	_, port, _ := net.SplitHostPort(address)
+	s.rpc.port, _ = strconv.Atoi(port)
+	if res := postJSON(s.apply, "POST", `{"outbounds":[{"type":"direct","tag":"new"}],"route":{"final":"new"}}`); res.Code != 200 {
+		t.Fatalf("apply: %d %s", res.Code, res.Body.String())
+	}
+	if switched == nil {
+		t.Fatal("the core was never asked while reloading")
+	}
+	switchRuns(t, switched)
 }
 
 func TestApplyReloadRepeatedAndStopped(t *testing.T) {

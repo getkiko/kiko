@@ -99,9 +99,19 @@ type server struct {
 	configMu     sync.Mutex
 	activeReload *coreReload
 	// liveDial connects to the core API for a live apply; nil dials it.
-	liveDial                    func() (liveApplier, func(), error)
-	controlMu                   sync.Mutex
-	systemDNSMu                 sync.Mutex
+	liveDial    func() (liveApplier, func(), error)
+	controlMu   sync.Mutex
+	systemDNSMu sync.Mutex
+	// selectGate runs outbound switches, which skip the write gate, in the
+	// order they arrive (switchGate).
+	selectGate     *writeGate
+	selectGateOnce sync.Once
+	// selectMu keeps those switches out of anything that replaces the
+	// core's outbounds: a switch holds it exclusively, and a live apply,
+	// reload, start, stop or restart shares it. Switches only ever TryLock
+	// it: a waiting one must not block a replacement, which may hold
+	// configMu.
+	selectMu                    sync.RWMutex
 	singBox, dataDir, sbVersion string
 	// browsers are the browsers opened through one outbound (browser.go).
 	browsers browsers
@@ -461,7 +471,10 @@ func (s *server) routeTable() *routeMux {
 	m.handle("POST /api/v1/shutdown", routeExempt, "Quit service", s.desktopShutdown)
 	m.handle("POST /api/v1/runtime/start", routeWrite, "Start core", func(w http.ResponseWriter, r *http.Request) {
 		s.logs.add("[kiko] Start request received")
-		if err := s.start(); err != nil {
+		s.selectMu.RLock()
+		err := s.start()
+		s.selectMu.RUnlock()
+		if err != nil {
 			s.logs.add(fmt.Sprintf("[kiko] Start request failed: %s", err.Error()))
 			writeJSON(w, http.StatusConflict, map[string]any{"error": err.Error()})
 			return
@@ -471,16 +484,18 @@ func (s *server) routeTable() *routeMux {
 	})
 	m.handle("POST /api/v1/runtime/stop", routeWrite, "Stop core", func(w http.ResponseWriter, r *http.Request) {
 		s.logs.add("[kiko] Stop request received")
-		s.stopAsync(true, detachWriteGate(r))
+		s.selectMu.RLock()
+		s.stopAsync(true, s.selectMu.RUnlock, detachWriteGate(r))
 		writeJSON(w, 200, s.snapshot())
 	})
 	m.handle("POST /api/v1/runtime/restart", routeWrite, "Restart core", func(w http.ResponseWriter, r *http.Request) {
-		s.restartAsync(detachWriteGate(r))
+		s.selectMu.RLock()
+		s.restartAsync(s.selectMu.RUnlock, detachWriteGate(r))
 		writeJSON(w, 200, s.snapshot())
 	})
 	m.handle("PATCH /api/v1/runtime/mode", routeWrite, "Switch proxy mode", s.setMode)
 	m.get("GET /api/v1/runtime/selectors", s.getSelectors)
-	m.handle("PATCH /api/v1/runtime/selector", routeWrite, "Switch outbound", s.setSelector)
+	m.handle("PATCH /api/v1/runtime/selector", routeOwn, "Switch outbound", s.setSelector)
 	m.get("GET /api/v1/logs/core", s.streamCoreLogs)
 	m.handle("DELETE /api/v1/logs/core", routeWrite, "Clear core logs", s.clearCoreLogs)
 	m.get("GET /api/v1/connections", s.queryConnections)
@@ -962,7 +977,13 @@ func (s *server) apply(w http.ResponseWriter, r *http.Request) {
 	if err == nil && unchanged {
 		s.logs.add("[kiko] Configuration unchanged, keeping the running instance")
 	}
+	releaseSelect := func() {}
 	if err == nil && reload != nil && !unchanged {
+		// Outbound switches wait until the new instance, or the restored
+		// one, is ready.
+		s.selectMu.RLock()
+		releaseSelect = sync.OnceFunc(s.selectMu.RUnlock)
+		defer releaseSelect()
 		// Complete the transaction even if the browser disconnects after commit.
 		ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 10*time.Second)
 		err = reload.execute(ctx)
@@ -989,6 +1010,7 @@ func (s *server) apply(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": message})
 		return
 	}
+	releaseSelect()
 	s.storeRuleMap(c.ruleMap)
 	s.storeDNSRuleMap(c.dnsRuleMap, unchanged)
 	s.mu.Lock()
@@ -1011,7 +1033,12 @@ func (s *server) apply(w http.ResponseWriter, r *http.Request) {
 
 // lockConfig waits for configMu until ctx ends or the timeout passes.
 func (s *server) lockConfig(ctx context.Context, timeout time.Duration) bool {
-	if s.configMu.TryLock() {
+	return lockWithin(ctx, s.configMu.TryLock, timeout)
+}
+
+// lockWithin calls tryLock until it succeeds, ctx ends or the timeout passes.
+func lockWithin(ctx context.Context, tryLock func() bool, timeout time.Duration) bool {
+	if tryLock() {
 		return true
 	}
 	ticker := time.NewTicker(20 * time.Millisecond)
@@ -1025,7 +1052,7 @@ func (s *server) lockConfig(ctx context.Context, timeout time.Duration) bool {
 		case <-deadline.C:
 			return false
 		case <-ticker.C:
-			if s.configMu.TryLock() {
+			if tryLock() {
 				return true
 			}
 		}
@@ -2118,34 +2145,75 @@ func (s *server) setSelector(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "selector and outbound required", http.StatusBadRequest)
 		return
 	}
-	if s.grpcSelect(r.Context(), value.Selector, value.Outbound) == nil {
-		s.logs.add(fmt.Sprintf("[kiko] Selector “%s” switched to “%s”", value.Selector, value.Outbound))
-		w.WriteHeader(http.StatusNoContent)
-		return
+	// One deadline covers all the waiting, so that an older switch never
+	// outlasts, and then undoes, a newer one that gave up behind it.
+	ctx, cancel := context.WithTimeout(r.Context(), writeGateTimeout)
+	defer cancel()
+	refuse := func(err error) {
+		if !writeGateError(w, err) && r.Context().Err() == nil {
+			http.Error(w, switchBusyMessage, http.StatusConflict)
+		}
 	}
-	address, secret := s.clashAccess()
-	if address == "" {
-		http.Error(w, "Clash API unavailable", http.StatusServiceUnavailable)
-		return
-	}
-	body, _ := json.Marshal(map[string]string{"name": value.Outbound})
-	endpoint := "http://" + address + "/proxies/" + url.PathEscape(value.Selector)
-	req, _ := http.NewRequestWithContext(r.Context(), http.MethodPut, endpoint, strings.NewReader(string(body)))
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Bearer "+secret)
-	resp, err := (&http.Client{Timeout: 5 * time.Second}).Do(req)
+	holder := gateHolder{Client: requestClient(r), Op: "Switch outbound"}
+	release, err := s.switchGate().acquire(ctx, holder)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadGateway)
+		refuse(err)
 		return
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode >= 300 {
-		responseBody, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
-		http.Error(w, strings.TrimSpace(string(responseBody)), http.StatusBadGateway)
+	defer release()
+	busy := s.writeGate().state().Held
+	status, message := s.switchOutbound(ctx, value.Selector, value.Outbound)
+	if status != http.StatusNoContent && (busy || s.writeGate().state().Held) {
+		// The running write may be what makes the switch possible, such as
+		// an apply adding the outbound: try again in turn after it.
+		releaseWrite, err := s.writeGate().acquire(ctx, holder)
+		if err != nil {
+			refuse(err)
+			return
+		}
+		status, message = s.switchOutbound(ctx, value.Selector, value.Outbound)
+		releaseWrite()
+	}
+	if status != http.StatusNoContent {
+		http.Error(w, message, status)
 		return
 	}
 	s.logs.add(fmt.Sprintf("[kiko] Selector “%s” switched to “%s”", value.Selector, value.Outbound))
 	w.WriteHeader(http.StatusNoContent)
+}
+
+const switchBusyMessage = "The configuration is being applied; try again later"
+
+// switchOutbound switches selector to outbound in the core, waiting until
+// ctx ends for a running replacement of its outbounds. It returns StatusNoContent, or the
+// status and message to answer.
+func (s *server) switchOutbound(ctx context.Context, selector, outbound string) (int, string) {
+	if !lockWithin(ctx, s.selectMu.TryLock, writeGateTimeout) {
+		return http.StatusConflict, switchBusyMessage
+	}
+	defer s.selectMu.Unlock()
+	if s.grpcSelect(ctx, selector, outbound) == nil {
+		return http.StatusNoContent, ""
+	}
+	address, secret := s.clashAccess()
+	if address == "" {
+		return http.StatusServiceUnavailable, "Clash API unavailable"
+	}
+	body, _ := json.Marshal(map[string]string{"name": outbound})
+	endpoint := "http://" + address + "/proxies/" + url.PathEscape(selector)
+	req, _ := http.NewRequestWithContext(ctx, http.MethodPut, endpoint, strings.NewReader(string(body)))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+secret)
+	resp, err := (&http.Client{Timeout: 5 * time.Second}).Do(req)
+	if err != nil {
+		return http.StatusBadGateway, err.Error()
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode >= 300 {
+		responseBody, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+		return http.StatusBadGateway, strings.TrimSpace(string(responseBody))
+	}
+	return http.StatusNoContent, ""
 }
 func (s *server) emit(kind string, value any) {
 	b, _ := json.Marshal(map[string]any{"type": kind, "data": value})
