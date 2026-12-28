@@ -10,6 +10,7 @@ import (
 // them, so a newer core still reads sensibly.
 var liveRestartReasons = map[string]string{
 	"inbounds or TUN changed, restart required":                              "Inbounds or TUN changed; core restart required",
+	"TUN changed, restart required":                                          "TUN changed; core restart required",
 	"endpoints changed, restart required":                                    "Endpoints changed; core restart required",
 	"services changed, restart required":                                     "Services changed; core restart required",
 	"HTTP clients changed, restart required":                                 "HTTP clients changed; core restart required",
@@ -27,12 +28,18 @@ var liveRestartReasons = map[string]string{
 	"default DNS server type changed, restart required":                      "Default DNS server type changed; core restart required",
 	"new rules need process matching, restart required":                      "New rules need process matching; core restart required",
 	"new rules need neighbor device resolution, restart required":            "New rules need to identify local network devices; core restart required",
+	"new rules need the Wi-Fi state, restart required":                       "New rules need Wi-Fi information; core restart required",
 }
 
 // liveRestartReason is the message shown for a restart the core asks for.
 func liveRestartReason(reason string) string {
 	if message, ok := liveRestartReasons[reason]; ok {
 		return message
+	}
+	if tag, ok := strings.CutPrefix(reason, "managed Shadowsocks inbound "); ok {
+		if tag, ok = strings.CutSuffix(tag, " changed, restart required"); ok {
+			return fmt.Sprintf("Managed Shadowsocks inbound “%s” changed; core restart required", tag)
+		}
 	}
 	if tag, ok := strings.CutPrefix(reason, "overrides of rule set "); ok {
 		if tag, ok = strings.CutSuffix(tag, " changed, restart required"); ok {

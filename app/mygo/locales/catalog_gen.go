@@ -29182,6 +29182,48 @@ func (msgs Messages) ModelNetTLSVersionOrder() string {
 	return Catalog.Format(msgs.locale, "modelNetTLSVersionOrder", nil)
 }
 
+// ModelNoteNetworkType says "The core can't tell network types apart on this system: it takes every network for Wi-Fi, never for another type."
+// in the language the app shows.
+//
+// internal/model/conditionnotes.go ConditionNote
+func ModelNoteNetworkType() string { return In(i18n.Locale()).ModelNoteNetworkType() }
+
+// ModelNoteNetworkType says "The core can't tell network types apart on this system: it takes every network for Wi-Fi, never for another type."
+// in the language of msgs.
+//
+// internal/model/conditionnotes.go ConditionNote
+func (msgs Messages) ModelNoteNetworkType() string {
+	return Catalog.Format(msgs.locale, "modelNoteNetworkType", nil)
+}
+
+// ModelNoteUnsupported says "The core doesn't support this condition on this system: matching it never holds, excluding it always does."
+// in the language the app shows.
+//
+// internal/model/conditionnotes.go ConditionNote
+func ModelNoteUnsupported() string { return In(i18n.Locale()).ModelNoteUnsupported() }
+
+// ModelNoteUnsupported says "The core doesn't support this condition on this system: matching it never holds, excluding it always does."
+// in the language of msgs.
+//
+// internal/model/conditionnotes.go ConditionNote
+func (msgs Messages) ModelNoteUnsupported() string {
+	return Catalog.Format(msgs.locale, "modelNoteUnsupported", nil)
+}
+
+// ModelNoteWifiMac says "The core can't read Wi-Fi information on macOS: matching this condition never holds, excluding it always does."
+// in the language the app shows.
+//
+// internal/model/conditionnotes.go ConditionNote
+func ModelNoteWifiMac() string { return In(i18n.Locale()).ModelNoteWifiMac() }
+
+// ModelNoteWifiMac says "The core can't read Wi-Fi information on macOS: matching this condition never holds, excluding it always does."
+// in the language of msgs.
+//
+// internal/model/conditionnotes.go ConditionNote
+func (msgs Messages) ModelNoteWifiMac() string {
+	return Catalog.Format(msgs.locale, "modelNoteWifiMac", nil)
+}
+
 // ModelPathBadIndex says "Invalid index in path"
 // in the language the app shows.
 //
@@ -50212,6 +50254,20 @@ func (msgs Messages) SchemaSkipCertVerify() string {
 	return Catalog.Format(msgs.locale, "schemaSkipCertVerify", nil)
 }
 
+// SchemaSocketPath says "Socket path"
+// in the language the app shows.
+//
+// pkg/schema/tables_gen.go:1136 init
+func SchemaSocketPath() string { return In(i18n.Locale()).SchemaSocketPath() }
+
+// SchemaSocketPath says "Socket path"
+// in the language of msgs.
+//
+// pkg/schema/tables_gen.go:1136 init
+func (msgs Messages) SchemaSocketPath() string {
+	return Catalog.Format(msgs.locale, "schemaSocketPath", nil)
+}
+
 // SchemaSs2022PasswordHint says "2022-* methods need 16 or 32 bytes after Base64 decoding"
 // in the language the app shows.
 //
@@ -51094,6 +51150,20 @@ func SchemaTypeOpenvpnServer() string { return In(i18n.Locale()).SchemaTypeOpenv
 // pkg/schema/tables_gen.go:2935 init
 func (msgs Messages) SchemaTypeOpenvpnServer() string {
 	return Catalog.Format(msgs.locale, "schemaTypeOpenvpnServer", nil)
+}
+
+// SchemaTypePacket says "IP packets"
+// in the language the app shows.
+//
+// pkg/schema/tables_gen.go:2851 init
+func SchemaTypePacket() string { return In(i18n.Locale()).SchemaTypePacket() }
+
+// SchemaTypePacket says "IP packets"
+// in the language of msgs.
+//
+// pkg/schema/tables_gen.go:2851 init
+func (msgs Messages) SchemaTypePacket() string {
+	return Catalog.Format(msgs.locale, "schemaTypePacket", nil)
 }
 
 // SchemaTypeSelector says "Selector (manual)"

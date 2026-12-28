@@ -710,6 +710,16 @@
   "zh-Hant": "入站或 TUN 有變更，需要重新啟動核心"
  },
  {
+  "en": "TUN changed; core restart required",
+  "zh-Hans": "TUN 有改动，需要重启核心",
+  "zh-Hant": "TUN 有變更，需要重新啟動核心"
+ },
+ {
+  "en": "Managed Shadowsocks inbound “%s” changed; core restart required",
+  "zh-Hans": "受管理的 Shadowsocks 入站「%[1]s」有改动，需要重启核心",
+  "zh-Hant": "受管理的 Shadowsocks 入站「%[1]s」有變更，需要重新啟動核心"
+ },
+ {
   "en": "Endpoints changed; core restart required",
   "zh-Hans": "端点有改动，需要重启核心",
   "zh-Hant": "端點有變更，需要重新啟動核心"
@@ -793,6 +803,11 @@
   "en": "New rules need to identify local network devices; core restart required",
   "zh-Hans": "新规则需要识别局域网设备，需要重启核心",
   "zh-Hant": "新規則需要識別區域網路裝置，需要重新啟動核心"
+ },
+ {
+  "en": "New rules need Wi-Fi information; core restart required",
+  "zh-Hans": "新规则需要读取 Wi-Fi 信息，需要重启核心",
+  "zh-Hant": "新規則需要讀取 Wi-Fi 資訊，需要重新啟動核心"
  },
  {
   "en": "Overrides of rule set “%s” changed; core restart required",

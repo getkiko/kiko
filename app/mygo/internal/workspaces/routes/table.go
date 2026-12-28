@@ -413,8 +413,8 @@ func (w *Workspace) ruleRow(c *ui.Context, doc *model.Doc, t policyTable, r tabl
 					kit.Badge(c, rule.plugin.Name(), kit.Neutral)
 					kit.Hint(c, kit.Icon(c, kit.SymLock, 12).TextColor(k.Label3).Label(managed), managed)
 				}
-				if rule.Invalid {
-					kit.Hint(c, kit.Icon(c, kit.SymTriangleAlert, 13).TextColor(k.Warning).Label(locales.CommonFixConfig()), locales.CommonFixConfig())
+				if warning := ruleWarning(rule.Invalid, rule.Note); warning != "" {
+					kit.Hint(c, kit.Icon(c, kit.SymTriangleAlert, 13).TextColor(k.Warning).Label(warning), warning)
 				}
 			case 3:
 				kit.Clipped(c, rule.Summary, kit.FontTable, 400)

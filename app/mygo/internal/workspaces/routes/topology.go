@@ -351,8 +351,8 @@ func (w *Workspace) ruleNode(c *ui.Context, doc *model.Doc, r topoRule, b topoBo
 			kit.Clipped(c, r.name, kit.FontTable, 600)
 			kit.Clipped(c, firstNonEmptyText(r.summary, locales.RoutesAnyConnection()), kit.FontCaption, 400).TextColor(k.Label3)
 		})
-		if r.invalid {
-			kit.Hint(c, kit.Icon(c, kit.SymTriangleAlert, 13).TextColor(k.Warning).Label(locales.CommonFixConfig()), locales.CommonFixConfig())
+		if warning := ruleWarning(r.invalid, r.note); warning != "" {
+			kit.Hint(c, kit.Icon(c, kit.SymTriangleAlert, 13).TextColor(k.Warning).Label(warning), warning)
 		}
 		if !r.final {
 			kit.Hint(c, kit.Icon(c, icon, 15).TextColor(tone).Label(label), label)

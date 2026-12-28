@@ -550,7 +550,10 @@ func (w *Workspace) fieldForm(c *ui.Context, doc *model.Doc, e *ruleEditor, grou
 		if kind == "ip_cidr" {
 			kind = model.TypedIP
 		}
-		ui.Column(cc).Gap(4).Shrink(0).PaddingY(6).Children(func() { w.tokenField(c, doc, e, kind, spec.label, group, path) })
+		ui.Column(cc).Gap(4).Shrink(0).PaddingY(6).Children(func() {
+			w.tokenField(c, doc, e, kind, spec.label, group, path)
+			conditionNote(c, doc, spec.key, len(model.MatchTokens(group, kind)) > 0)
+		})
 		return
 	}
 	var leaf *model.Condition
@@ -760,7 +763,23 @@ func (w *Workspace) fieldForm(c *ui.Context, doc *model.Doc, e *ruleEditor, grou
 		if field == "rule_set" && spec.key != "rule_set" && spec.key != "ip_cidr" {
 			ui.Text(c, locales.RoutesRuleSetKeptHint()).FontSize(kit.FontCaption).TextColor(k.Label3).Wrap()
 		}
+		conditionNote(c, doc, spec.key, leaf != nil)
 	})
+}
+
+// conditionNote says under a field that the core cannot check it on the
+// host's system, as a warning once the rule uses it.
+func conditionNote(c *ui.Context, doc *model.Doc, key string, active bool) {
+	note := model.ConditionNote(doc.Platform, key)
+	if note == "" {
+		return
+	}
+	k := kit.T(c)
+	tone := k.Label3
+	if active {
+		tone = k.Warning
+	}
+	ui.Text(c, note).FontSize(kit.FontCaption).TextColor(tone).Wrap()
 }
 
 // addressRow is a row of an interface address map.

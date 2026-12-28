@@ -93,6 +93,9 @@ func (w *Workspace) topologyPreview(c *ui.Context, doc *model.Doc, g *topoGraph)
 				return
 			}
 			previewCondition(c, root, true)
+			if node.note != "" {
+				kit.Notice(c, kit.WarningTone, "", node.note, nil)
+			}
 		})
 		kit.Section(c, locales.CommonAction(), nil, func() {
 			if !node.final {

@@ -9807,6 +9807,18 @@
   "@modelNetTLSVersionOrder": {
     "description": "internal/model/network.go:387 ValidateNetworkConfig"
   },
+  "modelNoteNetworkType": "The core can't tell network types apart on this system: it takes every network for Wi-Fi, never for another type.",
+  "@modelNoteNetworkType": {
+    "description": "internal/model/conditionnotes.go ConditionNote"
+  },
+  "modelNoteUnsupported": "The core doesn't support this condition on this system: matching it never holds, excluding it always does.",
+  "@modelNoteUnsupported": {
+    "description": "internal/model/conditionnotes.go ConditionNote"
+  },
+  "modelNoteWifiMac": "The core can't read Wi-Fi information on macOS: matching this condition never holds, excluding it always does.",
+  "@modelNoteWifiMac": {
+    "description": "internal/model/conditionnotes.go ConditionNote"
+  },
   "modelPathBadIndex": "Invalid index in path",
   "@modelPathBadIndex": {
     "description": "internal/model/httprewrites_body.go:395 jsonPathBracket"

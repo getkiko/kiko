@@ -40,7 +40,9 @@ type ruleView struct {
 	// name, "" for words, for the table to follow their groups.
 	targetID, queryID string
 	Invalid           bool
-	search            string
+	// Note names the conditions the core cannot check on this system.
+	Note   string
+	search string
 	// plugin is the plugin built in that keeps a traffic rule
 	// (plugin.KeptRule), pluginRef its reference there: such a rule is
 	// the plugin's, read-only here.
@@ -51,6 +53,15 @@ type ruleView struct {
 // kept tells that a plugin keeps the rule: it shows read-only, opens in
 // the plugin and does not move.
 func (v ruleView) kept() bool { return v.plugin != nil }
+
+// ruleWarning is what the warning mark of a rule says, "" for no mark: that
+// a reference needs fixing, then the note of its conditions.
+func ruleWarning(invalid bool, note string) string {
+	if !invalid {
+		return note
+	}
+	return strings.TrimSuffix(locales.CommonFixConfig()+"\n"+note, "\n")
+}
 
 // displayName is a rule's name, "Unnamed rule" without one.
 func displayName(name string) string {
@@ -259,7 +270,7 @@ func trafficViews(doc *model.Doc, owner string) []ruleView {
 		}
 		v := ruleView{ID: r.ID, GroupID: r.GroupID, Name: r.Name, Enabled: r.Enabled, Action: r.Action,
 			Summary: model.RuleSummaryIn(doc, false, r.Match, r.ConditionTree, r.Logic), Target: trafficTarget(doc, r),
-			Invalid: model.HasInvalidRuleReferences(doc, r)}
+			Invalid: model.HasInvalidRuleReferences(doc, r), Note: model.RuleConditionNotes(doc.Platform, r.Match, r.ConditionTree)}
 		if r.Action == model.ActionRoute && refTag(doc, r.Outbound.ID()) != "" {
 			v.targetID = r.Outbound.ID()
 		}
@@ -276,7 +287,8 @@ func dnsViews(doc *model.Doc, owner string) []ruleView {
 	for _, r := range model.DNSRulesOf(doc, owner) {
 		v := ruleView{ID: r.ID, GroupID: r.GroupID, Name: r.Name, Enabled: r.Enabled, Action: r.Action,
 			Summary: model.RuleSummaryIn(doc, true, r.Match, r.ConditionTree, ""), Target: dnsTarget(doc, r),
-			QueryOutbound: dnsQueryOutbound(doc, r), Invalid: model.HasInvalidDNSRuleReferences(doc, r)}
+			QueryOutbound: dnsQueryOutbound(doc, r), Invalid: model.HasInvalidDNSRuleReferences(doc, r),
+			Note: model.RuleConditionNotes(doc.Platform, r.Match, r.ConditionTree)}
 		if r.Action != model.ActionReject && r.Action != model.ActionScript {
 			v.queryID = dnsQueryID(doc, r)
 		}
