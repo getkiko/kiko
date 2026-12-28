@@ -19,6 +19,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -166,23 +167,46 @@ func testSelectorSwitchCore(t *testing.T, binary, protocol, transport string) {
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
+	streamCtx, stopStream := context.WithCancel(context.Background())
+	t.Cleanup(stopStream)
 	s := newGRPCTestServer(t)
 	if transport == "grpc" {
 		s.rpc.client = client
 	}
 	s.clashAddr, s.clashSecret = "127.0.0.1:"+strconv.Itoa(clashPort), testSecret
-	snapshot := func() []*daemon.ConnectionEvent {
-		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-		defer cancel()
-		stream, err := client.SubscribeConnections(ctx, &daemon.SubscribeConnectionsRequest{Interval: int64(20 * time.Millisecond)})
-		if err != nil {
-			t.Fatal(err)
+	// One subscription for the whole test, as the app keeps one: the core
+	// drops the closed connections it lists to a new one at each garbage
+	// collection.
+	stream, err := client.SubscribeConnections(streamCtx, &daemon.SubscribeConnectionsRequest{Interval: int64(20 * time.Millisecond)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var access sync.Mutex
+	connections := make(map[string]*daemon.Connection)
+	go func() {
+		for {
+			message, err := stream.Recv()
+			if err != nil {
+				return
+			}
+			access.Lock()
+			for _, event := range message.Events {
+				if event.Connection != nil {
+					connections[event.Id] = event.Connection
+				}
+			}
+			access.Unlock()
 		}
-		message, err := stream.Recv()
-		if err != nil {
-			t.Fatal(err)
+	}()
+	connection := func(match func(id string, c *daemon.Connection) bool) string {
+		access.Lock()
+		defer access.Unlock()
+		for id, c := range connections {
+			if match(id, c) {
+				return id
+			}
 		}
-		return message.Events
+		return ""
 	}
 	open := func() net.Conn {
 		conn, err := net.DialTimeout("tcp", "127.0.0.1:"+strconv.Itoa(inboundPort), time.Second)
@@ -217,15 +241,12 @@ func testSelectorSwitchCore(t *testing.T, binary, protocol, transport string) {
 	for _, group := range []string{"nested", "proxy"} {
 		conn := open()
 		var id string
-		for _, event := range snapshot() {
-			c := event.Connection
-			if c != nil && c.Inbound == "test-in" && c.Source == conn.LocalAddr().String() && c.ClosedAt == 0 {
-				id = event.Id
-			}
-		}
-		if id == "" {
-			t.Fatal("missing live connection before switch")
-		}
+		eventually(t, "live connection before switch", func() bool {
+			id = connection(func(_ string, c *daemon.Connection) bool {
+				return c.Inbound == "test-in" && c.Source == conn.LocalAddr().String() && c.ClosedAt == 0
+			})
+			return id != ""
+		})
 		w := httptest.NewRecorder()
 		s.setSelector(w, httptest.NewRequest(http.MethodPatch, "/api/v1/runtime/selector", strings.NewReader(`{"selector":"`+group+`","outbound":"b"}`)))
 		if w.Code != http.StatusNoContent {
@@ -236,12 +257,7 @@ func testSelectorSwitchCore(t *testing.T, binary, protocol, transport string) {
 			t.Fatalf("%s switch kept the old client connection alive: %v", group, err)
 		}
 		eventually(t, "old connection closed in the official monitor", func() bool {
-			for _, event := range snapshot() {
-				if event.Id == id && event.Connection != nil {
-					return event.Connection.ClosedAt > 0
-				}
-			}
-			return false
+			return connection(func(other string, c *daemon.Connection) bool { return other == id && c.ClosedAt > 0 }) != ""
 		})
 	}
 	open()
