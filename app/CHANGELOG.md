@@ -1,10 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.3.4
 
+- The app, kiko-server's messages and the website are in English, Simplified Chinese and Traditional Chinese. Settings → General chooses the app's language; it follows the system by default.
+- DNS rules take the traffic conditions route rules have (ports, inbound, process, user, Wi-Fi, network type, interface addresses), and the query's client subnet and DNSSEC flag.
+- SOCKS, HTTP and mixed inbounds can resolve domains first and always connect by IP.
+- Inbounds other than TUN change without a restart, except Shadowsocks inbounds an API service manages.
+- Switching an outbound no longer waits behind unrelated writes.
+- The rule editor, the rule list and the topology note the conditions the core cannot check on this system. The first rule that needs the Wi-Fi state asks for a restart on Windows and Linux.
+- Rules applied without a restart match at once when they are the first to use a rule set, and rule sets change together with the rules that use them.
+- The DNS monitor names the node a group chose for a query.
+- Subscriptions leave WireGuard nodes out, and refuse transports and TLS settings the core does not support instead of misreading them.
 - Every proxy chain reads in traffic order, as a request goes: from this device outward, the hops, the server, then the group that chose it ("A → B → C → G"). This covers the Connections page (row, inspector, rule and chain), DNS queries, the routing tables, the topology preview, the policy test and the usage "Outbound chain" dimension. Usage history recorded before this is turned round once when kiko-server first opens it. The connections' JSON exports (the page's and the server's history) list `chainList` in traffic order too.
 - An app may keep a shadow of an outbound, the outbound dialing through hops of its own: Kiko shows it by that outbound's name everywhere (pages, exports, logs), offers it nowhere and never renames the user's outbounds for it.
 - "Test Exit" on a DNS query tests the server its queries left through, not the hop nearest this device.
+- The core is based on sing-box 1.14.11, with its fixes for a TLS client authentication bypass, Taildrop symbolic links and paths in external UI archives. On macOS, TUN needs the privileged helper updated; Kiko asks for it.
 
 ## 0.3.0
 
