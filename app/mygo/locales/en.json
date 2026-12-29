@@ -14890,10 +14890,6 @@
   "@schemaAutoRedirectResetMark": {
     "description": "pkg/schema/tables_gen.go:195 init"
   },
-  "schemaAutoRedirectTproxyMark": "auto_redirect TPROXY mark",
-  "@schemaAutoRedirectTproxyMark": {
-    "description": "pkg/schema/tables_gen.go:197 init"
-  },
   "schemaAutoRoute": "Auto route",
   "@schemaAutoRoute": {
     "description": "pkg/schema/tables_gen.go:186 init"

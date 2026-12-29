@@ -210,7 +210,45 @@ var emitFixes = []tsgolden.Fix{{
 		raw, _ := json.Marshal(recorded)
 		return raw
 	},
+}, {
+	Bug: "emit.ts names a naive inbound's user in users[].name, which the core rejects; Go writes username",
+	Fn:  "emit.emit",
+	Match: func(c tsgolden.Call) bool {
+		return len(naiveUsers(configOf(json.RawMessage(c.R)))) > 0
+	},
+	Want: func(c tsgolden.Call, got any) json.RawMessage {
+		var recorded map[string]any
+		if json.Unmarshal(c.R, &recorded) != nil {
+			return c.R
+		}
+		config, _ := recorded["config"].(map[string]any)
+		for _, user := range naiveUsers(config) {
+			user["username"] = user["name"]
+			delete(user, "name")
+		}
+		raw, _ := json.Marshal(recorded)
+		return raw
+	},
 }}
+
+// naiveUsers returns the users with a name of config's naive inbounds.
+func naiveUsers(config map[string]any) []map[string]any {
+	var named []map[string]any
+	inbounds, _ := config["inbounds"].([]any)
+	for _, item := range inbounds {
+		inbound, _ := item.(map[string]any)
+		if inbound["type"] != "naive" {
+			continue
+		}
+		users, _ := inbound["users"].([]any)
+		for _, item := range users {
+			if user, _ := item.(map[string]any); user["name"] != nil {
+				named = append(named, user)
+			}
+		}
+	}
+	return named
+}
 
 // tailscaleNamed is the endpoint's tag in the Tailscale warnings the
 // former TypeScript emitter recorded.

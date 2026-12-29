@@ -44396,20 +44396,6 @@ func (msgs Messages) SchemaAutoRedirectResetMark() string {
 	return Catalog.Format(msgs.locale, "schemaAutoRedirectResetMark", nil)
 }
 
-// SchemaAutoRedirectTproxyMark says "auto_redirect TPROXY mark"
-// in the language the app shows.
-//
-// pkg/schema/tables_gen.go:197 init
-func SchemaAutoRedirectTproxyMark() string { return In(i18n.Locale()).SchemaAutoRedirectTproxyMark() }
-
-// SchemaAutoRedirectTproxyMark says "auto_redirect TPROXY mark"
-// in the language of msgs.
-//
-// pkg/schema/tables_gen.go:197 init
-func (msgs Messages) SchemaAutoRedirectTproxyMark() string {
-	return Catalog.Format(msgs.locale, "schemaAutoRedirectTproxyMark", nil)
-}
-
 // SchemaAutoRoute says "Auto route"
 // in the language the app shows.
 //

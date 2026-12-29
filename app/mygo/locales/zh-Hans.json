@@ -3072,7 +3072,6 @@
   "schemaAutoRedirectNfqueue": "auto_redirect nfqueue 队列号",
   "schemaAutoRedirectOutputMark": "auto_redirect 出站标记",
   "schemaAutoRedirectResetMark": "auto_redirect 重置标记",
-  "schemaAutoRedirectTproxyMark": "auto_redirect TPROXY 标记",
   "schemaAutoRoute": "自动配置路由 auto_route",
   "schemaAutoRouteHintAndroid": "接管全局流量，走 VpnService 授权，无需 root",
   "schemaAutoRouteHintApple": "接管全局流量，由系统 NetworkExtension 托管",

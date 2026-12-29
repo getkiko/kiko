@@ -231,7 +231,11 @@ func postProcessInbound(typ string, o *object, f model.Fields, platform string) 
 		o.del("user_name")
 		o.del("password")
 		if !hasUsers {
-			o.set("users", []any{obj("name", uname, "password", f["password"])})
+			key := "name"
+			if typ == "naive" {
+				key = "username"
+			}
+			o.set("users", []any{obj(key, uname, "password", f["password"])})
 		}
 	case "tuic":
 		o.del("user_name")

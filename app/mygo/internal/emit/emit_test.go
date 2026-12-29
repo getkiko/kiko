@@ -1,6 +1,8 @@
 package emit_test
 
 import (
+	"maps"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -368,4 +370,53 @@ func TestEmitSniffOverrideRule(t *testing.T) {
 	if !found {
 		t.Fatalf("no sniff rule with override_destination in %v", rules)
 	}
+}
+
+// Naive takes auth.User, whose name field is username, unlike the other
+// protocols with one user.
+func TestEmitNaiveInboundUser(t *testing.T) {
+	d := model.FillDefaults(model.EmptyDoc("linux"))
+	in := model.MakeInbound("naive", "naive-in", "linux", false)
+	in.Enabled = true
+	in.Fields["user_name"], in.Fields["password"], in.Fields["listen_port"] = "me", "secret", float64(8443)
+	d.Inbounds = append(d.Inbounds, in)
+	r := emit.Emit(d, emit.Options{})
+	inbound := byTag(t, r.Config["inbounds"], "naive-in")
+	want := []any{map[string]any{"username": "me", "password": "secret"}}
+	if !reflect.DeepEqual(inbound["users"], want) {
+		t.Errorf("users %v, want %v", inbound["users"], want)
+	}
+}
+
+// OpenVPN and OpenConnect take tls as one JSON object. It must survive the
+// migration to network configs and their expansion, also when an earlier
+// version saved it flattened.
+func TestEmitVPNTLSObject(t *testing.T) {
+	tls := map[string]any{"server_name": "vpn.example", "certificate_path": "/ca.pem", "control_wrap": map[string]any{"type": "tls-crypt", "key_path": "/ta.key"}}
+	flat := model.Fields{"tls.server_name": "vpn.example", "tls.certificate_path": "/ca.pem", "tls.control_wrap.type": "tls-crypt", "tls.control_wrap.key_path": "/ta.key"}
+	for _, typ := range []string{"openvpn-client", "openvpn-server", "openconnect"} {
+		for name, saved := range map[string]model.Fields{"object": {"tls": tls}, "flattened": flat, "both": {"tls": tls, "tls.server_name": "stale.example"}} {
+			fields := model.Fields{"mode": "tls", "server": "vpn.example"}
+			maps.Copy(fields, saved)
+			d := model.FillDefaults(model.EmptyDoc("linux"))
+			d.Endpoints = append(d.Endpoints, &model.Endpoint{Entity: model.Entity{ID: "vpn", Tag: "vpn", Enabled: true}, Type: typ, Fields: fields})
+			d, library := model.MigrateNetworkDoc(d, nil, "test")
+			endpoint := byTag(t, emit.Emit(d, emit.Options{NetworkConfigs: library}).Config["endpoints"], "vpn")
+			if !reflect.DeepEqual(endpoint["tls"], any(tls)) {
+				t.Errorf("%s %s: tls %v, want %v", typ, name, endpoint["tls"], tls)
+			}
+		}
+	}
+}
+
+func byTag(t *testing.T, list any, tag string) map[string]any {
+	t.Helper()
+	items, _ := list.([]any)
+	for _, item := range items {
+		if m, _ := item.(map[string]any); m["tag"] == tag {
+			return m
+		}
+	}
+	t.Fatalf("no %s in %v", tag, list)
+	return nil
 }

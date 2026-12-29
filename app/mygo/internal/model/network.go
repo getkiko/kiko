@@ -85,6 +85,26 @@ func FlattenTLSFields(fields Fields) Fields {
 	return result
 }
 
+// flattenEntityTLS is FlattenTLSFields for an entity of table. A table that
+// takes tls as one JSON object (OpenVPN, OpenConnect) keeps it whole: it has
+// no tls.* fields, so the values would be lost. Documents saved flattened by
+// earlier versions get their object back.
+func flattenEntityTLS(table []schema.Field, fields Fields) Fields {
+	if !slices.ContainsFunc(table, func(f schema.Field) bool { return f.Key == "tls" }) {
+		return FlattenTLSFields(fields)
+	}
+	if fields["tls"] == nil {
+		return NestTLSFields(fields)
+	}
+	result := cloneFields(fields)
+	for key := range fields {
+		if strings.HasPrefix(key, "tls.") {
+			delete(result, key)
+		}
+	}
+	return result
+}
+
 // NestTLSFields turns tls.* keys into a nested tls object.
 func NestTLSFields(fields Fields) Fields {
 	result := cloneFields(fields)
@@ -405,7 +425,7 @@ func findConfig(library []*NetworkConfig, id string) *NetworkConfig {
 // configs' values in place of the referenced slots. platform, when set,
 // drops fields the platform does not support.
 func EffectiveNetworkFields(table []schema.Field, fields Fields, refs NetworkConfigRefs, library []*NetworkConfig, platform string) Fields {
-	result := FlattenTLSFields(fields)
+	result := flattenEntityTLS(table, fields)
 	if len(refs) == 0 {
 		return result
 	}
@@ -532,7 +552,7 @@ func MigrateNetworkDoc(input *Doc, initial []*NetworkConfig, name string) (*Doc,
 		if entity.present {
 			source = *entity.fields
 		}
-		fields := FlattenTLSFields(source)
+		fields := flattenEntityTLS(entity.schema, source)
 		for _, slot := range NetworkSlots(entity.schema) {
 			extracted := Fields{}
 			for _, f := range entity.schema {
@@ -649,7 +669,7 @@ func restoreEntityTLS(doc *Doc, library []*NetworkConfig) {
 		if entity.present {
 			source = *entity.fields
 		}
-		fields := FlattenTLSFields(source)
+		fields := flattenEntityTLS(entity.schema, source)
 		for k, v := range moved {
 			if own := fields[k]; (own == nil || own == "") && slices.ContainsFunc(entity.schema, func(f schema.Field) bool { return f.Key == k }) {
 				fields[k] = v
