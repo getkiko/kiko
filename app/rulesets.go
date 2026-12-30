@@ -82,6 +82,10 @@ func (s *server) updateRuleSet(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), ruleSetUpdateTimeout)
 	defer cancel()
+	if s.rustCore {
+		s.rustUpdateRuleSet(ctx, w, q.Tag)
+		return
+	}
 	response, err := s.controllerRequest(ctx, http.MethodPut, "/rulesets/"+url.PathEscape(q.Tag))
 	if errors.Is(err, errCoreUnavailable) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": err.Error()})
@@ -183,6 +187,9 @@ func (s *server) appliedRuleSetURL(tag string) (address string, ok bool) {
 func (s *server) coreRuleSetSource(ctx context.Context, tag string) (ruleSetSourceResponse, int, error) {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
+	if s.rustCore {
+		return s.rustRuleSetSource(ctx, tag)
+	}
 	response, err := s.controllerRequest(ctx, http.MethodGet, "/rulesets/"+url.PathEscape(tag)+"/source")
 	if errors.Is(err, errCoreUnavailable) {
 		return ruleSetSourceResponse{}, http.StatusServiceUnavailable, err
@@ -244,15 +251,24 @@ func downloadRuleSetSource(ctx context.Context, address string) (ruleSetSourceRe
 	if len(body) > ruleSetSourceLimit {
 		return ruleSetSourceResponse{}, http.StatusBadGateway, errRuleSetTooLarge
 	}
-	content, err := decodeRuleSetSource(body)
+	result, err := decodedRuleSet(body, "download")
 	if err != nil {
 		return ruleSetSourceResponse{}, http.StatusUnprocessableEntity, err
 	}
-	rules := content.Options.Rules
+	return result, http.StatusOK, nil
+}
+
+// decodedRuleSet is the reply for the rule set file content.
+func decodedRuleSet(content []byte, from string) (ruleSetSourceResponse, error) {
+	ruleSet, err := decodeRuleSetSource(content)
+	if err != nil {
+		return ruleSetSourceResponse{}, err
+	}
+	rules := ruleSet.Options.Rules
 	if rules == nil {
 		rules = []option.HeadlessRule{}
 	}
-	return ruleSetSourceResponse{Version: int(content.Version), Rules: rules, From: "download"}, http.StatusOK, nil
+	return ruleSetSourceResponse{Version: int(ruleSet.Version), Rules: rules, From: from}, nil
 }
 
 // decodeRuleSetSource decodes a binary (srs) or source (JSON) rule set,

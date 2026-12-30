@@ -17,6 +17,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getkiko/kiko/app/coreapi/coreapitest"
 	"github.com/sagernet/sing-box/daemon"
 
 	"google.golang.org/grpc"
@@ -81,6 +82,10 @@ func checkAuth(ctx context.Context) error {
 
 func startFakeStarted(t *testing.T, address string, fake daemon.StartedServiceServer) (*grpc.Server, string) {
 	t.Helper()
+	desc := daemon.StartedService_ServiceDesc
+	if rust, ok := fake.(coreapitest.Core); ok {
+		desc = coreapitest.Extend(desc, rust)
+	}
 	listener, err := net.Listen("tcp", address)
 	if err != nil {
 		t.Fatal(err)
@@ -99,7 +104,7 @@ func startFakeStarted(t *testing.T, address string, fake daemon.StartedServiceSe
 			return handler(srv, stream)
 		}),
 	)
-	daemon.RegisterStartedServiceServer(server, fake)
+	server.RegisterService(&desc, fake)
 	go server.Serve(listener)
 	t.Cleanup(server.Stop)
 	return server, listener.Addr().String()

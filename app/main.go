@@ -27,6 +27,8 @@ import (
 	"sync"
 	"syscall"
 	"time"
+
+	"github.com/sagernet/sing-box/daemon"
 )
 
 var version = "dev"
@@ -2027,6 +2029,10 @@ func (s *server) runningController() (address, secret string, ok bool) {
 }
 
 func (s *server) ruleSetStatus(w http.ResponseWriter, r *http.Request) {
+	if s.rustCore {
+		s.rustRuleSetStatus(w, r)
+		return
+	}
 	address, secret, ok := s.runningController()
 	if !ok {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "core runtime unavailable"})
@@ -2063,11 +2069,20 @@ func (s *server) setMode(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "mode required", 400)
 		return
 	}
-	s.mu.Lock()
-	address, secret := s.clashAddr, s.clashSecret
-	s.mu.Unlock()
-	if address == "" {
-		http.Error(w, "Clash API unavailable", 503)
+	if client := s.grpcClient(); client != nil {
+		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		defer cancel()
+		if _, err := client.SetClashMode(ctx, &daemon.ClashMode{Mode: value.Mode}); err != nil {
+			code, message := rpcErrorReply(err)
+			http.Error(w, message, code)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	address, secret := s.clashAccess()
+	if address == "" || !s.clashOnly() {
+		http.Error(w, coreNotReady, http.StatusServiceUnavailable)
 		return
 	}
 	req, _ := http.NewRequest(http.MethodPatch, "http://"+address+"/configs", strings.NewReader(`{"mode":`+fmt.Sprintf("%q", value.Mode)+`}`))
@@ -2518,17 +2533,20 @@ func (s *server) testProxyTarget(ctx context.Context, target latencyTarget) late
 		return testTarget(target)
 	}
 	address, secret := s.clashAccess()
-	if address == "" || target.Tag == "" {
+	if target.Tag == "" || address == "" && !s.rustCore {
 		return testTarget(target)
 	}
 	testURL := target.URL
 	if testURL == "" {
 		testURL = "https://www.gstatic.com/generate_204"
 	}
-	query := latencyQuery(testURL, target.Unified)
 	if target.Unified {
 		result.Mode = "unified"
 	}
+	if s.rustCore {
+		return s.rustLatency(ctx, target, testURL, result)
+	}
+	query := latencyQuery(testURL, target.Unified)
 	endpoint := "http://" + address + "/proxies/" + url.PathEscape(target.Tag) + "/delay?" + query.Encode()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
