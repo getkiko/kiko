@@ -349,7 +349,7 @@ func TestGRPCWorkerRejectsWrongSecret(t *testing.T) {
 	}
 }
 
-// With KIKO_TEST_CORE=/path/to/kiko-core (built with with_clash_api), verifies probing, injection, auth and subscriptions against a real daemon.
+// With KIKO_TEST_CORE=/path/to/kiko-core, either core, verifies probing, injection, auth and subscriptions against a real daemon.
 func TestRealSingBoxGRPC(t *testing.T) {
 	binary := os.Getenv("KIKO_TEST_CORE")
 	if binary == "" || runtime.GOOS == "windows" {
@@ -357,6 +357,7 @@ func TestRealSingBoxGRPC(t *testing.T) {
 	}
 	s := newGRPCTestServer(t)
 	s.singBox = binary
+	s.rustCore = isRustCore(coreVersion(t, binary))
 	if !s.apiSupported() {
 		t.Fatal("real core must support the api service")
 	}

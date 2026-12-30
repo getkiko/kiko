@@ -33,8 +33,12 @@ func TestSelectorSwitchCoreEndToEnd(t *testing.T) {
 	if binary == "" {
 		t.Skip("set KIKO_TEST_CORE to verify real selector switching")
 	}
+	transports := []string{"grpc", "clash"}
+	if isRustCore(coreVersion(t, binary)) {
+		transports = transports[:1]
+	}
 	for _, protocol := range []string{"direct", "vless-mux", "vless-vision", "vless-reality"} {
-		for _, transport := range []string{"grpc", "clash"} {
+		for _, transport := range transports {
 			t.Run(protocol+"/"+transport, func(t *testing.T) {
 				testSelectorSwitchCore(t, binary, protocol, transport)
 			})
@@ -86,9 +90,11 @@ func testSelectorSwitchCore(t *testing.T, binary, protocol, transport string) {
 			map[string]any{"type": "direct", "tag": "b"},
 			map[string]any{"type": "direct", "tag": "direct"},
 		},
-		"route":        map[string]any{"final": "proxy", "rules": []any{map[string]any{"inbound": []string{"proxy-in"}, "outbound": "direct"}}},
-		"services":     []any{map[string]any{"type": "api", "listen": "127.0.0.1", "listen_port": apiPort, "secret": testSecret}},
-		"experimental": map[string]any{"clash_api": map[string]any{"external_controller": "127.0.0.1:" + strconv.Itoa(clashPort), "secret": testSecret}},
+		"route":    map[string]any{"final": "proxy", "rules": []any{map[string]any{"inbound": []string{"proxy-in"}, "outbound": "direct"}}},
+		"services": []any{map[string]any{"type": "api", "listen": "127.0.0.1", "listen_port": apiPort, "secret": testSecret}},
+	}
+	if transport == "clash" {
+		config["experimental"] = map[string]any{"clash_api": map[string]any{"external_controller": "127.0.0.1:" + strconv.Itoa(clashPort), "secret": testSecret}}
 	}
 	if strings.HasPrefix(protocol, "vless-") {
 		proxyPort := freePort()

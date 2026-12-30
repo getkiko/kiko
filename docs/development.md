@@ -102,6 +102,16 @@ kiko-server --core /path/to/kiko-core --data-dir ./data
 
 A core kiko-server started itself is recorded in `runtime/core.pid` while it runs, with the kiko-server's process ID. A kiko-server starting on the same data directory first stops a core an earlier run left (killed or crashed), when that process still runs the data directory's runtime configuration and the kiko-server that started it no longer runs (a process whose command line names this data directory, or none and is a kiko-server, counts as it).
 
+### Go core and Rust core
+
+`--core` takes either core; `KIKO_CORE_PATH` does the same for the desktop app. kiko-server tells them apart once, at startup: the version output of the Rust core starts with `kiko version`. The Rust core has no Clash API. kiko-server leaves `experimental.clash_api` out of its configuration and uses its gRPC API alone (`app/coreapi`).
+
+- Options the Rust core has not implemented are left out with a log line when that neither sends traffic another way nor lowers security (`missingOptions` in `app/core_config.go`). kiko-server asks the core's `check` first, so an option is kept as soon as the core has it. Anything else the core refuses fails the apply with the core's message.
+- Functions the Rust core lacks have no buttons in the app: `rustCoreFeatures` in `app/core_kind.go`.
+- A data directory last used with the other core has its `runtime/config.json` converted at startup; the file as it was stays beside it as `config.backup-<hash>.json`.
+
+The tests that run a real core take either one in `KIKO_TEST_CORE`, `KIKO_DNS_TEST_CORE` and `KIKO_USAGE_TEST_CORE`.
+
 ### Embedded mode
 
 With `--embedded`, kiko-server serves another app (Kiko Space) that runs it, shows Kiko's Components and Routing pages (`app/mygo/pkg/components`) and Connections page (`app/mygo/pkg/connections`), keeps inbounds of its own in Kiko's document (its virtual machines', routed by Kiko's own rules), and owns the machine's settings itself. It needs `--data-dir`, and a token of at least 16 characters in `KIKO_EMBEDDED_TOKEN`: every request carries it (`Authorization: Bearer <token>`), or is answered 401; the variable is removed from the environment the core starts with. The core starts at launch and is kept running. kiko-server sets no system proxy (it does not even restore one; a document inbound's `set_system_proxy` is left out), does not sync, takes no remote devices (`--remote-listen` and `--privileged-helper` are refused), never decrypts HTTPS (it never touches the desktop app's keychain entry for the root key) and runs no TUN inbound: the API answers 403 to changes of the system proxy, sync, remote access, HTTPS decryption and the sharing of USB devices (`/usbip/`) and files (`/taildrop/`), an apply with a TUN inbound fails with 422, and a configuration's `mitm` section is left out. `GET /api/v1/info` reports `capabilities.embedded`.
@@ -120,7 +130,7 @@ make macos-app
 
 This builds the core from the current `core` submodule, checks that the bundled core version matches the source, and writes the app to `app/build/darwin-$(go env GOHOSTARCH)/Kiko.app`. See [app/mygo/README.md](../app/mygo/README.md) for the desktop app itself.
 
-The Clash API address and secret are generated the first time a configuration is applied and reused across later applies, core restarts and app restarts, so an open Connections workspace reconnects on its own once the core is running again.
+With the Go core, the Clash API address and secret are generated the first time a configuration is applied and reused across later applies, core restarts and app restarts, so an open Connections workspace reconnects on its own once the core is running again.
 
 Runtime data (including `cache.db`, the runtime configuration and logs) is stored in the user data directory:
 

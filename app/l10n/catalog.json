@@ -2603,5 +2603,60 @@
   "en": "Outbound “%s” changed; core restart required",
   "zh-Hans": "出站「%[1]s」有改动，需要重启核心",
   "zh-Hant": "出站「%[1]s」有變更，需要重新啟動核心"
+ },
+ {
+  "en": "[kiko] Core does not support Taildrop, receive folder ignored: this device receives no files",
+  "zh-Hans": "[kiko] 核心不支持 Taildrop，已忽略接收目录：本机收不到文件",
+  "zh-Hant": "[kiko] 核心不支援 Taildrop，已忽略接收資料夾：本機收不到檔案"
+ },
+ {
+  "en": "[kiko] Core does not support the Tailscale SSH server, setting ignored: other devices cannot log in to this one with it",
+  "zh-Hans": "[kiko] 核心不支持 Tailscale SSH 服务，已忽略该配置：其他设备不能用它登录本机",
+  "zh-Hant": "[kiko] 核心不支援 Tailscale SSH 服務，已忽略此設定：其他裝置無法用它登入本機"
+ },
+ {
+  "en": "[kiko] Core does not support the Tailscale peer relay, setting ignored: this device does not relay for others",
+  "zh-Hans": "[kiko] 核心不支持 Tailscale 设备中继，已忽略该配置：本机不为其他设备中继",
+  "zh-Hant": "[kiko] 核心不支援 Tailscale 裝置中繼，已忽略此設定：本機不為其他裝置中繼"
+ },
+ {
+  "en": "[kiko] Core does not support the Tailscale system interface, setting ignored: other programs cannot reach the tailnet directly, only through Kiko",
+  "zh-Hans": "[kiko] 核心不支持 Tailscale 系统接口，已忽略该配置：其他程序不能直接访问 tailnet，只能经过 Kiko",
+  "zh-Hant": "[kiko] 核心不支援 Tailscale 系統介面，已忽略此設定：其他程式無法直接存取 tailnet，只能經過 Kiko"
+ },
+ {
+  "en": "[kiko] Core does not support a fixed OpenConnect DTLS port, setting ignored: a free port is used",
+  "zh-Hans": "[kiko] 核心不支持固定 OpenConnect 的 DTLS 端口，已忽略该配置：改用空闲端口",
+  "zh-Hant": "[kiko] 核心不支援固定 OpenConnect 的 DTLS 連接埠，已忽略此設定：改用閒置連接埠"
+ },
+ {
+  "en": "[kiko] Core does not support outdated OpenConnect encryption, setting ignored: servers that offer nothing newer cannot be reached",
+  "zh-Hans": "[kiko] 核心不支持 OpenConnect 的旧加密算法，已忽略该配置：只有旧算法的服务器连不上",
+  "zh-Hant": "[kiko] 核心不支援 OpenConnect 的舊加密演算法，已忽略此設定：只有舊演算法的伺服器無法連線"
+ },
+ {
+  "en": "[kiko] Core does not support kernel TLS, setting ignored: the core encrypts by itself",
+  "zh-Hans": "[kiko] 核心不支持内核 TLS，已忽略该配置：由核心自己加密",
+  "zh-Hant": "[kiko] 核心不支援核心層 TLS（kTLS），已忽略此設定：由 Kiko 核心自行加密"
+ },
+ {
+  "en": "[kiko] Core has a single TUN network stack, stack setting ignored",
+  "zh-Hans": "[kiko] 核心只有一种 TUN 协议栈，已忽略协议栈选项",
+  "zh-Hant": "[kiko] 核心只有一種 TUN 協定堆疊，已忽略協定堆疊選項"
+ },
+ {
+  "en": "[kiko] Core does not support a default outbound mode, “%s” ignored: it starts in the mode used last, or Rule",
+  "zh-Hans": "[kiko] 核心不支持默认出站模式，已忽略「%[1]s」：启动时使用上次的模式，没有时使用 Rule",
+  "zh-Hant": "[kiko] 核心不支援預設出站模式，已忽略「%[1]s」：啟動時使用上次的模式，沒有時使用 Rule"
+ },
+ {
+  "en": "[kiko] Failed to convert the applied configuration for this core: %s",
+  "zh-Hans": "[kiko] 转换已应用的配置失败：%[1]s",
+  "zh-Hant": "[kiko] 轉換已套用的設定失敗：%[1]s"
+ },
+ {
+  "en": "[kiko] Converted the applied configuration for this core; the previous one is %s",
+  "zh-Hans": "[kiko] 已把应用过的配置转换成当前核心的格式，原来的保存在 %[1]s",
+  "zh-Hant": "[kiko] 已將套用過的設定轉換成目前核心的格式，原本的儲存在 %[1]s"
  }
 ]

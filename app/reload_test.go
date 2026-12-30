@@ -364,13 +364,12 @@ func reloadCoreEndToEnd(t *testing.T, stateful bool) {
 	if binary == "" || runtime.GOOS == "windows" {
 		t.Skip("set KIKO_TEST_CORE for Unix core reload validation")
 	}
-	s, err := newServer(binary, t.TempDir(), "test")
+	s, err := newServer(binary, t.TempDir(), coreVersion(t, binary))
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		s.stopGRPC()
-		s.stop(true)
+		stopRealCore(s)
 		if t.Failed() {
 			t.Log(strings.Join(s.logs.snapshot(), "\n"))
 		}
@@ -645,7 +644,7 @@ func TestCoreColdStartThenImmediateReload(t *testing.T) {
 		t.Skip("set KIKO_TEST_CORE")
 	}
 	for i := 0; i < 20; i++ {
-		s, err := newServer(binary, t.TempDir(), "test")
+		s, err := newServer(binary, t.TempDir(), coreVersion(t, binary))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -659,7 +658,7 @@ func TestCoreColdStartThenImmediateReload(t *testing.T) {
 		before := s.snapshot()
 		res := postJSON(s.apply, "POST", strings.ReplaceAll(initial, "old", "new"))
 		after := s.snapshot()
-		s.stop(true)
+		stopRealCore(s)
 		if res.Code != 200 || after.PID != before.PID {
 			t.Fatalf("cold-start %d: %d %s before=%+v after=%+v", i, res.Code, res.Body, before, after)
 		}
@@ -671,11 +670,11 @@ func TestRealCoreReloadStartupFailureRestoresRunningInstance(t *testing.T) {
 	if binary == "" || runtime.GOOS == "windows" {
 		t.Skip("set KIKO_TEST_CORE")
 	}
-	s, err := newServer(binary, t.TempDir(), "test")
+	s, err := newServer(binary, t.TempDir(), coreVersion(t, binary))
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer s.stop(true)
+	defer stopRealCore(s)
 	busy, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)

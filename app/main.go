@@ -117,6 +117,7 @@ type server struct {
 	singBox, dataDir, sbVersion string
 	// rustCore is whether the core is the Rust one (core_kind.go).
 	rustCore bool
+	probes   coreProbes
 	// browsers are the browsers opened through one outbound (browser.go).
 	browsers browsers
 	// favicons are the website icons (favicon.go), made on first use.
@@ -359,6 +360,7 @@ func newServerMode(binary, data, ver string, embedded bool) (*server, error) {
 	_ = readJSON(filepath.Join(data, "runtime-state.json"), &s.persisted)
 	s.disableTailscaleUDPDirect = tailscaleUDPDirectDisabled(s.store.Doc)
 	s.loadRuntimeControl()
+	s.migrateRuntimeConfig()
 	s.loadConnectionSettings()
 	s.loadSysProxy()
 	if !embedded {
@@ -1081,22 +1083,28 @@ func (s *server) injectRuntime(config map[string]any) ([]byte, error) {
 	if err := s.checkEmbeddedConfig(config); err != nil {
 		return nil, err
 	}
-	address, secret, err := s.runtimeController()
-	if err != nil {
-		return nil, err
-	}
 	experimental, _ := config["experimental"].(map[string]any)
 	if experimental == nil {
 		experimental = map[string]any{}
 		config["experimental"] = experimental
 	}
-	clash, _ := experimental["clash_api"].(map[string]any)
-	if clash == nil {
-		clash = map[string]any{}
-		experimental["clash_api"] = clash
+	var address, defaultMode string
+	if s.rustCore {
+		defaultMode, _ = s.adaptToRust(config)
+	} else {
+		var secret string
+		var err error
+		if address, secret, err = s.runtimeController(); err != nil {
+			return nil, err
+		}
+		clash, _ := experimental["clash_api"].(map[string]any)
+		if clash == nil {
+			clash = map[string]any{}
+			experimental["clash_api"] = clash
+		}
+		clash["external_controller"] = address
+		clash["secret"] = secret
 	}
-	clash["external_controller"] = address
-	clash["secret"] = secret
 	if _, ok := config["mitm"]; ok && !s.mitmSupported() {
 		// Older cores reject unknown top-level keys.
 		delete(config, "mitm")
@@ -1156,14 +1164,16 @@ func (s *server) injectRuntime(config map[string]any) ([]byte, error) {
 					s.logs.add(fmt.Sprintf("[kiko] The core does not support rule and DNS scripts; ignored %s scripts and %s related rules", strconv.Itoa(n), strconv.Itoa(r)))
 				}
 			}
-			if err = s.scriptsMaterialize(config); err != nil {
+			if err := s.scriptsMaterialize(config); err != nil {
 				return nil, err
 			}
 		}
 	}
-	if s.apiSupported() {
+	// Without the service there is no way to talk to the Rust core: it is
+	// always there, and the core's check would say what is wrong with it.
+	if s.rustCore || s.apiSupported() {
 		s.injectDNSMonitor(experimental)
-		if err = s.injectAPIService(config, address); err != nil {
+		if err := s.injectAPIService(config, address, defaultMode); err != nil {
 			return nil, err
 		}
 	}

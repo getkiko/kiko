@@ -161,6 +161,7 @@ func testDNSMonitorCoreEndToEnd(t *testing.T, binary, protocol string) {
 	}
 	s := newGRPCTestServer(t)
 	s.singBox = binary
+	s.rustCore = isRustCore(coreVersion(t, binary))
 	s.rpc.dns = client
 	if !s.dnsMonitorSupported() {
 		t.Fatal("config preflight failed")

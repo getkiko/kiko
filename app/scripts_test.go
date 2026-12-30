@@ -112,6 +112,7 @@ func TestRealCoreCheckWithScript(t *testing.T) {
 	}
 	dataDir := t.TempDir()
 	s := &server{singBox: binary, dataDir: dataDir, logs: newLogBuffer(t.TempDir())}
+	s.rustCore = isRustCore(coreVersion(t, binary))
 	config := scriptsFixture("$done({});")
 	config["scripts"].([]any)[0].(map[string]any)["type"] = "http-response"
 	config["scripts"].([]any)[0].(map[string]any)["pattern"] = `^https://a\.test/`
