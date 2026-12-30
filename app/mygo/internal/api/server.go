@@ -485,6 +485,27 @@ const (
 // options under runtimeOptionsKey; servers without it are outdated.
 const CapabilityKikoRuntime = "kikoRuntime"
 
+// Capabilities of the core's functions the app offers only when it has
+// them.
+const (
+	CapabilityTaildrop             = "taildrop"
+	CapabilityTailscaleSSH         = "tailscaleSSH"
+	CapabilityTailscaleDiagnostics = "tailscaleDiagnostics"
+	// CapabilityUSBIPDevices is using the USB devices of the server's
+	// machine.
+	CapabilityUSBIPDevices = "usbipDevices"
+)
+
+// Lacks reports whether the server says it has not the capability. A
+// server that does not report it predates it, and may have it.
+func (i *ServerInfo) Lacks(capability string) bool {
+	if i == nil {
+		return false
+	}
+	on, ok := i.Capabilities[capability]
+	return ok && !on
+}
+
 // Outdated reports whether the server predates the rename to Kiko and
 // should be upgraded.
 func (i ServerInfo) Outdated() bool { return !i.Capabilities[CapabilityKikoRuntime] }

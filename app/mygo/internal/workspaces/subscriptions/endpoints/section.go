@@ -91,6 +91,12 @@ func (s *Section) SetActive(active bool) {
 	}
 }
 
+// lacks reports whether the server's core is known to miss a function
+// (api.Capability…), whose controls are then left out.
+func (s *Section) lacks(capability string) bool {
+	return s.env.Server != nil && s.env.Server.Info.Lacks(capability)
+}
+
 func (s *Section) platform(doc *model.Doc) string {
 	if doc.Platform == "" {
 		return model.PlatformLinux

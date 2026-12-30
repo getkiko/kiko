@@ -396,6 +396,10 @@ func (d *diagnostics) connectionView(c *ui.Context, peer api.TailscalePeer, line
 	k := kit.T(c)
 	diag := d.peer(peer.StableID)
 	label, where := peerRoute(peer, diag)
+	if diag == nil && label == "" && where == "" && peer.CurAddr == "" && peer.RxBytes == 0 && peer.TxBytes == 0 {
+		// Nothing is known without diagnostics.
+		return
+	}
 	detailSection(c, locales.CommonConnection(), nil, func() {
 		card(c, func() {
 			line(locales.CommonPath(), label, false)

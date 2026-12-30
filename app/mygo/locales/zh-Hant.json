@@ -1586,6 +1586,7 @@
   "endpointsAwaitingAuth": "等待認證",
   "endpointsConnProblem": "連線異常",
   "endpointsControlOnline": "控制連線上線",
+  "endpointsCoreNoLocalUSB": "目前核心還不能共用或接入 USB 裝置",
   "endpointsCoreNoUSBIP": "目前核心未編入 USB/IP",
   "endpointsCoreNoUSBIPHint": "需要以 with_usbip 標籤建置的核心（隨 Kiko 發布的 kiko-core 預設包含）。請更換核心後重試。",
   "endpointsCurrentUser": "目前使用者",

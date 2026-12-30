@@ -136,7 +136,9 @@ func (d *peerDetail) view(c *ui.Context, t *tailscaleSheet, tag string, peer api
 			})
 		})
 		if !self && (peer.Online || peer.CurAddr != "") {
-			t.diag.keep(s, tag, time.Now())
+			if !s.lacks(api.CapabilityTailscaleDiagnostics) {
+				t.diag.keep(s, tag, time.Now())
+			}
 			t.diag.connectionView(c, peer, dataLine, time.Now())
 		}
 		if self {
@@ -150,7 +152,7 @@ func (d *peerDetail) view(c *ui.Context, t *tailscaleSheet, tag string, peer api
 		if !self {
 			d.pingView(c, s, tag, peerAddress(peer))
 		}
-		if !self && peer.CanReceiveFiles && status.CanShareFiles {
+		if !self && peer.CanReceiveFiles && status.CanShareFiles && !s.lacks(api.CapabilityTaildrop) {
 			detailSection(c, "Taildrop", nil, func() {
 				drop := ui.ButtonBase(c).MinHeight(112).FillWidth().Column().Center().Gap(8).Padding(20).Radius(16).
 					Border(1, k.Hairline).Background(k.Surface).TextColor(k.Label3).FontSize(kit.FontBody).Label(locales.EndpointDropFilesToSend()).Transition(kit.HoverMotion)
@@ -202,7 +204,7 @@ func (d *peerDetail) view(c *ui.Context, t *tailscaleSheet, tag string, peer api
 				}
 			})
 		})
-		if !self && len(peer.SSHHostKeys) > 0 {
+		if !self && t.canSSH(peer) {
 			kit.Button(c, locales.EndpointConnectSsh(), kit.ButtonOptions{Variant: kit.Primary, Icon: kit.SymTerminal}).FillWidth().
 				OnClick(func() { t.ssh.open(tag, peer) })
 		}

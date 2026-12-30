@@ -44,6 +44,9 @@ type guideContext struct {
 	preflight     *api.USBIPPreflight
 	tailscale     map[string]*api.TailscaleStatus
 	serverRuntime bool
+	// noLocalUSB is a core that neither shares nor attaches the host's
+	// USB devices yet.
+	noLocalUSB bool
 }
 
 // usbIPPath is a way the two machines reach each other.
@@ -382,7 +385,9 @@ func analyzeService(doc *model.Doc, service *model.Service, ctx guideContext) []
 	} else {
 		add(levelOK, "platform", locales.EndpointsPlatformUSBIP(platformName(platform), role))
 	}
-	if preflight != nil && !preflight.SingBoxUSBIP {
+	if ctx.noLocalUSB {
+		add(levelError, "build", locales.EndpointsCoreNoLocalUSB())
+	} else if preflight != nil && !preflight.SingBoxUSBIP {
 		add(levelError, "build", locales.EndpointsCoreNoUSBIP(),
 			locales.EndpointsCoreNoUSBIPHint())
 	} else if preflight == nil {

@@ -140,11 +140,13 @@ func (d *devicesField) view(c *ui.Context, s *Section, service *model.Service) {
 				ui.Text(c, "*").TextColor(k.Danger)
 			}
 			ui.Spacer(c)
-			kit.Button(c, locales.EndpointsPickLocal(), kit.ButtonOptions{Small: true, Icon: kit.SymUsb}).OnClick(func() {
-				d.pickerOpen = true
-				d.picker.selected = nil
-				d.picker.load(s)
-			})
+			if !s.lacks(api.CapabilityUSBIPDevices) {
+				kit.Button(c, locales.EndpointsPickLocal(), kit.ButtonOptions{Small: true, Icon: kit.SymUsb}).OnClick(func() {
+					d.pickerOpen = true
+					d.picker.selected = nil
+					d.picker.load(s)
+				})
+			}
 			kit.Button(c, locales.CommonAddDevice(), kit.ButtonOptions{Small: true, Icon: kit.SymPlus}).OnClick(func() {
 				set(append(rows, map[string]any{"bus_id": "", "vendor_id": "", "product_id": "", "serial": ""}))
 			})

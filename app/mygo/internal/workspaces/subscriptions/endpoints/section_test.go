@@ -451,3 +451,49 @@ func TestTailscalePanelEndpoint(t *testing.T) {
 		t.Fatal("disabled endpoint shown")
 	}
 }
+
+// A core without Taildrop, SSH, diagnostics and local USB devices has no
+// controls for them; what it can do stays.
+func TestMissingCoreFeaturesHidden(t *testing.T) {
+	f := newFixture(t, testDoc())
+	f.srv.Route("GET", "/usb/devices", func(w http.ResponseWriter, r *http.Request) { t.Error("USB devices read") })
+	f.srv.Route("GET", "/taildrop/directory", func(w http.ResponseWriter, r *http.Request) { t.Error("Taildrop directory read") })
+	f.srv.Route("GET", "/tailscale/diagnostics", func(w http.ResponseWriter, r *http.Request) { t.Error("diagnostics read") })
+	f.env.Server.Info = &api.ServerInfo{Capabilities: map[string]bool{
+		api.CapabilityTaildrop: false, api.CapabilityTailscaleSSH: false, api.CapabilityTailscaleDiagnostics: false, api.CapabilityUSBIPDevices: false}}
+	f.srv.Emit("tailscale", tailscaleEvent())
+	testkit.Until(t, f.tt, func() bool { return f.s.rt.tailscale["Tailscale"] != nil })
+	f.openTailscale()
+	testkit.UntilText(t, f.tt, "Alice")
+	lacks := func(where string, texts ...string) {
+		t.Helper()
+		for _, text := range texts {
+			if f.tt.HasText(text) {
+				t.Errorf("%s shows %q: %q", where, text, f.tt.Texts())
+			}
+		}
+	}
+	lacks("the sheet", "网络诊断", "Taildrop 接收目录", "SSH")
+	f.snapshot("endpoints-tailscale-rust")
+	f.click("nas 操作")
+	if !f.tt.HasText("设为出口节点") {
+		t.Errorf("menu: %q", f.tt.Texts())
+	}
+	lacks("the menu", "通过 SSH 连接")
+	f.click("查看详情")
+	testkit.UntilText(t, f.tt, "Ping")
+	lacks("the device", "Taildrop", "通过 SSH 连接")
+	f.snapshot("endpoints-peer-rust")
+}
+
+func TestMissingUSBDevices(t *testing.T) {
+	f := newFixture(t, testDoc())
+	f.env.Server.Info = &api.ServerInfo{Capabilities: map[string]bool{api.CapabilityUSBIPDevices: false}}
+	f.srv.Route("GET", "/usb/devices", func(w http.ResponseWriter, r *http.Request) { t.Error("USB devices read") })
+	f.click("usb 设备与共享")
+	testkit.UntilText(t, f.tt, "当前核心还不能共享或接入 USB 设备")
+	if f.tt.HasText("开始共享") || f.tt.HasText("Keyboard") {
+		t.Fatalf("local devices shown: %q", f.tt.Texts())
+	}
+	f.snapshot("endpoints-usbip-rust")
+}

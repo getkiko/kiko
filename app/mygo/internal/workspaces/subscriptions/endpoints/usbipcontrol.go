@@ -63,7 +63,9 @@ func (u *usbipSheet) view(c *ui.Context, tag string) {
 	if u.tag != tag {
 		u.tag = tag
 		u.local = localDevices{}
-		u.local.load(u.s)
+		if !u.s.lacks(api.CapabilityUSBIPDevices) {
+			u.local.load(u.s)
+		}
 	}
 	share := u.s.rt.share
 	sharing := share != nil && share.Running && share.ServiceTag == tag
@@ -73,38 +75,18 @@ func (u *usbipSheet) view(c *ui.Context, tag string) {
 	}
 	open := true
 	kit.Dialog(c, &open, "USB/IP · "+tag, 0, func() {
-		note(c, kit.Neutral, locales.EndpointDynamicModeNote())
+		missing := u.s.lacks(api.CapabilityUSBIPDevices)
+		if missing {
+			note(c, kit.WarningTone, locales.EndpointsCoreNoLocalUSB())
+		} else {
+			note(c, kit.Neutral, locales.EndpointDynamicModeNote())
+		}
 		if share != nil && share.Error != "" {
 			note(c, kit.DangerTone, share.Error)
 		}
-		ui.Column(c).Gap(6).Shrink(0).Children(func() {
-			subHeading(c, locales.EndpointLocalDevices(), fmt.Sprint(len(u.local.devices)), func() {
-				kit.IconButton(c, kit.SymRefreshCw, locales.EndpointsRefresh(), kit.IconButtonOptions{Size: 28, IconSize: 15, Disabled: u.local.loading}).
-					OnClick(func() { u.local.load(u.s) })
-			})
-			switch {
-			case u.local.err != "":
-				note(c, kit.WarningTone, u.local.err)
-			case len(u.local.devices) == 0:
-				emptyBox(c, func() { ui.Text(c, locales.EndpointsNoExportable()) })
-			default:
-				listCard(c, func() {
-					for _, dev := range u.local.devices {
-						detail := dev.BusID + " · " + hexID(dev.VendorID) + ":" + hexID(dev.ProductID)
-						if dev.Serial != "" {
-							detail += " · " + dev.Serial
-						}
-						deviceRowView(c, dev, detail, containsString(u.local.selected, dev.BusID), sharing, func(on bool) { u.local.toggle(dev.BusID, on) })
-					}
-				})
-			}
-			ui.Text(c, locales.EndpointNoneCheckedExportsAll()).FontSize(kit.FontTable).TextColor(k.Label3).PaddingX(4)
-		})
-		label, variant := locales.EndpointStartSharing(), kit.Primary
-		if sharing {
-			label, variant = locales.EndpointStopSharing(), kit.Danger
+		if !missing {
+			u.localView(c, sharing)
 		}
-		kit.Button(c, label, kit.ButtonOptions{Variant: variant, Disabled: u.busy}).FillWidth().OnClick(func() { u.toggle(sharing) })
 		ui.Column(c).Gap(6).Shrink(0).Children(func() {
 			subHeading(c, locales.ModulesExported(), fmt.Sprint(len(shared)), nil)
 			if len(shared) == 0 {
@@ -134,6 +116,39 @@ func (u *usbipSheet) view(c *ui.Context, tag string) {
 		u.s.control = control{}
 		u.tag = ""
 	}
+}
+
+// localView lists the machine's devices to share, and starts or stops it.
+func (u *usbipSheet) localView(c *ui.Context, sharing bool) {
+	k := kit.T(c)
+	ui.Column(c).Gap(6).Shrink(0).Children(func() {
+		subHeading(c, locales.EndpointLocalDevices(), fmt.Sprint(len(u.local.devices)), func() {
+			kit.IconButton(c, kit.SymRefreshCw, locales.EndpointsRefresh(), kit.IconButtonOptions{Size: 28, IconSize: 15, Disabled: u.local.loading}).
+				OnClick(func() { u.local.load(u.s) })
+		})
+		switch {
+		case u.local.err != "":
+			note(c, kit.WarningTone, u.local.err)
+		case len(u.local.devices) == 0:
+			emptyBox(c, func() { ui.Text(c, locales.EndpointsNoExportable()) })
+		default:
+			listCard(c, func() {
+				for _, dev := range u.local.devices {
+					detail := dev.BusID + " · " + hexID(dev.VendorID) + ":" + hexID(dev.ProductID)
+					if dev.Serial != "" {
+						detail += " · " + dev.Serial
+					}
+					deviceRowView(c, dev, detail, containsString(u.local.selected, dev.BusID), sharing, func(on bool) { u.local.toggle(dev.BusID, on) })
+				}
+			})
+		}
+		ui.Text(c, locales.EndpointNoneCheckedExportsAll()).FontSize(kit.FontTable).TextColor(k.Label3).PaddingX(4)
+	})
+	label, variant := locales.EndpointStartSharing(), kit.Primary
+	if sharing {
+		label, variant = locales.EndpointStopSharing(), kit.Danger
+	}
+	kit.Button(c, label, kit.ButtonOptions{Variant: variant, Disabled: u.busy}).FillWidth().OnClick(func() { u.toggle(sharing) })
 }
 
 func containsString(list []string, s string) bool {

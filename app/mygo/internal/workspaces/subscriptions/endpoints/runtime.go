@@ -345,6 +345,9 @@ func (r *runtimeState) guideContext() guideContext {
 	if r.preflight != nil {
 		ctx.os = r.preflight.OS
 	}
+	if r.env.Server != nil {
+		ctx.noLocalUSB = r.env.Server.Info.Lacks(api.CapabilityUSBIPDevices)
+	}
 	return ctx
 }
 

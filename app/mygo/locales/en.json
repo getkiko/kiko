@@ -7603,6 +7603,10 @@
   "@endpointsControlOnline": {
     "description": "internal/workspaces/subscriptions/endpoints/format.go:117 tailscaleConnectionState"
   },
+  "endpointsCoreNoLocalUSB": "The current core can't share or attach USB devices yet",
+  "@endpointsCoreNoLocalUSB": {
+    "description": "internal/workspaces/subscriptions/endpoints/guide.go analyzeService"
+  },
   "endpointsCoreNoUSBIP": "The current core isn't built with USB/IP",
   "@endpointsCoreNoUSBIP": {
     "description": "internal/workspaces/subscriptions/endpoints/guide.go:382 analyzeService"

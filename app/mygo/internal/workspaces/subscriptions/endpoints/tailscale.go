@@ -128,7 +128,7 @@ func (t *tailscaleSheet) opened(tag string, status *api.TailscaleStatus) {
 	t.menus = map[string]bool{}
 	t.s.rt.refreshSends()
 	t.directoryRead = false
-	if status != nil && status.EndpointTag != "" {
+	if status != nil && status.EndpointTag != "" && !t.s.lacks(api.CapabilityTaildrop) {
 		t.loadDirectory(tag)
 	}
 }
@@ -244,11 +244,12 @@ func (t *tailscaleSheet) view(c *ui.Context, tag string) {
 	if t.tag != tag {
 		t.opened(tag, status)
 	}
-	if status != nil && status.EndpointTag != "" && !t.directoryRead {
+	taildrop := !t.s.lacks(api.CapabilityTaildrop)
+	if taildrop && status != nil && status.EndpointTag != "" && !t.directoryRead {
 		t.loadDirectory(tag)
 	}
 	inbox := t.s.rt.taildrop[tag]
-	if status != nil && status.UnreadFileCount > 0 && t.readUnread != status.UnreadFileCount {
+	if taildrop && status != nil && status.UnreadFileCount > 0 && t.readUnread != status.UnreadFileCount {
 		t.readUnread = status.UnreadFileCount
 		t.guard(func(ctx context.Context) error { return t.s.env.API.TaildropRead(ctx, tag) })
 	}
@@ -291,13 +292,15 @@ func (t *tailscaleSheet) view(c *ui.Context, tag string) {
 						t.selection = "self"
 					}
 				}
-				diagRow := ui.ButtonBase(c).MinHeight(44).Gap(12).FillWidth().Label(locales.EndpointNetDiagnostics())
-				diagRow.Children(func() {
-					ui.Text(c, locales.EndpointNetDiagnostics()).FontSize(kit.FontBody).TextColor(k.Label3).Grow(1)
-					kit.Icon(c, kit.SymChevronRight, 14).TextColor(k.Label3)
-				})
-				if diagRow.Clicked() {
-					t.diag.open = true
+				if !t.s.lacks(api.CapabilityTailscaleDiagnostics) {
+					diagRow := ui.ButtonBase(c).MinHeight(44).Gap(12).FillWidth().Label(locales.EndpointNetDiagnostics())
+					diagRow.Children(func() {
+						ui.Text(c, locales.EndpointNetDiagnostics()).FontSize(kit.FontBody).TextColor(k.Label3).Grow(1)
+						kit.Icon(c, kit.SymChevronRight, 14).TextColor(k.Label3)
+					})
+					if diagRow.Clicked() {
+						t.diag.open = true
+					}
 				}
 				if status.ExitNode != nil {
 					infoRow(c, locales.OverviewExitNode(), func() {
@@ -326,30 +329,11 @@ func (t *tailscaleSheet) view(c *ui.Context, tag string) {
 				})
 			})
 		}
-		detailSection(c, locales.EndpointTaildropFolder(), nil, func() {
-			ui.Row(c).Radius(16).Border(1, k.HairlineSoft).Background(k.Surface).Padding(12, 14).Gap(12).Shrink(0).Children(func() {
-				path := locales.CommonReading()
-				if t.directoryTag == tag {
-					path = t.directory
-					if path == "" {
-						path = locales.CommonLoadFailed()
-					}
-				}
-				ui.Text(c, path).Font(kit.MonoFont).FontSize(kit.FontTable).TextColor(k.Label3).Selectable().Wrap().Grow(1).MinWidth(0)
-				disabled := t.directoryTag != tag || t.directory == "" || t.directoryBusy
-				kit.Button(c, locales.SettingsOpen(), kit.ButtonOptions{Icon: kit.SymFolderOpen, Disabled: disabled}).OnClick(func() {
-					t.directoryBusy = true
-					t.s.env.Run(func(ctx context.Context) error { return t.s.env.API.TaildropOpenDirectory(ctx, tag) }, func(err error) {
-						t.directoryBusy = false
-						if err != nil {
-							t.s.env.Toast(firstOf(err.Error(), locales.CommonActionFailed()))
-						}
-					})
-				})
-			})
-		})
-		t.sendsView(c, tag, groups)
-		t.inboxView(c, tag, inbox)
+		if taildrop {
+			t.directoryView(c, tag)
+			t.sendsView(c, tag, groups)
+			t.inboxView(c, tag, inbox)
+		}
 		logout := kit.Button(c, locales.EndpointSignOut(), kit.ButtonOptions{Variant: kit.Danger, Icon: kit.SymLogOut}).FillWidth()
 		if logout.Clicked() {
 			t.logout.Open = true
@@ -384,6 +368,11 @@ func (t *tailscaleSheet) view(c *ui.Context, tag string) {
 		}
 		t.closed()
 	}
+}
+
+// canSSH reports whether the app can open a terminal on peer.
+func (t *tailscaleSheet) canSSH(peer api.TailscalePeer) bool {
+	return len(peer.SSHHostKeys) > 0 && !t.s.lacks(api.CapabilityTailscaleSSH)
 }
 
 // configView is what the sheet shows without a state: the endpoint's
@@ -476,7 +465,7 @@ func (t *tailscaleSheet) peerRow(c *ui.Context, tag string, peer api.TailscalePe
 			if peer.UDPPath != "" {
 				udpPathBadge(c, peer.UDPPath)
 			}
-			if len(peer.SSHHostKeys) > 0 {
+			if t.canSSH(peer) {
 				ui.Spacer(c)
 				ui.Box(c).Radius(6).Border(1, k.HairlineSoft).Padding(1, 6).Shrink(0).Children(func() {
 					ui.Text(c, "SSH").FontSize(10).TextColor(k.Label3)
@@ -492,7 +481,7 @@ func (t *tailscaleSheet) peerRow(c *ui.Context, tag string, peer api.TailscalePe
 			open = !open
 		}
 		items := []kit.ActionItem{{ID: "detail", Label: locales.SettingsViewDetails(), Icon: kit.SymInfo, Run: func() { t.selection = key }}}
-		if len(peer.SSHHostKeys) > 0 {
+		if t.canSSH(peer) {
 			items = append(items, kit.ActionItem{ID: "ssh", Label: locales.EndpointConnectSsh(), Icon: kit.SymTerminal, Run: func() { t.ssh.open(tag, peer) }})
 		}
 		if peer.ExitNodeOption {
@@ -504,6 +493,33 @@ func (t *tailscaleSheet) peerRow(c *ui.Context, tag string, peer api.TailscalePe
 		}
 		kit.ActionMenu(c, more, &open, []kit.ActionGroup{{Label: name, Items: items}}, kit.ActionMenuOptions{Label: locales.SettingsNameActions(name)})
 		t.menus[key] = open
+	})
+}
+
+// directoryView is where received files are kept, with a button to open it.
+func (t *tailscaleSheet) directoryView(c *ui.Context, tag string) {
+	k := kit.T(c)
+	detailSection(c, locales.EndpointTaildropFolder(), nil, func() {
+		ui.Row(c).Radius(16).Border(1, k.HairlineSoft).Background(k.Surface).Padding(12, 14).Gap(12).Shrink(0).Children(func() {
+			path := locales.CommonReading()
+			if t.directoryTag == tag {
+				path = t.directory
+				if path == "" {
+					path = locales.CommonLoadFailed()
+				}
+			}
+			ui.Text(c, path).Font(kit.MonoFont).FontSize(kit.FontTable).TextColor(k.Label3).Selectable().Wrap().Grow(1).MinWidth(0)
+			disabled := t.directoryTag != tag || t.directory == "" || t.directoryBusy
+			kit.Button(c, locales.SettingsOpen(), kit.ButtonOptions{Icon: kit.SymFolderOpen, Disabled: disabled}).OnClick(func() {
+				t.directoryBusy = true
+				t.s.env.Run(func(ctx context.Context) error { return t.s.env.API.TaildropOpenDirectory(ctx, tag) }, func(err error) {
+					t.directoryBusy = false
+					if err != nil {
+						t.s.env.Toast(firstOf(err.Error(), locales.CommonActionFailed()))
+					}
+				})
+			})
+		})
 	})
 }
 

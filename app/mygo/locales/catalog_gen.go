@@ -23240,6 +23240,20 @@ func (msgs Messages) EndpointsControlOnline() string {
 	return Catalog.Format(msgs.locale, "endpointsControlOnline", nil)
 }
 
+// EndpointsCoreNoLocalUSB says "The current core can't share or attach USB devices yet"
+// in the language the app shows.
+//
+// internal/workspaces/subscriptions/endpoints/guide.go analyzeService
+func EndpointsCoreNoLocalUSB() string { return In(i18n.Locale()).EndpointsCoreNoLocalUSB() }
+
+// EndpointsCoreNoLocalUSB says "The current core can't share or attach USB devices yet"
+// in the language of msgs.
+//
+// internal/workspaces/subscriptions/endpoints/guide.go analyzeService
+func (msgs Messages) EndpointsCoreNoLocalUSB() string {
+	return Catalog.Format(msgs.locale, "endpointsCoreNoLocalUSB", nil)
+}
+
 // EndpointsCoreNoUSBIP says "The current core isn't built with USB/IP"
 // in the language the app shows.
 //
