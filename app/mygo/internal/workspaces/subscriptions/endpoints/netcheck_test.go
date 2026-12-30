@@ -67,8 +67,9 @@ func TestNetworkDiagnostics(t *testing.T) {
 	f.snapshot("tailscale-peer-connection")
 }
 
-// The Rust core leaves out port mapping and captive portals, and has no
-// check time without UDP: said as not checked, never as a failure.
+// The Rust core does not look for port mapping and captive portals, which
+// then have no row. Without UDP it has no check time: UDP is said not to be
+// checked, never to fail.
 func TestNetworkDiagnosticsNotChecked(t *testing.T) {
 	const regions = `"regions":[{"id":2,"code":"tok","name":"Tokyo","latencyMs":31.6}]`
 	for name, c := range map[string]struct {
@@ -81,9 +82,9 @@ func TestNetworkDiagnosticsNotChecked(t *testing.T) {
 			"selfEndpoints":["203.0.113.7:41641","192.168.1.5:41641"],`+regions+`},
 			"peers":[{"stableID":"n1","lastHandshake":"%[1]d","endpoints":[{"address":"192.168.1.9:41641","path":""}],
 			"changes":[{"at":"%[1]d","what":"handlePongConnLocked-bestAddr-update","to":"192.168.1.9:41641@391.458µs"}]}]}`, time.Now().UnixMilli()-3000),
-			[]string{"可用", "端口映射", "没有检测", "32 ms"}, []string{"尚未检测", "强制门户", "无"}},
+			[]string{"可用", "32 ms"}, []string{"尚未检测", "没有检测", "端口映射", "强制门户"}},
 		"no udp": {`{"netcheck":{"checkedAt":"0","udp":false,` + regions + `}}`,
-			[]string{"UDP", "没有检测", "32 ms"}, []string{"尚未检测", "不可用", "强制门户"}},
+			[]string{"UDP", "没有检测", "32 ms"}, []string{"尚未检测", "不可用", "端口映射", "强制门户"}},
 		"no check": {`{"netcheck":{"checkedAt":"0","udp":false,"regions":[{"id":2,"code":"tok","name":"Tokyo"}]}}`,
 			[]string{"UDP", "尚未检测"}, []string{"没有检测", "不可用", "端口映射"}},
 	} {

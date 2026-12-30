@@ -294,12 +294,8 @@ func (d *diagnostics) networkView(c *ui.Context, n *api.TailscaleNetcheck) {
 					ui.Text(c, label)
 				})
 			}
-			mappings := portMappings(n)
-			if mappings == "" && (n.CheckedAt > 0 || regionsReached(n)) {
-				// The Rust core does not look for them.
-				mappings = locales.EndpointNoCheckMade()
-			}
-			if mappings != "" {
+			// Empty with the Rust core, which does not look for them.
+			if mappings := portMappings(n); mappings != "" {
 				infoText(c, locales.EndpointPortMapping(), mappings)
 			}
 			if _, captive := triState(n.CaptivePortal); captive {
