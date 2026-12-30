@@ -20334,6 +20334,22 @@ func (msgs Messages) EndpointNoIssues() string {
 	return Catalog.Format(msgs.locale, "endpointNoIssues", nil)
 }
 
+// EndpointNoCheckMade says "Not checked"
+// in the language the app shows.
+//
+// internal/workspaces/subscriptions/endpoints/netcheck.go
+// *diagnostics.networkView: a network check left this out
+func EndpointNoCheckMade() string { return In(i18n.Locale()).EndpointNoCheckMade() }
+
+// EndpointNoCheckMade says "Not checked"
+// in the language of msgs.
+//
+// internal/workspaces/subscriptions/endpoints/netcheck.go
+// *diagnostics.networkView: a network check left this out
+func (msgs Messages) EndpointNoCheckMade() string {
+	return Catalog.Format(msgs.locale, "endpointNoCheckMade", nil)
+}
+
 // EndpointNoPeersHint says "No devices to choose yet. Start the core and sign in to Tailscale, and make sure the Server machine is in the same ta…"
 // in the language the app shows.
 //

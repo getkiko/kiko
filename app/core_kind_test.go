@@ -29,7 +29,7 @@ func TestCoreKindAndCapabilities(t *testing.T) {
 		want          map[string]bool
 	}{
 		{"go", goCoreVersion, false, map[string]bool{"clashMetrics": true, "usbip": true, "usbipDevices": true, "tailscale": true, "taildrop": true, "tailscaleSSH": true, "tailscaleDiagnostics": true}},
-		{"rust", rustCoreVersion, true, map[string]bool{"clashMetrics": false, "usbip": false, "usbipDevices": false, "tailscale": true, "taildrop": false, "tailscaleSSH": false, "tailscaleDiagnostics": false}},
+		{"rust", rustCoreVersion, true, map[string]bool{"clashMetrics": false, "usbip": false, "usbipDevices": false, "tailscale": true, "taildrop": false, "tailscaleSSH": false, "tailscaleDiagnostics": true}},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			s, err := newServer(filepath.Join(t.TempDir(), "no-core"), t.TempDir(), c.version)

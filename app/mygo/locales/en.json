@@ -6689,6 +6689,10 @@
   "@endpointNoIssues": {
     "description": "internal/workspaces/subscriptions/endpoints/usbguide.go:227 *guideView.view"
   },
+  "endpointNoCheckMade": "Not checked",
+  "@endpointNoCheckMade": {
+    "description": "internal/workspaces/subscriptions/endpoints/netcheck.go *diagnostics.networkView: a network check left this out"
+  },
   "endpointNoPeersHint": "No devices to choose yet. Start the core and sign in to Tailscale, and make sure the Server machine is in the same tailnet. You can also enter 100.x.x.x or a MagicDNS name directly.",
   "@endpointNoPeersHint": {
     "description": "internal/workspaces/subscriptions/endpoints/usbguide.go:281 *guideView.peerPickerView"

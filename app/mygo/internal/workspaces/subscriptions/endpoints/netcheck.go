@@ -3,6 +3,7 @@ package endpoints
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -143,6 +144,11 @@ func portMappings(n *api.TailscaleNetcheck) string {
 	return ""
 }
 
+// regionsReached reports whether a DERP region has answered.
+func regionsReached(n *api.TailscaleNetcheck) bool {
+	return slices.ContainsFunc(n.Regions, func(r api.TailscaleDERPRegion) bool { return r.LatencyMs > 0 })
+}
+
 // peerRoute is how a peer is reached now: its path label and where.
 func peerRoute(peer api.TailscalePeer, diag *api.TailscalePeerDiagnostic) (label, where string) {
 	switch {
@@ -253,6 +259,10 @@ func (d *diagnostics) networkView(c *ui.Context, n *api.TailscaleNetcheck) {
 				}
 				if n.CheckedAt == 0 {
 					tone, label = toneIdle, locales.EndpointNotChecked()
+					if regionsReached(n) {
+						// A check was made, without UDP.
+						label = locales.EndpointNoCheckMade()
+					}
 				}
 				statusDot(c, tone)
 				ui.Text(c, label)
@@ -284,7 +294,12 @@ func (d *diagnostics) networkView(c *ui.Context, n *api.TailscaleNetcheck) {
 					ui.Text(c, label)
 				})
 			}
-			if mappings := portMappings(n); mappings != "" {
+			mappings := portMappings(n)
+			if mappings == "" && (n.CheckedAt > 0 || regionsReached(n)) {
+				// The Rust core does not look for them.
+				mappings = locales.EndpointNoCheckMade()
+			}
+			if mappings != "" {
 				infoText(c, locales.EndpointPortMapping(), mappings)
 			}
 			if _, captive := triState(n.CaptivePortal); captive {

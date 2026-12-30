@@ -1397,6 +1397,7 @@
   "endpointNoExportedDevices": "暂无已导出的设备",
   "endpointNoIpv6": "本机没有 IPv6",
   "endpointNoIssues": "没有需要处理的问题。",
+  "endpointNoCheckMade": "没有检测",
   "endpointNoPeersHint": "还没有可选的设备。请先启动核心并登录 Tailscale，且确保 Server 那台机器也在同一个 tailnet 里；也可以直接手填 100.x.x.x 或 MagicDNS 名称。",
   "endpointNoPreflight": "没有取到环境检查结果（Kiko 服务端版本较旧或接口不可用），上面只显示静态提示。",
   "endpointNoRuntimeStatus": "暂无运行状态：需要核心正在运行且已应用包含该端点的配置。",

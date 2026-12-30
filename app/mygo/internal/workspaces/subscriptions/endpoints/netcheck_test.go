@@ -3,6 +3,7 @@ package endpoints
 import (
 	"fmt"
 	"net/http"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -64,6 +65,46 @@ func TestNetworkDiagnostics(t *testing.T) {
 	}
 	f.tt.Advance(300 * time.Millisecond)
 	f.snapshot("tailscale-peer-connection")
+}
+
+// The Rust core leaves out port mapping and captive portals, and has no
+// check time without UDP: said as not checked, never as a failure.
+func TestNetworkDiagnosticsNotChecked(t *testing.T) {
+	const regions = `"regions":[{"id":2,"code":"tok","name":"Tokyo","latencyMs":31.6}]`
+	for name, c := range map[string]struct {
+		body        string
+		want, wrong []string
+	}{
+		"no port mapping": {`{"netcheck":{"checkedAt":"1767000000000","udp":true,"globalV4":"203.0.113.7:41641",` + regions + `}}`,
+			[]string{"可用", "端口映射", "没有检测", "32 ms"}, []string{"尚未检测", "强制门户", "无"}},
+		"no udp": {`{"netcheck":{"checkedAt":"0","udp":false,` + regions + `}}`,
+			[]string{"UDP", "没有检测", "32 ms"}, []string{"尚未检测", "不可用", "强制门户"}},
+		"no check": {`{"netcheck":{"checkedAt":"0","udp":false,"regions":[{"id":2,"code":"tok","name":"Tokyo"}]}}`,
+			[]string{"UDP", "尚未检测"}, []string{"没有检测", "不可用", "端口映射"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newFixture(t, testDoc())
+			f.srv.Route("GET", "/tailscale/diagnostics", func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = w.Write([]byte(c.body))
+			})
+			f.srv.Emit("tailscale", tailscaleEvent())
+			testkit.Until(t, f.tt, func() bool { return f.s.rt.tailscale["Tailscale"] != nil })
+			f.openTailscale()
+			testkit.UntilText(t, f.tt, "Alice")
+			f.click("网络诊断")
+			for _, text := range c.want {
+				testkit.UntilText(t, f.tt, text)
+			}
+			for _, text := range c.wrong {
+				if f.tt.HasText(text) {
+					t.Errorf("shows %q: %q", text, f.tt.Texts())
+				}
+			}
+			f.tt.Advance(300 * time.Millisecond)
+			f.snapshot("tailscale-diagnostics-" + strings.ReplaceAll(name, " ", "-"))
+		})
+	}
 }
 
 func TestDescribeChange(t *testing.T) {
