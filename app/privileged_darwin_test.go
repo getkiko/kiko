@@ -229,14 +229,9 @@ func TestPrivilegedLogChunksPreserveLongAndSplitLines(t *testing.T) {
 	}
 }
 
-// Exercise the macOS helper RPC ownership path with real isolated child processes.
-// The fixture uses temporary sockets and leaves system TUN, DNS and launchd intact.
-func TestPrivilegedReloadExitRecoversPreviousConfigurationOnce(t *testing.T) {
-	s, marker, starts := reloadFixture(t)
-	s.stop(true)
-	if err := os.WriteFile(starts, nil, 0600); err != nil {
-		t.Fatal(err)
-	}
+// helperCores is a helper that runs s's core, without privileges.
+func helperCores(t *testing.T, s *server) {
+	t.Helper()
 	var mu sync.Mutex
 	var current *exec.Cmd
 	var last helperResponse
@@ -299,6 +294,17 @@ func TestPrivilegedReloadExitRecoversPreviousConfigurationOnce(t *testing.T) {
 		}
 		return res
 	})
+}
+
+// Exercise the macOS helper RPC ownership path with real isolated child processes.
+// The fixture uses temporary sockets and leaves system TUN, DNS and launchd intact.
+func TestPrivilegedReloadExitRecoversPreviousConfigurationOnce(t *testing.T) {
+	s, marker, starts := reloadFixture(t)
+	s.stop(true)
+	if err := os.WriteFile(starts, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	helperCores(t, s)
 	s.usePrivilegedHelper = true
 	if err := s.start(); err != nil {
 		t.Fatal(err)
@@ -325,4 +331,11 @@ func TestPrivilegedReloadExitRecoversPreviousConfigurationOnce(t *testing.T) {
 		t.Fatalf("unexpected second reload: %q", data)
 	}
 	t.Logf("helper recovered PID %d→%d: %s", before.PID, after.PID, fmt.Sprint(res.Body))
+}
+
+func TestPrivilegedLaterCrashIsNotAFailedStart(t *testing.T) {
+	testLaterCrash(t, "failed", "The privileged core process exited; check the logs", func(s *server) {
+		helperCores(t, s)
+		s.usePrivilegedHelper = true
+	})
 }

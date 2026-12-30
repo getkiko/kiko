@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"net"
+	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -66,7 +67,7 @@ func TestRealCoreFatalStart(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer busy.Close()
-	res := postJSON(s.apply, "POST", fmt.Sprintf(`{"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":%d}],"outbounds":[{"type":"direct","tag":"direct"}]}`, busy.Addr().(*net.TCPAddr).Port))
+	res := postJSON(s.apply, "POST", fmt.Sprintf(`{"log":{"timestamp":true},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":%d}],"outbounds":[{"type":"direct","tag":"direct"}]}`, busy.Addr().(*net.TCPAddr).Port))
 	if res.Code != 200 {
 		t.Fatalf("apply: %d %s", res.Code, res.Body)
 	}
@@ -79,5 +80,107 @@ func TestRealCoreFatalStart(t *testing.T) {
 	res = postJSON(s.apply, "POST", `{"outbounds":[{"type":"nonsense","tag":"x"}]}`)
 	if body := res.Body.String(); res.Code != 422 || !strings.Contains(body, "nonsense") || strings.Contains(body, `u001b`) {
 		t.Fatalf("refused: %d %s", res.Code, body)
+	}
+}
+
+func TestLaterCrashIsNotAFailedStart(t *testing.T) {
+	testLaterCrash(t, "degraded", "", func(*server) {})
+}
+
+// testLaterCrash crashes a core that ran and logged nothing. What the log has
+// of an earlier failed start, or of a configuration check refused, is not why
+// it ended.
+func testLaterCrash(t *testing.T, state, message string, setup func(*server)) {
+	touch := func(path string) {
+		t.Helper()
+		if err := os.WriteFile(path, nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for name, before := range map[string]func(t *testing.T, s *server, busy string){
+		"an earlier start failed": func(t *testing.T, s *server, busy string) {
+			touch(busy)
+			if err := s.start(); err != nil {
+				t.Fatal(err)
+			}
+			checkFatalStart(t, s, "address already in use")
+			if err := os.Remove(busy); err != nil {
+				t.Fatal(err)
+			}
+			if err := s.start(); err != nil {
+				t.Fatal(err)
+			}
+		},
+		"a configuration was refused": func(t *testing.T, s *server, _ string) {
+			if err := s.start(); err != nil {
+				t.Fatal(err)
+			}
+			if res := postJSON(s.apply, "POST", `{"outbounds":[{"type":"bad","tag":"x"}]}`); res.Code != 422 {
+				t.Fatalf("%d %s", res.Code, res.Body)
+			}
+			if lines := strings.Join(s.logs.snapshot(), "\n"); !strings.Contains(lines, "[kiko] Configuration check failed: FATAL[0000] bad") {
+				t.Fatalf("not logged: %s", lines)
+			}
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			busy, crash := filepath.Join(dir, "busy"), filepath.Join(dir, "crash")
+			s, err := newServer(writeScript(t, `
+if [ "$1" = check ]; then
+	if grep -q '"bad"' "$3"; then printf '\033[31mFATAL\033[0m[0000] bad outbound\n' >&2; exit 1; fi
+	exit 0
+fi
+if [ -f `+busy+` ]; then printf '\033[31mFATAL\033[0m[0000] listen: address already in use\n' >&2; exit 1; fi
+while [ ! -f `+crash+` ]; do sleep 0.02; done
+exit 1
+`), filepath.Join(dir, "data"), "test")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := atomicWrite(filepath.Join(s.dataDir, "runtime", "config.json"), []byte("{}\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			setup(s)
+			t.Cleanup(func() { s.stop(true) })
+			before(t, s, busy)
+			touch(crash)
+			deadline := time.Now().Add(5 * time.Second)
+			for s.snapshot().PID != 0 && time.Now().Before(deadline) {
+				time.Sleep(5 * time.Millisecond)
+			}
+			got := s.snapshot()
+			if got.State != state || got.Error != message || state == "degraded" && (!got.DesiredRunning || got.RestartIn == 0) {
+				t.Fatalf("%+v\n%q", got, s.logs.snapshot())
+			}
+		})
+	}
+}
+
+func TestLogsSince(t *testing.T) {
+	l := newLogBuffer(t.TempDir())
+	add := func(n int) {
+		for i := range n {
+			l.lines, l.added = append(l.lines, fmt.Sprint(i)), l.added+1
+		}
+	}
+	add(1998)
+	mark := l.mark()
+	if got := l.since(mark); len(got) != 0 {
+		t.Fatalf("nothing added: %q", got)
+	}
+	for range 5 {
+		l.add("new")
+	}
+	if got := l.since(mark); len(l.lines) != 2000 || len(got) != 5 || !strings.HasSuffix(got[0], " new") {
+		t.Fatalf("past the limit: %d %q", len(l.lines), got)
+	}
+	l.clear()
+	if got := l.since(mark); len(got) != 0 {
+		t.Fatalf("cleared: %q", got)
+	}
+	l.add("later")
+	if got := l.since(mark); len(got) != 1 || !strings.HasSuffix(got[0], " later") {
+		t.Fatalf("after clearing: %q", got)
 	}
 }

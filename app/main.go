@@ -121,13 +121,15 @@ type server struct {
 	// browsers are the browsers opened through one outbound (browser.go).
 	browsers browsers
 	// favicons are the website icons (favicon.go), made on first use.
-	favicons                  *favicons
-	faviconOnce               sync.Once
-	store                     storeState
-	persisted                 persistedRuntime
-	state                     runtimeState
-	cmd                       *exec.Cmd
-	helperPID                 int
+	favicons    *favicons
+	faviconOnce sync.Once
+	store       storeState
+	persisted   persistedRuntime
+	state       runtimeState
+	cmd         *exec.Cmd
+	helperPID   int
+	// coreLogMark is where the log was when the core was started.
+	coreLogMark               uint64
 	stopping                  bool
 	stopDone                  chan struct{}
 	startCancel               context.CancelFunc
@@ -1405,6 +1407,7 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 		if info, err := os.Stat(helperLogPath(s.dataDir)); err == nil {
 			logOffset = info.Size()
 		}
+		s.coreLogMark = s.logs.mark()
 		pid, e := privilegedStart(s.singBox, configPath, s.dataDir, helperLogPath(s.dataDir), s.disableTailscaleUDPDirect)
 		if e != nil {
 			s.startFailureLocked(e.Error(), "failed", false)
@@ -1438,6 +1441,7 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 	w := s.logs.writer()
 	cmd.Stdout = w
 	cmd.Stderr = w
+	s.coreLogMark = s.logs.mark()
 	if e := cmd.Start(); e != nil {
 		s.startFailureLocked(e.Error(), "failed", false)
 		s.mu.Unlock()

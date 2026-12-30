@@ -16,8 +16,11 @@ import (
 )
 
 type logBuffer struct {
-	mu          sync.RWMutex
-	lines       []string
+	mu    sync.RWMutex
+	lines []string
+	// added counts the lines ever added, unlike lines, which is cut and
+	// cleared.
+	added       uint64
 	subscribers map[chan string]struct{}
 	path        string
 	previews    map[string]logHistorySnapshot
@@ -96,6 +99,7 @@ func (l *logBuffer) add(line string) {
 	line = time.Now().Format(time.RFC3339) + " " + line
 	l.mu.Lock()
 	l.lines = append(l.lines, line)
+	l.added++
 	if len(l.lines) > 2000 {
 		l.lines = l.lines[len(l.lines)-2000:]
 	}
@@ -139,6 +143,21 @@ func (l *logBuffer) snapshot() []string {
 	l.mu.RLock()
 	defer l.mu.RUnlock()
 	return append([]string{}, l.lines...)
+}
+
+// mark is the place in the log since takes.
+func (l *logBuffer) mark() uint64 {
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	return l.added
+}
+
+// since is the lines added after mark that are still kept.
+func (l *logBuffer) since(mark uint64) []string {
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	kept := min(l.added-mark, uint64(len(l.lines)))
+	return append([]string{}, l.lines[len(l.lines)-int(kept):]...)
 }
 func (l *logBuffer) clear() { l.mu.Lock(); l.lines = nil; _ = os.Remove(l.path); l.mu.Unlock() }
 
