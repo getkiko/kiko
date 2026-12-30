@@ -455,12 +455,24 @@ func TestTailscalePanelEndpoint(t *testing.T) {
 // A core without Taildrop, SSH, diagnostics and local USB devices has no
 // controls for them; what it can do stays.
 func TestMissingCoreFeaturesHidden(t *testing.T) {
+	for _, diagnostics := range []bool{false, true} {
+		t.Run(fmt.Sprintf("diagnostics=%v", diagnostics), func(t *testing.T) { testMissingCoreFeatures(t, diagnostics) })
+	}
+}
+
+func testMissingCoreFeatures(t *testing.T, diagnostics bool) {
 	f := newFixture(t, testDoc())
 	f.srv.Route("GET", "/usb/devices", func(w http.ResponseWriter, r *http.Request) { t.Error("USB devices read") })
 	f.srv.Route("GET", "/taildrop/directory", func(w http.ResponseWriter, r *http.Request) { t.Error("Taildrop directory read") })
-	f.srv.Route("GET", "/tailscale/diagnostics", func(w http.ResponseWriter, r *http.Request) { t.Error("diagnostics read") })
+	f.srv.Route("GET", "/tailscale/diagnostics", func(w http.ResponseWriter, r *http.Request) {
+		if !diagnostics {
+			t.Error("diagnostics read")
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(diagnosticsBody(time.Now())))
+	})
 	f.env.Server.Info = &api.ServerInfo{Capabilities: map[string]bool{
-		api.CapabilityTaildrop: false, api.CapabilityTailscaleSSH: false, api.CapabilityTailscaleDiagnostics: false, api.CapabilityUSBIPDevices: false}}
+		api.CapabilityTaildrop: false, api.CapabilityTailscaleSSH: false, api.CapabilityTailscaleDiagnostics: diagnostics, api.CapabilityUSBIPDevices: false}}
 	f.srv.Emit("tailscale", tailscaleEvent())
 	testkit.Until(t, f.tt, func() bool { return f.s.rt.tailscale["Tailscale"] != nil })
 	f.openTailscale()
@@ -473,8 +485,15 @@ func TestMissingCoreFeaturesHidden(t *testing.T) {
 			}
 		}
 	}
-	lacks("the sheet", "网络诊断", "Taildrop 接收目录", "SSH")
-	f.snapshot("endpoints-tailscale-rust")
+	lacks("the sheet", "Taildrop 接收目录", "SSH")
+	if f.tt.HasText("网络诊断") != diagnostics {
+		t.Errorf("diagnostics: %q", f.tt.Texts())
+	}
+	name := "endpoints-tailscale-no-diagnostics"
+	if diagnostics {
+		name = "endpoints-tailscale-rust"
+	}
+	f.snapshot(name)
 	f.click("nas 操作")
 	if !f.tt.HasText("设为出口节点") {
 		t.Errorf("menu: %q", f.tt.Texts())
@@ -483,7 +502,8 @@ func TestMissingCoreFeaturesHidden(t *testing.T) {
 	f.click("查看详情")
 	testkit.UntilText(t, f.tt, "Ping")
 	lacks("the device", "Taildrop", "通过 SSH 连接")
-	f.snapshot("endpoints-peer-rust")
+	f.tt.Advance(300 * time.Millisecond)
+	f.snapshot(strings.Replace(name, "tailscale", "peer", 1))
 }
 
 func TestMissingUSBDevices(t *testing.T) {

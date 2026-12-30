@@ -75,7 +75,12 @@ func TestNetworkDiagnosticsNotChecked(t *testing.T) {
 		body        string
 		want, wrong []string
 	}{
-		"no port mapping": {`{"netcheck":{"checkedAt":"1767000000000","udp":true,"globalV4":"203.0.113.7:41641",` + regions + `}}`,
+		// What the Rust core answers.
+		"no port mapping": {fmt.Sprintf(`{"netcheck":{"checkedAt":"%[1]d","udp":true,"ipv4":true,"ipv4CanSend":true,"osHasIPv6":true,
+			"globalV4":"203.0.113.7:41641","globalV6":"","mappingVariesByDestIP":"false","upnp":"","pmp":"","pcp":"","captivePortal":"","preferredDERP":2,
+			"selfEndpoints":["203.0.113.7:41641","192.168.1.5:41641"],`+regions+`},
+			"peers":[{"stableID":"n1","lastHandshake":"%[1]d","endpoints":[{"address":"192.168.1.9:41641","path":""}],
+			"changes":[{"at":"%[1]d","what":"handlePongConnLocked-bestAddr-update","to":"192.168.1.9:41641@391.458µs"}]}]}`, time.Now().UnixMilli()-3000),
 			[]string{"可用", "端口映射", "没有检测", "32 ms"}, []string{"尚未检测", "强制门户", "无"}},
 		"no udp": {`{"netcheck":{"checkedAt":"0","udp":false,` + regions + `}}`,
 			[]string{"UDP", "没有检测", "32 ms"}, []string{"尚未检测", "不可用", "强制门户"}},
