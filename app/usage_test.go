@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -375,5 +377,61 @@ func TestUsageOfficialCollectorWithoutBrowser(t *testing.T) {
 	}
 	if got := usageRead(t, newUsageStore(s.dataDir), time.Now()); got.Totals != (usageCounters{Upload: 11, Download: 22, Connections: 1}) || s.usage.connected {
 		t.Fatalf("shutdown persistence: %+v", got)
+	}
+}
+
+// usage.db deleted while the server runs: the history is gone, but what
+// follows is recorded, and connections open since before go on from where
+// they were.
+func TestUsageDatabaseDeletedWhileRunning(t *testing.T) {
+	now := time.Now().Truncate(time.Minute)
+	use := map[string]func(*testing.T, *usageStore){
+		"flush": func(t *testing.T, u *usageStore) {
+			if err := u.flush(); err != nil {
+				t.Fatal(err)
+			}
+		},
+		"query": func(t *testing.T, u *usageStore) { usageRead(t, u, now) },
+		"clear": func(t *testing.T, u *usageStore) {
+			if err := u.configure(0, true); err != nil {
+				t.Fatal(err)
+			}
+		},
+		"export": func(t *testing.T, u *usageStore) {
+			rec := httptest.NewRecorder()
+			(&server{usage: u}).exportAllUsage(rec, httptest.NewRequest("GET", "/api/v1/usage/export", nil))
+			if rec.Code != 200 {
+				t.Fatalf("%d %s", rec.Code, rec.Body)
+			}
+		},
+	}
+	for name, use := range use {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			u := newUsageStore(dir)
+			usageIngest(t, u, "run", now, true)
+			usageIngest(t, u, "run", now, false, usageConnection("a", "192.0.2.1", "a.example.com", 100, 200))
+			if got := usageRead(t, u, now).Totals; got != (usageCounters{Upload: 100, Download: 200, Connections: 1}) {
+				t.Fatalf("before: %+v", got)
+			}
+			since := u.meta.Since
+			time.Sleep(2 * time.Millisecond)
+			if err := os.Remove(filepath.Join(dir, "usage.db")); err != nil {
+				t.Fatal(err)
+			}
+			use(t, u)
+			usageIngest(t, u, "run", now, false, &daemon.ConnectionEvent{Id: "a", UplinkDelta: 5, DownlinkDelta: 7})
+			want := usageCounters{Upload: 5, Download: 7}
+			after := usageRead(t, u, now)
+			if after.Totals != want || after.Since <= since {
+				t.Fatalf("after: %+v, since %d, before %d", after.Totals, after.Since, since)
+			}
+			// It is on disk, the open connection included.
+			u = newUsageStore(dir)
+			usageIngest(t, u, "run", now, true, usageConnection("a", "192.0.2.1", "a.example.com", 108, 211))
+			if got := usageRead(t, u, now); got.Totals != (usageCounters{Upload: 8, Download: 11}) || got.Since != after.Since {
+				t.Fatalf("reopened: %+v, since %d, want %d", got.Totals, got.Since, after.Since)
+			}
+		})
 	}
 }

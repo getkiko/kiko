@@ -281,8 +281,40 @@ func (u *usageStore) database() (*bolt.DB, error) {
 			u.dirty = true
 		}
 		u.loaded = true
+	} else if err = u.recreateLocked(db); err != nil {
+		_ = db.Close()
+		return nil, err
 	}
 	return db, nil
+}
+
+// recreateLocked readies the empty database Open makes when the file was
+// deleted while the server runs. The history in it is lost and recording
+// starts over; what is in memory, the open connections' checkpoints and the
+// traffic not saved yet, is written to it next.
+func (u *usageStore) recreateLocked(db *bolt.DB) error {
+	missing := false
+	if err := db.View(func(tx *bolt.Tx) error {
+		missing = tx.Bucket(usageRecordsBucket) == nil || tx.Bucket(usageStateBucket) == nil
+		return nil
+	}); err != nil || !missing {
+		return err
+	}
+	if err := db.Update(func(tx *bolt.Tx) error {
+		if _, err := tx.CreateBucketIfNotExists(usageRecordsBucket); err != nil {
+			return err
+		}
+		_, err := tx.CreateBucketIfNotExists(usageStateBucket)
+		return err
+	}); err != nil {
+		return err
+	}
+	u.meta.Since, u.meta.EvictedBuckets = time.Now().UnixMilli(), 0
+	for _, record := range u.pending {
+		u.meta.Since = min(u.meta.Since, record.Time)
+	}
+	u.dirty = true
+	return nil
 }
 
 func usageHost(address string) string {
