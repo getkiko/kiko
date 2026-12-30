@@ -619,7 +619,7 @@ func TestRealCoreDefaultMode(t *testing.T) {
 		t.Fatalf("apply: %d %s", res.Code, res.Body)
 	}
 	if strings.Contains(strings.Join(s.logs.snapshot(), "\n"), "default outbound mode") {
-		t.Skip("the core has no default_mode yet")
+		t.Fatal("the core has no default_mode")
 	}
 	if err := s.start(); err != nil {
 		t.Fatal(err)

@@ -110,7 +110,7 @@ A core kiko-server started itself is recorded in `runtime/core.pid` while it run
 - Functions the Rust core lacks have no buttons in the app: `rustCoreFeatures` in `app/core_kind.go`.
 - A data directory last used with the other core has its `runtime/config.json` converted at startup; the file as it was stays beside it as `config.backup-<hash>.json`.
 
-The tests that run a real core take either one in `KIKO_TEST_CORE`, `KIKO_DNS_TEST_CORE` and `KIKO_USAGE_TEST_CORE`.
+The tests that run a real core take either one in `KIKO_TEST_CORE`, `KIKO_DNS_TEST_CORE` and `KIKO_USAGE_TEST_CORE`. With `KIKO_GO_TAILNET`, the program `protocols/tailscale/tests/go` of the Rust core's repository builds, they also join a tailnet on this machine (macOS).
 
 ### Embedded mode
 
