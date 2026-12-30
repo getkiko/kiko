@@ -58,8 +58,11 @@ type grpcState struct {
 	workerDone       chan struct{}
 	runID            int64
 	client           daemon.StartedServiceClient
-	selectors        []clashSelector
-	selectorsReady   bool
+	// conn is client's connection, for the methods only the Rust core has
+	// (coreapi).
+	conn           grpc.ClientConnInterface
+	selectors      []clashSelector
+	selectorsReady bool
 }
 
 // apiSupported probes only once: before sing-box 1.14 there is no api service and check fails outright.
@@ -194,6 +197,7 @@ func (s *server) stopGRPCLocked() {
 		s.rpc.cancel = nil
 	}
 	s.rpc.client = nil
+	s.rpc.conn = nil
 	s.rpc.dns = nil
 	s.rpc.httpCapture = nil
 	s.rpc.script = nil
@@ -309,6 +313,7 @@ watch:
 	s.rpc.mu.Lock()
 	if ctx.Err() == nil {
 		s.rpc.client = nil
+		s.rpc.conn = nil
 		s.rpc.dns = nil
 		s.rpc.httpCapture = nil
 		s.rpc.script = nil
@@ -334,6 +339,7 @@ func (s *server) grpcConnected(ctx context.Context, conn *grpc.ClientConn, clien
 		return
 	}
 	s.rpc.client = client
+	s.rpc.conn = conn
 	s.rpc.dns = dnsmonitorapi.NewDNSMonitorClient(conn)
 	s.rpc.httpCapture = mitmapi.NewHTTPCaptureClient(conn)
 	s.rpc.script = mitmapi.NewScriptClient(conn)
@@ -379,6 +385,13 @@ func (s *server) grpcClient() daemon.StartedServiceClient {
 	s.rpc.mu.Lock()
 	defer s.rpc.mu.Unlock()
 	return s.rpc.client
+}
+
+// grpcConn is the connection of grpcClient, nil when not connected.
+func (s *server) grpcConn() grpc.ClientConnInterface {
+	s.rpc.mu.Lock()
+	defer s.rpc.mu.Unlock()
+	return s.rpc.conn
 }
 
 // grpcActive means gRPC has received the first status frame; metrics then come from gRPC and Clash is not polled.

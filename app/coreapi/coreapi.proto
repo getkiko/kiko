@@ -1,0 +1,63 @@
+// The messages of the methods the Rust core adds to daemon.StartedService,
+// copied from crates/api/proto/started_service.proto of kiko-core-rs at
+// 1e857db. The Go core has no such methods.
+//
+// Only messages: a service named daemon.StartedService is registered by the
+// core module's daemon package already, and a second one would stop the
+// program at startup. The package differs from the original for the same
+// reason; message names are not sent.
+//
+// Regenerate from app/ with:
+//   protoc --go_out=. --go_opt=paths=source_relative coreapi/coreapi.proto
+syntax = "proto3";
+
+package kiko.coreapi;
+
+option go_package = "github.com/getkiko/kiko/app/coreapi";
+
+message RuleSetRequest {
+  string tag = 1;
+}
+
+message RuleSetList {
+  repeated RuleSetStatus rule_sets = 1;
+}
+
+message RuleSetStatus {
+  string tag = 1;
+  // inline, local or remote.
+  string type = 2;
+  // When the download was last known to be current, in milliseconds. Only
+  // remote rule sets have it; 0 before the first download.
+  int64 updated_at = 3;
+  // Why the last update failed, empty after a successful one. The download
+  // address is not in it.
+  string last_error = 4;
+}
+
+message RuleSetSource {
+  // The original file: binary (.srs) when it starts with the bytes "SRS",
+  // else JSON. The rules of an inline rule set are always JSON.
+  bytes content = 1;
+}
+
+message OutboundTestRequest {
+  // The tag of an outbound or a group.
+  string outbound = 1;
+  // Empty for the core's default address.
+  string url = 2;
+  // From the start of the test, without the time it waits its turn. 0 for
+  // the default, 5 seconds or 8 when unified; 60 seconds at most.
+  uint32 timeout_ms = 3;
+  // Times the second request of one connection.
+  bool unified = 4;
+}
+
+message OutboundTestResult {
+  // 0 for a failed test, else at least 1.
+  uint32 delay_ms = 1;
+  // Empty for a successful test. A timeout starts with "timeout".
+  string error = 2;
+  // In milliseconds.
+  int64 tested_at = 3;
+}
