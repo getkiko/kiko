@@ -41,6 +41,11 @@ func liveRestartReason(reason string) string {
 			return fmt.Sprintf("Managed Shadowsocks inbound “%s” changed; core restart required", tag)
 		}
 	}
+	if tag, ok := strings.CutPrefix(reason, "outbound "); ok {
+		if tag, ok = strings.CutSuffix(tag, " changed, restart required"); ok {
+			return fmt.Sprintf("Outbound “%s” changed; core restart required", tag)
+		}
+	}
 	if tag, ok := strings.CutPrefix(reason, "overrides of rule set "); ok {
 		if tag, ok = strings.CutSuffix(tag, " changed, restart required"); ok {
 			return fmt.Sprintf("Overrides of rule set “%s” changed; core restart required", tag)

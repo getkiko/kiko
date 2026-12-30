@@ -138,6 +138,9 @@ func (s *server) startEndpointSubscriptions(ctx context.Context, client daemon.S
 		return client.SubscribeTailscaleStatus(c, &emptypb.Empty{})
 	}, func(update *daemon.TailscaleStatusUpdate) {
 		s.publishEndpointEvent("tailscale", update)
+		if !s.features().taildrop {
+			return
+		}
 		tags := make([]string, 0, len(update.GetEndpoints()))
 		for _, endpoint := range update.GetEndpoints() {
 			tags = append(tags, endpoint.GetEndpointTag())
@@ -209,6 +212,13 @@ func (s *server) requireClient(w http.ResponseWriter) daemon.StartedServiceClien
 }
 
 func writeRPCError(w http.ResponseWriter, err error) {
+	code, message := rpcErrorReply(err)
+	writeJSON(w, code, map[string]any{"error": message})
+}
+
+// rpcErrorReply is the HTTP status and message a gRPC error is answered
+// with.
+func rpcErrorReply(err error) (int, string) {
 	code := http.StatusBadGateway
 	switch status.Code(err) {
 	case codes.NotFound:
@@ -222,7 +232,7 @@ func writeRPCError(w http.ResponseWriter, err error) {
 	case codes.DeadlineExceeded:
 		code = http.StatusGatewayTimeout
 	}
-	writeJSON(w, code, map[string]any{"error": status.Convert(err).Message()})
+	return code, status.Convert(err).Message()
 }
 
 // rpcCall decodes the JSON request body and runs a unary RPC, handling the 503 case

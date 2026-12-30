@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -342,30 +341,6 @@ func TestGRPCWorkerRejectsWrongSecret(t *testing.T) {
 	time.Sleep(300 * time.Millisecond)
 	if s.grpcActive() {
 		t.Fatal("wrong secret must not activate grpc")
-	}
-}
-
-func TestSetSelectorFallsBackToClashWhenGRPCFails(t *testing.T) {
-	var clashPath string
-	clash := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		clashPath = r.Method + " " + r.URL.Path
-		w.WriteHeader(http.StatusNoContent)
-	}))
-	defer clash.Close()
-
-	fake := &fakeStarted{selectErr: errors.New("boom")}
-	_, address := startFakeStarted(t, "127.0.0.1:0", fake)
-	s := newGRPCTestServer(t)
-	s.clashAddr, s.clashSecret = strings.TrimPrefix(clash.URL, "http://"), "clash"
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	go s.grpcWorker(ctx, "http://"+address, testSecret)
-	eventually(t, "grpc active", s.grpcActive)
-
-	recorder := httptest.NewRecorder()
-	s.setSelector(recorder, httptest.NewRequest(http.MethodPatch, "/api/v1/runtime/selector", strings.NewReader(`{"selector":"proxy","outbound":"a"}`)))
-	if recorder.Code != http.StatusNoContent || clashPath != "PUT /proxies/proxy" {
-		t.Fatalf("code=%d clash=%q", recorder.Code, clashPath)
 	}
 }
 

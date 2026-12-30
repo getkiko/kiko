@@ -9,6 +9,7 @@ func TestLiveRestartReason(t *testing.T) {
 		"managed Shadowsocks inbound ss changed, restart required": "Managed Shadowsocks inbound “ss” changed; core restart required",
 		"new rules need the Wi-Fi state, restart required":         "New rules need Wi-Fi information; core restart required",
 		"overrides of rule set geoip-cn changed, restart required": "Overrides of rule set “geoip-cn” changed; core restart required",
+		"outbound proxy changed, restart required":                 "Outbound “proxy” changed; core restart required",
 		"something new changed, restart required":                  "something new changed, restart required",
 		"": "",
 	} {

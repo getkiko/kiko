@@ -23,6 +23,8 @@ import (
 	"github.com/sagernet/sing-box/daemon"
 
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
@@ -379,7 +381,7 @@ func (s *server) grpcClient() daemon.StartedServiceClient {
 	return s.rpc.client
 }
 
-// grpcActive means gRPC has received the first status frame; metrics then come from gRPC and Clash is no longer polled.
+// grpcActive means gRPC has received the first status frame; metrics then come from gRPC and Clash is not polled.
 func (s *server) grpcActive() bool { return s.grpcClient() != nil }
 
 func (s *server) applyGRPCStatus(status *daemon.Status, interval time.Duration) {
@@ -507,7 +509,7 @@ func (s *server) refreshGRPCGroups(parent context.Context) {
 	}
 }
 
-// grpcSelectors returns the latest gRPC group snapshot; ok=false when not ready, and the caller falls back to Clash.
+// grpcSelectors returns the latest gRPC group snapshot; ok=false when not ready.
 func (s *server) grpcSelectors() ([]clashSelector, bool) {
 	s.rpc.mu.Lock()
 	defer s.rpc.mu.Unlock()
@@ -517,11 +519,11 @@ func (s *server) grpcSelectors() ([]clashSelector, bool) {
 	return append([]clashSelector{}, s.rpc.selectors...), true
 }
 
-// grpcSelect switches the outbound via gRPC; on failure it returns an error and the caller falls back to Clash.
+// grpcSelect switches the outbound via gRPC.
 func (s *server) grpcSelect(ctx context.Context, group, outbound string) error {
 	client := s.grpcClient()
 	if client == nil {
-		return errors.New("gRPC client unavailable")
+		return status.Error(codes.Unavailable, coreNotReady)
 	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()

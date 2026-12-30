@@ -113,6 +113,8 @@ type server struct {
 	// configMu.
 	selectMu                    sync.RWMutex
 	singBox, dataDir, sbVersion string
+	// rustCore is whether the core is the Rust one (core_kind.go).
+	rustCore bool
 	// browsers are the browsers opened through one outbound (browser.go).
 	browsers browsers
 	// favicons are the website icons (favicon.go), made on first use.
@@ -343,7 +345,7 @@ func newServerMode(binary, data, ver string, embedded bool) (*server, error) {
 			return nil, e
 		}
 	}
-	s := &server{shutdownCh: make(chan struct{}), singBox: binary, dataDir: data, sbVersion: ver, state: runtimeState{State: "stopped"}, events: map[chan string]struct{}{}, logs: newLogBuffer(filepath.Join(data, "logs")), embedded: embedded}
+	s := &server{shutdownCh: make(chan struct{}), singBox: binary, dataDir: data, sbVersion: ver, rustCore: isRustCore(ver), state: runtimeState{State: "stopped"}, events: map[chan string]struct{}{}, logs: newLogBuffer(filepath.Join(data, "logs")), embedded: embedded}
 	s.logs.load()
 	s.logs.system = privilegedSystemLogs()
 	s.usage = newUsageStore(data)
@@ -774,6 +776,7 @@ func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 }
 func (s *server) info(w http.ResponseWriter, r *http.Request) {
 	client := requestClient(r)
+	core := s.features()
 	writeJSON(w, 200, map[string]any{
 		"version": version, "os": runtime.GOOS, "arch": runtime.GOARCH, "pid": os.Getpid(), "elevated": isElevated(), "dataDir": s.dataDir,
 		"serverName": serverName(),
@@ -781,7 +784,8 @@ func (s *server) info(w http.ResponseWriter, r *http.Request) {
 		"singBox":    map[string]any{"path": s.singBox, "version": s.sbVersion},
 		"capabilities": map[string]bool{
 			"lanDevices": lanDevicesSupported(), "process": true, "processMonitor": true, "logs": true, "fetch": true, "fetchPublic": true, "fetchPublicRedirects": true, "latency": true,
-			"clashMetrics": strings.Contains(s.sbVersion, "with_clash_api"), "usbip": strings.Contains(s.sbVersion, "with_usbip"), "tailscale": strings.Contains(s.sbVersion, "with_tailscale"),
+			"clashMetrics": core.clashMetrics, "usbip": core.usbip, "usbipDevices": core.usbipDevices, "tailscale": core.tailscale,
+			"taildrop": core.taildrop, "tailscaleSSH": core.tailscaleSSH, "tailscaleDiagnostics": core.tailscaleDiagnostics,
 			// kikoRuntime: apply takes runtime options under _kiko_runtime.
 			"kikoRuntime": true, "remoteAccess": !s.embedded, "writeLock": true, "groupModes": s.groupModesSupported(), "mitm": !s.embedded && s.mitmSupported(),
 			"embedded": s.embedded, "rewriteBody": s.httpRewriteBodySupported(), "scripts": s.scriptsSupported(), "scriptsCron": s.scriptsCronSupported(), "scriptsRule": s.scriptsRuleSupported(),
@@ -1943,7 +1947,9 @@ func (s *server) collectSingBoxMetrics() {
 	address, secret := s.clashAddr, s.clashSecret
 	running := (s.cmd != nil || s.helperPID > 0) && (s.state.State == "running" || s.state.State == "reloading")
 	s.mu.Unlock()
-	if !running || address == "" {
+	active := s.grpcActive()
+	// Without gRPC the numbers come from the Clash API, when there is one.
+	if !running || !active && (s.rustCore || address == "") {
 		s.mu.Lock()
 		s.state.MetricsAvailable = false
 		s.state.MemoryBytes = 0
@@ -1958,7 +1964,7 @@ func (s *server) collectSingBoxMetrics() {
 		s.mu.Unlock()
 		return
 	}
-	if s.grpcActive() {
+	if active {
 		return
 	}
 	req, _ := http.NewRequest(http.MethodGet, "http://"+address+"/connections", nil)
@@ -2090,8 +2096,8 @@ func (s *server) getSelectors(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	address, secret := s.clashAccess()
-	if address == "" {
-		http.Error(w, "Clash API unavailable", http.StatusServiceUnavailable)
+	if address == "" || !s.clashOnly() {
+		http.Error(w, coreNotReady, http.StatusServiceUnavailable)
 		return
 	}
 	req, _ := http.NewRequestWithContext(r.Context(), http.MethodGet, "http://"+address+"/proxies", nil)
@@ -2192,12 +2198,16 @@ func (s *server) switchOutbound(ctx context.Context, selector, outbound string) 
 		return http.StatusConflict, switchBusyMessage
 	}
 	defer s.selectMu.Unlock()
-	if s.grpcSelect(ctx, selector, outbound) == nil {
+	if s.grpcActive() {
+		// The core's own reason: no second attempt another way.
+		if err := s.grpcSelect(ctx, selector, outbound); err != nil {
+			return rpcErrorReply(err)
+		}
 		return http.StatusNoContent, ""
 	}
 	address, secret := s.clashAccess()
-	if address == "" {
-		return http.StatusServiceUnavailable, "Clash API unavailable"
+	if address == "" || !s.clashOnly() {
+		return http.StatusServiceUnavailable, coreNotReady
 	}
 	body, _ := json.Marshal(map[string]string{"name": outbound})
 	endpoint := "http://" + address + "/proxies/" + url.PathEscape(selector)

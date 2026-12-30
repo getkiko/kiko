@@ -2593,5 +2593,15 @@
   "en": "TUN is not available in embedded mode",
   "zh-Hans": "内嵌模式下不能使用 TUN",
   "zh-Hant": "內嵌模式下無法使用 TUN"
+ },
+ {
+  "en": "The core is not ready yet; try again later",
+  "zh-Hans": "核心还没有就绪，请稍后再试",
+  "zh-Hant": "核心尚未就緒，請稍後再試"
+ },
+ {
+  "en": "Outbound “%s” changed; core restart required",
+  "zh-Hans": "出站「%[1]s」有改动，需要重启核心",
+  "zh-Hant": "出站「%[1]s」有變更，需要重新啟動核心"
  }
 ]

@@ -115,4 +115,10 @@ func TestUSBIPPreflightResponse(t *testing.T) {
 	if host, _ := kernel["usbipHost"].(map[string]any); host["available"] != true || host["loaded"] != false {
 		t.Fatalf("kernel=%v", kernel)
 	}
+
+	// The Rust core names no build tags and has no local USB devices.
+	s = &server{sbVersion: rustCoreVersion, rustCore: true}
+	if body = call(); body["singBoxUSBIP"] != false {
+		t.Fatalf("rust body=%v", body)
+	}
 }

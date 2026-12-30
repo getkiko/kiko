@@ -4,7 +4,6 @@ import (
 	"net/http"
 	"os/user"
 	"runtime"
-	"strings"
 )
 
 type usbipPreflight struct {
@@ -35,7 +34,7 @@ func (s *server) usbipPreflight(w http.ResponseWriter, r *http.Request) {
 	result := usbipPreflight{
 		OS: usbipGOOS, Arch: runtime.GOARCH, User: currentUsername(), Elevated: isElevated(),
 		ServerSupported: usbipGOOS != "darwin",
-		SingBoxUSBIP:    strings.Contains(s.sbVersion, "with_usbip"),
+		SingBoxUSBIP:    s.features().usbip,
 	}
 	if usbipGOOS == "linux" {
 		result.Kernel = usbipKernelDetector()
