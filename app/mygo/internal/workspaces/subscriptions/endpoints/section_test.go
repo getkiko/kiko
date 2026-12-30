@@ -512,8 +512,18 @@ func TestMissingUSBDevices(t *testing.T) {
 	f.srv.Route("GET", "/usb/devices", func(w http.ResponseWriter, r *http.Request) { t.Error("USB devices read") })
 	f.click("usb 设备与共享")
 	testkit.UntilText(t, f.tt, "当前核心还不能共享或接入 USB 设备")
-	if f.tt.HasText("开始共享") || f.tt.HasText("Keyboard") {
-		t.Fatalf("local devices shown: %q", f.tt.Texts())
+	for _, text := range []string{"开始共享", "Keyboard", "已导出", "暂无已导出的设备"} {
+		if f.tt.HasText(text) {
+			t.Fatalf("shows %q: %q", text, f.tt.Texts())
+		}
 	}
 	f.snapshot("endpoints-usbip-rust")
+
+	// What is exported all the same shows.
+	f.srv.Emit("usbip", map[string]any{"servers": []map[string]any{{"serverTag": "usb", "devices": []map[string]any{
+		{"busId": "1-2", "stableId": "d1", "descriptor": map[string]any{"product": "Keyboard"}}}}}})
+	testkit.UntilText(t, f.tt, "Keyboard")
+	if !f.tt.HasText("已导出") {
+		t.Fatalf("no heading: %q", f.tt.Texts())
+	}
 }

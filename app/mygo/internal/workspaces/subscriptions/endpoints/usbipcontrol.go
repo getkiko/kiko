@@ -86,6 +86,8 @@ func (u *usbipSheet) view(c *ui.Context, tag string) {
 		}
 		if !missing {
 			u.localView(c, sharing)
+		} else if len(shared) == 0 {
+			return
 		}
 		ui.Column(c).Gap(6).Shrink(0).Children(func() {
 			subHeading(c, locales.ModulesExported(), fmt.Sprint(len(shared)), nil)
