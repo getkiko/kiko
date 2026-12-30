@@ -1205,9 +1205,9 @@
   "zh-Hant": "[kiko] 重新載入交易中的核心已結束: %[1]s"
  },
  {
-  "en": "The core failed to start; check the logs for the fatal error",
-  "zh-Hans": "核心启动失败，请检查日志中的致命错误",
-  "zh-Hant": "核心啟動失敗，請檢查日誌中的嚴重錯誤"
+  "en": "The core failed to start: %s",
+  "zh-Hans": "核心启动失败：%[1]s",
+  "zh-Hant": "核心啟動失敗：%[1]s"
  },
  {
   "en": "[kiko] Fatal core startup error detected; automatic restart stopped",

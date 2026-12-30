@@ -925,8 +925,8 @@ func (s *server) checkCandidate(w http.ResponseWriter, r *http.Request) (*applyC
 			writeJSON(w, http.StatusGatewayTimeout, map[string]any{"error": "Configuration check timed out (15 s)"})
 			return nil, false
 		}
-		s.logs.add(fmt.Sprintf("[kiko] Configuration check failed: %s", strings.TrimSpace(string(out))))
-		writeJSON(w, 422, map[string]any{"error": string(out)})
+		s.logs.add(fmt.Sprintf("[kiko] Configuration check failed: %s", strings.TrimSpace(plainOutput(string(out)))))
+		writeJSON(w, 422, map[string]any{"error": plainOutput(string(out))})
 		return nil, false
 	}
 	if err := validateOutboundReferences(candidate); err != nil {
@@ -1332,7 +1332,7 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 		return errors.New("Start canceled")
 	}
 	if checkErr != nil {
-		message := strings.TrimSpace(string(output))
+		message := strings.TrimSpace(plainOutput(string(output)))
 		if checkTimedOut {
 			message = "Configuration check timed out (15 s)"
 		} else if message == "" {
@@ -1522,17 +1522,13 @@ func (s *server) wait(cmd *exec.Cmd) {
 		return
 	}
 	wanted := s.persisted.DesiredRunning && !s.stopping
-	fatalConfig := false
-	lines := s.logs.snapshot()
-	for _, line := range lines[max(0, len(lines)-8):] {
-		if strings.Contains(line, "default outbound not found") || strings.Contains(line, "FATAL[") {
-			fatalConfig = true
-			break
-		}
+	message := ""
+	if reason := s.fatalReason(); reason != "" {
+		message = fmt.Sprintf("The core failed to start: %s", reason)
 	}
-	if wanted && fatalConfig && !s.autoStart {
+	if wanted && message != "" && !s.autoStart {
 		s.state.State = "failed"
-		s.state.Error = "The core failed to start; check the logs for the fatal error"
+		s.state.Error = message
 		s.state.RestartIn = 0
 		s.state.DesiredRunning = false
 		s.persisted.DesiredRunning = false
@@ -1540,13 +1536,10 @@ func (s *server) wait(cmd *exec.Cmd) {
 		s.mu.Unlock()
 		s.restoreSystemDNSConfig()
 		s.logs.add("[kiko] Fatal core startup error detected; automatic restart stopped")
+		s.emit("runtime", s.snapshot())
 		return
 	}
 	if wanted {
-		message := ""
-		if fatalConfig {
-			message = "The core failed to start; check the logs for the fatal error"
-		}
 		s.scheduleRetryLocked(message)
 		s.mu.Unlock()
 		s.restoreSystemDNSConfig()
@@ -1623,6 +1616,9 @@ watch:
 	wanted := s.persisted.DesiredRunning && !s.stopping
 	if wanted {
 		message := "The privileged core process exited; check the logs"
+		if reason := s.fatalReason(); reason != "" {
+			message = fmt.Sprintf("The core failed to start: %s", reason)
+		}
 		if s.autoStart {
 			s.scheduleRetryLocked(message)
 		} else {
