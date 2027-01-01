@@ -7,7 +7,7 @@
 #   MYGO_UPDATER_PUBLIC_KEY    contents of mygo-update.pub
 #   MYGO_UPDATER_PRIVATE_KEY   contents of mygo-update.key (read by mygo build)
 #   GH_TOKEN                   token that can write the repository's Releases (read by mygo build -upload)
-#   UPLOAD=0                   package only, do not upload
+#   UPLOAD=0                   package only: no upload and no delta updates
 set -eu
 
 goos=${1:?os: darwin or windows}
@@ -27,8 +27,12 @@ version=$(jq -r .version "$mygo_dir/mygo.json")
 config="$mygo_dir/mygo.json"
 cp "$config" "$config.orig"
 trap 'mv "$config.orig" "$config"' EXIT
-jq --arg repo "$RELEASE_REPO" --arg key "$MYGO_UPDATER_PUBLIC_KEY" \
-  '.updates = {publicKey: $key, github: $repo}' "$config.orig" > "$config"
+# Without an upload there is nothing to make delta updates for, so the
+# earlier releases are not downloaded.
+deltas=null
+[ "${UPLOAD:-1}" != 0 ] || deltas=0
+jq --arg repo "$RELEASE_REPO" --arg key "$MYGO_UPDATER_PUBLIC_KEY" --argjson deltas "$deltas" \
+  '.updates = {publicKey: $key, github: $repo, deltas: $deltas}' "$config.orig" > "$config"
 
 flags=
 if [ "${UPLOAD:-1}" != 0 ]; then

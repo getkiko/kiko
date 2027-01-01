@@ -2,3 +2,7 @@
 	path = core
 	url = https://github.com/getkiko/kiko-core.git
 	branch = kiko
+[submodule "core-rs"]
+	path = core-rs
+	url = https://github.com/getkiko/kiko-core-rs.git
+	branch = main

@@ -29,6 +29,9 @@ prepare:
 	cp ../helperpaths/paths.json "$(STAGE)/helper/paths.json"
 	cp ../helperpaths/versions.json "$(STAGE)/helper/versions.json"
 	cp ../packaging/mygo/install-helper.sh "$(STAGE)/helper/install-helper.sh"
+	# What the Rust core ships beside it (scripts/release/core.sh).
+	if test -d "$(BINARY_DIR)/licenses"; then cp -R "$(BINARY_DIR)/licenses" "$(STAGE)/licenses"; fi
+	if test -f "$(BINARY_DIR)/WinDivert64.sys"; then cp "$(BINARY_DIR)/WinDivert64.sys" "$(STAGE)/bin/"; fi
 ifeq ($(GOOS),darwin)
 	test -x "$(BINARY_DIR)/kiko-browser"
 	cp "$(BINARY_DIR)/kiko-browser" "$(PLATFORM_RESOURCES)/bin/"

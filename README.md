@@ -1,8 +1,8 @@
 # Kiko
 
-Kiko is a desktop client based on [sing-box](https://github.com/SagerNet/sing-box), plus a headless server you can manage remotely from the same app.
+Kiko is a desktop proxy client that uses the configuration format of [sing-box](https://github.com/SagerNet/sing-box), plus a headless server you can manage remotely from the same app.
 
-The desktop app (macOS and Windows) runs its core, `kiko-core` (a sing-box fork), on your machine and gives you a native console for routing, DNS, connections and traffic usage. `kiko-server` runs the same engine on a Linux host without a display, such as a home gateway or a VPS, and the desktop app pairs with it over TLS to manage it from anywhere on your network.
+The desktop app (macOS and Windows) runs its core, `kiko-core` (written in Rust), on your machine and gives you a native console for routing, DNS, connections and traffic usage. `kiko-server` runs the same engine on a Linux host without a display, such as a home gateway or a VPS, and the desktop app pairs with it over TLS to manage it from anywhere on your network.
 
 > The Kiko user interface is currently available in Chinese only.
 
@@ -64,10 +64,11 @@ The macOS app is ad-hoc signed and the Windows app is not code-signed yet. On fi
 Requirements:
 
 - Go 1.27.3 or later
-- Git, to fetch the core submodule
+- Git, to fetch the submodules
+- [rustup](https://rustup.rs) and `jq`, to build the core
 - macOS: Xcode Command Line Tools for the desktop app
 
-Clone with the core submodule ([getkiko/kiko-core](https://github.com/getkiko/kiko-core), a sing-box fork):
+Clone with the submodules: `core-rs`, the core written in Rust ([getkiko/kiko-core-rs](https://github.com/getkiko/kiko-core-rs)), and `core`, the Go core ([getkiko/kiko-core](https://github.com/getkiko/kiko-core), a sing-box fork) whose packages the app imports:
 
 ```sh
 git clone --recursive https://github.com/getkiko/kiko.git
@@ -81,11 +82,11 @@ Common targets:
 | Command | Result |
 | --- | --- |
 | `make test` | Run the server and desktop app tests |
-| `make core` | Build `kiko-core` from the submodule into `app/build/core/` |
+| `make core` | Build `kiko-core` from `core-rs` into `app/build/core/` (`KIKO_CORE_KIND=go` builds the Go core) |
 | `make macos-app` | Build the core and `Kiko.app` into `app/build/darwin-<arch>/` |
 | `make -C app build` | Build `kiko-server` into `app/build/bin/` |
-| `make -C app package-linux` | Linux server archives (amd64, arm64) |
-| `make -C app package-windows` | Windows portable archives (amd64, arm64) |
+| `make -C app package-linux PACKAGE_ARCHES=<arch>` | Linux server archive; the Rust core is built on Linux of the same processor |
+| `make -C app package-windows PACKAGE_ARCHES=<arch>` | Windows portable archive; the Rust core is built on Windows |
 | `make -C app android-arm64` | `kiko-server` and `kiko-core` for Android arm64 (needs the Android NDK) |
 | `make -C app/mygo dev` | Run the desktop app with live reload |
 
@@ -102,14 +103,16 @@ Build output goes to `app/build/`, which is ignored by Git. See [docs/developmen
 | `app/syncworker/` | Self-hosted Cloudflare Worker for multi-user sync |
 | `app/lanscan/` | LAN device discovery |
 | `app/packaging/` | Per-platform packaging scripts and READMEs |
-| `core/` | `kiko-core`, the core (submodule, `getkiko/kiko-core`, a sing-box fork) |
+| `core-rs/` | `kiko-core`, the core, written in Rust (submodule, `getkiko/kiko-core-rs`) |
+| `core/` | The Go core, a sing-box fork, whose packages the app imports (submodule, `getkiko/kiko-core`) |
 | `scripts/release/` | Release build scripts and the download site generator |
 | `docs/` | Developer documentation |
 
 ## Related projects
 
-- [getkiko/kiko-core](https://github.com/getkiko/kiko-core): Kiko's core, a fork of sing-box.
-- [getkiko/burrow](https://github.com/getkiko/burrow): the Burrow NAT traversal library behind the core's `burrow` inbound and outbound.
+- [getkiko/kiko-core-rs](https://github.com/getkiko/kiko-core-rs): Kiko's core.
+- [getkiko/kiko-core](https://github.com/getkiko/kiko-core): the earlier Go core, a fork of sing-box.
+- [getkiko/burrow](https://github.com/getkiko/burrow): the Burrow NAT traversal library behind the Go core's `burrow` inbound and outbound.
 - [SagerNet/sing-box](https://github.com/SagerNet/sing-box): the upstream universal proxy platform.
 
 ## License

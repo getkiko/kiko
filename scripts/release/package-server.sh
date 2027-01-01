@@ -23,6 +23,7 @@ for arch in "$@"; do
   mkdir -p "$stage"
   cp "$root/app/build/package-linux-$arch/kiko-server" "$root/app/build/package-linux-$arch/kiko-core" \
     "$root/app/packaging/linux/start.sh" "$stage/"
+  [ ! -d "$root/app/build/package-linux-$arch/licenses" ] || cp -R "$root/app/build/package-linux-$arch/licenses" "$stage/"
   printf '%s\n' "$version" > "$stage/VERSION"
   chmod +x "$stage/kiko-server" "$stage/kiko-core" "$stage/start.sh"
   tar -C "${stage%/*}" -czf "$dist/kiko-server-linux-$arch.tar.gz" kiko-server
