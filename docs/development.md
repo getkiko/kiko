@@ -42,7 +42,7 @@ make macos-app   # core + Kiko.app
 
 `make core` builds the Rust core with `scripts/release/build-core.sh` and writes its license notices beside it. It reports `kiko version <x>`, where `<x>` is `KIKO_CORE_VERSION` or the version in its `Cargo.toml` and its commit. With `KIKO_CORE_KIND=go` it builds the `core` submodule, which reports `sing-box version <x>`; kiko-server accepts either.
 
-The targets that package a core (`make core`, `package-linux`, `package-windows`, `linux-deploy-build` and `scripts/release/build-binaries.sh`) all honor `KIKO_CORE_KIND` and `KIKO_CORE_BINARY=<file>`, a core built earlier. The Rust core for Linux is built on Linux of the same processor and for Windows on Windows: give `PACKAGE_ARCHES=amd64` (or `arm64`) to `package-linux`, and on other systems use `KIKO_CORE_BINARY` or the Go core.
+The targets that package a core (`make core`, `package-linux`, `package-windows`, `linux-deploy-build` and `scripts/release/build-binaries.sh`) all honor `KIKO_CORE_KIND` and `KIKO_CORE_BINARY=<file>`, a core built earlier (a Rust core with the `licenses/` and, on Windows x64, the `WinDivert64.sys` that `scripts/release/core.sh` leaves beside it). The Rust core for Linux is built on Linux of the same processor and for Windows on Windows: give `PACKAGE_ARCHES=amd64` (or `arm64`) to `package-linux`, and on other systems use `KIKO_CORE_BINARY` or the Go core.
 
 Build output lives under `app/build/`, which is ignored by Git:
 

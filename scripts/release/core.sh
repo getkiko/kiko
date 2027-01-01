@@ -7,8 +7,9 @@
 #   scripts/release/core.sh <darwin|linux|windows> <amd64|arm64> <directory>
 # Environment variables:
 #   KIKO_CORE_KIND     rust (default) or go (the core/ submodule)
-#   KIKO_CORE_BINARY   a core built earlier: it and the files above that lie
-#                      beside it are copied instead of building
+#   KIKO_CORE_BINARY   a core built earlier, copied instead of building. A Rust
+#                      core needs the files above beside it, as this script
+#                      leaves them
 # plus those of build-core.sh, and KIKO_CORE_VERSION for either core.
 set -eu
 
@@ -31,6 +32,21 @@ if [ -n "${KIKO_CORE_BINARY:-}" ]; then
   [ -f "$KIKO_CORE_BINARY" ] || { echo "KIKO_CORE_BINARY not found: $KIKO_CORE_BINARY" >&2; exit 1; }
   check_binary "$goos" "$goarch" "$KIKO_CORE_BINARY"
   from=$(CDPATH= cd -- "$(dirname -- "$KIKO_CORE_BINARY")" && pwd)
+  if [ "$kind" = rust ]; then
+    [ -s "$from/licenses/THIRD-PARTY-LICENSES.txt" ] ||
+      { echo "no license notices beside $KIKO_CORE_BINARY (licenses/): give a core built by core.sh, or KIKO_CORE_KIND=go" >&2; exit 1; }
+    [ "$goos/$goarch" != windows/amd64 ] || [ -f "$from/WinDivert64.sys" ] ||
+      { echo "no WinDivert64.sys beside $KIKO_CORE_BINARY" >&2; exit 1; }
+    if can_run "$goos" "$goarch"; then
+      # Run a copy: the given file may not be executable (a CI artifact).
+      tmp=$(mktemp -d)
+      cp "$KIKO_CORE_BINARY" "$tmp/kiko-core$exe"
+      chmod +x "$tmp/kiko-core$exe"
+      first=$("$tmp/kiko-core$exe" version | sed -n 1p | tr -d '\r') || first=
+      rm -rf "$tmp"
+      case "$first" in "kiko version "?*) ;; *) echo "$KIKO_CORE_BINARY is not the Rust core: \"$first\" (KIKO_CORE_KIND=go for the Go core)" >&2; exit 1 ;; esac
+    fi
+  fi
   [ "$KIKO_CORE_BINARY" -ef "$core" ] || cp "$KIKO_CORE_BINARY" "$core"
   chmod +x "$core"
   if [ "$from" != "$out" ]; then
