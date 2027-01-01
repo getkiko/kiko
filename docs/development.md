@@ -5,8 +5,8 @@ This guide covers building and running Kiko from source. For installing a releas
 ## Prerequisites
 
 - Go 1.27.3 or later. The toolchain is selected automatically from `go.work`.
-- Git, with the `core` submodule checked out.
-- The Rust core: rustup, `jq` and its source in `core-rs/` (or `KIKO_CORE_RS`). `KIKO_CORE_KIND=go` builds the Go core instead.
+- Git, with the `core` and `core-rs` submodules checked out (`scripts/setup-submodules.sh`).
+- The Rust core (`core-rs`): rustup and `jq`. `KIKO_CORE_RS` builds it from another copy of the source, `KIKO_CORE_KIND=go` builds the Go core instead.
 - macOS desktop builds: Xcode Command Line Tools.
 - Android builds: the Android NDK.
 
@@ -24,6 +24,7 @@ git submodule update --init --recursive   # if the clone was not recursive
 | --- | --- |
 | `app` | `kiko-server`, the macOS privileged helper and supporting packages |
 | `app/mygo` | The desktop app (see [app/mygo/README.md](../app/mygo/README.md)) |
+| `core-rs` | `kiko-core`, written in Rust; a submodule tracking [getkiko/kiko-core-rs](https://github.com/getkiko/kiko-core-rs), not a Go module |
 | `core` | The Go core, a sing-box fork, whose packages the app imports; a submodule tracking the `kiko` branch of [getkiko/kiko-core](https://github.com/getkiko/kiko-core) |
 | `scripts/release/site` | Generator for the download site |
 

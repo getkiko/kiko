@@ -37,7 +37,7 @@ The `core` submodule points to the public repository `getkiko/kiko-core` (branch
 
 ## The core
 
-The packages carry the Rust core as `kiko-core`. Its source is the submodule `core-rs` (or `KIKO_CORE_RS`); the `core` submodule stays, as the app imports its packages and its WinDivert driver ships with the Windows x64 packages.
+The packages carry the Rust core as `kiko-core`. Its source is the submodule `core-rs`, of the public repository `getkiko/kiko-core-rs` (branch `main`). Before a release, the commit its gitlink points to must be pushed there; the `core` submodule stays, as the app imports its packages and its WinDivert driver ships with the Windows x64 packages.
 
 - `scripts/release/core.sh <os> <arch> <directory>` puts `kiko-core`, its license notices (`licenses/`) and on Windows x64 `WinDivert64.sys` into a directory. `build-binaries.sh` uses it; `KIKO_CORE_BINARY=<file>` makes it copy a core built earlier instead.
 - The workflow's `core` job builds each platform on its own system (macOS 12.0 or later, Linux statically linked with musl, Windows without the Visual C++ runtime) and hands the results to the `desktop` and `server` jobs. The Rust version is `RUSTUP_TOOLCHAIN` in the workflow.
