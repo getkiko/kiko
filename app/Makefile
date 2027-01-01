@@ -99,6 +99,7 @@ oneclick-macos: test
 	mkdir -p "$(MAC_PACKAGE_DIR)"
 	GOOS=darwin GOARCH=$(MAC_ARCH) $(GO) build -trimpath -ldflags="-s -w" -o "$(MAC_PACKAGE_DIR)/kiko-server" .
 	CGO_ENABLED=0 GOOS=darwin GOARCH=$(MAC_ARCH) $(GO) build -buildvcs=false -trimpath -ldflags="-s -w -buildid=" -o "$(MAC_PACKAGE_DIR)/kiko-helper" ./helper
+	../scripts/release/build-browser.sh $(MAC_ARCH) "$(MAC_PACKAGE_DIR)/kiko-browser"
 	cp packaging/macos/start.command packaging/macos/install-launchagent.command packaging/macos/README.txt "$(MAC_PACKAGE_DIR)/"
 	if test "$(KIKO_CORE)" != "$(CURDIR)/$(MAC_PACKAGE_DIR)/kiko-core"; then \
 		cp "$(KIKO_CORE)" "$(MAC_PACKAGE_DIR)/kiko-core" && rm -rf "$(MAC_PACKAGE_DIR)/licenses" && \
