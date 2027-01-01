@@ -446,8 +446,9 @@ const runtimeBackups = 3
 
 var runtimeBackupName = regexp.MustCompile(`^config\.backup-[0-9a-f]{8}\.json$`)
 
-// pruneRuntimeBackups removes all but the newest backups.
-func (s *server) pruneRuntimeBackups() {
+// pruneRuntimeBackups removes all but the newest backups. written, the one
+// just made, stays whatever the times say: the clock may have been set back.
+func (s *server) pruneRuntimeBackups(written string) {
 	dir := filepath.Join(s.dataDir, "runtime")
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -459,7 +460,15 @@ func (s *server) pruneRuntimeBackups() {
 			backups = append(backups, info)
 		}
 	}
-	slices.SortFunc(backups, func(a, b os.FileInfo) int { return b.ModTime().Compare(a.ModTime()) })
+	slices.SortFunc(backups, func(a, b os.FileInfo) int {
+		if first := a.Name() == written; first != (b.Name() == written) {
+			if first {
+				return -1
+			}
+			return 1
+		}
+		return b.ModTime().Compare(a.ModTime())
+	})
 	for _, old := range backups[min(len(backups), runtimeBackups):] {
 		_ = os.Remove(filepath.Join(dir, old.Name()))
 	}
@@ -484,7 +493,7 @@ func (s *server) replaceRuntimeConfig(raw, made []byte) {
 	}
 	// A time that cannot be set back only matters to a start without a record.
 	_ = os.Chtimes(path, applied.ModTime(), applied.ModTime())
-	s.pruneRuntimeBackups()
+	s.pruneRuntimeBackups(filepath.Base(backup))
 	s.addLog(fmt.Sprintf("[kiko] Converted the applied configuration for this core; the previous one is %s", backup))
 }
 

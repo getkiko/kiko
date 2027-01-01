@@ -1097,6 +1097,30 @@ func TestRuntimeBackupsArePruned(t *testing.T) {
 	}
 }
 
+// The backup just written stays when the others are dated later than it.
+func TestNewBackupSurvivesAClockSetBack(t *testing.T) {
+	dir := t.TempDir()
+	s := appliedFiles(t, refusingCore(t, "nothing-refused"), rustCoreVersion, dir, appliedSource, appliedMade)
+	later := time.Now().Add(time.Hour)
+	for _, name := range []string{"00000001", "00000002", "00000003"} {
+		path := filepath.Join(dir, "runtime", "config.backup-"+name+".json")
+		if err := atomicWrite(path, []byte("{}"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(path, later, later); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s.replaceRuntimeConfig([]byte(appliedMade), []byte("{}"))
+	written := filepath.Join(dir, "runtime", "config.backup-"+fileDigest([]byte(appliedMade))[:8]+".json")
+	if data, err := os.ReadFile(written); err != nil || string(data) != appliedMade {
+		t.Fatalf("new backup: %q %v", data, err)
+	}
+	if left := backups(t, dir); len(left) != runtimeBackups {
+		t.Fatalf("left %q", left)
+	}
+}
+
 // With a record about the run configuration, the times say nothing: only
 // whether config.json is the recorded one.
 func TestRecordedSourceDecidesNotTheTimes(t *testing.T) {
