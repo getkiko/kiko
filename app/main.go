@@ -365,7 +365,6 @@ func newServerMode(binary, data, ver string, embedded bool) (*server, error) {
 	_ = readJSON(filepath.Join(data, "runtime-state.json"), &s.persisted)
 	s.disableTailscaleUDPDirect = tailscaleUDPDirectDisabled(s.store.Doc)
 	s.loadRuntimeControl()
-	s.migrateRuntimeConfig()
 	s.loadConnectionSettings()
 	s.loadSysProxy()
 	if !embedded {
@@ -1352,11 +1351,16 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 		s.mu.Unlock()
 		return errors.New(message)
 	}
-	checkCtx, cancelCheck := context.WithTimeout(context.Background(), 15*time.Second)
+	checkCtx, cancelCheck := context.WithCancel(context.Background())
 	s.startCancel = cancelCheck
 	attempt = s.restartGeneration
 	s.state.State = "starting"
 	s.mu.Unlock()
+	// Here and not at launch: it asks the core, which can take seconds,
+	// and the server is to listen without waiting for that.
+	s.migrateRuntimeConfig()
+	checkCtx, cancelTimeout := context.WithTimeout(checkCtx, 15*time.Second)
+	defer cancelTimeout()
 	checkCommand := s.coreCheckCommand(checkCtx, configPath)
 	prepareProcess(checkCommand)
 	checkCommand.Cancel = func() error { return forceProcess(checkCommand) }

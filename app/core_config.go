@@ -261,7 +261,7 @@ func apiService(config map[string]any) map[string]any {
 
 // migrateRuntimeConfig rewrites the applied configuration
 // (runtime/config.json), which the core reads at startup, when it was
-// written for the other core. The document and config.json do not change.
+// written for the other core. A start calls it, holding configMu. The document and config.json do not change.
 // The file as it was is kept beside it; one that cannot be read, or not
 // kept, is left alone and the core's check speaks for it.
 func (s *server) migrateRuntimeConfig() {

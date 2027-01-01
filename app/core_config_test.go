@@ -131,6 +131,8 @@ func startWith(t *testing.T, binary, version, dataDir, raw string) (*server, str
 	if err != nil {
 		t.Fatal(err)
 	}
+	// As a start does.
+	s.migrateRuntimeConfig()
 	after, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
@@ -768,5 +770,30 @@ func TestRuleDefaultModeIsNotWritten(t *testing.T) {
 		if strings.Contains(string(out), "default_mode") != written {
 			t.Errorf("%s: %s", mode, out)
 		}
+	}
+}
+
+// The server opens without asking the core anything about the applied
+// configuration: a slow core does not delay listening. The start converts.
+func TestRuntimeConfigIsConvertedByTheStart(t *testing.T) {
+	core, dir := refusingCore(t, rustGaps), t.TempDir()
+	path := filepath.Join(dir, "runtime", "config.json")
+	if err := atomicWrite(path, []byte(goRuntimeConfig), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	slow := writeScript(t, "exec sleep 60\n")
+	began := time.Now()
+	s, err := newServer(slow, dir, rustCoreVersion)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after, _ := os.ReadFile(path); string(after) != goRuntimeConfig || time.Since(began) > 5*time.Second {
+		t.Fatalf("opening took %s, left %s", time.Since(began), after)
+	}
+	s.singBox = core
+	_ = s.start()
+	defer s.stop(true)
+	if after, _ := os.ReadFile(path); strings.Contains(string(after), "clash_api") {
+		t.Fatalf("not converted: %s", after)
 	}
 }
