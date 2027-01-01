@@ -32,21 +32,25 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 (cd "$src" && "$CARGO" metadata --format-version 1 --locked --filter-platform "$target") > "$tmp/metadata.json"
-# The packages reached from the kiko program through normal dependencies:
-# name and version, license, "own" for the core's crates, directory.
-jq -r '
-  (.resolve.nodes | map({(.id): [.deps[] | select(any(.dep_kinds[]; .kind == null)) | .pkg]}) | add) as $deps
-  | (.packages[] | select(.name == "kiko" and .source == null) | .id) as $kiko
-  | ({seen: {}, todo: [$kiko]}
-     | until(.todo == [];
-         .todo[0] as $id | .todo |= .[1:]
-         | if .seen[$id] then . else .seen[$id] = true | .todo += $deps[$id] end)
-     | .seen) as $linked
-  | .packages | map(select($linked[.id])) | sort_by(.name, .version)[]
-  | (.manifest_path | gsub("\\\\"; "/") | sub("/Cargo.toml$"; "")) as $dir
+# What is linked into the program, as cargo resolves the features of this
+# build (cargo metadata alone also lists crates that are never compiled). Proc
+# macros and build dependencies only run while compiling. The C sources some
+# crates compile in lie in their directories.
+(cd "$src" && "$CARGO" tree --locked -p kiko -e normal,no-proc-macro --target "$target" --prefix none -f '{p}') > "$tmp/tree"
+# Per line: name and version, license, "own" for the core's crates, directory.
+jq -r --rawfile tree "$tmp/tree" '
+  def slashes: gsub("\\\\"; "/");
+  ($tree | slashes | split("\n") | map(rtrimstr("\r") | rtrimstr(" (*)") | select(. != "")) | unique
+   | map({(.): true}) | add) as $linked
+  | .packages | sort_by(.name, .version)[]
+  | (.manifest_path | slashes | sub("/Cargo.toml$"; "")) as $dir
+  | select($linked[.name + " v" + .version + (if .source == null then " (" + $dir + ")" else "" end)])
   | [.name + " " + .version, (.license // "see its license file"),
      (if .source == null and ($dir | test("/third/") | not) then "own" else "other" end), $dir]
   | @tsv' "$tmp/metadata.json" | tr -d '\r' > "$tmp/packages"
+# A line of the tree that matched no package would be a missing notice.
+[ "$(wc -l < "$tmp/packages")" -eq "$(tr '\\' / < "$tmp/tree" | tr -d '\r' | sed 's/ (\*)$//' | grep . | sort -u | wc -l)" ] ||
+  { echo "cargo tree and cargo metadata disagree for $target" >&2; exit 1; }
 
 mkdir "$tmp/texts"
 tab=$(printf '\t')
