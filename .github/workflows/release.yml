@@ -3,19 +3,27 @@
 # documentation site to GitHub Pages. See RELEASING.md for the setup.
 #
 # Runs on a tag matching the version in app/mygo/mygo.json (such as v0.3.0),
-# or by hand from the Actions page.
+# or by hand from the Actions page. With dry_run checked it builds and packages
+# everything without the update signing key, leaves releases and the site
+# alone, and keeps the packages as artifacts of the run for 7 days.
 name: Release
 
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and package only; no release, no site, no signing key
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+# A dry run has its own group, so it never replaces a waiting release.
 concurrency:
-  group: release
+  group: release${{ inputs.dry_run && '-dry-run' || '' }}
   cancel-in-progress: false
 
 env:
@@ -37,11 +45,14 @@ jobs:
       - name: Check configuration and version
         id: version
         env:
-          MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
+          MYGO_UPDATER_PRIVATE_KEY: ${{ !inputs.dry_run && secrets.MYGO_UPDATER_PRIVATE_KEY || '' }}
           MYGO_UPDATER_PUBLIC_KEY: ${{ vars.MYGO_UPDATER_PUBLIC_KEY }}
+          DRY_RUN: ${{ inputs.dry_run == true }}
         run: |
+          required="MYGO_UPDATER_PRIVATE_KEY MYGO_UPDATER_PUBLIC_KEY"
+          [ "$DRY_RUN" != true ] || required=
           missing=
-          for name in MYGO_UPDATER_PRIVATE_KEY MYGO_UPDATER_PUBLIC_KEY; do
+          for name in $required; do
             eval "value=\${$name:-}"
             [ -n "$value" ] || missing="$missing $name"
           done
@@ -56,6 +67,7 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Create the draft release
+        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ steps.version.outputs.version }}
@@ -155,6 +167,7 @@ jobs:
         if: matrix.goos == 'windows'
         run: sudo apt-get update && sudo apt-get install -y nsis
       - name: Check the release is still a draft
+        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ needs.prepare.outputs.version }}
@@ -168,10 +181,19 @@ jobs:
           fi
       - name: Build and upload
         env:
-          GH_TOKEN: ${{ github.token }}
-          MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
-          MYGO_UPDATER_PUBLIC_KEY: ${{ vars.MYGO_UPDATER_PUBLIC_KEY }}
+          # A dry run gets neither the token nor the key, and uploads nothing.
+          GH_TOKEN: ${{ !inputs.dry_run && github.token || '' }}
+          MYGO_UPDATER_PRIVATE_KEY: ${{ !inputs.dry_run && secrets.MYGO_UPDATER_PRIVATE_KEY || '' }}
+          MYGO_UPDATER_PUBLIC_KEY: ${{ !inputs.dry_run && vars.MYGO_UPDATER_PUBLIC_KEY || '' }}
+          UPLOAD: ${{ inputs.dry_run && '0' || '1' }}
         run: |
+          if [ "$UPLOAD" = 0 ]; then
+            # A key of this run only, so that signed update files are built too.
+            (cd app/mygo && go tool mygo keygen -o "$RUNNER_TEMP/update-keys" > /dev/null)
+            MYGO_UPDATER_PUBLIC_KEY=$(cat "$RUNNER_TEMP/update-keys/mygo-update.pub")
+            MYGO_UPDATER_PRIVATE_KEY=$(cat "$RUNNER_TEMP/update-keys/mygo-update.key")
+            export MYGO_UPDATER_PUBLIC_KEY MYGO_UPDATER_PRIVATE_KEY
+          fi
           exe=
           [ "${{ matrix.goos }}" = windows ] && exe=.exe
           for arch in ${{ matrix.goarch }}; do
@@ -180,6 +202,17 @@ jobs:
             chmod +x "$core"
             KIKO_CORE_BINARY="$core" scripts/release/build-desktop.sh "${{ matrix.goos }}" "$arch"
           done
+      - name: Keep the packages of a dry run
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dry-run-${{ matrix.core }}
+          # The unpacked macOS app is in the disk image and the update archive.
+          path: |
+            app/build/${{ matrix.goos }}-*
+            !app/build/${{ matrix.goos }}-*/Kiko.app
+          retention-days: 7
+          if-no-files-found: error
 
   server:
     name: Linux server
@@ -208,6 +241,7 @@ jobs:
             KIKO_CORE_BINARY="$core" scripts/release/package-server.sh "$arch"
           done
       - name: Check the release is still a draft
+        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ needs.prepare.outputs.version }}
@@ -219,14 +253,24 @@ jobs:
             exit 1
           fi
       - name: Upload
+        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ needs.prepare.outputs.version }}
         run: gh release upload "$TAG" app/build/release/* --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Keep the packages of a dry run
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dry-run-server
+          path: app/build/release
+          retention-days: 7
+          if-no-files-found: error
 
   publish:
     name: Publish
     needs: [prepare, desktop, server]
+    if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -240,6 +284,7 @@ jobs:
   pages:
     name: Documentation site
     needs: [prepare, publish]
+    if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

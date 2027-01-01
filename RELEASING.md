@@ -76,6 +76,10 @@ Installed desktop apps offer the update on their next check. Updates are accepte
 
 Hosted macOS runners are sometimes short; a job that GitHub cannot place is cancelled with "The job was not acquired by Runner of type hosted even after multiple attempts". Nothing ran, and the release stays a draft. Open the run on the Actions page and choose **Re-run failed jobs** later; the jobs that already uploaded keep their files, and publishing and the documentation site follow once every job succeeds. To redeploy only the site, run the Pages workflow from the Actions page.
 
+## Dry run on GitHub
+
+To try the whole workflow before a release, run it from the Actions page with **dry_run** checked (or `gh workflow run release.yml -f dry_run=true --ref <branch>`). It builds the core for all six platforms, the three desktop builds and the Linux server, and needs no signing key: updates are signed with a key made for the run. No release is created or changed and the site is not deployed. The packages are artifacts of the run (`dry-run-*`), kept for 7 days; they cannot update an installed app.
+
 ## Local dry run
 
 To check the packages without uploading anything, use a test key pair. In Actions `RELEASE_REPO` defaults to `GITHUB_REPOSITORY`; locally, set it explicitly:
