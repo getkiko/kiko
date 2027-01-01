@@ -216,7 +216,7 @@ func main() {
 	flag.StringVar(&remoteListen, "remote-listen", "", "enable remote TLS access on this address (persisted to remote.json)")
 	flag.StringVar(&data, "data-dir", "", "data directory")
 	flag.BoolVar(&privilegedHelper, "privileged-helper", false, "start kiko-core through the macOS privileged helper")
-	flag.BoolVar(&autoStart, "auto-start", false, "start kiko-core on launch and keep retrying failures until stopped")
+	flag.BoolVar(&autoStart, "auto-start", false, "start kiko-core on launch and keep retrying failures until stopped; when the privileged component holds the other kind of core it does not retry: restart kiko-server after updating it")
 	flag.BoolVar(&embedded, "embedded", false, "run for another app: no system proxy, sync, remote access, HTTPS decryption or TUN; implies --auto-start")
 	flag.Usage = func() { printUsage(flag.CommandLine) }
 	flag.Parse()
