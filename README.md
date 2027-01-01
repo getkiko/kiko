@@ -1,8 +1,8 @@
 # Kiko
 
-Kiko is a desktop client based on [sing-box](https://github.com/SagerNet/sing-box), plus a headless server you can manage remotely from the same app.
+Kiko is a desktop proxy client that uses the configuration format of [sing-box](https://github.com/SagerNet/sing-box), plus a headless server you can manage remotely from the same app.
 
-The desktop app (macOS and Windows) runs its core, `kiko-core` (a sing-box fork), on your machine and gives you a native console for routing, DNS, connections and traffic usage. `kiko-server` runs the same engine on a Linux host without a display, such as a home gateway or a VPS, and the desktop app pairs with it over TLS to manage it from anywhere on your network.
+The desktop app (macOS and Windows) runs its core, `kiko-core` (written in Rust), on your machine and gives you a native console for routing, DNS, connections and traffic usage. `kiko-server` runs the same engine on a Linux host without a display, such as a home gateway or a VPS, and the desktop app pairs with it over TLS to manage it from anywhere on your network.
 
 > The Kiko user interface is currently available in Chinese only.
 
