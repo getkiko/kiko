@@ -28,7 +28,9 @@ type coreFeatures struct {
 
 // rustCoreFeatures are the parts the Rust core has. The app's buttons
 // follow it: turn a feature on here once the core implements it.
-var rustCoreFeatures = coreFeatures{tailscale: true, tailscaleDiagnostics: true}
+var rustCoreFeatures = coreFeatures{
+	tailscale: true, taildrop: true, tailscaleSSH: true, tailscaleDiagnostics: true,
+}
 
 // features are the parts the core has. The Go core lists its build tags.
 func (s *server) features() coreFeatures {

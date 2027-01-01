@@ -489,9 +489,9 @@ func testMissingCoreFeatures(t *testing.T, diagnostics bool) {
 	if f.tt.HasText("网络诊断") != diagnostics {
 		t.Errorf("diagnostics: %q", f.tt.Texts())
 	}
-	name := "endpoints-tailscale-no-diagnostics"
+	name := "endpoints-tailscale-basic"
 	if diagnostics {
-		name = "endpoints-tailscale-rust"
+		name = "endpoints-tailscale-basic-diagnostics"
 	}
 	f.snapshot(name)
 	f.click("nas 操作")
