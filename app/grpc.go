@@ -354,7 +354,7 @@ func (s *server) grpcConnected(ctx context.Context, conn *grpc.ClientConn, clien
 	if s.logs != nil {
 		s.logs.add("[kiko] gRPC API connected")
 	}
-	s.startEndpointSubscriptions(ctx, client)
+	s.startEndpointSubscriptions(ctx, client, collectors)
 	// mitmSession may block on a keychain authorization dialog (not governed by ctx), so it is not
 	// counted in collectors, keeping it from holding up the stats reconnect.
 	go s.mitmSession(ctx, mitmapi.NewMITMClient(conn), runID)

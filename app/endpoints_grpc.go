@@ -127,44 +127,61 @@ func followStream[T any](s *server, ctx context.Context, name string, open func(
 }
 
 // startEndpointSubscriptions subscribes to endpoint and USB/IP status once the gRPC
-// session is established; the subscriptions end with the session ctx.
-func (s *server) startEndpointSubscriptions(ctx context.Context, client daemon.StartedServiceClient) {
+// session is established; the subscriptions end with the session ctx, and
+// collectors counts them until they have.
+func (s *server) startEndpointSubscriptions(ctx context.Context, client daemon.StartedServiceClient, collectors *sync.WaitGroup) {
+	collect := func(follow func()) {
+		collectors.Add(1)
+		go func() {
+			defer collectors.Done()
+			follow()
+		}()
+	}
 	inboxes := &taildropInboxes{cancels: map[string]context.CancelFunc{}}
 	go func() {
 		<-ctx.Done()
 		inboxes.stopAll()
 	}()
-	go followStream(s, ctx, "Tailscale status", func(c context.Context) (recvStream[*daemon.TailscaleStatusUpdate], error) {
-		return client.SubscribeTailscaleStatus(c, &emptypb.Empty{})
-	}, func(update *daemon.TailscaleStatusUpdate) {
-		s.publishEndpointEvent("tailscale", update)
-		if !s.features().taildrop {
-			return
-		}
-		tags := make([]string, 0, len(update.GetEndpoints()))
-		for _, endpoint := range update.GetEndpoints() {
-			tags = append(tags, endpoint.GetEndpointTag())
-		}
-		inboxes.sync(ctx, tags, func(inboxCtx context.Context, tag string) {
-			followStream(s, inboxCtx, "Taildrop inbox", func(c context.Context) (recvStream[*daemon.TaildropInbox], error) {
-				return client.SubscribeTaildropInbox(c, &daemon.SubscribeTaildropInboxRequest{EndpointTag: tag})
-			}, func(inbox *daemon.TaildropInbox) {
-				if inbox.GetEndpointTag() == "" {
-					inbox.EndpointTag = tag
-				}
-				s.publishTaildrop(tag, inbox)
+	collect(func() {
+		followStream(s, ctx, "Tailscale status", func(c context.Context) (recvStream[*daemon.TailscaleStatusUpdate], error) {
+			return client.SubscribeTailscaleStatus(c, &emptypb.Empty{})
+		}, func(update *daemon.TailscaleStatusUpdate) {
+			s.publishEndpointEvent("tailscale", update)
+			if !s.features().taildrop {
+				return
+			}
+			tags := make([]string, 0, len(update.GetEndpoints()))
+			for _, endpoint := range update.GetEndpoints() {
+				tags = append(tags, endpoint.GetEndpointTag())
+			}
+			// Counted while this follower still is, so not after a wait ended.
+			inboxes.sync(ctx, tags, collectors, func(inboxCtx context.Context, tag string) {
+				followStream(s, inboxCtx, "Taildrop inbox", func(c context.Context) (recvStream[*daemon.TaildropInbox], error) {
+					return client.SubscribeTaildropInbox(c, &daemon.SubscribeTaildropInboxRequest{EndpointTag: tag})
+				}, func(inbox *daemon.TaildropInbox) {
+					if inbox.GetEndpointTag() == "" {
+						inbox.EndpointTag = tag
+					}
+					s.publishTaildrop(tag, inbox)
+				})
 			})
-		})
-	}, func() { s.publishEndpointEvent("tailscale", &daemon.TailscaleStatusUpdate{}) })
-	go followStream(s, ctx, "OpenConnect status", func(c context.Context) (recvStream[*daemon.OpenConnectStatusUpdate], error) {
-		return client.SubscribeOpenConnectStatus(c, &emptypb.Empty{})
-	}, func(update *daemon.OpenConnectStatusUpdate) { s.publishEndpointEvent("openconnect", update) })
-	go followStream(s, ctx, "OpenVPN status", func(c context.Context) (recvStream[*daemon.OpenVPNStatusUpdate], error) {
-		return client.SubscribeOpenVPNStatus(c, &emptypb.Empty{})
-	}, func(update *daemon.OpenVPNStatusUpdate) { s.publishEndpointEvent("openvpn", update) })
-	go followStream(s, ctx, "USB/IP status", func(c context.Context) (recvStream[*daemon.USBIPServerStatusUpdate], error) {
-		return client.SubscribeUSBIPServerStatus(c, &emptypb.Empty{})
-	}, func(update *daemon.USBIPServerStatusUpdate) { s.publishEndpointEvent("usbip", update) })
+		}, func() { s.publishEndpointEvent("tailscale", &daemon.TailscaleStatusUpdate{}) })
+	})
+	collect(func() {
+		followStream(s, ctx, "OpenConnect status", func(c context.Context) (recvStream[*daemon.OpenConnectStatusUpdate], error) {
+			return client.SubscribeOpenConnectStatus(c, &emptypb.Empty{})
+		}, func(update *daemon.OpenConnectStatusUpdate) { s.publishEndpointEvent("openconnect", update) })
+	})
+	collect(func() {
+		followStream(s, ctx, "OpenVPN status", func(c context.Context) (recvStream[*daemon.OpenVPNStatusUpdate], error) {
+			return client.SubscribeOpenVPNStatus(c, &emptypb.Empty{})
+		}, func(update *daemon.OpenVPNStatusUpdate) { s.publishEndpointEvent("openvpn", update) })
+	})
+	collect(func() {
+		followStream(s, ctx, "USB/IP status", func(c context.Context) (recvStream[*daemon.USBIPServerStatusUpdate], error) {
+			return client.SubscribeUSBIPServerStatus(c, &emptypb.Empty{})
+		}, func(update *daemon.USBIPServerStatusUpdate) { s.publishEndpointEvent("usbip", update) })
+	})
 }
 
 type taildropInboxes struct {
@@ -172,7 +189,7 @@ type taildropInboxes struct {
 	cancels map[string]context.CancelFunc
 }
 
-func (t *taildropInboxes) sync(ctx context.Context, tags []string, start func(context.Context, string)) {
+func (t *taildropInboxes) sync(ctx context.Context, tags []string, collectors *sync.WaitGroup, start func(context.Context, string)) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	wanted := make(map[string]bool, len(tags))
@@ -181,7 +198,11 @@ func (t *taildropInboxes) sync(ctx context.Context, tags []string, start func(co
 		if _, exists := t.cancels[tag]; !exists && ctx.Err() == nil {
 			inboxCtx, cancel := context.WithCancel(ctx)
 			t.cancels[tag] = cancel
-			go start(inboxCtx, tag)
+			collectors.Add(1)
+			go func() {
+				defer collectors.Done()
+				start(inboxCtx, tag)
+			}()
 		}
 	}
 	for tag, cancel := range t.cancels {

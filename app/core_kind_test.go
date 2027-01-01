@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/sagernet/sing-box/daemon"
 
@@ -63,8 +64,24 @@ func connectFake(t *testing.T, s *server, fake daemon.StartedServiceServer) {
 	t.Helper()
 	_, address := startFakeStarted(t, "127.0.0.1:0", fake)
 	ctx, cancel := context.WithCancel(context.Background())
-	t.Cleanup(cancel)
-	go s.grpcWorker(ctx, "http://"+address, testSecret)
+	done := make(chan struct{})
+	// The worker writes the log in the test's directory until it returns.
+	t.Cleanup(func() {
+		cancel()
+		select {
+		case <-done:
+		case <-time.After(10 * time.Second):
+			t.Error("the gRPC worker did not stop")
+		}
+		s.logs.mu.Lock()
+		defer s.logs.mu.Unlock()
+		for _, line := range s.logs.lines {
+			if strings.Contains(line, "did not exit in time") {
+				t.Error(line)
+			}
+		}
+	})
+	go func() { defer close(done); s.grpcWorker(ctx, "http://"+address, testSecret) }()
 	eventually(t, "grpc active", s.grpcActive)
 }
 
