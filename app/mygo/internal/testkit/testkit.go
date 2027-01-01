@@ -3,6 +3,7 @@
 package testkit
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -281,6 +282,10 @@ type Shell struct {
 	Opened  []string
 	// Plugins lists the OpenPlugin calls, as "<id> <arg>".
 	Plugins []string
+	// OS is the desktop's GOOS, linux when empty. Installs counts the
+	// InstallHelper calls on darwin.
+	OS       string
+	Installs int
 }
 
 // OpenPlugin records the plugin window asked for (env.PluginOpener).
@@ -297,7 +302,7 @@ func (s *Shell) PluginsOpened() []string {
 	return append([]string(nil), s.Plugins...)
 }
 
-func (s *Shell) Platform() string { return "linux" }
+func (s *Shell) Platform() string { return cmp.Or(s.OS, "linux") }
 
 // RestartServer counts a restart of the server process.
 func (s *Shell) RestartServer() {
@@ -317,6 +322,12 @@ func (s *Shell) HelperStatus() (env.HelperStatus, error) {
 	return env.HelperStatus{}, errors.New(locales.TestkitHelperMacOnly())
 }
 func (s *Shell) InstallHelper() (bool, error) {
+	if s.OS == "darwin" {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		s.Installs++
+		return true, nil
+	}
 	return false, errors.New(locales.TestkitHelperMacOnly())
 }
 func (s *Shell) AppIcon(string) []byte { return nil }

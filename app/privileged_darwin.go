@@ -4,12 +4,15 @@ package main
 
 import (
 	"bufio"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/getkiko/kiko/app/helperpaths"
@@ -119,6 +122,27 @@ func requireCurrentHelper() error {
 		return errors.New("The macOS privileged helper needs an update: choose “Reinstall TUN Privileged Helper” in the app menu, then apply the configuration again")
 	}
 	return nil
+}
+
+// requireCurrentCore refuses an installed core that reports another version
+// than bundled, the version output of the app's: the configuration is written
+// and checked for the app's core, and the helper would run the other one.
+// As withCoreVersion in the app, it compares the first lines, and leaves a
+// core that does not answer to the helper.
+func requireCurrentCore(bundled string) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, privilegedHelperPaths.CoreExecutable, "version").Output()
+	have, want := versionLine(string(out)), versionLine(bundled)
+	if err != nil || have == "" || have == want {
+		return nil
+	}
+	return errCoreOutdated
+}
+
+func versionLine(output string) string {
+	line, _, _ := strings.Cut(output, "\n")
+	return strings.TrimSpace(line)
 }
 
 func helperCall(request helperRequest, response *helperResponse) error {

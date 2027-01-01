@@ -11,6 +11,7 @@ func privilegedStop(_ int) error                 { return nil }
 func privilegedForceStop(_ int) error            { return nil }
 func privilegedReload(_ int) error               { return errors.New("privileged reload is available on macOS only") }
 func requireReloadHelper() error                 { return privilegedReload(0) }
+func requireCurrentCore(string) error            { return nil }
 func helperLogPath(dataDir string) string        { return dataDir + "/logs/kiko-core.log" }
 func helperInstalled() bool                      { return false }
 func privilegedAlive(_ int) bool                 { return false }

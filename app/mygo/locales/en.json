@@ -11244,6 +11244,10 @@
   "@overviewHeaderHint": {
     "description": "internal/workspaces/overview/profiles.go:417 *Workspace.profileDialogs"
   },
+  "overviewHelperOutdated": "The core in the privileged components is not the version in the app, so it was not started. Update the privileged components.",
+  "@overviewHelperOutdated": {
+    "description": "internal/workspaces/overview/dashboard.go *Workspace.outdatedHelper"
+  },
   "overviewImport": "Import",
   "@overviewImport": {
     "description": "internal/workspaces/overview/profiles.go:124 *Workspace.profileActions"
@@ -11568,6 +11572,10 @@
   "overviewUnappliedChanges": "Unapplied changes",
   "@overviewUnappliedChanges": {
     "description": "internal/workspaces/overview/apply.go:67 *Workspace.SidebarApply"
+  },
+  "overviewUpdateHelper": "Update privileged components",
+  "@overviewUpdateHelper": {
+    "description": "internal/workspaces/overview/dashboard.go *Workspace.outdatedHelper"
   },
   "overviewUploadFailed": "Upload failed",
   "@overviewUploadFailed": {

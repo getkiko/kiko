@@ -36,6 +36,9 @@ type Workspace struct {
 	env   *env.Env
 	store *store.Store
 
+	// helperBusy is an update of the privileged components in flight.
+	helperBusy bool
+
 	// Tailscale is the Tailscale endpoint's live state and control
 	// sheet, shared with the Components page's Endpoints section; nil shows no
 	// Tailscale card.

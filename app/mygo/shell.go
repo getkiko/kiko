@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/getkiko/kiko/app/mygo/locales"
 
@@ -62,6 +63,13 @@ func newShell() *shell {
 	s.servers = openDirectory(paths)
 	// The app preferences come before the first window, which shares them.
 	s.prefs = env.NewPrefs(filepath.Join(paths.userData, "app-preferences.json"))
+	s.helper.installed = func() {
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			defer cancel()
+			resumeCore(ctx, s.local().env.API, s.server.restart)
+		}()
+	}
 	var zone string
 	if s.prefs.Load(timefmt.PrefZone, &zone) {
 		timefmt.SetZone(zone)

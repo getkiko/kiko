@@ -33214,6 +33214,20 @@ func (msgs Messages) OverviewHeaderHint() string {
 	return Catalog.Format(msgs.locale, "overviewHeaderHint", nil)
 }
 
+// OverviewHelperOutdated says "The core in the privileged components is not the version in the app, so it was not started. Update the privileged com…"
+// in the language the app shows.
+//
+// internal/workspaces/overview/dashboard.go *Workspace.outdatedHelper
+func OverviewHelperOutdated() string { return In(i18n.Locale()).OverviewHelperOutdated() }
+
+// OverviewHelperOutdated says "The core in the privileged components is not the version in the app, so it was not started. Update the privileged com…"
+// in the language of msgs.
+//
+// internal/workspaces/overview/dashboard.go *Workspace.outdatedHelper
+func (msgs Messages) OverviewHelperOutdated() string {
+	return Catalog.Format(msgs.locale, "overviewHelperOutdated", nil)
+}
+
 // OverviewImport says "Import"
 // in the language the app shows.
 //
@@ -34170,6 +34184,20 @@ func OverviewUnappliedChanges() string { return In(i18n.Locale()).OverviewUnappl
 // internal/workspaces/overview/apply.go:67 *Workspace.SidebarApply
 func (msgs Messages) OverviewUnappliedChanges() string {
 	return Catalog.Format(msgs.locale, "overviewUnappliedChanges", nil)
+}
+
+// OverviewUpdateHelper says "Update privileged components"
+// in the language the app shows.
+//
+// internal/workspaces/overview/dashboard.go *Workspace.outdatedHelper
+func OverviewUpdateHelper() string { return In(i18n.Locale()).OverviewUpdateHelper() }
+
+// OverviewUpdateHelper says "Update privileged components"
+// in the language of msgs.
+//
+// internal/workspaces/overview/dashboard.go *Workspace.outdatedHelper
+func (msgs Messages) OverviewUpdateHelper() string {
+	return Catalog.Format(msgs.locale, "overviewUpdateHelper", nil)
 }
 
 // OverviewUploadFailed says "Upload failed"

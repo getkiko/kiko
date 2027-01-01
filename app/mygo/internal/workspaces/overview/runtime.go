@@ -92,6 +92,9 @@ func statusText(runtime api.Runtime, known bool) string {
 		}
 		return locales.OverviewWaitingRetry()
 	case "failed":
+		if runtime.HelperOutdated {
+			return locales.SettingsNeedsUpdate()
+		}
 		return locales.CommonLaunchFailed()
 	case "stopping":
 		return locales.OverviewStopping()

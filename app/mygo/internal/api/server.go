@@ -61,15 +61,18 @@ type Reload struct {
 
 // Runtime is GET /runtime and the "runtime" event: the core's state.
 type Runtime struct {
-	Reload            *Reload  `json:"reload,omitempty"`
-	State             string   `json:"state"`
-	PID               int      `json:"pid,omitempty"`
-	StartedAt         string   `json:"startedAt,omitempty"`
-	UptimeSeconds     float64  `json:"uptimeSeconds"`
-	RestartInSeconds  *float64 `json:"restartInSeconds,omitempty"`
-	LastExit          string   `json:"lastExit,omitempty"`
-	Error             string   `json:"error,omitempty"`
-	DesiredRunning    bool     `json:"desiredRunning"`
+	Reload           *Reload  `json:"reload,omitempty"`
+	State            string   `json:"state"`
+	PID              int      `json:"pid,omitempty"`
+	StartedAt        string   `json:"startedAt,omitempty"`
+	UptimeSeconds    float64  `json:"uptimeSeconds"`
+	RestartInSeconds *float64 `json:"restartInSeconds,omitempty"`
+	LastExit         string   `json:"lastExit,omitempty"`
+	Error            string   `json:"error,omitempty"`
+	DesiredRunning   bool     `json:"desiredRunning"`
+	// HelperOutdated is a start refused until the privileged components of
+	// the server's machine are updated.
+	HelperOutdated    bool     `json:"helperOutdated,omitempty"`
 	MemoryBytes       *float64 `json:"memoryBytes,omitempty"`
 	ActiveConnections *float64 `json:"activeConnections,omitempty"`
 	UploadRate        *float64 `json:"uploadRate,omitempty"`

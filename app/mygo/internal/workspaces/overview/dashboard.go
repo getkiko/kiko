@@ -12,6 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/areachart"
+	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 )
 
@@ -293,7 +294,10 @@ func (w *Workspace) statusCard(c *ui.Context, span int, runtime api.Runtime, kno
 					statusChip(c, runtime, known)
 				})
 				w.serverStatus(c)
-				if runtime.Error != "" {
+				switch {
+				case known && runtime.HelperOutdated:
+					w.outdatedHelper(c)
+				case runtime.Error != "":
 					ui.Text(c, runtime.Error).FontSize(kit.FontCaption).TextColor(k.Label3).SingleLine().Ellipsis("…")
 				}
 				ui.Spacer(c)
@@ -307,6 +311,35 @@ func (w *Workspace) statusCard(c *ui.Context, span int, runtime api.Runtime, kno
 			})
 			w.powerControl(c, runtime, known)
 		})
+	})
+}
+
+// outdatedHelper says why the core was not started and, on the Mac whose
+// components they are, updates them.
+func (w *Workspace) outdatedHelper(c *ui.Context) {
+	k := kit.T(c)
+	ui.Text(c, locales.OverviewHelperOutdated()).FontSize(kit.FontCaption).TextColor(k.Label2)
+	if w.env.Target.Remote || w.env.Shell == nil || w.env.Shell.Platform() != "darwin" {
+		return
+	}
+	ui.Row(c).Children(func() {
+		kit.Button(c, locales.OverviewUpdateHelper(), kit.ButtonOptions{Small: true, Variant: kit.Primary, Disabled: w.helperBusy}).
+			OnClick(w.updateHelper)
+	})
+}
+
+// updateHelper installs the privileged components; the app then starts the
+// core if it was wanted running.
+func (w *Workspace) updateHelper() {
+	if w.helperBusy {
+		return
+	}
+	w.helperBusy = true
+	env.Go(w.env, func(context.Context) (bool, error) { return w.env.Shell.InstallHelper() }, func(_ bool, err error) {
+		w.helperBusy = false
+		if err != nil {
+			w.env.Toast(err.Error())
+		}
 	})
 }
 

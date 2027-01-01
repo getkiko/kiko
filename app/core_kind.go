@@ -1,6 +1,9 @@
 package main
 
-import "strings"
+import (
+	"errors"
+	"strings"
+)
 
 // The app runs with either of two cores: the Go one, a sing-box fork, and
 // the one rewritten in Rust. The Rust core has no Clash API; what the app
@@ -53,3 +56,25 @@ func (s *server) clashOnly() bool { return !s.rustCore && !s.apiSupported() }
 // coreNotReady answers a request the core cannot take yet: it is stopped,
 // still starting, or the app is connecting to it.
 const coreNotReady = "The core is not ready yet; try again later"
+
+// errCoreOutdated is a privileged component holding another core than the
+// app's: after an update that was put off, or a return to an older app.
+var errCoreOutdated = errors.New("The core in the privileged components is not the version in the app; update the privileged components")
+
+// privilegedCoreError is why the privileged helper must not start or reload
+// its core, nil when it may or the server does not use it.
+func (s *server) privilegedCoreError() error {
+	if !s.usePrivilegedHelper {
+		return nil
+	}
+	return requireCurrentCore(s.sbVersion)
+}
+
+// proxyWouldDangle tells that the core is not running and must not be
+// started, so the system proxy must not point at it.
+func (s *server) proxyWouldDangle() bool {
+	s.mu.Lock()
+	running := s.cmd != nil || s.helperPID > 0
+	s.mu.Unlock()
+	return !running && s.privilegedCoreError() != nil
+}

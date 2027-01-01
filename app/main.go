@@ -51,22 +51,25 @@ type reloadProgress struct {
 	StartedAt time.Time `json:"startedAt"`
 }
 type runtimeState struct {
-	Reload            *reloadProgress `json:"reload,omitempty"`
-	State             string          `json:"state"`
-	PID               int             `json:"pid,omitempty"`
-	StartedAt         time.Time       `json:"startedAt,omitempty"`
-	UptimeSeconds     int64           `json:"uptimeSeconds"`
-	RestartIn         int             `json:"restartInSeconds,omitempty"`
-	LastExit          string          `json:"lastExit,omitempty"`
-	Error             string          `json:"error,omitempty"`
-	DesiredRunning    bool            `json:"desiredRunning"`
-	MemoryBytes       uint64          `json:"memoryBytes,omitempty"`
-	ActiveConnections int             `json:"activeConnections,omitempty"`
-	UploadRate        uint64          `json:"uploadRate,omitempty"`
-	DownloadRate      uint64          `json:"downloadRate,omitempty"`
-	UploadTotal       uint64          `json:"uploadTotal,omitempty"`
-	DownloadTotal     uint64          `json:"downloadTotal,omitempty"`
-	MetricsAvailable  bool            `json:"metricsAvailable"`
+	Reload         *reloadProgress `json:"reload,omitempty"`
+	State          string          `json:"state"`
+	PID            int             `json:"pid,omitempty"`
+	StartedAt      time.Time       `json:"startedAt,omitempty"`
+	UptimeSeconds  int64           `json:"uptimeSeconds"`
+	RestartIn      int             `json:"restartInSeconds,omitempty"`
+	LastExit       string          `json:"lastExit,omitempty"`
+	Error          string          `json:"error,omitempty"`
+	DesiredRunning bool            `json:"desiredRunning"`
+	// HelperOutdated is a start refused until the privileged components are
+	// updated (errCoreOutdated).
+	HelperOutdated    bool   `json:"helperOutdated,omitempty"`
+	MemoryBytes       uint64 `json:"memoryBytes,omitempty"`
+	ActiveConnections int    `json:"activeConnections,omitempty"`
+	UploadRate        uint64 `json:"uploadRate,omitempty"`
+	DownloadRate      uint64 `json:"downloadRate,omitempty"`
+	UploadTotal       uint64 `json:"uploadTotal,omitempty"`
+	DownloadTotal     uint64 `json:"downloadTotal,omitempty"`
+	MetricsAvailable  bool   `json:"metricsAvailable"`
 }
 type clashSelector struct {
 	Name string   `json:"name"`
@@ -1308,6 +1311,31 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 		s.mu.Unlock()
 		return nil
 	}
+	if s.usePrivilegedHelper {
+		current := s.restartGeneration
+		s.mu.Unlock()
+		err := s.privilegedCoreError()
+		s.mu.Lock()
+		if current != s.restartGeneration || s.stopping || s.shuttingDown {
+			s.mu.Unlock()
+			return errors.New("Start canceled")
+		}
+		s.state.HelperOutdated = err != nil
+		if err != nil {
+			// Not a failed start: what was wanted stays wanted, for when
+			// the components are updated, and nothing retries until then.
+			if s.activeReload == nil {
+				s.state.State = "failed"
+				s.state.RestartIn = 0
+				s.restartAt = time.Time{}
+			}
+			s.state.Error = err.Error()
+			s.mu.Unlock()
+			s.logs.add("[kiko] " + err.Error())
+			s.emit("runtime", s.snapshot())
+			return err
+		}
+	}
 	configPath := filepath.Join(s.dataDir, "runtime", "config.json")
 	if info, err := os.Stat(configPath); err != nil || info.IsDir() {
 		message := "Apply a configuration before starting the core"
@@ -1683,6 +1711,7 @@ func (s *server) beginStopOperation(persist bool) (stopTarget, <-chan struct{}, 
 	s.state.RestartIn = 0
 	s.restartAt = time.Time{}
 	s.state.Error = ""
+	s.state.HelperOutdated = false
 	if persist {
 		s.retry = 0
 		s.persisted.DesiredRunning = false

@@ -17,6 +17,9 @@ import (
 	"time"
 )
 
+// The system's proxy settings, replaced in tests.
+var setSysProxy, clearSysProxy = setSystemProxy, clearSystemProxy
+
 var defaultProxyBypass = []string{"127.0.0.1", "192.168.0.0/16", "10.0.0.0/8", "172.16.0.0/12", "localhost", "*.local", "*.crashlytics.com", "<local>"}
 
 var (
@@ -264,18 +267,22 @@ func (s *server) putSysProxy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if in.Enabled {
+		if s.proxyWouldDangle() {
+			http.Error(w, errCoreOutdated.Error(), http.StatusConflict)
+			return
+		}
 		apply, err := s.buildSysProxyApply(in)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusConflict)
 			return
 		}
-		if err = setSystemProxy(apply, s.sysProxyRestorePath()); err != nil {
+		if err = setSysProxy(apply, s.sysProxyRestorePath()); err != nil {
 			http.Error(w, err.Error(), 500)
 			return
 		}
 		s.sys.applied = true
 	} else if s.sys.applied {
-		if err := clearSystemProxy(s.sysProxyRestorePath()); err != nil {
+		if err := clearSysProxy(s.sysProxyRestorePath()); err != nil {
 			http.Error(w, err.Error(), 500)
 			return
 		}
@@ -305,9 +312,20 @@ func (s *server) syncSysProxy() {
 	if !st.Enabled {
 		return
 	}
+	// The setting stays, for when the core can be started.
+	if s.proxyWouldDangle() {
+		if s.sys.applied {
+			if err := clearSysProxy(s.sysProxyRestorePath()); err != nil {
+				s.logs.add(fmt.Sprintf("[kiko] Failed to restore the system proxy: %s", err.Error()))
+				return
+			}
+			s.sys.applied = false
+		}
+		return
+	}
 	apply, err := s.buildSysProxyApply(st)
 	if err != nil {
-		if clearErr := clearSystemProxy(s.sysProxyRestorePath()); clearErr != nil {
+		if clearErr := clearSysProxy(s.sysProxyRestorePath()); clearErr != nil {
 			s.logs.add(fmt.Sprintf("[kiko] Failed to turn off the system proxy: %s", clearErr.Error()))
 		}
 		s.sys.applied = false
@@ -316,7 +334,7 @@ func (s *server) syncSysProxy() {
 		s.logs.add(fmt.Sprintf("[kiko] System proxy turned off: %s", err.Error()))
 		return
 	}
-	if err = setSystemProxy(apply, s.sysProxyRestorePath()); err != nil {
+	if err = setSysProxy(apply, s.sysProxyRestorePath()); err != nil {
 		s.logs.add(fmt.Sprintf("[kiko] Failed to set the system proxy: %s", err.Error()))
 		return
 	}
@@ -329,7 +347,7 @@ func (s *server) releaseSysProxy() {
 	if !s.sys.applied {
 		return
 	}
-	if err := clearSystemProxy(s.sysProxyRestorePath()); err != nil {
+	if err := clearSysProxy(s.sysProxyRestorePath()); err != nil {
 		s.logs.add(fmt.Sprintf("[kiko] Failed to restore the system proxy: %s", err.Error()))
 		return
 	}
@@ -371,7 +389,7 @@ func (s *server) guardSysProxyOnce() {
 	if err != nil || systemProxyMatches(apply) {
 		return
 	}
-	if err = setSystemProxy(apply, s.sysProxyRestorePath()); err != nil {
+	if err = setSysProxy(apply, s.sysProxyRestorePath()); err != nil {
 		s.logs.add(fmt.Sprintf("[kiko] System proxy guard failed to restore: %s", err.Error()))
 		return
 	}

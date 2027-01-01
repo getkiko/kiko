@@ -128,6 +128,9 @@ func (s *server) prepareReload(ctx context.Context, disableUDP bool) (*coreReloa
 		if err := requireReloadHelper(); err != nil {
 			return nil, err
 		}
+		if err := s.privilegedCoreError(); err != nil {
+			return nil, err
+		}
 	}
 	s.rpc.mu.Lock()
 	port, secret := s.rpc.port, s.rpc.secret

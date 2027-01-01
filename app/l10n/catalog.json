@@ -2645,6 +2645,11 @@
   "zh-Hant": "[kiko] 核心暫時不支援這種 USB/IP 服務，已移除「%[1]s」：它不會執行"
  },
  {
+  "en": "The core in the privileged components is not the version in the app; update the privileged components",
+  "zh-Hans": "特权组件里的核心是旧的（和应用里的版本不同），请更新特权组件",
+  "zh-Hant": "特權元件裡的核心是舊的（和 App 裡的版本不同），請更新特權元件"
+ },
+ {
   "en": "[kiko] Core has a single TUN network stack, stack setting ignored",
   "zh-Hans": "[kiko] 核心只有一种 TUN 协议栈，已忽略协议栈选项",
   "zh-Hant": "[kiko] 核心只有一種 TUN 協定堆疊，已忽略協定堆疊選項"

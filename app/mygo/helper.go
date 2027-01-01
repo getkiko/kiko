@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -9,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/egoist/mygo"
@@ -49,6 +51,11 @@ type helperInstallResult struct {
 type helperManager struct {
 	paths *Paths
 	cfg   helperPaths
+	// confirm asks the user to go on, privileged runs the installer as
+	// root; tests replace them. installed, when set, follows an install.
+	confirm    func(mygo.MessageOptions) (bool, error)
+	privileged func(args []string) error
+	installed  func()
 
 	mu         sync.Mutex
 	installing bool
@@ -56,7 +63,10 @@ type helperManager struct {
 }
 
 func newHelperManager(paths *Paths) *helperManager {
-	manager := &helperManager{paths: paths}
+	manager := &helperManager{paths: paths, privileged: runPrivileged, confirm: func(options mygo.MessageOptions) (bool, error) {
+		result, err := mygo.Dialog.Message(options)
+		return err == nil && result.Button == 0, err
+	}}
 	if raw, err := os.ReadFile(paths.helperConfigPath()); err == nil {
 		_ = json.Unmarshal(raw, &manager.cfg)
 	}
@@ -107,7 +117,7 @@ func (m *helperManager) ensure(force bool) (bool, error) {
 // install prompts, then runs the privileged installer script.
 func (m *helperManager) install(status helperStatus) (bool, error) {
 	prompt := helperInstallationPrompt(status)
-	result, err := mygo.Dialog.Message(mygo.MessageOptions{
+	agreed, err := m.confirm(mygo.MessageOptions{
 		Type:          mygo.MessageInfo,
 		Title:         prompt.title,
 		Message:       prompt.message,
@@ -116,11 +126,8 @@ func (m *helperManager) install(status helperStatus) (bool, error) {
 		DefaultButton: 0,
 		CancelButton:  1,
 	})
-	if err != nil {
+	if err != nil || !agreed {
 		return false, err
-	}
-	if result.Button != 0 {
-		return false, nil
 	}
 
 	helper := m.paths.helperExecutable()
@@ -141,14 +148,27 @@ func (m *helperManager) install(status helperStatus) (bool, error) {
 		m.cfg.LaunchDaemon, m.cfg.Socket, m.cfg.HelperLog, m.cfg.CoreLog,
 		versions, m.cfg.ComponentVersions,
 	}
-	if err := runPrivileged(args); err != nil {
+	if err := m.privileged(args); err != nil {
 		return false, err
 	}
 	// The socket appears once the launch daemon starts.
 	if err := waitForSocket(m.cfg.Socket); err != nil {
 		return false, fmt.Errorf(locales.AppErrHelperNotStarted(), m.cfg.HelperLog)
 	}
+	if m.installed != nil {
+		m.installed()
+	}
 	return true, nil
+}
+
+// resumeCore follows an install of the components: a server that refused to
+// start its core over the old ones is restarted, which starts the core if it
+// was wanted running, as on any launch.
+func resumeCore(ctx context.Context, server *api.Client, restart func()) {
+	runtime, err := server.Runtime(ctx)
+	if err == nil && runtime.HelperOutdated {
+		restart()
+	}
 }
 
 // helperInstallationPrompt keeps installation and update messages focused on TUN.
