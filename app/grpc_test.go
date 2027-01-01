@@ -437,6 +437,12 @@ func TestGRPCTickStartsAndStopsWorker(t *testing.T) {
 	if s.grpcActive() || s.rpc.cancel != nil {
 		t.Fatal("worker must stop with the core")
 	}
+	// It is gone before a later test changes the limits it reads.
+	select {
+	case <-workerDone:
+	case <-time.After(10 * time.Second):
+		t.Fatal("the gRPC worker did not stop")
+	}
 }
 
 // stalledStarted sends one status frame per subscription and then goes silent
