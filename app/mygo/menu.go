@@ -69,6 +69,16 @@ func (m *menuBuilder) install() {
 	if plugins := m.pluginsMenu(); plugins != nil {
 		items = append(items, plugins)
 	}
+	// Without it macOS has no shortcut to close or minimize a window.
+	if runtimeIsDarwin() {
+		items = append(items, &mygo.MenuItem{Role: mygo.RoleWindowMenu, Submenu: []*mygo.MenuItem{
+			{Role: mygo.RoleClose},
+			{Role: mygo.RoleMinimize},
+			{Role: mygo.RoleZoom},
+			mygo.Separator(),
+			{Role: mygo.RoleFront},
+		}})
+	}
 	items = append(items, &mygo.MenuItem{Label: locales.AppMenuHelp(), Submenu: []*mygo.MenuItem{
 		{Label: locales.AppOpenWebsite(), Click: func(_ *mygo.MenuItem, _ *mygo.Window) {
 			_ = mygo.Shell.OpenExternal("https://getkiko.github.io/kiko/")
