@@ -19026,6 +19026,20 @@ func (msgs Messages) EndpointCopySshHint() string {
 	return Catalog.Format(msgs.locale, "endpointCopySshHint", nil)
 }
 
+// EndpointCount says "%d"
+// in the language the app shows.
+//
+// internal/workspaces/subscriptions/endpoints/section.go *Section.Heading
+func EndpointCount() string { return In(i18n.Locale()).EndpointCount() }
+
+// EndpointCount says "%d"
+// in the language of msgs.
+//
+// internal/workspaces/subscriptions/endpoints/section.go *Section.Heading
+func (msgs Messages) EndpointCount() string {
+	return Catalog.Format(msgs.locale, "endpointCount", nil)
+}
+
 // EndpointCountSummary says "%d · %d USB/IP"
 // in the language the app shows.
 //
@@ -22940,6 +22954,22 @@ func (msgs Messages) EndpointUsbipNoAuthPublic() string {
 	return Catalog.Format(msgs.locale, "endpointUsbipNoAuthPublic", nil)
 }
 
+// EndpointUsbipUnsupportedBadge says "Not supported yet"
+// in the language the app shows.
+//
+// internal/workspaces/subscriptions/endpoints/section.go
+// *Section.serviceList
+func EndpointUsbipUnsupportedBadge() string { return In(i18n.Locale()).EndpointUsbipUnsupportedBadge() }
+
+// EndpointUsbipUnsupportedBadge says "Not supported yet"
+// in the language of msgs.
+//
+// internal/workspaces/subscriptions/endpoints/section.go
+// *Section.serviceList
+func (msgs Messages) EndpointUsbipUnsupportedBadge() string {
+	return Catalog.Format(msgs.locale, "endpointUsbipUnsupportedBadge", nil)
+}
+
 // EndpointUsbipWizard says "USB/IP connection wizard"
 // in the language the app shows.
 //
@@ -24832,6 +24862,20 @@ func EndpointsUSBEnumFailed() string { return In(i18n.Locale()).EndpointsUSBEnum
 // *localDevices.load
 func (msgs Messages) EndpointsUSBEnumFailed() string {
 	return Catalog.Format(msgs.locale, "endpointsUSBEnumFailed", nil)
+}
+
+// EndpointsUsbipUnsupported says "USB/IP is not supported in this version yet. The settings are kept; delete the entry if you do not need it."
+// in the language the app shows.
+//
+// internal/workspaces/subscriptions/endpoints/editor.go *editor.form
+func EndpointsUsbipUnsupported() string { return In(i18n.Locale()).EndpointsUsbipUnsupported() }
+
+// EndpointsUsbipUnsupported says "USB/IP is not supported in this version yet. The settings are kept; delete the entry if you do not need it."
+// in the language of msgs.
+//
+// internal/workspaces/subscriptions/endpoints/editor.go *editor.form
+func (msgs Messages) EndpointsUsbipUnsupported() string {
+	return Catalog.Format(msgs.locale, "endpointsUsbipUnsupported", nil)
 }
 
 // EndpointsVendorIDHint says "0-65535 or 0x1d6b"

@@ -491,6 +491,8 @@ const (
 	CapabilityTaildrop             = "taildrop"
 	CapabilityTailscaleSSH         = "tailscaleSSH"
 	CapabilityTailscaleDiagnostics = "tailscaleDiagnostics"
+	// CapabilityUSBIP is the USB/IP services.
+	CapabilityUSBIP = "usbip"
 	// CapabilityUSBIPDevices is using the USB devices of the server's
 	// machine.
 	CapabilityUSBIPDevices = "usbipDevices"

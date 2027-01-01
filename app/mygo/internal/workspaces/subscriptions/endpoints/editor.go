@@ -354,13 +354,18 @@ func (e *editor) form(c *ui.Context, doc *model.Doc) {
 		if service.Fields == nil {
 			service.Fields = model.Fields{}
 		}
-		if !schema.ServiceAvailable(service.Type, platform) {
-			note(c, kit.WarningTone, locales.EndpointsServiceUnavailable(schema.ServiceUnavailableReason(service.Type, platform)))
+		// With a core without USB/IP there is nothing to guide through.
+		if e.s.noUSBIP() {
+			note(c, kit.WarningTone, locales.EndpointsUsbipUnsupported())
+		} else {
+			if !schema.ServiceAvailable(service.Type, platform) {
+				note(c, kit.WarningTone, locales.EndpointsServiceUnavailable(schema.ServiceUnavailableReason(service.Type, platform)))
+			}
+			if service.Type == "usbip-server" && service.Fields["provider"] == "dynamic" {
+				note(c, kit.Neutral, locales.EndpointsDynamicNote())
+			}
+			e.guide.view(c, e, editDoc, service)
 		}
-		if service.Type == "usbip-server" && service.Fields["provider"] == "dynamic" {
-			note(c, kit.Neutral, locales.EndpointsDynamicNote())
-		}
-		e.guide.view(c, e, editDoc, service)
 		provider := "default"
 		if v, ok := service.Fields["provider"].(string); ok && v != "" {
 			provider = v

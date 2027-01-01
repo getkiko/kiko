@@ -17,10 +17,10 @@ import (
 )
 
 // A document's configuration is written for the Go core. This file makes it
-// one the Rust core takes: without the Clash API section and without the
-// options it has not implemented, as long as leaving them out neither sends
-// traffic another way nor makes anything less secure. Any other option it
-// refuses stays, and the core's check says why.
+// one the Rust core takes: without the Clash API section, and without the
+// options and USB/IP services it has not implemented, as long as leaving
+// them out neither sends traffic another way nor makes anything less secure.
+// Anything else it refuses stays, and the core's check says why.
 
 // coreProbes remembers what `check` said about small configurations.
 type coreProbes struct {
@@ -119,6 +119,43 @@ func (s *server) dropMissingOptions(config map[string]any) (messages []string, c
 	return messages, changed
 }
 
+// usbipProbe is the smallest configuration with a service of the kind of
+// service, "" when it is not a USB/IP one. Which of them a core takes
+// depends on the system it runs on.
+func usbipProbe(service map[string]any) string {
+	const probe = `{"services":[{"type":"%s","tag":"probe",%s}]}`
+	switch service["type"] {
+	case "usbip-client":
+		return fmt.Sprintf(probe, "usbip-client", `"server":"127.0.0.1"`)
+	case "usbip-server":
+		if service["provider"] == "dynamic" {
+			return fmt.Sprintf(probe, "usbip-server", `"listen":"127.0.0.1","provider":"dynamic"`)
+		}
+		return fmt.Sprintf(probe, "usbip-server", `"listen":"127.0.0.1","devices":[{"bus_id":"probe"}]`)
+	}
+	return ""
+}
+
+// dropMissingServices removes the USB/IP services the core does not take,
+// so that the rest of the configuration runs.
+func (s *server) dropMissingServices(config map[string]any) (messages []string, changed bool) {
+	services, _ := config["services"].([]any)
+	kept := make([]any, 0, len(services))
+	for _, item := range services {
+		service, _ := item.(map[string]any)
+		if probe := usbipProbe(service); probe != "" && s.coreRefuses(probe) {
+			tag, _ := service["tag"].(string)
+			messages = append(messages, fmt.Sprintf("[kiko] Core does not support this USB/IP service yet, “%s” left out: it does not run", tag))
+			continue
+		}
+		kept = append(kept, item)
+	}
+	if len(messages) > 0 {
+		config["services"] = kept
+	}
+	return messages, len(messages) > 0
+}
+
 // each calls visit for every option of the group config has.
 func (o *missingOption) each(config map[string]any, visit func(entry map[string]any, key string)) {
 	keys := func(entry map[string]any) {
@@ -197,10 +234,11 @@ func (s *server) adaptToRust(config map[string]any) (defaultMode string, changed
 		defaultMode = ""
 	}
 	messages, dropped := s.dropMissingOptions(config)
-	for _, message := range messages {
+	leftOut, removed := s.dropMissingServices(config)
+	for _, message := range append(messages, leftOut...) {
 		s.addLog(message)
 	}
-	return defaultMode, changed || dropped
+	return defaultMode, changed || dropped || removed
 }
 
 func (s *server) addLog(line string) {

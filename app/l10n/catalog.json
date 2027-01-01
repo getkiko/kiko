@@ -2640,6 +2640,11 @@
   "zh-Hant": "[kiko] 核心不支援核心層 TLS（kTLS），已忽略此設定：由 Kiko 核心自行加密"
  },
  {
+  "en": "[kiko] Core does not support this USB/IP service yet, “%s” left out: it does not run",
+  "zh-Hans": "[kiko] 核心暂时不支持这种 USB/IP 服务，已去掉「%[1]s」：它不会运行",
+  "zh-Hant": "[kiko] 核心暫時不支援這種 USB/IP 服務，已移除「%[1]s」：它不會執行"
+ },
+ {
   "en": "[kiko] Core has a single TUN network stack, stack setting ignored",
   "zh-Hans": "[kiko] 核心只有一种 TUN 协议栈，已忽略协议栈选项",
   "zh-Hant": "[kiko] 核心只有一種 TUN 協定堆疊，已忽略協定堆疊選項"

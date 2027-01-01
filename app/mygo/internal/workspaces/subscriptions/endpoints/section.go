@@ -16,6 +16,7 @@ import (
 	"github.com/getkiko/kiko/app/mygo/locales"
 
 	"github.com/egoist/mygo/ui"
+	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/env"
 	"github.com/getkiko/kiko/app/mygo/internal/kit"
 	"github.com/getkiko/kiko/app/mygo/internal/model"
@@ -178,11 +179,23 @@ func (s *Section) View(c *ui.Context) {
 	s.Overlays(c)
 }
 
+// noUSBIP reports a core without USB/IP. Nothing is added or run then;
+// the services a document has stay, to look at and delete.
+func (s *Section) noUSBIP() bool { return s.lacks(api.CapabilityUSBIP) }
+
+// showServices tells that the USB/IP list is part of the section.
+func (s *Section) showServices(doc *model.Doc) bool {
+	return !s.noUSBIP() || len(doc.Services) > 0
+}
+
 // Heading is the section heading and its counts; the lists' ＋ cards
 // add.
 func (s *Section) Heading(c *ui.Context) {
 	doc := s.store.Doc()
 	count := fmt.Sprintf(locales.EndpointCountSummary(), len(doc.Endpoints), len(doc.Services))
+	if !s.showServices(doc) {
+		count = fmt.Sprintf(locales.EndpointCount(), len(doc.Endpoints))
+	}
 	kit.SectionHeading(c, locales.SubSectionEndpoints(), count, nil)
 }
 
@@ -191,8 +204,10 @@ func (s *Section) Content(c *ui.Context) {
 	doc := s.store.Doc()
 	ui.Column(c.Key("endpoints-content")).FillWidth().Shrink(0).Label(locales.EndpointSectionTitle()).Children(func() {
 		s.endpointList(c, doc)
-		ui.Box(c).Height(24).Shrink(0)
-		s.serviceList(c, doc)
+		if s.showServices(doc) {
+			ui.Box(c).Height(24).Shrink(0)
+			s.serviceList(c, doc)
+		}
 	})
 }
 
@@ -245,7 +260,11 @@ func (s *Section) addMenu(c *ui.Context, doc *model.Doc, anchor ui.Element) {
 		}
 		services.Items = append(services.Items, item)
 	}
-	kit.ActionMenu(c, anchor, &s.add.Open, []kit.ActionGroup{quick, endpoints, services}, kit.ActionMenuOptions{Width: 260, Label: locales.EndpointAddEndpointOrUsbip()})
+	groups, label := []kit.ActionGroup{quick, endpoints}, locales.EndpointAddEndpoint()
+	if !s.noUSBIP() {
+		groups, label = append(groups, services), locales.EndpointAddEndpointOrUsbip()
+	}
+	kit.ActionMenu(c, anchor, &s.add.Open, groups, kit.ActionMenuOptions{Width: 260, Label: label})
 }
 
 // dragItem is an endpoint card being dragged to reorder.
@@ -314,18 +333,30 @@ func (s *Section) endpointList(c *ui.Context, doc *model.Doc) {
 }
 
 // serviceList is the USB/IP services' hero cards, then "+ Add USB/IP",
-// opening the add menu at it.
+// opening the add menu at it. With a core without USB/IP the cards have no
+// running state and nothing adds one.
 func (s *Section) serviceList(c *ui.Context, doc *model.Doc) {
 	library := s.store.NetworkConfigs()
 	platform := s.platform(doc)
-	subHeading(c, "USB/IP", fmt.Sprint(len(doc.Services)), func() {
-		kit.Button(c, locales.EndpointConnWizard(), kit.ButtonOptions{Small: true, Icon: kit.SymWandSparkles}).OnClick(s.wizard.open)
-	})
+	unsupported := s.noUSBIP()
+	var wizard func()
+	if !unsupported {
+		wizard = func() {
+			kit.Button(c, locales.EndpointConnWizard(), kit.ButtonOptions{Small: true, Icon: kit.SymWandSparkles}).OnClick(s.wizard.open)
+		}
+	}
+	subHeading(c, "USB/IP", fmt.Sprint(len(doc.Services)), wizard)
 	ui.Box(c).Height(8).Shrink(0)
 	ctx := s.rt.guideContext()
 	ids := make([]string, len(doc.Services))
 	for i, service := range doc.Services {
 		ids[i] = service.ID
+	}
+	var add func() ui.Element
+	if !unsupported {
+		add = func() ui.Element {
+			return s.add.Card(kindService, kit.AddCard(c.Key("add-service"), locales.EndpointAddUsbip()))
+		}
 	}
 	heroGrid(c, "service-cards", ids, nil, func(i int) {
 		service := doc.Services[i]
@@ -341,13 +372,16 @@ func (s *Section) serviceList(c *ui.Context, doc *model.Doc) {
 			h.title = typeLabel(service.Type)
 		}
 		level := guideLevel("")
-		if unavailable {
+		switch {
+		case unsupported:
+			h.unsupported = true
+		case unavailable:
 			h.main, h.mono = schema.ServiceUnavailableReason(service.Type, platform), false
-		} else {
+		default:
 			level = worstLevel(analyzeService(doc, service, ctx))
 			h.note = pathInfo(detectPath(doc, service)).Short
 		}
-		if !unavailable && service.Type == "usbip-server" && service.Fields["provider"] == "dynamic" {
+		if !unsupported && !unavailable && service.Type == "usbip-server" && service.Fields["provider"] == "dynamic" {
 			line := stateLine{locales.EndpointDevicesSharing(), toneIdle}
 			if s.rt.share != nil && s.rt.share.Running && s.rt.share.ServiceTag == service.Tag {
 				line = stateLine{locales.EndpointSharing(), toneOK}
@@ -355,6 +389,8 @@ func (s *Section) serviceList(c *ui.Context, doc *model.Doc) {
 			h.state, h.stateLabel = &line, locales.EndpointTagDevicesSharing(service.Tag)
 		}
 		switch {
+		case unsupported:
+			h.badge, h.badgeTone = locales.EndpointUsbipUnsupportedBadge(), kit.WarningTone
 		case unavailable:
 			h.badge, h.badgeTone = locales.EndpointPlatformNotSupported(), kit.DangerTone
 		case model.HasInvalidServiceReferences(doc, service, library):
@@ -365,15 +401,16 @@ func (s *Section) serviceList(c *ui.Context, doc *model.Doc) {
 			h.badge, h.badgeTone = locales.EndpointNeedsCheck(), kit.WarningTone
 		}
 		s.heroCard(c, h)
-	}, func() ui.Element {
-		return s.add.Card(kindService, kit.AddCard(c.Key("add-service"), locales.EndpointAddUsbip()))
-	})
+	}, add)
 }
 
 // heroItem is what an endpoint's or a service's hero card shows.
 type heroItem struct {
 	kind, id, tag, typ, title string
 	enabled                   bool
+	// unsupported marks an item the core cannot run: its dot does not
+	// show it as on.
+	unsupported bool
 	// chained marks an item dialing through a proxy chain.
 	chained bool
 	// invalid marks a card needing a fix ("Needs fix"); badge, in
@@ -405,7 +442,7 @@ func (s *Section) heroCard(c *ui.Context, h heroItem) {
 		Label: locales.CommonEditTitle(h.title),
 		Muted: !h.enabled,
 		Header: func() {
-			kit.HeroDot(c, h.enabled)
+			kit.HeroDot(c, h.enabled && !h.unsupported)
 			kit.HeroName(c, h.title)
 			switch {
 			case h.invalid:

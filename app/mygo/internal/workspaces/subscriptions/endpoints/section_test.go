@@ -527,3 +527,51 @@ func TestMissingUSBDevices(t *testing.T) {
 		t.Fatalf("no heading: %q", f.tt.Texts())
 	}
 }
+
+// A core without USB/IP: nothing adds or runs a service; the ones the
+// document has stay, to open and delete.
+func TestMissingUSBIP(t *testing.T) {
+	doc := testDoc()
+	doc.Services[0].Type = "usbip-server"
+	doc.Services[0].Fields["provider"] = "dynamic"
+	f := newFixture(t, doc)
+	f.env.Server.Info = &api.ServerInfo{Capabilities: map[string]bool{api.CapabilityUSBIP: false, api.CapabilityUSBIPDevices: false}}
+	f.tt.Frame()
+	lacks := func(where string, texts ...string) {
+		t.Helper()
+		for _, text := range texts {
+			if f.tt.HasText(text) {
+				t.Errorf("%s shows %q: %q", where, text, f.tt.Texts())
+			}
+		}
+	}
+	lacks("the section", "连接向导", "添加 USB/IP", "设备共享", "待共享")
+	if !f.tt.HasText("暂不支持") || !f.tt.HasText("usb") {
+		t.Fatalf("the entry: %q", f.tt.Texts())
+	}
+	f.snapshot("endpoints-usbip-unsupported")
+	f.click("添加端点")
+	testkit.UntilText(t, f.tt, "WireGuard")
+	lacks("the add menu", "USB/IP 服务端", "USB/IP 客户端")
+	f.snapshot("endpoints-usbip-unsupported-menu")
+	f.tt.Key(0, ui.KeyEscape)
+	f.tt.Advance(time.Second)
+	f.click("编辑 usb")
+	testkit.UntilText(t, f.tt, "这个版本暂时不支持 USB/IP")
+	lacks("the editor", "设备与共享", "从本机选择", "dynamic 模式")
+	f.tt.Advance(300 * time.Millisecond)
+	f.snapshot("endpoints-usbip-unsupported-editor")
+	f.click("删除")
+	f.tt.Advance(300 * time.Millisecond)
+	// The confirmation's button, under its message.
+	message, ok := f.tt.Find("「usb」将被删除。")
+	if !ok {
+		t.Fatalf("no confirmation: %q", f.tt.Texts())
+	}
+	f.tt.ClickAt(message.X+228, message.Y+message.H/2+32)
+	f.tt.Frame()
+	testkit.Until(t, f.tt, func() bool { return len(f.store.Doc().Services) == 0 })
+	f.tt.Advance(time.Second)
+	lacks("the empty section", "个 USB/IP", "连接向导", "添加 USB/IP")
+	f.snapshot("endpoints-usbip-unsupported-none")
+}

@@ -6285,6 +6285,10 @@
   "@endpointCopySshHint": {
     "description": "internal/workspaces/subscriptions/endpoints/ssh.go:204 *sshSheet.view"
   },
+  "endpointCount": "%d",
+  "@endpointCount": {
+    "description": "internal/workspaces/subscriptions/endpoints/section.go *Section.Heading"
+  },
   "endpointCountSummary": "%d · %d USB/IP",
   "@endpointCountSummary": {
     "description": "internal/workspaces/subscriptions/endpoints/section.go:176 *Section.Heading"
@@ -7502,6 +7506,10 @@
   "@endpointUsbipNoAuthPublic": {
     "description": "internal/workspaces/subscriptions/endpoints/guide.go:518 analyzeService"
   },
+  "endpointUsbipUnsupportedBadge": "Not supported yet",
+  "@endpointUsbipUnsupportedBadge": {
+    "description": "internal/workspaces/subscriptions/endpoints/section.go *Section.serviceList"
+  },
   "endpointUsbipWizard": "USB/IP connection wizard",
   "@endpointUsbipWizard": {
     "description": "internal/workspaces/subscriptions/endpoints/wizard.go:43 *wizard.view"
@@ -8111,6 +8119,10 @@
   "endpointsUSBEnumFailed": "Can't list local USB devices",
   "@endpointsUSBEnumFailed": {
     "description": "internal/workspaces/subscriptions/endpoints/devices.go:41 *localDevices.load"
+  },
+  "endpointsUsbipUnsupported": "USB/IP is not supported in this version yet. The settings are kept; delete the entry if you do not need it.",
+  "@endpointsUsbipUnsupported": {
+    "description": "internal/workspaces/subscriptions/endpoints/editor.go *editor.form"
   },
   "endpointsVendorIDHint": "0-65535 or 0x1d6b",
   "@endpointsVendorIDHint": {

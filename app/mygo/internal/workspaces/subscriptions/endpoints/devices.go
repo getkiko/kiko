@@ -140,7 +140,7 @@ func (d *devicesField) view(c *ui.Context, s *Section, service *model.Service) {
 				ui.Text(c, "*").TextColor(k.Danger)
 			}
 			ui.Spacer(c)
-			if !s.lacks(api.CapabilityUSBIPDevices) {
+			if !s.lacks(api.CapabilityUSBIPDevices) && !s.noUSBIP() {
 				kit.Button(c, locales.EndpointsPickLocal(), kit.ButtonOptions{Small: true, Icon: kit.SymUsb}).OnClick(func() {
 					d.pickerOpen = true
 					d.picker.selected = nil

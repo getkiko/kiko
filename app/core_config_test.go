@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -334,6 +335,77 @@ func TestRustKeepsWhatMatters(t *testing.T) {
 	}
 }
 
+// usbipServices is one service of each kind, the refused ones first.
+const usbipServices = `{"services":[
+	{"type":"usbip-client","tag":"attach","server":"127.0.0.1"},
+	{"type":"usbip-server","tag":"export","listen":"127.0.0.1","devices":[{"vendor_id":1}]},
+	{"type":"usbip-server","tag":"lend","listen":"127.0.0.1","listen_port":%d,"provider":"dynamic"}],
+	"outbounds":[{"type":"direct","tag":"direct"}]}`
+
+// A USB/IP service the core does not take is left out, and said; the rest
+// runs. A core that takes it keeps it.
+func TestRustLeavesOutUSBIP(t *testing.T) {
+	tags := func(pattern string) (tags, logs []string) {
+		s, err := newServer(refusingCore(t, pattern), t.TempDir(), rustCoreVersion)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out, err := s.injectRuntime(parseConfig(t, fmt.Sprintf(usbipServices, 3240)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		services, _ := parseConfig(t, string(out))["services"].([]any)
+		for _, item := range services {
+			if tag, _ := item.(map[string]any)["tag"].(string); tag != "kiko-api" {
+				tags = append(tags, tag)
+			}
+		}
+		for _, line := range s.logs.snapshot() {
+			if strings.Contains(line, "USB/IP") {
+				logs = append(logs, line)
+			}
+		}
+		return tags, logs
+	}
+	kept, logs := tags(`usbip-client|"devices"`)
+	if !slices.Equal(kept, []string{"lend"}) || len(logs) != 2 || !strings.Contains(logs[0], "attach") || !strings.Contains(logs[1], "export") {
+		t.Errorf("kept %q, said %q", kept, logs)
+	}
+	if kept, logs := tags("usbip"); len(kept) != 0 || len(logs) != 3 {
+		t.Errorf("without USB/IP: kept %q, said %q", kept, logs)
+	}
+	if kept, logs := tags("nothing-refused"); len(kept) != 3 || len(logs) != 0 {
+		t.Errorf("with USB/IP: kept %q, said %q", kept, logs)
+	}
+}
+
+// The applied configuration of a user with USB/IP starts with the real
+// core. Never with the Go core, which would open this computer's devices.
+func TestRealCoreStartsWithoutUSBIP(t *testing.T) {
+	binary, version := realCore(t)
+	s, err := newServer(binary, t.TempDir(), version)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !s.rustCore {
+		t.Skip("the Go core has USB/IP")
+	}
+	defer stopRealCore(s)
+	if res := postJSON(s.apply, "POST", fmt.Sprintf(usbipServices, freeTCPPort(t))); res.Code != http.StatusOK {
+		t.Fatalf("apply: %d %s", res.Code, res.Body)
+	}
+	if err := s.start(); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(20 * time.Second)
+	for s.grpcTick(); !s.grpcActive(); s.grpcTick() {
+		if time.Now().After(deadline) {
+			t.Fatal(s.logs.snapshot())
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+}
+
 func TestDefaultModeOnlyWhenSupported(t *testing.T) {
 	inject := func(pattern, mode string) (map[string]any, string) {
 		s, err := newServer(refusingCore(t, pattern), t.TempDir(), rustCoreVersion)
@@ -373,6 +445,7 @@ func TestCoreRefusesNeedsAnAnswer(t *testing.T) {
 // The log lines are said in the app's language.
 func TestCoreConfigMessagesTranslated(t *testing.T) {
 	messages := []string{coreNotReady,
+		fmt.Sprintf("[kiko] Core does not support this USB/IP service yet, “%s” left out: it does not run", "usb"),
 		fmt.Sprintf("[kiko] Core does not support a default outbound mode, “%s” ignored: it starts in the mode used last, or Rule", "Global"),
 		"[kiko] Converted the applied configuration for this core; the previous one is /x",
 		"[kiko] Failed to convert the applied configuration for this core: x"}
