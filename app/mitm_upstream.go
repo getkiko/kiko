@@ -4,7 +4,6 @@ import (
 	"context"
 	"os"
 	"path/filepath"
-	"time"
 )
 
 // mitmUpstreamExtKeys are the upstream options of package R: the HTTP/2
@@ -28,9 +27,9 @@ func (s *server) mitmUpstreamExtSupported() bool {
 			return
 		}
 		defer os.Remove(path)
-		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
 		defer cancel()
-		s.mitm.upstreamExtSupported = hiddenCommandContext(ctx, s.singBox, "check", "-c", path).Run() == nil
+		s.mitm.upstreamExtSupported = s.probeAccepts(ctx, path)
 	})
 	return s.mitm.upstreamExtSupported
 }

@@ -1023,7 +1023,7 @@ func (s *server) apply(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	releaseSelect()
-	s.recordRuntimeWriter()
+	s.recordApplied()
 	s.storeRuleMap(c.ruleMap)
 	s.storeDNSRuleMap(c.dnsRuleMap, unchanged)
 	s.mu.Lock()
@@ -1359,7 +1359,7 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 	s.mu.Unlock()
 	// Here and not at launch: it asks the core, which can take seconds,
 	// and the server is to listen without waiting for that.
-	s.migrateRuntimeConfig(checkCtx)
+	record := s.migrateRuntimeConfig(checkCtx)
 	checkCtx, cancelTimeout := context.WithTimeout(checkCtx, 15*time.Second)
 	defer cancelTimeout()
 	checkCommand := s.coreCheckCommand(checkCtx, configPath)
@@ -1419,7 +1419,7 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 			}
 		}
 	}
-	s.recordRuntimeWriter()
+	s.recordConversion(record)
 	s.logs.add("[kiko] Starting the core")
 	s.restartGeneration++
 	if s.activeReload != nil {

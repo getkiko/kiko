@@ -85,6 +85,11 @@ func TestApplyLiveWritesConfigWithoutSignal(t *testing.T) {
 	if res := postJSON(s.applyLive, "POST", liveConfig); res.Code != 200 || len(fake.calls) != 1 {
 		t.Fatalf("unchanged: %d calls=%d", res.Code, len(fake.calls))
 	}
+	// The two files are recorded as this core's.
+	var writer runtimeWriter
+	if err := readJSON(s.runtimeWriterPath(), &writer); err != nil || writer != (runtimeWriter{versionLine(s.sbVersion), fileDigest(runtimeConfig), fileDigest(clean)}) {
+		t.Fatalf("record %+v %v", writer, err)
+	}
 }
 
 func TestApplyLiveRestartRequiredKeepsFiles(t *testing.T) {

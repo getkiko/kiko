@@ -12,8 +12,11 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"regexp"
+	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -27,6 +30,29 @@ import (
 type coreProbes struct {
 	mu      sync.Mutex
 	answers map[string]bool
+	// unanswered counts the checks that did not run to their end. What was
+	// built on one is not recorded as made for this core.
+	unanswered atomic.Int32
+}
+
+// checkAnswer runs a check: accepted by the core, and answered at all, which
+// one stopped by a time limit, canceled or killed is not.
+func checkAnswer(ctx context.Context, cmd *exec.Cmd) (accepted, answered bool) {
+	err := cmd.Run()
+	if err == nil {
+		return true, true
+	}
+	var exit *exec.ExitError
+	return false, ctx.Err() == nil && errors.As(err, &exit) && exit.ExitCode() >= 0
+}
+
+// probeAccepts asks the core about the small configuration at path.
+func (s *server) probeAccepts(ctx context.Context, path string) bool {
+	accepted, answered := checkAnswer(ctx, hiddenCommandContext(ctx, s.singBox, "check", "-c", path))
+	if !answered {
+		s.probes.unanswered.Add(1)
+	}
+	return accepted
 }
 
 // probeTimeout bounds one question to the core; tests shorten it.
@@ -50,16 +76,16 @@ func (s *server) coreRefuses(config string) bool {
 	defer os.Remove(path)
 	ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
 	defer cancel()
-	err := hiddenCommandContext(ctx, s.singBox, "check", "-c", path).Run()
-	var exit *exec.ExitError
-	if err != nil && (ctx.Err() != nil || !errors.As(err, &exit) || exit.ExitCode() < 0) {
+	accepted, answered := checkAnswer(ctx, hiddenCommandContext(ctx, s.singBox, "check", "-c", path))
+	if !answered {
+		s.probes.unanswered.Add(1)
 		return false
 	}
 	if s.probes.answers == nil {
 		s.probes.answers = map[string]bool{}
 	}
-	s.probes.answers[config] = err != nil
-	return err != nil
+	s.probes.answers[config] = !accepted
+	return !accepted
 }
 
 // missingOption is a group of options the Rust core has not implemented.
@@ -282,16 +308,32 @@ func fileDigest(data []byte) string {
 	return hex.EncodeToString(digest[:])
 }
 
-// recordRuntimeWriter notes that the two configuration files, as they are,
-// are for this core.
-func (s *server) recordRuntimeWriter() {
+// recordRuntimeWriter notes that runtime/config.json, as it is, is for this
+// core. source is the digest of the config.json it was made from, "" when it
+// was not made from one.
+func (s *server) recordRuntimeWriter(source string) {
 	config, err := os.ReadFile(filepath.Join(s.dataDir, "runtime", "config.json"))
 	if err != nil {
 		return
 	}
-	source, _ := os.ReadFile(filepath.Join(s.dataDir, "config.json"))
 	// A record that cannot be written only makes the next start convert.
-	_ = atomicJSON(s.runtimeWriterPath(), runtimeWriter{versionLine(s.sbVersion), fileDigest(config), fileDigest(source)})
+	_ = atomicJSON(s.runtimeWriterPath(), runtimeWriter{versionLine(s.sbVersion), fileDigest(config), source})
+}
+
+// recordApplied records the two files an apply has just written.
+func (s *server) recordApplied() {
+	if source, err := os.ReadFile(filepath.Join(s.dataDir, "config.json")); err == nil {
+		s.recordRuntimeWriter(fileDigest(source))
+	}
+}
+
+// recordConversion records what migrateRuntimeConfig told to, once the core
+// has accepted the file, unless a question to the core went unanswered: then
+// the next start converts again.
+func (s *server) recordConversion(source *string) {
+	if source != nil && s.probes.unanswered.Load() == 0 {
+		s.recordRuntimeWriter(*source)
+	}
 }
 
 // migrateRuntimeConfig makes the applied configuration
@@ -300,30 +342,35 @@ func (s *server) recordRuntimeWriter() {
 // made again from config.json, so that what an earlier core lacked comes
 // back; where that cannot be, the file itself is rewritten for the other
 // kind of core. The document and config.json do not change, and the file as
-// it was is kept beside it. A start calls it, holding configMu, and records
-// the writer once its check has passed: a question the core did not answer
-// is then asked again at the next start. Canceling ctx stops its check.
-func (s *server) migrateRuntimeConfig(ctx context.Context) {
+// it was is kept beside it. A start calls it, holding configMu, and passes
+// the result to recordConversion once its check has passed: nil when there is
+// nothing to record, else the digest of the config.json used, "" for none.
+// Canceling ctx stops its check.
+func (s *server) migrateRuntimeConfig(ctx context.Context) (record *string) {
 	path := filepath.Join(s.dataDir, "runtime", "config.json")
 	raw, err := os.ReadFile(path)
 	if err != nil || !json.Valid(raw) {
-		return
+		return nil
 	}
 	var writer runtimeWriter
 	_ = readJSON(s.runtimeWriterPath(), &writer)
 	if writer.Core == versionLine(s.sbVersion) && writer.Config == fileDigest(raw) {
-		return
+		return nil
 	}
-	if made, ok := s.regenerateRuntimeConfig(ctx, writer); ok {
+	made, source, answered := s.regenerateRuntimeConfig(ctx, raw, writer)
+	if made != nil {
 		if !bytes.Equal(made, raw) {
 			s.replaceRuntimeConfig(raw, made)
 		}
-		return
+		return &source
+	}
+	if answered {
+		record = new(string)
 	}
 	value, err := decodeJSONNumbers(raw)
 	config, ok := value.(map[string]any)
 	if err != nil || !ok {
-		return
+		return record
 	}
 	if s.rustCore {
 		ok = s.migrateToRust(config)
@@ -331,66 +378,113 @@ func (s *server) migrateRuntimeConfig(ctx context.Context) {
 		ok = s.migrateToGo(config)
 	}
 	if !ok {
-		return
+		return record
 	}
 	if migrated, err := json.MarshalIndent(config, "", "  "); err == nil {
 		s.replaceRuntimeConfig(raw, append(migrated, '\n'))
 	}
+	return record
 }
 
 // regenerateRuntimeConfig is the run configuration made from config.json as
-// an apply makes it, when the core takes it. config.json is used only if it
-// is what was applied last, which every apply writes just before the run
-// configuration: changes not applied must not take effect.
-func (s *server) regenerateRuntimeConfig(ctx context.Context, writer runtimeWriter) ([]byte, bool) {
+// an apply makes it, with the digest of that config.json, when the core takes
+// it; else made is nil, and answered tells that asking again would not change
+// that. config.json is used only if it is what raw, the run configuration,
+// was made from: changes not applied must not take effect. The record says so
+// when it is about raw. Without one, or after an older Kiko wrote raw, the
+// times do: an apply writes config.json just before raw.
+func (s *server) regenerateRuntimeConfig(ctx context.Context, raw []byte, writer runtimeWriter) (made []byte, digest string, answered bool) {
 	sourcePath := filepath.Join(s.dataDir, "config.json")
 	source, err := os.ReadFile(sourcePath)
 	if err != nil {
-		return nil, false
+		return nil, "", true
 	}
-	if writer.Source != fileDigest(source) {
+	digest = fileDigest(source)
+	if writer.Config == fileDigest(raw) {
+		if writer.Source != digest {
+			return nil, "", true
+		}
+	} else {
 		from, err := os.Stat(sourcePath)
-		made, err2 := os.Stat(filepath.Join(s.dataDir, "runtime", "config.json"))
-		if err != nil || err2 != nil || made.ModTime().Before(from.ModTime()) {
-			return nil, false
+		to, err2 := os.Stat(filepath.Join(s.dataDir, "runtime", "config.json"))
+		if err != nil || err2 != nil || to.ModTime().Before(from.ModTime()) {
+			return nil, "", true
 		}
 	}
 	var config map[string]any
 	if json.Unmarshal(source, &config) != nil || config == nil {
-		return nil, false
+		return nil, "", true
 	}
 	renameBurrowEntries(config)
 	out, err := s.injectRuntime(config)
 	if err != nil {
-		return nil, false
+		var refused *configError
+		return nil, "", errors.As(err, &refused)
 	}
 	candidate := filepath.Join(s.dataDir, "runtime", "candidate.json")
-	if atomicWrite(candidate, out, 0o600) != nil || !s.coreAccepts(ctx, candidate) {
-		return nil, false
+	if atomicWrite(candidate, out, 0o600) != nil {
+		return nil, "", false
 	}
-	return out, true
+	if accepted, answered := s.coreAccepts(ctx, candidate); !accepted {
+		return nil, "", answered
+	}
+	return out, digest, true
 }
 
 // coreAccepts reports whether the configuration at path passes the checks an
-// apply makes.
-func (s *server) coreAccepts(ctx context.Context, path string) bool {
-	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+// apply makes, and whether the core answered at all.
+func (s *server) coreAccepts(ctx context.Context, path string) (accepted, answered bool) {
+	ctx, cancel := context.WithTimeout(ctx, probeTimeout)
 	defer cancel()
-	return s.coreCheckCommand(ctx, path).Run() == nil && validateOutboundReferences(path) == nil
+	accepted, answered = checkAnswer(ctx, s.coreCheckCommand(ctx, path))
+	return accepted && validateOutboundReferences(path) == nil, answered
+}
+
+// runtimeBackups is how many earlier run configurations are kept: they hold
+// passwords and keys.
+const runtimeBackups = 3
+
+var runtimeBackupName = regexp.MustCompile(`^config\.backup-[0-9a-f]{8}\.json$`)
+
+// pruneRuntimeBackups removes all but the newest backups.
+func (s *server) pruneRuntimeBackups() {
+	dir := filepath.Join(s.dataDir, "runtime")
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return
+	}
+	var backups []os.FileInfo
+	for _, entry := range entries {
+		if info, err := entry.Info(); err == nil && info.Mode().IsRegular() && runtimeBackupName.MatchString(entry.Name()) {
+			backups = append(backups, info)
+		}
+	}
+	slices.SortFunc(backups, func(a, b os.FileInfo) int { return b.ModTime().Compare(a.ModTime()) })
+	for _, old := range backups[min(len(backups), runtimeBackups):] {
+		_ = os.Remove(filepath.Join(dir, old.Name()))
+	}
 }
 
 // replaceRuntimeConfig writes made over runtime/config.json, keeping raw,
-// what it holds, beside it. Without the copy it is left alone.
+// what it holds, beside it. Without the copy it is left alone. The file keeps
+// its time, which is when it was applied.
 func (s *server) replaceRuntimeConfig(raw, made []byte) {
+	path := filepath.Join(s.dataDir, "runtime", "config.json")
 	backup := filepath.Join(s.dataDir, "runtime", "config.backup-"+fileDigest(raw)[:8]+".json")
-	err := atomicWrite(backup, raw, 0o600)
+	applied, err := os.Stat(path)
 	if err == nil {
-		err = atomicWrite(filepath.Join(s.dataDir, "runtime", "config.json"), made, 0o600)
+		err = atomicWrite(backup, raw, 0o600)
+	}
+	if err == nil {
+		err = atomicWrite(path, made, 0o600)
 	}
 	if err != nil {
 		s.addLog(fmt.Sprintf("[kiko] Failed to convert the applied configuration for this core: %s", err.Error()))
 		return
 	}
+	// A time that cannot be set back only matters to a start without a record.
+	_ = os.Chtimes(path, applied.ModTime(), applied.ModTime())
+	s.pruneRuntimeBackups()
 	s.addLog(fmt.Sprintf("[kiko] Converted the applied configuration for this core; the previous one is %s", backup))
 }
 

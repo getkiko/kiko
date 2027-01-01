@@ -27,9 +27,9 @@ func (s *server) dnsMonitorSupported() bool {
 			return
 		}
 		defer os.Remove(path)
-		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
 		defer cancel()
-		s.rpc.dnsSupported = hiddenCommandContext(ctx, s.singBox, "check", "-c", path).Run() == nil
+		s.rpc.dnsSupported = s.probeAccepts(ctx, path)
 	})
 	return s.rpc.dnsSupported
 }

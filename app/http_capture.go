@@ -54,9 +54,9 @@ func (s *server) httpCaptureSupported() bool {
 			return
 		}
 		defer os.Remove(path)
-		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
 		defer cancel()
-		s.rpc.httpSupported = hiddenCommandContext(ctx, s.singBox, "check", "-c", path).Run() == nil
+		s.rpc.httpSupported = s.probeAccepts(ctx, path)
 	})
 	return s.rpc.httpSupported
 }
@@ -73,9 +73,9 @@ func (s *server) httpCapturePersistSupported() bool {
 			return
 		}
 		defer os.Remove(path)
-		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
 		defer cancel()
-		s.rpc.persistSupported = hiddenCommandContext(ctx, s.singBox, "check", "-c", path).Run() == nil
+		s.rpc.persistSupported = s.probeAccepts(ctx, path)
 	})
 	return s.rpc.persistSupported
 }

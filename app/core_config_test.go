@@ -120,9 +120,9 @@ func withoutRevision(t *testing.T, config map[string]any) map[string]any {
 // convert does to the applied configuration what a start does, without
 // running the core.
 func convert(s *server) {
-	s.migrateRuntimeConfig(context.Background())
-	if s.coreAccepts(context.Background(), filepath.Join(s.dataDir, "runtime", "config.json")) {
-		s.recordRuntimeWriter()
+	record := s.migrateRuntimeConfig(context.Background())
+	if accepted, _ := s.coreAccepts(context.Background(), filepath.Join(s.dataDir, "runtime", "config.json")); accepted {
+		s.recordConversion(record)
 	}
 }
 
@@ -964,6 +964,163 @@ func TestUnansweredProbeIsNoRefusal(t *testing.T) {
 		s.singBox = writeScript(t, "exit 1\n")
 		if !s.coreRefuses("{}") {
 			t.Fatalf("%s: the answer was remembered", name)
+		}
+	}
+}
+
+// startOnce starts the core of a new server on dir and stops it.
+func startOnce(t *testing.T, binary, version, dir string) {
+	t.Helper()
+	s, err := newServer(binary, dir, version)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.start(); err != nil {
+		t.Fatal(err)
+	}
+	s.stop(true)
+}
+
+// An apply cut off between its two files leaves a config.json that was never
+// applied. Starting on it, and a later change of core, do not apply it.
+func TestHalfAppliedConfigNeverTakesEffect(t *testing.T) {
+	core := refusingCore(t, "nothing-refused")
+	for _, recorded := range []bool{true, false} {
+		dir := t.TempDir()
+		s := appliedFiles(t, core, rustCoreVersion, dir, appliedSource, appliedMade)
+		if recorded {
+			s.recordApplied()
+		}
+		draft := strings.Replace(appliedSource, `"tag": "direct"}`, `"tag": "direct"}, {"type": "direct", "tag": "not-applied"}`, 1)
+		path := filepath.Join(dir, "config.json")
+		if err := atomicWrite(path, []byte(draft), 0o600); err != nil || draft == appliedSource {
+			t.Fatal(err)
+		}
+		// Later than the run configuration, also on a coarse clock.
+		later := time.Now().Add(time.Second)
+		if err := os.Chtimes(path, later, later); err != nil {
+			t.Fatal(err)
+		}
+		for _, version := range []string{rustCoreVersion, "kiko version 0.2.0", "kiko version 0.3.0"} {
+			startOnce(t, core, version, dir)
+			if text := runtimeText(t, dir); strings.Contains(text, "not-applied") {
+				t.Fatalf("recorded %v, %s: %s", recorded, version, text)
+			}
+		}
+	}
+}
+
+// A check or a probe that got no answer records nothing: the next start makes
+// the configuration again, with what the old core lacked.
+func TestUnansweredConversionIsMadeAgain(t *testing.T) {
+	previous := probeTimeout
+	t.Cleanup(func() { probeTimeout = previous })
+	source := strings.Replace(appliedSource, `{`, `{"mitm": {"enabled": false},`, 1)
+	for _, stuck := range []string{"candidate.json", "-probe.json"} {
+		dir, once := t.TempDir(), filepath.Join(t.TempDir(), "stuck")
+		lacks := refusingCore(t, "taildrop_directory")
+		appliedFiles(t, lacks, rustCoreVersion, dir, source, appliedMade).recordApplied()
+		startOnce(t, lacks, "kiko version 0.1.1", dir)
+		if text := runtimeText(t, dir); strings.Contains(text, "taildrop_directory") {
+			t.Fatal(text)
+		}
+		// The next core has it, and does not answer once.
+		has := writeScript(t, "case \"$3\" in *"+stuck+") if [ -f '"+once+"' ]; then rm '"+once+"'; exec sleep 60; fi;; esac\nexit 0\n")
+		if err := os.WriteFile(once, nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		s, err := newServer(has, dir, "kiko version 0.2.0")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var before, after runtimeWriter
+		if err := readJSON(s.runtimeWriterPath(), &before); err != nil {
+			t.Fatal(err)
+		}
+		probeTimeout = 2 * time.Second
+		err = s.start()
+		probeTimeout = previous
+		if err != nil {
+			t.Fatal(err)
+		}
+		s.stop(true)
+		_ = readJSON(s.runtimeWriterPath(), &after)
+		if _, err := os.Stat(once); err == nil || after != before {
+			t.Fatalf("%s: recorded %+v, was %+v", stuck, after, before)
+		}
+		startOnce(t, has, "kiko version 0.2.0", dir)
+		if text := runtimeText(t, dir); !strings.Contains(text, "taildrop_directory") {
+			t.Fatalf("%s: not back: %s", stuck, text)
+		}
+		_ = readJSON(s.runtimeWriterPath(), &after)
+		if after.Core != "kiko version 0.2.0" || after.Source != fileDigest([]byte(source)) {
+			t.Fatalf("%s: %+v", stuck, after)
+		}
+	}
+}
+
+// Only the three newest backups stay, and no other file goes.
+func TestRuntimeBackupsArePruned(t *testing.T) {
+	dir := t.TempDir()
+	s := appliedFiles(t, refusingCore(t, "nothing-refused"), rustCoreVersion, dir, appliedSource, appliedMade)
+	other := filepath.Join(dir, "runtime", "config.backup-mine.json")
+	for i, name := range []string{"00000001", "00000002", "00000003", "00000004"} {
+		for _, file := range []string{filepath.Join(dir, "runtime", "config.backup-"+name+".json"), other} {
+			if err := atomicWrite(file, []byte("{}"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			old := time.Now().Add(time.Duration(i-10) * time.Hour)
+			if err := os.Chtimes(file, old, old); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	path := filepath.Join(dir, "runtime", "config.json")
+	applied := time.Now().Add(-time.Hour).Truncate(time.Second)
+	if err := os.Chtimes(path, applied, applied); err != nil {
+		t.Fatal(err)
+	}
+	s.replaceRuntimeConfig([]byte(appliedMade), []byte("{}"))
+	// The rewritten file keeps the time it was applied at.
+	if info, err := os.Stat(path); err != nil || !info.ModTime().Equal(applied) {
+		t.Fatal(info.ModTime(), err)
+	}
+	var left []string
+	for _, path := range backups(t, dir) {
+		left = append(left, filepath.Base(path))
+	}
+	want := []string{"config.backup-00000003.json", "config.backup-00000004.json", "config.backup-" + fileDigest([]byte(appliedMade))[:8] + ".json", "config.backup-mine.json"}
+	slices.Sort(left)
+	slices.Sort(want)
+	if !slices.Equal(left, want) {
+		t.Fatalf("left %q, want %q", left, want)
+	}
+}
+
+// With a record about the run configuration, the times say nothing: only
+// whether config.json is the recorded one.
+func TestRecordedSourceDecidesNotTheTimes(t *testing.T) {
+	core := refusingCore(t, "nothing-refused")
+	// What a core without the directory was given.
+	made := strings.Replace(appliedMade, `, "taildrop_directory": "files"`, "", 1)
+	for _, changed := range []bool{false, true} {
+		dir := t.TempDir()
+		appliedFiles(t, core, rustCoreVersion, dir, appliedSource, made).recordApplied()
+		path := filepath.Join(dir, "config.json")
+		// Unchanged but touched later, or changed but dated earlier.
+		at := time.Now().Add(time.Hour)
+		if changed {
+			at = time.Now().Add(-time.Hour)
+			if err := atomicWrite(path, []byte(strings.Replace(appliedSource, "files", "other", 1)), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := os.Chtimes(path, at, at); err != nil {
+			t.Fatal(err)
+		}
+		startOnce(t, core, "kiko version 0.2.0", dir)
+		if text := runtimeText(t, dir); strings.Contains(text, "taildrop_directory") == changed {
+			t.Fatalf("changed %v: %s", changed, text)
 		}
 	}
 }

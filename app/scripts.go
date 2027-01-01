@@ -43,9 +43,9 @@ func (s *server) scriptsSupported() bool {
 			return
 		}
 		defer os.Remove(path)
-		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
 		defer cancel()
-		s.mitm.scriptsSupported = hiddenCommandContext(ctx, s.singBox, "check", "-c", path).Run() == nil
+		s.mitm.scriptsSupported = s.probeAccepts(ctx, path)
 	})
 	return s.mitm.scriptsSupported
 }
@@ -61,9 +61,9 @@ func (s *server) scriptsCronSupported() bool {
 			return
 		}
 		defer os.Remove(path)
-		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
 		defer cancel()
-		s.mitm.scriptsCronSupported = hiddenCommandContext(ctx, s.singBox, "check", "-c", path).Run() == nil
+		s.mitm.scriptsCronSupported = s.probeAccepts(ctx, path)
 	})
 	return s.mitm.scriptsCronSupported
 }
@@ -80,9 +80,9 @@ func (s *server) scriptsRuleSupported() bool {
 			return
 		}
 		defer os.Remove(path)
-		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
 		defer cancel()
-		s.mitm.scriptsRuleSupported = hiddenCommandContext(ctx, s.singBox, "check", "-c", path).Run() == nil
+		s.mitm.scriptsRuleSupported = s.probeAccepts(ctx, path)
 	})
 	return s.mitm.scriptsRuleSupported
 }

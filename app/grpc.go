@@ -81,9 +81,9 @@ func (s *server) probeAPI() bool {
 		return false
 	}
 	defer os.Remove(path)
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
 	defer cancel()
-	return hiddenCommandContext(ctx, s.singBox, "check", "-c", path).Run() == nil
+	return s.probeAccepts(ctx, path)
 }
 
 // groupModesSupported probes only once: upstream and older cores have no fallback /
@@ -99,9 +99,9 @@ func (s *server) groupModesSupported() bool {
 			return
 		}
 		defer os.Remove(path)
-		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
 		defer cancel()
-		s.rpc.groupModes = hiddenCommandContext(ctx, s.singBox, "check", "-c", path).Run() == nil
+		s.rpc.groupModes = s.probeAccepts(ctx, path)
 	})
 	return s.rpc.groupModes
 }

@@ -6,7 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
-	"time"
 )
 
 // httpRewriteProtectedProbeConfig carries the package R key; a core without it rejects it
@@ -25,9 +24,9 @@ func (s *server) httpRewriteProtectedPortsSupported() bool {
 			return
 		}
 		defer os.Remove(path)
-		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
 		defer cancel()
-		s.mitm.protectedPortsSupported = hiddenCommandContext(ctx, s.singBox, "check", "-c", path).Run() == nil
+		s.mitm.protectedPortsSupported = s.probeAccepts(ctx, path)
 	})
 	return s.mitm.protectedPortsSupported
 }

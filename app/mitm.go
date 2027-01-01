@@ -127,9 +127,9 @@ func (s *server) mitmSupported() bool {
 			return
 		}
 		defer os.Remove(path)
-		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
 		defer cancel()
-		s.mitm.supported = hiddenCommandContext(ctx, s.singBox, "check", "-c", path).Run() == nil
+		s.mitm.supported = s.probeAccepts(ctx, path)
 	})
 	return s.mitm.supported
 }
@@ -151,9 +151,9 @@ func (s *server) mitmPolicySupported() bool {
 			return
 		}
 		defer os.Remove(path)
-		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
 		defer cancel()
-		s.mitm.policySupported = hiddenCommandContext(ctx, s.singBox, "check", "-c", path).Run() == nil
+		s.mitm.policySupported = s.probeAccepts(ctx, path)
 	})
 	return s.mitm.policySupported
 }
@@ -174,9 +174,9 @@ func (s *server) httpRewriteSupported() bool {
 			return
 		}
 		defer os.Remove(path)
-		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
 		defer cancel()
-		s.mitm.rewriteSupported = hiddenCommandContext(ctx, s.singBox, "check", "-c", path).Run() == nil
+		s.mitm.rewriteSupported = s.probeAccepts(ctx, path)
 	})
 	return s.mitm.rewriteSupported
 }
@@ -197,9 +197,9 @@ func (s *server) httpRewriteBodySupported() bool {
 			return
 		}
 		defer os.Remove(path)
-		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
 		defer cancel()
-		s.mitm.bodySupported = hiddenCommandContext(ctx, s.singBox, "check", "-c", path).Run() == nil
+		s.mitm.bodySupported = s.probeAccepts(ctx, path)
 	})
 	return s.mitm.bodySupported
 }
