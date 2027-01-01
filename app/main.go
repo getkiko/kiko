@@ -929,8 +929,13 @@ func (s *server) checkCandidate(w http.ResponseWriter, r *http.Request) (*applyC
 			writeJSON(w, http.StatusGatewayTimeout, map[string]any{"error": "Configuration check timed out (15 s)"})
 			return nil, false
 		}
-		s.logs.add(fmt.Sprintf("[kiko] Configuration check failed: %s", strings.TrimSpace(plainOutput(string(out)))))
-		writeJSON(w, 422, map[string]any{"error": plainOutput(string(out))})
+		message := plainOutput(string(out))
+		if strings.TrimSpace(message) == "" {
+			// A core that did not run said nothing.
+			message = e.Error()
+		}
+		s.logs.add(fmt.Sprintf("[kiko] Configuration check failed: %s", strings.TrimSpace(message)))
+		writeJSON(w, 422, map[string]any{"error": message})
 		return nil, false
 	}
 	if err := validateOutboundReferences(candidate); err != nil {

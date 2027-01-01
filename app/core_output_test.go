@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"net"
 	"os"
@@ -206,5 +207,22 @@ func TestLogsSince(t *testing.T) {
 	l.add("later")
 	if got := l.since(mark); len(got) != 1 || !strings.HasSuffix(got[0], " later") {
 		t.Fatalf("after clearing: %q", got)
+	}
+}
+
+// A core that cannot be run says nothing: why it did not run is the answer.
+func TestApplyWithoutCoreSaysWhy(t *testing.T) {
+	core := writeScript(t, "exit 0")
+	s, err := newServer(core, filepath.Join(t.TempDir(), "data"), "test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(core); err != nil {
+		t.Fatal(err)
+	}
+	res := postJSON(s.apply, "POST", `{"outbounds":[{"type":"direct","tag":"x"}]}`)
+	var body struct{ Error string }
+	if err := json.Unmarshal(res.Body.Bytes(), &body); err != nil || res.Code != 422 || !strings.Contains(body.Error, core) {
+		t.Fatalf("%d %s %v", res.Code, res.Body, err)
 	}
 }
