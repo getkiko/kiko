@@ -298,7 +298,8 @@ func (w *Workspace) statusCard(c *ui.Context, span int, runtime api.Runtime, kno
 				case known && runtime.HelperOutdated:
 					w.outdatedHelper(c)
 				case runtime.Error != "":
-					ui.Text(c, runtime.Error).FontSize(kit.FontCaption).TextColor(k.Label3).SingleLine().Ellipsis("…")
+					// Wrapped: what a core says ends with the cause.
+					ui.Text(c, runtime.Error).FontSize(kit.FontCaption).TextColor(k.Label3).MaxLines(3).Ellipsis("…")
 				}
 				ui.Spacer(c)
 				ui.Row(c).Gap(32).AlignItems(ui.Start).Children(func() {

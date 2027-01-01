@@ -66,3 +66,16 @@ func TestOutdatedHelperOnStatusCard(t *testing.T) {
 		testkit.Until(t, f.tt, func() bool { return f.requested("POST /api/v1/runtime/start") })
 	}
 }
+
+// Why the core failed is read on the card: the cause ends what it says.
+func TestCoreErrorWrapsOnStatusCard(t *testing.T) {
+	const cause = "核心启动失败：start service: start inbound/mixed[mixed-in]: listen tcp 127.0.0.1:38820: Address already in use (os error 48)"
+	f := newFixture(t)
+	f.srv.SetRuntime(api.Runtime{State: "failed", DesiredRunning: true, Error: cause})
+	testkit.Until(t, f.tt, func() bool { return f.env.Server.Runtime.Error == cause })
+	f.tt.Advance(time.Second)
+	// One line of the caption is under 20 high.
+	if r := find(t, f.tt, cause); r.H < 24 {
+		t.Fatalf("one line: %+v", r)
+	}
+}
