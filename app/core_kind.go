@@ -88,3 +88,10 @@ func (s *server) proxyWouldDangle() bool {
 	_, err := s.privilegedCoreError()
 	return err != nil
 }
+
+// versionLine is the first line of a core's version output, which tells
+// its kind and build.
+func versionLine(output string) string {
+	line, _, _ := strings.Cut(output, "\n")
+	return strings.TrimSpace(line)
+}

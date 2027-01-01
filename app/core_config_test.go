@@ -117,6 +117,15 @@ func withoutRevision(t *testing.T, config map[string]any) map[string]any {
 	return config
 }
 
+// convert does to the applied configuration what a start does, without
+// running the core.
+func convert(s *server) {
+	s.migrateRuntimeConfig(context.Background())
+	if s.coreAccepts(context.Background(), filepath.Join(s.dataDir, "runtime", "config.json")) {
+		s.recordRuntimeWriter()
+	}
+}
+
 // startWith opens a server on a data directory holding raw as its applied
 // configuration, and returns what the file is afterwards.
 func startWith(t *testing.T, binary, version, dataDir, raw string) (*server, string) {
@@ -131,8 +140,7 @@ func startWith(t *testing.T, binary, version, dataDir, raw string) (*server, str
 	if err != nil {
 		t.Fatal(err)
 	}
-	// As a start does.
-	s.migrateRuntimeConfig()
+	convert(s)
 	after, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
@@ -795,5 +803,144 @@ func TestRuntimeConfigIsConvertedByTheStart(t *testing.T) {
 	defer s.stop(true)
 	if after, _ := os.ReadFile(path); strings.Contains(string(after), "clash_api") {
 		t.Fatalf("not converted: %s", after)
+	}
+	var writer runtimeWriter
+	if err := readJSON(s.runtimeWriterPath(), &writer); err != nil || writer.Config != fileDigest([]byte(runtimeText(t, dir))) {
+		t.Fatalf("the start records its core: %+v %v", writer, err)
+	}
+}
+
+// appliedFiles writes config.json and the run configuration made from it, in
+// the order an apply does, and gives a server on them.
+func appliedFiles(t *testing.T, binary, version, dir, source, made string) *server {
+	t.Helper()
+	for _, content := range []struct{ name, data string }{{"config.json", source}, {"runtime/config.json", made}} {
+		if err := atomicWrite(filepath.Join(dir, content.name), []byte(content.data), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s, err := newServer(binary, dir, version)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s
+}
+
+func runtimeText(t *testing.T, dir string) string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(dir, "runtime", "config.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+const appliedSource = `{
+  "endpoints": [{"type": "tailscale", "tag": "ts", "state_directory": "tailscale", "taildrop_directory": "files"}],
+  "outbounds": [{"type": "direct", "tag": "direct"}],
+  "services": [{"type": "usbip-client", "tag": "usb", "server": "127.0.0.1"}]
+}`
+
+const appliedMade = `{
+  "endpoints": [{"type": "tailscale", "tag": "ts", "state_directory": "tailscale", "taildrop_directory": "files"}],
+  "outbounds": [{"type": "direct", "tag": "direct"}],
+  "experimental": {"clash_api": {"external_controller": "127.0.0.1:9090", "secret": "old"}},
+  "services": [{"type": "usbip-client", "tag": "usb", "server": "127.0.0.1"},
+    {"type": "api", "tag": "kiko-api", "listen": "127.0.0.1", "listen_port": 4321, "secret": "kept"}]
+}`
+
+// What one core lacked is back when a core that has it starts, made again
+// from config.json, on the same port with the same secret.
+func TestRuntimeConfigIsMadeAgainForAnotherCore(t *testing.T) {
+	lacks, has := refusingCore(t, `clash_api|taildrop_directory|usbip`), refusingCore(t, "nothing-refused")
+	dir := t.TempDir()
+	keepsAPI := func(step string) {
+		t.Helper()
+		service := apiService(parseConfig(t, runtimeText(t, dir)))
+		if service == nil || service["secret"] != "kept" || service["listen_port"] != float64(4321) {
+			t.Fatalf("%s: %v", step, service)
+		}
+	}
+	convert(appliedFiles(t, lacks, rustCoreVersion, dir, appliedSource, appliedMade))
+	text := runtimeText(t, dir)
+	if strings.Contains(text, "taildrop_directory") || strings.Contains(text, "usbip") || strings.Contains(text, "clash_api") {
+		t.Fatal(text)
+	}
+	keepsAPI("first")
+	if len(backups(t, dir)) != 1 {
+		t.Fatal(backups(t, dir))
+	}
+	// The same core again: nothing to do, even if it would now say otherwise.
+	s, err := newServer(has, dir, rustCoreVersion)
+	if err != nil {
+		t.Fatal(err)
+	}
+	convert(s)
+	if runtimeText(t, dir) != text {
+		t.Fatal("made again for the same core")
+	}
+	s, err = newServer(has, dir, "kiko version 0.2.0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	convert(s)
+	text = runtimeText(t, dir)
+	if !strings.Contains(text, "taildrop_directory") || !strings.Contains(text, "usbip-client") {
+		t.Fatalf("not back: %s", text)
+	}
+	keepsAPI("newer")
+	// An older Kiko writes the file, which the record does not know of.
+	if err := atomicWrite(filepath.Join(dir, "runtime", "config.json"), []byte(appliedMade), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	convert(s)
+	if text = runtimeText(t, dir); strings.Contains(text, "clash_api") || !strings.Contains(text, "usbip-client") {
+		t.Fatalf("after an older Kiko: %s", text)
+	}
+	keepsAPI("older Kiko")
+}
+
+// A config.json newer than the run configuration was not applied, and one
+// whose result the core refuses is no use: the file itself is rewritten.
+func TestRuntimeConfigIsRewrittenWhenItCannotBeMadeAgain(t *testing.T) {
+	draft := `{"outbounds": [{"type": "direct", "tag": "not-applied"}]}`
+	for name, test := range map[string]struct {
+		source, refused string
+		newer           bool
+	}{
+		"not applied":   {draft, `clash_api`, true},
+		"refused":       {draft, `clash_api|not-applied`, false},
+		"unreadable":    {"{", `clash_api`, false},
+		"bad reference": {`{"outbounds": [], "route": {"final": "not-applied"}}`, `clash_api`, false},
+	} {
+		dir := t.TempDir()
+		s := appliedFiles(t, refusingCore(t, test.refused), rustCoreVersion, dir, test.source, appliedMade)
+		if test.newer {
+			later := time.Now().Add(time.Minute)
+			if err := os.Chtimes(filepath.Join(dir, "config.json"), later, later); err != nil {
+				t.Fatal(err)
+			}
+		}
+		convert(s)
+		text := runtimeText(t, dir)
+		if strings.Contains(text, "not-applied") || strings.Contains(text, "clash_api") || !strings.Contains(text, "usbip-client") {
+			t.Errorf("%s: %s", name, text)
+		}
+	}
+}
+
+// An apply records its core, so the next start leaves its file alone.
+func TestApplyRecordsTheCore(t *testing.T) {
+	dir := t.TempDir()
+	s, err := newServer(refusingCore(t, "nothing-refused"), dir, rustCoreVersion)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res := postJSON(s.apply, "POST", appliedSource); res.Code != http.StatusOK {
+		t.Fatalf("apply: %d %s", res.Code, res.Body)
+	}
+	var writer runtimeWriter
+	if err := readJSON(s.runtimeWriterPath(), &writer); err != nil || writer.Core != versionLine(rustCoreVersion) || writer.Config != fileDigest([]byte(runtimeText(t, dir))) {
+		t.Fatalf("%+v %v", writer, err)
 	}
 }

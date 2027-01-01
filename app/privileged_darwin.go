@@ -12,7 +12,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strings"
 	"time"
 
 	"github.com/getkiko/kiko/app/helperpaths"
@@ -142,11 +141,6 @@ func requireCurrentCore(bundled string) (stale bool, err error) {
 		return true, errCoreOutdated
 	}
 	return true, nil
-}
-
-func versionLine(output string) string {
-	line, _, _ := strings.Cut(output, "\n")
-	return strings.TrimSpace(line)
 }
 
 func helperCall(request helperRequest, response *helperResponse) error {

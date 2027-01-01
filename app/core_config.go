@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -259,15 +260,61 @@ func apiService(config map[string]any) map[string]any {
 	return nil
 }
 
-// migrateRuntimeConfig rewrites the applied configuration
-// (runtime/config.json), which the core reads at startup, when it was
-// written for the other core. A start calls it, holding configMu. The document and config.json do not change.
-// The file as it was is kept beside it; one that cannot be read, or not
-// kept, is left alone and the core's check speaks for it.
-func (s *server) migrateRuntimeConfig() {
+// runtimeWriter tells who wrote runtime/config.json, kept beside it.
+type runtimeWriter struct {
+	// Core is the first line of the version of the core it was written for.
+	Core string `json:"core"`
+	// Config and Source are the digests of runtime/config.json and of the
+	// applied config.json it was made from.
+	Config string `json:"config"`
+	Source string `json:"source"`
+}
+
+func (s *server) runtimeWriterPath() string {
+	return filepath.Join(s.dataDir, "runtime", "config.writer.json")
+}
+
+func fileDigest(data []byte) string {
+	digest := sha256.Sum256(data)
+	return hex.EncodeToString(digest[:])
+}
+
+// recordRuntimeWriter notes that the two configuration files, as they are,
+// are for this core.
+func (s *server) recordRuntimeWriter() {
+	config, err := os.ReadFile(filepath.Join(s.dataDir, "runtime", "config.json"))
+	if err != nil {
+		return
+	}
+	source, _ := os.ReadFile(filepath.Join(s.dataDir, "config.json"))
+	// A record that cannot be written only makes the next start convert.
+	_ = atomicJSON(s.runtimeWriterPath(), runtimeWriter{versionLine(s.sbVersion), fileDigest(config), fileDigest(source)})
+}
+
+// migrateRuntimeConfig makes the applied configuration
+// (runtime/config.json), which the core reads at startup, one for this core
+// when another kind or version of core, or another Kiko, wrote it. It is
+// made again from config.json, so that what an earlier core lacked comes
+// back; where that cannot be, the file itself is rewritten for the other
+// kind of core. The document and config.json do not change, and the file as
+// it was is kept beside it. A start calls it, holding configMu, and records
+// the writer once its check has passed: a question the core did not answer
+// is then asked again at the next start. Canceling ctx stops its check.
+func (s *server) migrateRuntimeConfig(ctx context.Context) {
 	path := filepath.Join(s.dataDir, "runtime", "config.json")
 	raw, err := os.ReadFile(path)
 	if err != nil || !json.Valid(raw) {
+		return
+	}
+	var writer runtimeWriter
+	_ = readJSON(s.runtimeWriterPath(), &writer)
+	if writer.Core == versionLine(s.sbVersion) && writer.Config == fileDigest(raw) {
+		return
+	}
+	if made, ok := s.regenerateRuntimeConfig(ctx, writer); ok {
+		if !bytes.Equal(made, raw) {
+			s.replaceRuntimeConfig(raw, made)
+		}
 		return
 	}
 	value, err := decodeJSONNumbers(raw)
@@ -283,14 +330,59 @@ func (s *server) migrateRuntimeConfig() {
 	if !ok {
 		return
 	}
-	migrated, err := json.MarshalIndent(config, "", "  ")
-	if err != nil {
-		return
+	if migrated, err := json.MarshalIndent(config, "", "  "); err == nil {
+		s.replaceRuntimeConfig(raw, append(migrated, '\n'))
 	}
-	digest := sha256.Sum256(raw)
-	backup := filepath.Join(s.dataDir, "runtime", "config.backup-"+hex.EncodeToString(digest[:4])+".json")
-	if err = atomicWrite(backup, raw, 0o600); err == nil {
-		err = atomicWrite(path, append(migrated, '\n'), 0o600)
+}
+
+// regenerateRuntimeConfig is the run configuration made from config.json as
+// an apply makes it, when the core takes it. config.json is used only if it
+// is what was applied last, which every apply writes just before the run
+// configuration: changes not applied must not take effect.
+func (s *server) regenerateRuntimeConfig(ctx context.Context, writer runtimeWriter) ([]byte, bool) {
+	sourcePath := filepath.Join(s.dataDir, "config.json")
+	source, err := os.ReadFile(sourcePath)
+	if err != nil {
+		return nil, false
+	}
+	if writer.Source != fileDigest(source) {
+		from, err := os.Stat(sourcePath)
+		made, err2 := os.Stat(filepath.Join(s.dataDir, "runtime", "config.json"))
+		if err != nil || err2 != nil || made.ModTime().Before(from.ModTime()) {
+			return nil, false
+		}
+	}
+	var config map[string]any
+	if json.Unmarshal(source, &config) != nil || config == nil {
+		return nil, false
+	}
+	renameBurrowEntries(config)
+	out, err := s.injectRuntime(config)
+	if err != nil {
+		return nil, false
+	}
+	candidate := filepath.Join(s.dataDir, "runtime", "candidate.json")
+	if atomicWrite(candidate, out, 0o600) != nil || !s.coreAccepts(ctx, candidate) {
+		return nil, false
+	}
+	return out, true
+}
+
+// coreAccepts reports whether the configuration at path passes the checks an
+// apply makes.
+func (s *server) coreAccepts(ctx context.Context, path string) bool {
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	return s.coreCheckCommand(ctx, path).Run() == nil && validateOutboundReferences(path) == nil
+}
+
+// replaceRuntimeConfig writes made over runtime/config.json, keeping raw,
+// what it holds, beside it. Without the copy it is left alone.
+func (s *server) replaceRuntimeConfig(raw, made []byte) {
+	backup := filepath.Join(s.dataDir, "runtime", "config.backup-"+fileDigest(raw)[:8]+".json")
+	err := atomicWrite(backup, raw, 0o600)
+	if err == nil {
+		err = atomicWrite(filepath.Join(s.dataDir, "runtime", "config.json"), made, 0o600)
 	}
 	if err != nil {
 		s.addLog(fmt.Sprintf("[kiko] Failed to convert the applied configuration for this core: %s", err.Error()))

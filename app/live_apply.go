@@ -134,6 +134,7 @@ func (s *server) applyLive(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": fmt.Sprintf("Core applied the new configuration, but saving the configuration file failed: %s", err.Error())})
 		return
 	}
+	s.recordRuntimeWriter()
 	s.storeRuleMap(c.ruleMap)
 	s.storeDNSRuleMap(c.dnsRuleMap, same)
 	s.mu.Lock()
