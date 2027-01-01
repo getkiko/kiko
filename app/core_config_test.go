@@ -944,3 +944,26 @@ func TestApplyRecordsTheCore(t *testing.T) {
 		t.Fatalf("%+v %v", writer, err)
 	}
 }
+
+// A check that did not run to its end, stopped at the time limit or by a
+// signal, is no refusal, and is not remembered.
+func TestUnansweredProbeIsNoRefusal(t *testing.T) {
+	previous := probeTimeout
+	t.Cleanup(func() { probeTimeout = previous })
+	for name, script := range map[string]string{"stuck": "exec sleep 60\n", "killed": "kill -9 $$\n"} {
+		probeTimeout = time.Second
+		s, err := newServer(writeScript(t, script), t.TempDir(), rustCoreVersion)
+		if err != nil {
+			t.Fatal(err)
+		}
+		began := time.Now()
+		if s.coreRefuses("{}") || time.Since(began) > 30*time.Second {
+			t.Fatalf("%s: a refusal after %s", name, time.Since(began))
+		}
+		probeTimeout = previous
+		s.singBox = writeScript(t, "exit 1\n")
+		if !s.coreRefuses("{}") {
+			t.Fatalf("%s: the answer was remembered", name)
+		}
+	}
+}

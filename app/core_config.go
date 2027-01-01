@@ -29,6 +29,9 @@ type coreProbes struct {
 	answers map[string]bool
 }
 
+// probeTimeout bounds one question to the core; tests shorten it.
+var probeTimeout = 15 * time.Second
+
 // coreRefuses reports whether the core's check refuses config. A check that
 // did not run to its end says nothing, and is made again the next time.
 func (s *server) coreRefuses(config string) bool {
@@ -45,7 +48,7 @@ func (s *server) coreRefuses(config string) bool {
 		return false
 	}
 	defer os.Remove(path)
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
 	defer cancel()
 	err := hiddenCommandContext(ctx, s.singBox, "check", "-c", path).Run()
 	var exit *exec.ExitError
