@@ -55,31 +55,55 @@ func checkFatalStart(t *testing.T, s *server, reason string) {
 	}
 }
 
+// log.timestamp changes the core's other lines, not the one it ends with.
 func TestRealCoreFatalStart(t *testing.T) {
 	binary, version := realCore(t)
-	s, err := newServer(binary, t.TempDir(), version)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { stopRealCore(s) })
-	busy, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer busy.Close()
-	res := postJSON(s.apply, "POST", fmt.Sprintf(`{"log":{"timestamp":true},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":%d}],"outbounds":[{"type":"direct","tag":"direct"}]}`, busy.Addr().(*net.TCPAddr).Port))
-	if res.Code != 200 {
-		t.Fatalf("apply: %d %s", res.Code, res.Body)
-	}
-	if err := s.start(); err != nil {
-		t.Fatal(err)
-	}
-	checkFatalStart(t, s, "ddress already in use")
+	for _, timestamp := range []bool{true, false} {
+		t.Run(fmt.Sprintf("timestamp=%t", timestamp), func(t *testing.T) {
+			s, err := newServer(binary, t.TempDir(), version)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { stopRealCore(s) })
+			busy, err := net.Listen("tcp", "127.0.0.1:0")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer busy.Close()
+			res := postJSON(s.apply, "POST", fmt.Sprintf(`{"log":{"timestamp":%t},"inbounds":[{"type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":%d}],"outbounds":[{"type":"direct","tag":"direct"}]}`, timestamp, busy.Addr().(*net.TCPAddr).Port))
+			if res.Code != 200 {
+				t.Fatalf("apply: %d %s", res.Code, res.Body)
+			}
+			if err := s.start(); err != nil {
+				t.Fatal(err)
+			}
+			checkFatalStart(t, s, "ddress already in use")
 
-	// What check refuses reads plainly too.
-	res = postJSON(s.apply, "POST", `{"outbounds":[{"type":"nonsense","tag":"x"}]}`)
-	if body := res.Body.String(); res.Code != 422 || !strings.Contains(body, "nonsense") || strings.Contains(body, `u001b`) {
-		t.Fatalf("refused: %d %s", res.Code, body)
+			// What check refuses reads plainly too.
+			res = postJSON(s.apply, "POST", `{"outbounds":[{"type":"nonsense","tag":"x"}]}`)
+			if body := res.Body.String(); res.Code != 422 || !strings.Contains(body, "nonsense") || strings.Contains(body, `u001b`) {
+				t.Fatalf("refused: %d %s", res.Code, body)
+			}
+		})
+	}
+}
+
+// A configuration the check refuses at start is not tried again.
+func TestRefusedStartIsNotRetried(t *testing.T) {
+	s, err := newServer(writeScript(t, "printf '\\033[31mFATAL\\033[0m[0000] bad outbound\\n' >&2\nexit 1\n"), t.TempDir(), "test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := atomicWrite(filepath.Join(s.dataDir, "runtime", "config.json"), []byte("{}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { s.stop(true) })
+	if err := s.start(); err == nil {
+		t.Fatal("started")
+	}
+	got := s.snapshot()
+	if got.State != "failed" || got.DesiredRunning || got.RestartIn != 0 || got.Error != "FATAL[0000] bad outbound" {
+		t.Fatalf("%+v", got)
 	}
 }
 
