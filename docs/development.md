@@ -68,7 +68,7 @@ Run these from `app/` (or with `make -C app`):
 | `package-linux` | `kiko-server-linux-{amd64,arm64}.tar.gz` with `kiko-core` and the scripts in `packaging/linux` |
 | `package-windows` | `kiko-server-windows-{amd64,arm64}.zip` with `kiko-core.exe` and `start.cmd` |
 | `package-macos` | `kiko-server-macos-{amd64,arm64}.tar.gz` without `kiko-core` |
-| `oneclick-macos` | A package for the current Mac including `kiko-core` and `kiko-helper` (`KIKO_CORE=/path/to/kiko-core` to supply your own core) |
+| `oneclick-macos` | A package for the current Mac including `kiko-core` and `kiko-helper` (`KIKO_CORE=/path/to/kiko-core` to supply a core built earlier, as `KIKO_CORE_BINARY` above) |
 | `android-arm64` | `kiko-server` and `kiko-core` for Android in `build/deploy-android-arm64/` |
 | `mygo-dev`, `mygo-app`, `mygo-test` | Shortcuts for `make -C mygo dev/build/test` |
 

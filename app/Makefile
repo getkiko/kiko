@@ -13,7 +13,8 @@ LINUX_ARCH ?= arm64
 # the target system, so narrow this to what the machine can build.
 PACKAGE_ARCHES ?= amd64 arm64
 # Builds (or copies) kiko-core: <os> <arch> <directory>.
-CORE_SCRIPT := $(abspath ../scripts/release/core.sh)
+# Relative: abspath splits a path with spaces.
+CORE_SCRIPT := ../scripts/release/core.sh
 LINUX_DEPLOY_DIR = $(CURDIR)/build/deploy-linux-$(LINUX_ARCH)
 ANDROID_NDK ?= $(lastword $(sort $(wildcard $(HOME)/Library/Android/sdk/ndk/* $(HOME)/Android/Sdk/ndk/*)))
 ANDROID_API ?= 28
@@ -101,10 +102,8 @@ oneclick-macos: test
 	CGO_ENABLED=0 GOOS=darwin GOARCH=$(MAC_ARCH) $(GO) build -buildvcs=false -trimpath -ldflags="-s -w -buildid=" -o "$(MAC_PACKAGE_DIR)/kiko-helper" ./helper
 	../scripts/release/build-browser.sh $(MAC_ARCH) "$(MAC_PACKAGE_DIR)/kiko-browser"
 	cp packaging/macos/start.command packaging/macos/install-launchagent.command packaging/macos/README.txt "$(MAC_PACKAGE_DIR)/"
-	if test "$(KIKO_CORE)" != "$(CURDIR)/$(MAC_PACKAGE_DIR)/kiko-core"; then \
-		cp "$(KIKO_CORE)" "$(MAC_PACKAGE_DIR)/kiko-core" && rm -rf "$(MAC_PACKAGE_DIR)/licenses" && \
-		{ test ! -d "$(dir $(KIKO_CORE))licenses" || cp -R "$(dir $(KIKO_CORE))licenses" "$(MAC_PACKAGE_DIR)/"; }; \
-	fi
+	# Copies the core with its license notices, and fails without them.
+	KIKO_CORE_BINARY="$(KIKO_CORE)" "$(CORE_SCRIPT)" darwin $(MAC_ARCH) "$(MAC_PACKAGE_DIR)"
 	chmod +x "$(MAC_PACKAGE_DIR)/kiko-server" "$(MAC_PACKAGE_DIR)/kiko-core" "$(MAC_PACKAGE_DIR)"/*.command
 	tar -C build -czf "$(MAC_ARCHIVE)" \
 		"package-macos-$(MAC_ARCH)/kiko-server" \

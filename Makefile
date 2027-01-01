@@ -9,5 +9,5 @@ core:
 	scripts/release/core.sh "$$(go env GOHOSTOS)" "$$(go env GOHOSTARCH)" app/build/core
 
 macos-app: core
-	$(MAKE) -C app oneclick-macos KIKO_CORE=$(CURDIR)/app/build/core/kiko-core
+	$(MAKE) -C app oneclick-macos KIKO_CORE="$(CURDIR)/app/build/core/kiko-core"
 	$(MAKE) -C app mygo-app
