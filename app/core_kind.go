@@ -57,15 +57,21 @@ func (s *server) clashOnly() bool { return !s.rustCore && !s.apiSupported() }
 // still starting, or the app is connecting to it.
 const coreNotReady = "The core is not ready yet; try again later"
 
-// errCoreOutdated is a privileged component holding another core than the
-// app's: after an update that was put off, or a return to an older app.
-var errCoreOutdated = errors.New("The core in the privileged components is not the version in the app; update the privileged components")
+// errCoreOutdated is a privileged component holding the other kind of core
+// than the app's: after an update that was put off, or a return to an older
+// app.
+var errCoreOutdated = errors.New("The core in the privileged components is outdated; update them to start it")
+
+// staleCoreLog notes an installed core that is an older version of the
+// app's kind, which runs all the same.
+const staleCoreLog = "[kiko] The core in the privileged components is an old version; update them when convenient"
 
 // privilegedCoreError is why the privileged helper must not start or reload
-// its core, nil when it may or the server does not use it.
-func (s *server) privilegedCoreError() error {
+// its core, nil when it may or the server does not use it; stale tells that
+// the installed core is another version than the app's.
+func (s *server) privilegedCoreError() (stale bool, err error) {
 	if !s.usePrivilegedHelper {
-		return nil
+		return false, nil
 	}
 	return requireCurrentCore(s.sbVersion)
 }
@@ -76,5 +82,9 @@ func (s *server) proxyWouldDangle() bool {
 	s.mu.Lock()
 	running := s.cmd != nil || s.helperPID > 0
 	s.mu.Unlock()
-	return !running && s.privilegedCoreError() != nil
+	if running {
+		return false
+	}
+	_, err := s.privilegedCoreError()
+	return err != nil
 }

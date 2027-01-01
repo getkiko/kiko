@@ -70,7 +70,7 @@ func (w *Workspace) toggle() {
 		return
 	}
 	server := w.env.Server
-	running := runtimePowerState(server.Runtime.State, server.Runtime.DesiredRunning).running
+	running := runtimePowerState(server.Runtime.State, wantedRunning(server.Runtime)).running
 	limit := toggleDeadline(running)
 	doc, library := w.store.Doc(), w.store.NetworkConfigs()
 	if problem := blockingProblem(doc, library); !running && problem != "" {
@@ -222,7 +222,7 @@ const powerMotion = 180 * time.Millisecond
 func (w *Workspace) powerControl(c *ui.Context, runtime api.Runtime, known bool) {
 	k := kit.T(c)
 	p := &w.power
-	power := runtimePowerState(runtime.State, runtime.DesiredRunning)
+	power := runtimePowerState(runtime.State, wantedRunning(runtime))
 	canReload := known && power.running
 	group := ui.Row(c.Key("power-control")).Height(powerSize).Radius(powerSize / 2).AlignItems(ui.Center).
 		Justify(ui.End).Shrink(0).Clip()
@@ -287,7 +287,7 @@ func (w *Workspace) powerControl(c *ui.Context, runtime api.Runtime, known bool)
 // no presses.
 func (w *Workspace) powerButton(c *ui.Context, runtime api.Runtime, known bool) {
 	k := kit.T(c)
-	power := runtimePowerState(runtime.State, runtime.DesiredRunning)
+	power := runtimePowerState(runtime.State, wantedRunning(runtime))
 	label := power.label
 	if !known {
 		label = locales.OverviewReadingStatus()

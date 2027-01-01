@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 
@@ -101,7 +102,13 @@ func TestOutdatedPrivilegedCoreIsNotStarted(t *testing.T) {
 				t.Fatal(err)
 			}
 			v := s.snapshot()
-			if !v.HelperOutdated || v.State != "failed" || v.Error != errCoreOutdated.Error() || v.DesiredRunning != test.wanted || s.persisted.DesiredRunning != test.wanted {
+			// Asked for, the core is wanted from now on, on disk too.
+			var saved persistedRuntime
+			raw, err := os.ReadFile(filepath.Join(s.dataDir, "runtime-state.json"))
+			if err != nil || json.Unmarshal(raw, &saved) != nil || !saved.DesiredRunning {
+				t.Fatalf("saved %s, %v", raw, err)
+			}
+			if !v.HelperOutdated || v.State != "failed" || v.Error != errCoreOutdated.Error() || !v.DesiredRunning || !s.persisted.DesiredRunning {
 				t.Fatalf("state %+v", v)
 			}
 			if s.restartTimer != nil || v.RestartIn != 0 {
@@ -123,9 +130,52 @@ func TestOutdatedPrivilegedCoreIsNotStarted(t *testing.T) {
 }
 
 func TestOutdatedPrivilegedCoreMessageTranslated(t *testing.T) {
-	for _, lang := range l10n.Languages {
-		if l10n.Translate(errCoreOutdated.Error(), lang) == errCoreOutdated.Error() {
-			t.Error("no", lang)
+	for _, message := range []string{errCoreOutdated.Error(), staleCoreLog} {
+		for _, lang := range l10n.Languages {
+			if l10n.Translate(message, lang) == message {
+				t.Errorf("no %s for %q", lang, message)
+			}
+		}
+	}
+}
+
+// A start nobody asked for, and a stop, leave the core not wanted.
+func TestOutdatedPrivilegedCoreNotWanted(t *testing.T) {
+	fakeHelper(t, versionLine(goCoreVersion))
+	s := helperServer(t, rustCoreVersion, t.TempDir())
+	// A retry or a restart, not the user's start.
+	s.persisted.DesiredRunning = true
+	generation := s.restartGeneration
+	if generation == 0 {
+		s.restartGeneration, generation = 1, 1
+	}
+	if err := s.startForGeneration(generation); !errors.Is(err, errCoreOutdated) {
+		t.Fatal(err)
+	}
+	s.stop(true)
+	if v := s.snapshot(); v.DesiredRunning || s.persisted.DesiredRunning || v.HelperOutdated {
+		t.Fatalf("stopped: %+v", v)
+	}
+	// Applying or launching again does not make it wanted.
+	if again := helperServer(t, rustCoreVersion, s.dataDir); again.persisted.DesiredRunning {
+		t.Fatal("wanted after a stop")
+	}
+}
+
+// An older core of the same kind starts, and that is logged.
+func TestOlderPrivilegedCoreOfTheSameKindRuns(t *testing.T) {
+	for _, app := range []string{rustCoreVersion, goCoreVersion} {
+		ops, _ := fakeHelper(t, versionLine(app)+"-older")
+		s := helperServer(t, app, t.TempDir())
+		if err := s.start(); errors.Is(err, errCoreOutdated) {
+			t.Fatal(err)
+		}
+		logged := false
+		for _, line := range s.logs.snapshot() {
+			logged = logged || strings.Contains(line, staleCoreLog)
+		}
+		if got := ops(); len(got) != 1 || got[0] != "start" || !logged || s.snapshot().HelperOutdated || s.proxyWouldDangle() {
+			t.Fatalf("%s: asked %v, logged %v", app, got, logged)
 		}
 	}
 }

@@ -2285,7 +2285,7 @@
   "overviewFileExported": "檔案已匯出",
   "overviewFileReadFailed": "檔案讀取失敗",
   "overviewHeaderHint": "每行填寫一個「名稱: 值」。",
-  "overviewHelperOutdated": "特權元件裡的核心是舊的（和 App 裡的版本不同），所以沒有啟動。請更新特權元件。",
+  "overviewHelperOutdated": "特權元件裡的核心是舊的，更新後才能啟動。",
   "overviewImport": "匯入",
   "overviewImportFromUrl": "從 URL 匯入",
   "overviewImportProfileFromUrl": "從 URL 匯入設定檔",

@@ -1314,7 +1314,10 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 	if s.usePrivilegedHelper {
 		current := s.restartGeneration
 		s.mu.Unlock()
-		err := s.privilegedCoreError()
+		stale, err := s.privilegedCoreError()
+		if stale && err == nil {
+			s.logs.add(staleCoreLog)
+		}
 		s.mu.Lock()
 		if current != s.restartGeneration || s.stopping || s.shuttingDown {
 			s.mu.Unlock()
@@ -1322,8 +1325,14 @@ func (s *server) startForGenerationLocked(generation, attempt uint64) error {
 		}
 		s.state.HelperOutdated = err != nil
 		if err != nil {
-			// Not a failed start: what was wanted stays wanted, for when
-			// the components are updated, and nothing retries until then.
+			// Not a failed start: the core stays wanted, and one asked
+			// for now becomes wanted, so that it starts once the
+			// components are updated. Nothing retries until then.
+			if generation == 0 {
+				s.persisted.DesiredRunning = true
+				s.state.DesiredRunning = true
+				_ = atomicJSON(filepath.Join(s.dataDir, "runtime-state.json"), s.persisted)
+			}
 			if s.activeReload == nil {
 				s.state.State = "failed"
 				s.state.RestartIn = 0

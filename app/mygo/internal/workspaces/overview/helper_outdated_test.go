@@ -11,6 +11,7 @@ import (
 
 	"github.com/getkiko/kiko/app/mygo/internal/api"
 	"github.com/getkiko/kiko/app/mygo/internal/testkit"
+	"github.com/getkiko/kiko/app/mygo/locales"
 )
 
 // A core not started over old privileged components says so on the status
@@ -35,6 +36,11 @@ func TestOutdatedHelperOnStatusCard(t *testing.T) {
 		if !found || slices.Contains(f.tt.Texts(), button) != test.button {
 			t.Fatalf("%s: %q", test.name, f.tt.Texts())
 		}
+		// Nothing runs: the power button starts, there is nothing to stop.
+		start, stop := locales.OverviewStart(), locales.OverviewStop()
+		if !slices.Contains(f.tt.Texts(), start) || slices.Contains(f.tt.Texts(), stop) {
+			t.Fatalf("%s: power: %q", test.name, f.tt.Texts())
+		}
 		if !test.button {
 			continue
 		}
@@ -55,5 +61,8 @@ func TestOutdatedHelperOnStatusCard(t *testing.T) {
 			t.Fatal(err)
 		}
 		testkit.Until(t, f.tt, func() bool { return f.shell.Installs == 1 })
+		// Pressed, it tries again.
+		f.click(t, start)
+		testkit.Until(t, f.tt, func() bool { return f.requested("POST /api/v1/runtime/start") })
 	}
 }

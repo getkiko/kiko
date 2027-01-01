@@ -2645,9 +2645,14 @@
   "zh-Hant": "[kiko] 核心暫時不支援這種 USB/IP 服務，已移除「%[1]s」：它不會執行"
  },
  {
-  "en": "The core in the privileged components is not the version in the app; update the privileged components",
-  "zh-Hans": "特权组件里的核心是旧的（和应用里的版本不同），请更新特权组件",
-  "zh-Hant": "特權元件裡的核心是舊的（和 App 裡的版本不同），請更新特權元件"
+  "en": "The core in the privileged components is outdated; update them to start it",
+  "zh-Hans": "特权组件里的核心是旧的，更新后才能启动",
+  "zh-Hant": "特權元件裡的核心是舊的，更新後才能啟動"
+ },
+ {
+  "en": "[kiko] The core in the privileged components is an old version; update them when convenient",
+  "zh-Hans": "[kiko] 特权组件里的核心是旧版本，方便时请更新特权组件",
+  "zh-Hant": "[kiko] 特權元件裡的核心是舊版本，方便時請更新特權元件"
  },
  {
   "en": "[kiko] Core has a single TUN network stack, stack setting ignored",

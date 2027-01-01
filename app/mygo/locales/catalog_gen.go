@@ -33214,13 +33214,13 @@ func (msgs Messages) OverviewHeaderHint() string {
 	return Catalog.Format(msgs.locale, "overviewHeaderHint", nil)
 }
 
-// OverviewHelperOutdated says "The core in the privileged components is not the version in the app, so it was not started. Update the privileged com…"
+// OverviewHelperOutdated says "The core in the privileged components is outdated; update them to start it."
 // in the language the app shows.
 //
 // internal/workspaces/overview/dashboard.go *Workspace.outdatedHelper
 func OverviewHelperOutdated() string { return In(i18n.Locale()).OverviewHelperOutdated() }
 
-// OverviewHelperOutdated says "The core in the privileged components is not the version in the app, so it was not started. Update the privileged com…"
+// OverviewHelperOutdated says "The core in the privileged components is outdated; update them to start it."
 // in the language of msgs.
 //
 // internal/workspaces/overview/dashboard.go *Workspace.outdatedHelper

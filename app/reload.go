@@ -128,7 +128,7 @@ func (s *server) prepareReload(ctx context.Context, disableUDP bool) (*coreReloa
 		if err := requireReloadHelper(); err != nil {
 			return nil, err
 		}
-		if err := s.privilegedCoreError(); err != nil {
+		if _, err := s.privilegedCoreError(); err != nil {
 			return nil, err
 		}
 	}

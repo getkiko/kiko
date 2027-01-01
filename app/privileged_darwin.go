@@ -124,20 +124,24 @@ func requireCurrentHelper() error {
 	return nil
 }
 
-// requireCurrentCore refuses an installed core that reports another version
-// than bundled, the version output of the app's: the configuration is written
-// and checked for the app's core, and the helper would run the other one.
+// requireCurrentCore refuses an installed core of the other kind than the
+// app's, whose version output is bundled: the configuration is written and
+// checked for the app's core, and the other one does not take it. An
+// installed core of the same kind runs; stale tells that its version differs.
 // As withCoreVersion in the app, it compares the first lines, and leaves a
 // core that does not answer to the helper.
-func requireCurrentCore(bundled string) error {
+func requireCurrentCore(bundled string) (stale bool, err error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	out, err := exec.CommandContext(ctx, privilegedHelperPaths.CoreExecutable, "version").Output()
 	have, want := versionLine(string(out)), versionLine(bundled)
 	if err != nil || have == "" || have == want {
-		return nil
+		return false, nil
 	}
-	return errCoreOutdated
+	if isRustCore(have) != isRustCore(want) {
+		return true, errCoreOutdated
+	}
+	return true, nil
 }
 
 func versionLine(output string) string {

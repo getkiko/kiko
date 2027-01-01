@@ -114,6 +114,13 @@ type powerState struct {
 	label             string
 }
 
+// wantedRunning is DesiredRunning as the controls take it: a core wanted
+// but refused over old privileged components is not running, and is started,
+// not stopped.
+func wantedRunning(runtime api.Runtime) bool {
+	return runtime.DesiredRunning && !runtime.HelperOutdated
+}
+
 func runtimePowerState(state string, desiredRunning bool) powerState {
 	stopping := state == "stopping"
 	running := desiredRunning || slices.Contains([]string{"starting", "running", "reloading", "restarting", "degraded"}, state)

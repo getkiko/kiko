@@ -2285,7 +2285,7 @@
   "overviewFileExported": "文件已导出",
   "overviewFileReadFailed": "文件读取失败",
   "overviewHeaderHint": "每行填写一个“名称: 值”。",
-  "overviewHelperOutdated": "特权组件里的核心是旧的（和应用里的版本不同），所以没有启动。请更新特权组件。",
+  "overviewHelperOutdated": "特权组件里的核心是旧的，更新后才能启动。",
   "overviewImport": "导入",
   "overviewImportFromUrl": "从 URL 导入",
   "overviewImportProfileFromUrl": "从 URL 导入配置",

@@ -45,7 +45,7 @@ func (w *Workspace) SidebarApply(c *ui.Context, folded bool) {
 	}
 	k := kit.T(c)
 	server := w.env.Server
-	running := server.HasRuntime && runtimePowerState(server.Runtime.State, server.Runtime.DesiredRunning).running
+	running := server.HasRuntime && runtimePowerState(server.Runtime.State, wantedRunning(server.Runtime)).running
 	busy := w.store.Applying() || w.power.busy || w.power.reloading || server.Runtime.State == "reloading"
 	parts := strings.Join(changes.Parts, locales.CommonListSep())
 	count := fmt.Sprintf(locales.OverviewChangesCount(), changes.Count())
