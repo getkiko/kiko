@@ -35,6 +35,15 @@ Documentation site: <https://getkiko.github.io/kiko/>.
 
 The `core` submodule points to the public repository `getkiko/kiko-core` (branch `kiko`), so the workflow checks it out without an extra token.
 
+## The core
+
+The packages carry the Rust core as `kiko-core`. Its source is the submodule `core-rs` (or `KIKO_CORE_RS`); the `core` submodule stays, as the app imports its packages and its WinDivert driver ships with the Windows x64 packages.
+
+- `scripts/release/core.sh <os> <arch> <directory>` puts `kiko-core`, its license notices (`licenses/`) and on Windows x64 `WinDivert64.sys` into a directory. `build-binaries.sh` uses it; `KIKO_CORE_BINARY=<file>` makes it copy a core built earlier instead.
+- The workflow's `core` job builds each platform on its own system (macOS 12.0 or later, Linux statically linked with musl, Windows without the Visual C++ runtime) and hands the results to the `desktop` and `server` jobs. The Rust version is `RUSTUP_TOOLCHAIN` in the workflow.
+- To ship the Go core instead, set the repository variable `KIKO_CORE_KIND` to `go` (locally, the environment variable). This path goes away in the release after next.
+- A change of the core also needs a higher `core` in `app/helperpaths/versions.json`, so that macOS asks to reinstall the helper.
+
 ## First release
 
 The Burrow dependency has already been switched to its published version. Done:
@@ -48,7 +57,7 @@ The Burrow dependency has already been switched to its published version. Done:
 
 ## Each release
 
-1. Bump `version` in `app/mygo/mygo.json`, commit and push. The commit the core gitlink points to must already be pushed to `getkiko/kiko-core`.
+1. Bump `version` in `app/mygo/mygo.json`, commit and push. The commits the `core` and `core-rs` gitlinks point to must already be pushed to their repositories.
 2. Push the matching tag:
    ```sh
    git tag v0.3.0 && git push origin v0.3.0
@@ -56,6 +65,7 @@ The Burrow dependency has already been switched to its published version. Done:
    You can also run the Release workflow manually from the Actions page; the version is then read from `mygo.json`.
 3. The workflow then:
    - creates a draft release;
+   - builds `kiko-core` for every platform;
    - builds macOS (Apple silicon, Intel) and Windows (x64, ARM64) and uploads them together with the signed update files, `install.sh` and `install.ps1`;
    - builds the Linux server (x86_64, ARM64) and uploads it with `install-server.sh`;
    - publishes the release, generates the documentation site and deploys it to GitHub Pages.
@@ -74,6 +84,7 @@ To check the packages without uploading anything, use a test key pair. In Action
 export RELEASE_REPO=getkiko/kiko UPLOAD=0
 export MYGO_UPDATER_PUBLIC_KEY="$(cat mygo-update.pub)" MYGO_UPDATER_PRIVATE_KEY="$(cat mygo-update.key)"
 scripts/release/build-desktop.sh darwin arm64   # app/build/darwin-arm64/
+# The Linux core is built on Linux; elsewhere give one in KIKO_CORE_BINARY.
 scripts/release/package-server.sh amd64         # app/build/release/
 (cd scripts/release/site && GOWORK=off go run . -repo getkiko/kiko -version 0.3.0 -o /tmp/site)
 ```

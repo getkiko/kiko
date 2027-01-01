@@ -6,6 +6,7 @@ This guide covers building and running Kiko from source. For installing a releas
 
 - Go 1.27.3 or later. The toolchain is selected automatically from `go.work`.
 - Git, with the `core` submodule checked out.
+- The Rust core: rustup, `jq` and its source in `core-rs/` (or `KIKO_CORE_RS`). `KIKO_CORE_KIND=go` builds the Go core instead.
 - macOS desktop builds: Xcode Command Line Tools.
 - Android builds: the Android NDK.
 
@@ -23,7 +24,7 @@ git submodule update --init --recursive   # if the clone was not recursive
 | --- | --- |
 | `app` | `kiko-server`, the macOS privileged helper and supporting packages |
 | `app/mygo` | The desktop app (see [app/mygo/README.md](../app/mygo/README.md)) |
-| `core` | `kiko-core`, a sing-box fork; a submodule tracking the `kiko` branch of [getkiko/kiko-core](https://github.com/getkiko/kiko-core) |
+| `core` | The Go core, a sing-box fork, whose packages the app imports; a submodule tracking the `kiko` branch of [getkiko/kiko-core](https://github.com/getkiko/kiko-core) |
 | `scripts/release/site` | Generator for the download site |
 
 The core is based on upstream sing-box plus Kiko's changes (HTTPS inspection, scripting, DNS monitoring, policy group selection modes, Burrow NAT traversal and others). Those changes are maintained in `getkiko/kiko-core`; this repository pins the exact commit through the submodule gitlink. The core's Go module path stays `github.com/sagernet/sing-box`, and it depends on [getkiko/burrow](https://github.com/getkiko/burrow) by version (see [RELEASING.md](../RELEASING.md#first-release)).
@@ -34,18 +35,20 @@ From the repository root:
 
 ```sh
 make test        # app and desktop app tests
-make core        # kiko-core from the submodule -> app/build/core/kiko-core
+make core        # kiko-core -> app/build/core/
 make macos-app   # core + Kiko.app
 ```
 
-`make core` checks that the built binary reports the version recorded in the submodule. The core keeps the upstream version output (`sing-box version <x>`); kiko-server accepts it as is.
+`make core` builds the Rust core with `scripts/release/build-core.sh` and writes its license notices beside it. It reports `kiko version <x>`, where `<x>` is `KIKO_CORE_VERSION` or the version in its `Cargo.toml` and its commit. With `KIKO_CORE_KIND=go` it builds the `core` submodule, which reports `sing-box version <x>`; kiko-server accepts either.
+
+The targets that package a core (`make core`, `package-linux`, `package-windows`, `linux-deploy-build` and `scripts/release/build-binaries.sh`) all honor `KIKO_CORE_KIND` and `KIKO_CORE_BINARY=<file>`, a core built earlier. The Rust core for Linux is built on Linux of the same processor and for Windows on Windows: give `PACKAGE_ARCHES=amd64` (or `arm64`) to `package-linux`, and on other systems use `KIKO_CORE_BINARY` or the Go core.
 
 Build output lives under `app/build/`, which is ignored by Git:
 
 | Path | Contents |
 | --- | --- |
 | `app/build/darwin-arm64/` | `Kiko.app` and the DMG (`darwin-amd64` on Intel Macs) |
-| `app/build/core/` | `kiko-core` built from the workspace |
+| `app/build/core/` | `kiko-core` and what ships beside it |
 | `app/build/bin/` | Standalone `kiko-server` builds |
 | `app/build/package-<os>-<arch>/` | Staging directories for platform packages |
 | `app/build/deploy-<os>-<arch>/` | Binaries for direct deployment |
@@ -79,6 +82,8 @@ The NDK is picked up from the usual Android SDK locations on macOS and Linux. Bo
 ```sh
 make -C app android-arm64 ANDROID_NDK=/absolute/path/to/ndk ANDROID_API=28
 ```
+
+Android still uses the Go core.
 
 `ANDROID_CC` overrides the full path to the NDK compiler.
 
@@ -128,7 +133,7 @@ On Linux, `sudo ./install-service.sh` from the server package enables this flag 
 make macos-app
 ```
 
-This builds the core from the current `core` submodule, checks that the bundled core version matches the source, and writes the app to `app/build/darwin-$(go env GOHOSTARCH)/Kiko.app`. See [app/mygo/README.md](../app/mygo/README.md) for the desktop app itself.
+This builds the core and writes the app to `app/build/darwin-$(go env GOHOSTARCH)/Kiko.app`. See [app/mygo/README.md](../app/mygo/README.md) for the desktop app itself.
 
 With the Go core, the Clash API address and secret are generated the first time a configuration is applied and reused across later applies, core restarts and app restarts, so an open Connections workspace reconnects on its own once the core is running again.
 
@@ -162,7 +167,7 @@ When the bundled core changes, the app prompts to reinstall the helper so the sy
 make -C app package-windows
 ```
 
-This produces `app/build/kiko-server-windows-amd64.zip` and `app/build/kiko-server-windows-arm64.zip`, each with `kiko-server.exe`, `kiko-core.exe` and `start.cmd`. Extract the archive for your architecture, run `start.cmd`, and connect from the Kiko app at `127.0.0.1:9099`. Configuration and logs are kept in `%APPDATA%\kiko-server`. Run `start.cmd` as administrator to use a TUN inbound.
+This produces `app/build/kiko-server-windows-amd64.zip` and `app/build/kiko-server-windows-arm64.zip`, each with `kiko-server.exe`, `kiko-core.exe` and `start.cmd` (plus `licenses/`, and `WinDivert64.sys` on x64, with the Rust core). Extract the archive for your architecture, run `start.cmd`, and connect from the Kiko app at `127.0.0.1:9099`. Configuration and logs are kept in `%APPDATA%\kiko-server`. Run `start.cmd` as administrator to use a TUN inbound.
 
 ### Desktop app
 
