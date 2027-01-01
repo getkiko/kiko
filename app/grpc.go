@@ -133,7 +133,8 @@ func (s *server) runtimeAPI(avoidPort string) (int, string, error) {
 }
 
 // injectAPIService puts Kiko's own API service in config, starting in
-// defaultMode when that is not empty.
+// defaultMode when that is not empty or Rule: a core with no saved mode
+// starts in Rule anyway, and an older core refuses the option.
 func (s *server) injectAPIService(config map[string]any, clashAddress, defaultMode string) error {
 	_, clashPort, _ := net.SplitHostPort(clashAddress)
 	port, secret, err := s.runtimeAPI(clashPort)
@@ -151,7 +152,7 @@ func (s *server) injectAPIService(config map[string]any, clashAddress, defaultMo
 	injected := map[string]any{
 		"type": "api", "tag": apiServiceTag, "listen": "127.0.0.1", "listen_port": port, "secret": secret,
 	}
-	if defaultMode != "" {
+	if defaultMode != "" && !strings.EqualFold(defaultMode, "Rule") {
 		injected["default_mode"] = defaultMode
 	}
 	config["services"] = append(kept, injected)

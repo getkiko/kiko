@@ -719,3 +719,54 @@ func TestRealCoreDefaultMode(t *testing.T) {
 		t.Fatal("not reached in mode Rule")
 	}
 }
+
+// What this version writes for a new document, the Go core an older Kiko
+// ships takes: going back to it still starts. The default mode Rule is not
+// written, as that core does not know the option.
+func TestDefaultConfigStartsAnOlderKiko(t *testing.T) {
+	binary, version := realCore(t)
+	older := os.Getenv("KIKO_GO")
+	if older == "" || !isRustCore(version) {
+		t.Skip("set KIKO_TEST_CORE to the Rust core and KIKO_GO to the Go one")
+	}
+	raw, err := os.ReadFile("testdata/default-config.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := newServer(binary, t.TempDir(), version)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := s.injectRuntime(parseConfig(t, string(raw)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(s.dataDir, "runtime", "config.json")
+	if err := atomicWrite(path, out, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, core := range []string{binary, older} {
+		cmd := exec.Command(core, "check", "-c", path)
+		cmd.Dir = s.dataDir
+		if output, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("%s refuses it: %s\n%s", core, output, out)
+		}
+	}
+}
+
+// Rule, in any case, is not written; another mode is.
+func TestRuleDefaultModeIsNotWritten(t *testing.T) {
+	for mode, written := range map[string]bool{"Rule": false, "rule": false, "Global": true} {
+		s, err := newServer(refusingCore(t, "nothing-refused"), t.TempDir(), rustCoreVersion)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out, err := s.injectRuntime(parseConfig(t, `{"experimental":{"clash_api":{"default_mode":"`+mode+`"}}}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(string(out), "default_mode") != written {
+			t.Errorf("%s: %s", mode, out)
+		}
+	}
+}

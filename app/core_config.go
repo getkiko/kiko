@@ -226,11 +226,12 @@ func takeClashAPI(config map[string]any) (defaultMode string, found bool) {
 // It returns the default mode for the API service.
 func (s *server) adaptToRust(config map[string]any) (defaultMode string, changed bool) {
 	defaultMode, changed = takeClashAPI(config)
+	// Rule is not written at all (injectAPIService): nothing to ask about.
+	if strings.EqualFold(defaultMode, "Rule") {
+		defaultMode = ""
+	}
 	if defaultMode != "" && s.coreRefuses(`{"services":[{"type":"api","tag":"probe","listen":"127.0.0.1","default_mode":"Global"}]}`) {
-		// Rule is where such a core starts anyway.
-		if !strings.EqualFold(defaultMode, "Rule") {
-			s.addLog(fmt.Sprintf("[kiko] Core does not support a default outbound mode, “%s” ignored: it starts in the mode used last, or Rule", defaultMode))
-		}
+		s.addLog(fmt.Sprintf("[kiko] Core does not support a default outbound mode, “%s” ignored: it starts in the mode used last, or Rule", defaultMode))
 		defaultMode = ""
 	}
 	messages, dropped := s.dropMissingOptions(config)
