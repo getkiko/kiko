@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0
+
+- The core is rewritten in Rust ([kiko-core-rs](https://github.com/getkiko/kiko-core-rs)). Your configuration carries over, and the old one is backed up. On the Mac we measured, connections open about as fast as before with about half the memory. On macOS, TUN needs the privileged helper updated; Kiko asks for it.
+- The core has its own API and no Clash API or V2Ray API: external dashboards such as Yacd or Zashboard can no longer connect to it. Kiko's own pages do not need one.
+- TUN has a single network stack, so the "stack" setting no longer does anything.
+- Not in the new core yet, ignored with a line in the log: USB/IP sharing, Tailscale's SSH server, peer relay and system interface, kernel TLS, a fixed OpenConnect DTLS port and outdated OpenConnect encryption.
+- Not in the new core, and refused when the configuration is applied: the Windows TLS engine, OpenConnect's Pulse, Juniper and GlobalProtect protocols, DERP services, certificates from Tailscale, a rule's network strategy and `refuse_local`. Stay on 0.3.4 if you need one of these.
+- After an update whose helper was not installed, Kiko no longer runs the old core with the new configuration: the status card offers to update the components.
+- When the core fails to start, the status card says why.
+- Naive inbounds work; OpenVPN and OpenConnect keep their TLS settings.
+- Usage goes on recording when its database is deleted while Kiko runs.
+- The Mac menu bar has a Window menu, with the shortcuts to close and minimize.
+- Going back to 0.3.4: if the core does not start, start it once more or apply the configuration again. Latency tests, rule sets and switching the mode may also need the configuration applied once.
+
 ## 0.3.4
 
 - The app, kiko-server's messages and the website are in English, Simplified Chinese and Traditional Chinese. Settings → General chooses the app's language; it follows the system by default.
