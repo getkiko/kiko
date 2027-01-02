@@ -52,6 +52,12 @@ case "$target_dir" in
 esac
 cp "$built/$target/release/kiko$exe" "$output"
 chmod +x "$output"
+if [ "$goos" = darwin ]; then
+  # Cargo strips with rustup's rust-objcopy, which may not find its libLLVM and
+  # then only warns. Changing the file needs a new ad-hoc signature.
+  strip "$output"
+  codesign --force --sign - "$output"
+fi
 
 check_binary "$goos" "$goarch" "$output"
 if [ "$goos" = darwin ]; then
